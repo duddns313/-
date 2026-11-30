@@ -53,7 +53,7 @@ const CONCEPTS=[
   {id:'neutral',types:['노말','비행','페어리'],name:'중립',icon:'⭐',desc:'어느 덱에나 들어가는 기본기. 비행은 신속, 페어리는 회복을 잘해요.',like:'중립 카드'},
 ];
 const conceptOf=t=>CONCEPTS.find(c=>c.types.includes(t))||CONCEPTS[CONCEPTS.length-1];
-const CARD_CONCEPT={gligar:'dark',teddiursa:'fight',ursaring:'fight',slowpoke:'psychic',brock:'rock',misty:'water',surge:'elec',erika:'grass',koga:'poison',sabrina:'psychic',blaine:'fire',giovanni:'fight',
+const CARD_CONCEPT={growth:'grass',gligar:'dark',teddiursa:'fight',ursaring:'fight',slowpoke:'psychic',brock:'rock',misty:'water',surge:'elec',erika:'grass',koga:'poison',sabrina:'psychic',blaine:'fire',giovanni:'fight',
   firestone:'fire',jasmine:'steel',karen:'dark',morty:'ghost',clair:'dragon',metalcoat:'steel',blackglasses:'dark',waterstone:'water',leafstone:'grass',thunderstone:'elec',muscleband:'fight',toxicorb:'poison',spelltag:'ghost',dragonfang:'dragon',curse:'ghost',irondefense:'rock',bulkup:'fight'};
 function cardConcept(c){
   if(CARD_CONCEPT[c.id])return CARD_CONCEPT[c.id];
@@ -131,16 +131,16 @@ const POKEMON=[
   P('smoochum','뽀뽀라',238,'얼음',2,1,3,{bc:[{k:'freezeRand',n:1}]}),
   // 풀 — 성장
   P('bulbasaur','이상해씨',1,'풀',1,1,4),
-  P('ivysaur','이상해풀',2,'풀',2,4,6,{from:'bulbasaur'}),
+  P('ivysaur','이상해풀',2,'풀',2,5,7,{from:'bulbasaur'}),
   P('venusaur','이상해꽃',3,'풀',3,7,10,{from:'ivysaur',r:'E',kw:['taunt'],bc:[{k:'healAll',n:3}]}),
-  P('chikorita','치코리타',152,'풀',1,1,3),
-  P('bayleef','베이리프',153,'풀',2,3,5,{from:'chikorita',bc:[{k:'ramp',n:1}]}),
+  P('chikorita','치코리타',152,'풀',1,2,3),
+  P('bayleef','베이리프',153,'풀',2,4,6,{from:'chikorita',bc:[{k:'ramp',n:1}]}),
   P('meganium','메가니움',154,'풀',3,6,8,{from:'bayleef',r:'E',tr:[{on:'turnStart',fx:[{k:'healAll',n:2}]}]}),
   P('sunkern','해너츠',191,'풀',1,0,2),
   P('sunflora','해루미',192,'풀',2,2,4,{from:'sunkern',bc:[{k:'atkFromMana'}]}),
   P('celebi','세레비',251,'풀',5,4,5,{r:'L',bc:[{k:'ramp',n:2},{k:'draw',n:1}]}),
   P('oddish','뚜벅쵸',43,'풀',1,1,3,{dr:[{k:'draw',n:1}]}),
-  P('gloom','냄새꼬',44,'풀',2,3,4,{from:'oddish',dr:[{k:'draw',n:1}]}),
+  P('gloom','냄새꼬',44,'풀',2,4,5,{from:'oddish',dr:[{k:'draw',n:1}]}),
   P('vileplume_b','민화의 라플레시아',45,'풀',3,5,8,{from:'gloom',r:'E',core:true,kw:['taunt'],tr:[{on:'ramp',fx:[{k:'buffAll',n:1,h:1}]}]}),
   P('bellsprout','모다피',69,'풀',2,3,3),
   P('tangela','덩쿠리',114,'풀',3,2,5,{r:'U',kw:['taunt'],bc:[{k:'ramp',n:1}]}),
@@ -313,31 +313,31 @@ const T=(kind,id,name,art,cost,r,o)=>Object.assign({id,name,art,cost,r,kind,type
 const TRAINERS=[
   // 기술
   T('move','quickattack','전광석화','💨',1,'C',{type:'노말',target:'enemy-any',fx:[{k:'dmg',n:1},{k:'draw',n:1}]}),
-  T('move','hyperbeam','파괴광선','💥',7,'E',{type:'노말',target:'enemy-any',fx:[{k:'dmg',n:8}]}),
-  T('move','ember','불꽃세례','🔥',1,'C',{type:'불꽃',target:'enemy-any',fx:[{k:'dmg',n:2}]}),
-  T('move','flamethrower','화염방사','🔥',3,'U',{type:'불꽃',target:'enemy-any',fx:[{k:'dmg',n:4}]}),
-  T('move','fireblast','불대문자','☄️',5,'R',{type:'불꽃',target:'enemy-any',fx:[{k:'dmg',n:6}]}),
-  T('move','watergun','물대포','💧',2,'C',{type:'물',target:'enemy-any',fx:[{k:'dmg',n:2},{k:'freeze'}]}),
-  T('move','icebeam','냉동빔','🧊',3,'U',{type:'얼음',target:'enemy-any',fx:[{k:'dmg',n:3},{k:'freeze'}]}),
+  T('move','hyperbeam','파괴광선','💥',7,'E',{type:'노말',target:'enemy-any',fx:[{k:'dmg',n:8},{k:'recharge',n:2}]}),
+  T('move','ember','불꽃세례','🔥',1,'C',{type:'불꽃',target:'enemy-any',fx:[{k:'dmg',n:2},{k:'face',n:1,need:['불꽃']}]}),
+  T('move','flamethrower','화염방사','🔥',3,'U',{type:'불꽃',target:'enemy-any',fx:[{k:'dmg',n:4},{k:'face',n:1,need:['불꽃']}]}),
+  T('move','fireblast','불대문자','☄️',5,'R',{type:'불꽃',target:'enemy-any',fx:[{k:'dmg',n:6},{k:'face',n:2,need:['불꽃']}]}),
+  T('move','watergun','물대포','💧',2,'C',{type:'물',target:'enemy-any',fx:[{k:'dmg',n:2},{k:'freeze'},{k:'healFace',n:2,need:['물','얼음']}]}),
+  T('move','icebeam','냉동빔','🧊',3,'U',{type:'얼음',target:'enemy-any',fx:[{k:'dmg',n:3},{k:'freeze'},{k:'draw',n:1,need:['물','얼음']}]}),
   T('move','surf','파도타기','🏄',4,'R',{type:'물',fx:[{k:'aoe',n:2},{k:'healFace',n:3}]}),
   T('move','blizzard','눈보라','🌨️',6,'E',{type:'얼음',fx:[{k:'aoe',n:2},{k:'freezeAll'}]}),
-  T('move','vinewhip','덩굴채찍','🌿',1,'C',{type:'풀',target:'enemy-any',fx:[{k:'dmg',n:2}]}),
+  T('move','vinewhip','덩굴채찍','🌿',1,'C',{type:'풀',target:'enemy-any',fx:[{k:'dmg',n:2},{k:'healFace',n:2,need:['풀']}]}),
   T('move','leechseed','씨뿌리기','🌱',2,'C',{type:'풀',target:'enemy-any',fx:[{k:'dmg',n:3},{k:'healFace',n:2}]}),
-  T('move','growth','성장','🌳',2,'U',{fx:[{k:'ramp',n:1},{k:'draw',n:1}]}),
-  T('move','solarbeam','솔라빔','☀️',4,'R',{type:'풀',target:'enemy-any',fx:[{k:'dmg',n:5}]}),
-  T('move','thundershock','전기쇼크','⚡',2,'C',{type:'전기',target:'enemy-any',fx:[{k:'dmg',n:2}]}),
-  T('move','thunderbolt','10만볼트','⚡',3,'U',{type:'전기',target:'enemy-any',fx:[{k:'dmg',n:4}]}),
+  T('move','growth','성장','🌳',2,'U',{fx:[{k:'ramp',n:1},{k:'draw',n:1,need:['풀']}]}),
+  T('move','solarbeam','솔라빔','☀️',4,'R',{type:'풀',target:'enemy-any',fx:[{k:'dmg',n:5},{k:'healFace',n:3,need:['풀']}]}),
+  T('move','thundershock','전기쇼크','⚡',2,'C',{type:'전기',target:'enemy-any',fx:[{k:'dmg',n:2},{k:'dmgRand',n:1,need:['전기']}]}),
+  T('move','thunderbolt','10만볼트','⚡',3,'U',{type:'전기',target:'enemy-any',fx:[{k:'dmg',n:4},{k:'dmgRand',n:1,need:['전기']}]}),
   T('move','thunder','번개','🌩️',5,'E',{type:'전기',fx:[{k:'dmgRand',n:3},{k:'dmgRand',n:3},{k:'dmgRand',n:3}]}),
   T('move','irondefense','철벽','🛡️',3,'U',{fx:[{k:'armor',n:5},{k:'draw',n:1}]}),
   T('move','earthquake','지진','🌋',5,'E',{type:'땅',fx:[{k:'aoe',n:3}]}),
-  T('move','crosschop','크로스촙','👊',2,'C',{type:'격투',target:'enemy-any',fx:[{k:'dmg',n:3}]}),
+  T('move','crosschop','크로스촙','👊',2,'C',{type:'격투',target:'enemy-any',fx:[{k:'dmg',n:3},{k:'armor',n:2,need:['격투']}]}),
   T('move','bulkup','벌크업','💪',2,'U',{target:'ally-unit',fx:[{k:'buff',a:2,h:1,kw:'rage'}]}),
   T('move','sludgebomb','오물폭탄','🟣',4,'R',{type:'독',target:'enemy-unit',fx:[{k:'destroy'}]}),
-  T('move','psychic','사이코키네시스','🔮',3,'U',{type:'에스퍼',target:'enemy-any',fx:[{k:'dmg',n:4}]}),
-  T('move','shadowball','섀도볼','🌑',2,'U',{type:'고스트',target:'enemy-any',fx:[{k:'dmg',n:4},{k:'selfDmg',n:2}]}),
+  T('move','psychic','사이코키네시스','🔮',3,'U',{type:'에스퍼',target:'enemy-any',fx:[{k:'dmg',n:4},{k:'draw',n:1,need:['에스퍼']}]}),
+  T('move','shadowball','섀도볼','🌑',2,'U',{type:'고스트',target:'enemy-any',fx:[{k:'dmg',n:4},{k:'selfDmg',n:2},{k:'draw',n:1,need:['고스트']}]}),
   T('move','curse','저주','🕯️',1,'C',{fx:[{k:'selfDmg',n:2},{k:'draw',n:2}]}),
-  T('move','thief','도둑질','🦹',1,'U',{type:'악',fx:[{k:'steal',n:1}]}),
-  T('move','metalclaw','메탈크로우','🔩',1,'C',{type:'강철',target:'ally-unit',fx:[{k:'buff',a:2,h:0,kw:'tough'}]}),
+  T('move','thief','도둑질','🦹',1,'U',{type:'악',fx:[{k:'steal',n:1},{k:'discard',n:1,need:['악']}]}),
+  T('move','metalclaw','메탈크로우','🔩',1,'C',{type:'강철',target:'ally-unit',fx:[{k:'buff',a:2,h:0,kw:'tough'},{k:'armor',n:2,need:['강철']}]}),
   T('move','nightshade','나이트헤드','🌘',2,'U',{type:'고스트',target:'enemy-any',fx:[{k:'dmgByLost'}]}),
   T('move','outrage','역린','🐲',4,'R',{type:'드래곤',fx:[{k:'aoeAll',n:3}]}),
   // 아이템
@@ -345,7 +345,7 @@ const TRAINERS=[
   T('item','superpotion','좋은상처약','super-potion',2,'U',{target:'ally-unit',fx:[{k:'fullheal'}]}),
   T('item','pokeball','몬스터볼','poke-ball',1,'C',{fx:[{k:'tutor',n:1}]}),
   T('item','greatball','슈퍼볼','great-ball',3,'U',{fx:[{k:'tutor',n:2}]}),
-  T('item','rarecandy','이상한사탕','rare-candy',2,'R',{target:'ally-unit',fx:[{k:'buff',a:2,h:2}]}),
+  T('item','rarecandy','이상한사탕','rare-candy',2,'R',{target:'ally-unit',evo:true,fx:[{k:'buff',a:2,h:2}]}),
   T('item','revive','기력의조각','revive',2,'U',{fx:[{k:'revive'}]}),
   T('item','xattack','플러스파워','x-attack',1,'C',{target:'ally-unit',fx:[{k:'tmpAtk',n:3}]}),
   // 서포터 (한 턴에 1장)
@@ -419,6 +419,7 @@ const STATUS_HELP={
 
 /* 카드 설명은 데이터에서 만든다 → 설명과 실제 효과가 어긋나지 않음 */
 function effText(e,type){
+  if(e.need)return `(내 ${e.need.join('·')} 포켓몬이 있으면) `+effText(Object.assign({},e,{need:null}),type);
   const t=type?`${type} 타입 `:'';
   switch(e.k){
     case 'dmg':return `${t}피해 ${e.n}`;
@@ -466,6 +467,7 @@ function effText(e,type){
     case 'stealthSelf':return '이 포켓몬이 다시 잠복';
     case 'tutorType':return `덱에서 ${e.type} 포켓몬 1장을 손으로`+(e.disc?`, 그 카드 비용 -${e.disc}`:'');
     case 'dmgByLost':return `${t}피해 (내 트레이너가 잃은 체력 ÷ 4)`;
+    case 'recharge':return `다음 내 턴 마나 -${e.n} (재충전)`;
     case 'randomCard':return `무작위 ${e.kind?KIND_NAME[e.kind]+' ':''}카드 ${e.n||1}장을 손으로`;
   }
   return '';
@@ -489,7 +491,7 @@ function cardText(c){
   }
   if(c.kind==='tool')return '내 포켓몬 하나에게 붙인다: '+c.tool;
   if(c.kind==='stadium')return c.stadium;
-  const pre=c.target?(c.only?TARGET_TEXT[c.target].replace('내 포켓몬',`내 ${c.only.join('·')} 포켓몬`):TARGET_TEXT[c.target])+' ':'';
+  const pre=c.target?(c.only?TARGET_TEXT[c.target].replace('내 포켓몬',`내 ${c.only.join('·')} 포켓몬`):c.evo?TARGET_TEXT[c.target].replace('내 포켓몬','진화한 내 포켓몬'):TARGET_TEXT[c.target])+' ':'';
   const typed=e=>['dmg','aoe','dmgRand','aoeAll','dmgByLost'].includes(e.k)?c.type:null;
   // 같은 효과가 이어지면 "(2번)"처럼 묶는다
   const parts=[];
@@ -498,7 +500,9 @@ function cardText(c){
 }
 /* 카드 앞면에 들어갈 짧은 설명: 핵심만 */
 function effShort(e){
+  if(e.need)return `[${e.need[0]}] `+effShort(Object.assign({},e,{need:null}));
   switch(e.k){
+    case 'recharge':return `다음 턴 마나 -${e.n}`;
     case 'dmg':return `피해 ${e.n}`;case 'dmgRand':return `랜덤 -${e.n}`;case 'face':return `적 트레이너 -${e.n}`;case 'aoe':return `적 전체 -${e.n}`;
     case 'heal':return `회복 ${e.n}`;case 'fullheal':return '완전 회복';case 'healAll':return `아군 회복 ${e.n}`;case 'healFace':return `트레이너 +${e.n}`;
     case 'draw':return `드로우 ${e.n}`;case 'buff':return (e.a||e.h?`+${e.a}/+${e.h}`:'')+(e.kw?(e.a||e.h?'·':'')+KW[e.kw][0]:'');
@@ -528,7 +532,7 @@ function cardShort(c){
     return out.join(' · ');
   }
   if(c.kind==='tool'||c.kind==='stadium')return c.short||'';
-  return shortList(c.fx);
+  return (c.evo?'진화 포켓몬 ':'')+shortList(c.fx);
 }
 const maxCopies=id=>CARDS[id].r==='L'?1:2;
 // 마나 곡선용 비용: 진화 카드는 진화 전 포켓몬 비용을 더한다 (실제로 필드에 나오는 시점)
@@ -598,7 +602,8 @@ function buildDeck(concept,avail,base=[]){
   const fits=c=>cardConcept(c)===concept||cardConcept(c)==='neutral';
   const stadiumOk=c=>c.kind!=='stadium'||(cardConcept(c)===concept&&kindCount('stadium')<1);
   const limitOk=c=>stadiumOk(c)&&(c.kind!=='supporter'||kindCount('supporter')<4)&&(c.kind!=='tool'||kindCount('tool')<2)&&(c.id!=='coin');
-  const score=c=>(cardConcept(c)===concept?20:cardConcept(c)==='neutral'?5:0)+RORDER.indexOf(c.r)*3+(c.core?10:0)+(c.kind==='pokemon'?2:0)+(c.tr?3:0);
+  // 컨셉 카드를 먼저 채우고, 중립 카드는 빈자리를 메울 때만 (희귀도보다 컨셉이 우선)
+  const score=c=>(cardConcept(c)===concept?40:cardConcept(c)==='neutral'?5:0)+RORDER.indexOf(c.r)*3+(c.core?10:0)+(c.kind==='pokemon'?2:0)+(c.tr?3:0);
   const curveOk=(c,slack)=>used[Math.min(7,effCost(c))]<curve[Math.min(7,effCost(c))]+slack;
   const pTarget=POKEMON_TARGET[concept]||POKEMON_TARGET.default;
   // 1) 진화 라인째로 포켓몬 채우기
@@ -622,7 +627,9 @@ function buildDeck(concept,avail,base=[]){
   }
   // 2) 트레이너·기술
   const rest=COLLECTIBLE.filter(c=>c.kind!=='pokemon'&&fits(c)&&limitOk(c)).sort((a,b)=>score(b)-score(a));
-  for(const slack of [0,1,3])for(const c of rest){while(room(c.id)>0&&list.length<30&&limitOk(c)&&curveOk(c,slack))add(c.id);}
+  // 컨셉 카드로 곡선을 조금 넘겨서라도 먼저 채우고, 남은 자리만 중립 카드로
+  const own=rest.filter(c=>cardConcept(c)===concept),gen=rest.filter(c=>cardConcept(c)!==concept);
+  for(const grp of [own,gen])for(const slack of [0,1,3])for(const c of grp){while(room(c.id)>0&&list.length<30&&limitOk(c)&&curveOk(c,slack))add(c.id);}
   // 3) 그래도 모자라면 아무 카드나 (진화체는 진화 전이 있을 때만)
   const any=COLLECTIBLE.filter(c=>limitOk(c)&&(!c.from||cnt[c.from])).sort((a,b)=>score(b)-score(a));
   for(const c of any){while(room(c.id)>0&&list.length<30&&limitOk(c))add(c.id);if(list.length>=30)break;}
@@ -728,7 +735,7 @@ function draw(side,quiet){
 function startTurn(side){
   const p=G[side];G.turn=side;G.turnNo++;G.sel=null;G.pending=null;
   for(const s of ['me','ai'])for(const u of G[s].board)u.tmp=0;
-  p.maxMana=Math.min(MAX_MANA,p.maxMana+1);p.mana=p.maxMana;p.supporterUsed=false;p.exchanged=false;
+  p.maxMana=Math.min(MAX_MANA,p.maxMana+1);p.mana=p.maxMana;if(p.lock){p.mana=Math.max(0,p.mana-p.lock);p.lock=0;}p.supporterUsed=false;p.exchanged=false;
   log(side==='me'?'── 내 턴 ──':`── ${p.name} 관장의 턴 ──`,'turn');
   for(const u of p.board){
     u.sick=false;u.attacks=has(u,'windfury')?2:1;
@@ -782,7 +789,9 @@ function runEffects(list,side,target,src,type,card){
   const tUnit=()=>{const t=target&&parseT(target);return t&&!t.face?(findUnit(t.uid)||{}).u:null;};
   const alive=b=>b.filter(u=>hpOf(u)>0);
   for(const e of list||[]){
+    if(e.need&&!me.board.some(u=>hpOf(u)>0&&e.need.includes(typeOf(u))))continue; // 시너지: 그 타입 포켓몬이 내 필드에 있어야 발동
     switch(e.k){
+      case 'recharge':me.lock=(me.lock||0)+e.n;fx('face:'+side,'재충전…','info');break;
       case 'dmg':{const t=parseT(target);if(t.face)hurtFace(t.face,e.n);else{const u=tUnit();if(u)hurtUnit(u,e.n,type);}break;}
       case 'dmgRand':{const pool=alive(op.board);if(pool.length){const u=pick(pool);hurtUnit(u,e.n,type);log(`→ ${CARDS[u.id].name}에게 피해`,side);}break;}
       case 'face':hurtFace(foe(side),e.n);break;
@@ -883,9 +892,9 @@ function playCheck(side,i){
   if(c.target==='enemy-unit'){targets=vis.map(u=>'u:'+u.uid);if(!targets.length)return{ok:false,why:'상대 필드에 포켓몬이 없어요.'};}
   if(c.target==='ally-any')targets=[...p.board.map(u=>'u:'+u.uid),'face:'+side];
   if(c.target==='ally-unit'){
-    const pool=p.board.filter(u=>(c.kind!=='tool'||!u.tool)&&(!c.only||c.only.includes(typeOf(u))));
+    const pool=p.board.filter(u=>(c.kind!=='tool'||!u.tool)&&(!c.only||c.only.includes(typeOf(u)))&&(!c.evo||CARDS[u.id].from));
     targets=pool.map(u=>'u:'+u.uid);
-    if(!targets.length)return{ok:false,why:c.kind==='tool'?'도구를 붙일 수 있는 내 포켓몬이 없어요. (포켓몬마다 1개)':c.only?`효과를 줄 내 ${c.only.join('·')} 포켓몬이 없어요.`:'효과를 줄 내 포켓몬이 없어요.'};
+    if(!targets.length)return{ok:false,why:c.kind==='tool'?'도구를 붙일 수 있는 내 포켓몬이 없어요. (포켓몬마다 1개)':c.only?`효과를 줄 내 ${c.only.join('·')} 포켓몬이 없어요.`:c.evo?'진화한 내 포켓몬이 없어요.':'효과를 줄 내 포켓몬이 없어요.'};
   }
   const warn=(c.fx.some(e=>['aoe','dmgRand','freezeAll','freezeRand'].includes(e.k))&&!op.board.length)?'상대 필드에 포켓몬이 없어서 그 효과는 헛돌아요.':null;
   return{ok:true,targets,warn};

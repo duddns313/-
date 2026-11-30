@@ -349,6 +349,50 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 .float.heal{color:#8ff0a6}.float.se{color:#ffb4a8}.float.info{font-size:15px;font-family:var(--font-ui)}
 @keyframes float{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-160%)}}
 @media (prefers-reduced-motion:reduce){.tgt,.endbtn.ready,.flip.glow-L .bk{animation:none}.float{animation-duration:.01s}#banner.show{animation-duration:.01s}.flip .in{transition:none}}
+.hand.tight>button+button{margin-left:-6px}
+.hand>button{position:relative;transition:transform .12s}
+.hand>button:active{transform:translateY(-6px)}
+/* ===== 대전 화면: 플레이매트 ===== */
+#game{gap:5px}
+.tbar{padding:6px 10px 6px 6px;min-height:58px;background:linear-gradient(180deg,#36675a,#2c574b);border-color:#467a6b;box-shadow:0 2px 0 #1b3a31}
+.face{gap:0;padding:0}
+.ava{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;overflow:hidden;position:relative;
+  background:radial-gradient(circle at 50% 65%,#fff6 0 38%,transparent 40%),var(--c,#567);box-shadow:0 0 0 2px #fbf5e6,0 0 0 4px #1b3a31}
+.ava img{width:60px;height:60px;margin-top:6px}
+.hpwrap{display:flex;align-items:flex-end;gap:3px;margin:22px 8px 0 -14px;position:relative;z-index:1}
+.hpgem{min-width:34px;height:28px;font-size:18px;border-radius:9px;border:2px solid #fbf5e6;padding:0 5px}
+.armor{height:22px;min-width:26px;font-size:13px;border:2px solid #fbf5e6;margin-left:0}
+.face .nm{font-size:16px}
+.face .nm .sup{color:#ffd29a}
+.face.tgt{border-radius:30px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.opphand{display:flex;align-items:center;font-size:11px;color:var(--soft)}
+.opphand i{width:12px;height:17px;border-radius:3px;margin-left:-6px;border:1.5px solid #f3eee0;
+  background:radial-gradient(circle at 50% 50%,#fff 0 1.5px,#22261f 1.5px 2.5px,transparent 2.5px),linear-gradient(#dd4639 0 47%,#22261f 47% 53%,#f3eee0 53%)}
+.opphand i:first-child{margin-left:0}
+.opphand span{margin-left:6px}
+.mana{display:flex;align-items:center;gap:6px}
+.mana.me{flex-direction:column;align-items:center;gap:3px;flex:none}
+.pips{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:120px}
+.pips i{width:8px;height:8px;transform:rotate(45deg);border:1.5px solid #4a8fe0;background:#16302a;border-radius:1px}
+.pips i.on{background:linear-gradient(135deg,#9fd0ff,#3b8be0);border-color:#9fd0ff;box-shadow:0 0 4px #3b8be0}
+.mtxt{font-family:var(--font-num);font-size:15px;color:#9fd0ff}
+.mana.me .mgem{width:36px;height:36px;font-size:19px;border:2px solid #9fd0ff}
+.endbtn{width:68px;height:52px;border-radius:26px;font-size:14px;line-height:1.1;padding:0 6px;background:#e7dcc0;box-shadow:0 4px 0 #a99b78}
+.endbtn.ready{background:linear-gradient(#ffe57a,#ffc928);box-shadow:0 4px 0 #b88a00,0 0 16px #ffd84a88}
+.endbtn:disabled{background:#3e5a51;color:#a8bdb3;box-shadow:0 3px 0 #22463c;opacity:1}
+.board{gap:8px;border-radius:16px;border:2px solid #ffffff12;padding:8px;
+  background:radial-gradient(ellipse at 50% 120%,#ffffff12,transparent 60%),linear-gradient(color-mix(in srgb,var(--tint,#2f5b4f) 22%,#26493f),color-mix(in srgb,var(--tint,#2f5b4f) 10%,#2a5045));
+  box-shadow:inset 0 0 0 5px #00000014,inset 0 0 30px #0003}
+.board.foe{background:radial-gradient(ellipse at 50% -20%,#ffffff12,transparent 60%),linear-gradient(color-mix(in srgb,var(--tint,#2f5b4f) 10%,#2a5045),color-mix(in srgb,var(--tint,#2f5b4f) 24%,#26493f))}
+.slot{width:calc((100% - 32px)/5);max-width:84px;aspect-ratio:3/4;border-radius:11px;border:2px dashed #ffffff1c;background:#00000010}
+.unit{width:calc((100% - 32px)/5);border-color:color-mix(in srgb,var(--tc) 55%,#eadfc4);background:linear-gradient(170deg,#fffdf6 40%,color-mix(in srgb,var(--tc) 22%,#fbf5e6))}
+.mid{position:relative;gap:5px}
+#status{text-align:center;position:relative;padding-left:22px}
+#status::before{content:"";position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#58d37a;box-shadow:0 0 6px #58d37a}
+#status.ai::before{background:#ff7a5c;box-shadow:0 0 6px #ff7a5c}
+#status.hot::before{background:var(--ink);box-shadow:none}
+.hand{height:138px;padding:12px 10px 4px}
 </style>
 
 <div id="home" hidden>
@@ -364,17 +408,15 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 </div>
 <div id="game" hidden>
   <div class="tbar foe">
-    <div class="face" id="faceAi" data-t="face:ai"><div class="hpgem" id="hpAi">30</div><div class="armor" id="armorAi" hidden></div><div class="nm" id="nameAi"></div></div>
-    <div class="pills"><span id="handAi"></span><span id="deckAi"></span></div>
-    <div class="manabox"><div class="mgem" id="manaAi">0</div></div>
+    <div class="face" id="faceAi" data-t="face:ai"><span class="ava" id="avaAi"></span><span class="hpwrap"><span class="hpgem" id="hpAi">30</span><span class="armor" id="armorAi" hidden></span></span><div class="nm" id="nameAi"></div></div>
+    <div class="side"><div class="opphand" id="handAi"></div><div class="mana"><span class="pips" id="pipsAi"></span><span class="mtxt" id="manaAi"></span></div></div>
   </div>
   <div class="board foe" id="boardAi"></div>
   <div class="mid"><div id="status"></div><button class="stadium" id="btnStadium" type="button" hidden></button><button class="smallbtn" id="btnCancel" type="button" hidden>취소</button><button class="smallbtn" id="btnLog" type="button">기록</button><button class="smallbtn" id="btnMenu" type="button" aria-label="규칙">?</button><button class="smallbtn quit" id="btnQuit" type="button">🏳 포기</button></div>
   <div class="board me" id="boardMe"></div>
   <div class="tbar me">
-    <div class="face" id="faceMe" data-t="face:me"><div class="hpgem" id="hpMe">30</div><div class="armor" id="armorMe" hidden></div><div class="nm" id="nameMe"></div></div>
-    <div class="manabox"><div class="mgem" id="manaMe">0</div><span class="of" id="manaMax"></span></div>
-    <div class="pills"><span id="deckMe"></span><span id="supMe" class="sup"></span></div>
+    <div class="face" id="faceMe" data-t="face:me"><span class="ava" id="avaMe"></span><span class="hpwrap"><span class="hpgem" id="hpMe">30</span><span class="armor" id="armorMe" hidden></span></span><div class="nm" id="nameMe"></div></div>
+    <div class="mana me"><span class="mgem" id="manaMe">0</span><span class="pips" id="pipsMe"></span></div>
     <button class="endbtn" id="btnEnd" type="button">턴 종료</button>
   </div>
   <div class="hand" id="hand"></div>
@@ -419,6 +461,21 @@ function load(){
 let SAVE=load();
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}}
 const owned=id=>SAVE.collection[id]||0;
+/* 기본 카드 지급: 스타터 덱 3종의 카드 + 기본 카드 세트 2장씩 (한 번만) */
+const BASIC_VERSION=1;
+function grantBasics(){
+  const add=(id,n)=>{SAVE.collection[id]=Math.min(maxCopies(id),owned(id)+n);};
+  Object.values(STARTERS).forEach(d=>{const cnt={};d.list.forEach(id=>cnt[id]=(cnt[id]||0)+1);for(const id in cnt)SAVE.collection[id]=Math.max(owned(id),Math.min(maxCopies(id),cnt[id]));});
+  PA.BASIC_SET.forEach(id=>add(id,2));
+  SAVE.basicV=BASIC_VERSION;
+}
+// 이미 하고 있던 저장: 기본 카드를 한 번 지급하고, 새 스타터 덱 3종을 덱 목록에 더한다
+if(!SAVE.fresh&&SAVE.basicV!==BASIC_VERSION){
+  grantBasics();
+  for(const d of Object.values(STARTERS)){const nm=`${d.name} (새 기본)`;if(!SAVE.decks.some(x=>x.name===nm)&&SAVE.decks.length<8)SAVE.decks.push({name:nm,list:[...d.list]});}
+  SAVE.notice='기본 카드를 더 받았어요! 스타터 덱 3종의 카드와 기본 카드 세트 39종을 2장씩 받았고, 상성 대비 카드가 들어간 새 기본 덱 3개를 덱 목록에 넣었어요. (불꽃 덱에는 이슬을 상대할 전기 카드가 있어요)';
+  save();
+}
 /* 카드 1장을 얻는다. 덱에 넣을 수 있는 수(2장, 전설 1장)를 넘으면 가루로 바꾼다 */
 function gainCard(id){
   if(owned(id)<maxCopies(id)){const isNew=!owned(id);SAVE.collection[id]=owned(id)+1;return{id,isNew,dust:0};}
@@ -657,7 +714,7 @@ function unitHTML(u,side){
   if(side==='me'&&myTurn&&!G.sel&&!G.pending&&canAttack(u))cls.push('ready');
   if(G.sel===u.uid)cls.push('sel');if(isT)cls.push('tgt');
   const kws=[];if(has(u,'taunt'))kws.push(['도발','']);if(has(u,'charge'))kws.push(['신속','']);if(has(u,'poison'))kws.push(['맹독','p']);if(has(u,'rage'))kws.push(['근성','r']);if(has(u,'chill'))kws.push(['냉기','c']);if(u.shield)kws.push(['튼튼','s']);
-  return `<button type="button" class="${cls.join(' ')}" data-t="u:${u.uid}" aria-label="${c.name} 공격 ${atkOf(u)} 체력 ${hp}">
+  return `<button type="button" class="${cls.join(' ')}" style="--tc:${TYPE_COLOR[c.type]}" data-t="u:${u.uid}" aria-label="${c.name} 공격 ${atkOf(u)} 체력 ${hp}">
     ${eff}<span class="tchip" style="background:${TYPE_COLOR[c.type]}">${c.type}</span>
     ${u.tool?`<span class="tool">${artHTML(CARDS[u.tool]).replace('spr item','')}</span>`:''}
     ${u.sick&&side===G.turn&&!u.tool?'<span class="zz">zZ</span>':''}${u.frozen||u.iced?'<span class="ice">❄</span>':''}
@@ -671,16 +728,27 @@ function render(){
   $('#hpAi').textContent=Math.max(0,ai.hp);$('#hpMe').textContent=Math.max(0,me.hp);
   for(const [el,p] of [['#armorAi',ai],['#armorMe',me]]){const a=$(el);a.hidden=!p.armor;a.textContent='🛡'+p.armor;}
   $('#nameAi').innerHTML=`${ai.name}<small>${G.gym.title} · ★${G.level||1} ${PA.LEVELS[(G.level||1)-1].n}</small>`;
-  $('#nameMe').innerHTML=`나<small>${esc(G.deckName)}</small>`;
-  $('#manaAi').textContent=ai.mana;$('#manaMe').textContent=me.mana;$('#manaMax').textContent='/ '+me.maxMana;
-  $('#handAi').textContent=`손패 ${ai.hand.length}`;$('#deckAi').textContent=`덱 ${ai.deck.length}`;
-  $('#deckMe').textContent=`덱 ${me.deck.length}`;$('#supMe').textContent=me.supporterUsed&&G.turn==='me'?'서포터 씀':'';
-  $('#boardAi').innerHTML=ai.board.length?ai.board.map(u=>unitHTML(u,'ai')).join(''):'<span class="empty">상대 필드</span>';
-  $('#boardMe').innerHTML=me.board.length?me.board.map(u=>unitHTML(u,'me')).join(''):'<span class="empty">카드를 눌러 포켓몬을 내 보세요</span>';
+  $('#nameMe').innerHTML=`나<small>${esc(G.deckName)} · 덱 ${me.deck.length}${me.supporterUsed&&G.turn==='me'?' · <span class="sup">서포터 씀</span>':''}</small>`;
+  if(!G.ui){ // 대전마다 한 번: 초상화와 필드 색
+    const lead=deckLead(SAVE.decks[SAVE.active]);
+    $('#avaAi').innerHTML=`<img class="spr" src="sprites/${CARDS[G.gym.ace].dex}.png" alt="">`;
+    $('#avaMe').innerHTML=lead?`<img class="spr" src="sprites/${lead.dex}.png" alt="">`:'';
+    $('#avaAi').style.setProperty('--c',conceptColor(G.gym.concept));$('#avaMe').style.setProperty('--c',conceptColor(deckConcept(SAVE.decks[SAVE.active])));
+    $('#boardAi').style.setProperty('--tint',conceptColor(G.gym.concept));$('#boardMe').style.setProperty('--tint',conceptColor(deckConcept(SAVE.decks[SAVE.active])));
+    G.ui=true;
+  }
+  const pips=p=>{let h='';for(let i=0;i<Math.max(p.maxMana,p.mana);i++)h+=`<i class="${i<p.mana?'on':''}"></i>`;return h;};
+  $('#pipsAi').innerHTML=pips(ai);$('#manaAi').textContent=`${ai.mana}/${ai.maxMana}`;
+  $('#pipsMe').innerHTML=pips(me);$('#manaMe').textContent=me.mana;
+  $('#handAi').innerHTML=`${'<i></i>'.repeat(ai.hand.length)}<span>손패 ${ai.hand.length} · 덱 ${ai.deck.length}</span>`;
+  const slots=n=>'<span class="slot" aria-hidden="true"></span>'.repeat(Math.max(0,MAX_BOARD-n));
+  $('#boardAi').innerHTML=ai.board.map(u=>unitHTML(u,'ai')).join('')+slots(ai.board.length);
+  $('#boardMe').innerHTML=me.board.map(u=>unitHTML(u,'me')).join('')+slots(me.board.length);
   $('#hand').innerHTML=me.hand.length?me.hand.map((h,i)=>{
     const c=CARDS[h.id],chk=G.turn==='me'?playCheck('me',i):{ok:false};
     return `<button type="button" data-hand="${i}" aria-label="${c.name}, 마나 ${c.cost}">${cardFace(c,{cls:chk.ok&&!G.busy&&!G.over?'can':c.cost>me.mana?'cant':''})}</button>`;
   }).join(''):'<span class="empty">손패가 비었어요</span>';
+  $("#hand").classList.toggle("tight",me.hand.length>5);
   const tg=currentTargets();
   $('#faceAi').classList.toggle('tgt',tg.includes('face:ai'));$('#faceMe').classList.toggle('tgt',tg.includes('face:me'));
   const sb=$('#btnStadium');sb.hidden=!G.stadium;if(G.stadium)sb.textContent=CARDS[G.stadium].art+' '+CARDS[G.stadium].name;
@@ -693,9 +761,9 @@ function render(){
     const canA=me.board.some(canAttack),canP=me.hand.some((h,i)=>h.id!=='coin'&&playCheck('me',i).ok);
     msg=canA?'초록 테두리 포켓몬을 눌러 공격하세요':canP?'초록 테두리 카드를 눌러 내 보세요':'더 할 수 있는 게 없어요. 턴을 끝내세요';
   }
-  st.textContent=msg;st.classList.toggle('hot',hot);
+  st.textContent=msg;st.classList.toggle('hot',hot);st.classList.toggle('ai',G.turn!=='me'&&!G.over);
   $('#btnCancel').hidden=!(G.pending||G.sel);
-  const end=$('#btnEnd');end.disabled=G.turn!=='me'||G.busy||!!G.over;
+  const end=$('#btnEnd');end.disabled=G.turn!=='me'||G.busy||!!G.over;end.textContent=G.over?'종료':G.turn!=='me'?'상대 턴':'턴 종료';
   const nothing=G.turn==='me'&&!me.board.some(canAttack)&&!me.hand.some((h,i)=>h.id!=='coin'&&playCheck('me',i).ok);
   end.classList.toggle('ready',nothing&&!end.disabled);
 }
@@ -1095,19 +1163,19 @@ function firstRun(){
   $('#cCoin').textContent=SAVE.coins;$('#cDust').textContent=SAVE.dust;
   const V=$('#view');
   V.innerHTML=`<div class="welcome"><div class="mons"><img class="spr" src="sprites/4.png" alt=""><img class="spr" src="sprites/7.png" alt=""><img class="spr" src="sprites/1.png" alt=""></div>
-      <h1>포켓 아레나</h1><p>포켓몬 카드로 관동의 관장 9명에게 도전해요. 첫 덱을 고르면 그 덱의 카드 30장과 🪙${ECON.start}, 무료 카드팩 ${ECON.freeMax}개를 받아요.</p></div>
+      <h1>포켓 아레나</h1><p>포켓몬 카드로 관동의 관장 9명에게 도전해요. 첫 덱을 고른 덱으로 시작하고, 스타터 덱 3종 · 기본 카드 세트 · 🪙${ECON.start} · 무료 카드팩 ${ECON.freeMax}개를 모두 받아요.</p></div>
     <div style="display:flex;flex-direction:column;gap:10px">${Object.entries(STARTERS).map(([k,d])=>{const c=CONCEPTS.find(x=>x.id===d.concept);
       return `<button type="button" class="starter" data-st="${k}" style="--c:${conceptColor(d.concept)}"><img class="spr" src="sprites/${CARDS[d.lead].dex}.png" alt=""><span class="sti"><b>${d.name}</b><small>${c.icon} ${c.name} — ${c.desc}</small></span><span class="pick">고르기</span></button>`;}).join('')}</div>
     <p class="hint" style="text-align:center">원작처럼 첫 관장 웅(바위)은 불꽃 덱에게 조금 어려워요.</p>`;
   V.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{
-    const d=STARTERS[b.dataset.st];
-    d.list.forEach(id=>{SAVE.collection[id]=Math.min(maxCopies(id),owned(id)+1);});
-    SAVE.decks=[{name:d.name,list:[...d.list]}];SAVE.active=0;delete SAVE.fresh;save();
+    const k=b.dataset.st,d=STARTERS[k];
+    grantBasics();
+    SAVE.decks=[k,...Object.keys(STARTERS).filter(x=>x!==k)].map(x=>({name:STARTERS[x].name,list:[...STARTERS[x].list]}));SAVE.active=0;delete SAVE.fresh;save();
     $('#tabs').hidden=false;showHome('packs');
-    toast(`${J.eul(d.name)} 받았어요! 먼저 무료 카드팩을 열어 보세요.`);
+    toast(`${J.eul(d.name)} 골랐어요! 다른 스타터 덱 2개와 기본 카드 세트도 함께 받았어요. 막히는 관장이 있으면 덱을 바꿔 도전해 보세요. 먼저 무료 카드팩을 열어 볼까요?`);
   });
 }
-if(SAVE.fresh)firstRun();else showHome('battle');
+if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toast(SAVE.notice);delete SAVE.notice;save();}}
 window.__arena={get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet};
 })();
 </script>

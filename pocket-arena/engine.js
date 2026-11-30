@@ -367,13 +367,17 @@ function D(...pairs){
   return out;
 }
 const STARTERS={
-  fire:{name:'불꽃 덱',concept:'fire',lead:'charmander',note:'속공 — 빠르게 몰아치기',
-    list:D('charmander',2,'charmeleon',2,'charizard',1,'vulpix',2,'ninetales',1,'growlithe',2,'arcanine',1,'ponyta',2,'rapidash',1,'tauros',2,'pidgey',2,'pidgeotto',1,'ember',2,'flamethrower',2,'quickattack',1,'xattack',2,'potion',1,'pokeball',1,'research',1,'blaine',1)},
-  water:{name:'물 덱',concept:'water',lead:'squirtle',note:'빙결·회복 — 얼리고 버티기',
-    list:D('squirtle',2,'wartortle',2,'blastoise',1,'shellder',2,'cloyster',1,'seel',2,'dewgong',1,'psyduck',2,'magikarp',1,'gyarados',1,'clefairy',2,'watergun',2,'icebeam',2,'surf',1,'potion',2,'pokeball',2,'research',1,'misty',1,'focussash',1,'superpotion',1)},
-  grass:{name:'풀 덱',concept:'grass',lead:'bulbasaur',note:'성장 — 마나를 늘려 크게 밀기',
-    list:D('bulbasaur',2,'ivysaur',2,'venusaur',1,'oddish',2,'bellsprout',2,'tangela',2,'exeggutor',1,'caterpie',2,'metapod',1,'butterfree',1,'vinewhip',2,'leechseed',2,'growth',2,'solarbeam',1,'potion',2,'pokeball',2,'research',1,'erika',1,'leftovers',1)},
+  fire:{name:'불꽃 덱',concept:'fire',lead:'charmander',note:'속공 — 빠르게 몰아치기 (물 대비 전기 카드 포함)',
+    list:D('charmander',2,'charmeleon',2,'charizard',1,'vulpix',2,'ninetales',1,'growlithe',2,'arcanine',1,'ponyta',2,'rapidash',1,'tauros',2,'pikachu',2,'raichu',1,'ember',2,'flamethrower',2,'thundershock',2,'xattack',2,'pokeball',1,'research',1,'blaine',1)},
+  water:{name:'물 덱',concept:'water',lead:'squirtle',note:'빙결·회복 — 얼리고 버티기 (전기 대비 땅 카드 포함)',
+    list:D('squirtle',2,'wartortle',2,'blastoise',1,'shellder',2,'cloyster',1,'seel',2,'dewgong',1,'psyduck',2,'magikarp',1,'gyarados',1,'cubone',2,'watergun',2,'icebeam',2,'surf',1,'potion',2,'pokeball',2,'research',1,'misty',1,'focussash',1,'superpotion',1)},
+  grass:{name:'풀 덱',concept:'grass',lead:'bulbasaur',note:'성장 — 마나를 늘려 크게 밀기 (불꽃 대비 물 카드 포함)',
+    list:D('bulbasaur',2,'ivysaur',2,'venusaur',1,'oddish',2,'bellsprout',2,'tangela',2,'exeggutor',1,'squirtle',2,'wartortle',1,'vinewhip',2,'leechseed',2,'growth',2,'solarbeam',1,'watergun',1,'potion',2,'pokeball',2,'research',1,'erika',1,'leftovers',1)},
 };
+/* 기본 카드 세트: 처음부터 모두 받는 일반 카드 (하스스톤의 기본 카드처럼). 타입별 대비 카드를 고르게 */
+const BASIC_SET=['rattata','pidgey','eevee','meowth','clefairy','pikachu','magnemite','voltorb','bulbasaur','oddish','bellsprout','squirtle','shellder','seel',
+  'charmander','growlithe','ponyta','vulpix','machop','mankey','geodude','diglett','cubone','ekans','zubat','koffing','gastly','abra','caterpie','dratini',
+  'quickattack','ember','watergun','vinewhip','thundershock','crosschop','potion','pokeball','xattack'];
 const GYMS=[
   {id:'brock',name:'웅',title:'회색시티 관장',type:'바위',concept:'rock',ace:'onix',smart:0,
     list:D('geodude',2,'graveler',1,'onix',1,'cubone',2,'marowak',1,'rhyhorn',1,'diglett',2,'dugtrio',1,'machop',2,'rattata',2,'pidgey',2,'eevee',2,'caterpie',2,'xattack',1,'potion',2,'pokeball',2,'crosschop',2,'quickattack',2)},
@@ -867,7 +871,7 @@ function simGame(listA,listB,o={}){
   return{winner:G.over==='win'?'A':G.over==='lose'?'B':'draw',turns:G.turnNo,first:G.first==='me'?'A':'B',playedA:G.me.played,playedB:G.ai.played,hpA:G.me.hp,hpB:G.ai.hp};
 }
 
-root.PA={effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
+root.PA={BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
   MAX_HAND,MAX_BOARD,MAX_MANA,START_HP,get G(){return G;},foe,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,
   newGame,draw,startTurn,playCheck,playCard,exchangeCheck,exchange,EXCHANGE_COST,attackTargets,attack,previewMod,aiChoosePlay,aiChooseAttack,aiNextAction,doAction,simGame};
 })(typeof window!=='undefined'?window:globalThis);

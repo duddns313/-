@@ -824,6 +824,7 @@ function infoBlock(c,unit){
   const ks=[...(c.fx||[]),...(c.bc||[]),...(c.dr||[])].map(e=>e.k);
   if(ks.includes('armor'))notes.push(`<div><b>${STATUS_HELP.armor[0]}</b> — ${STATUS_HELP.armor[1]}</div>`);
   if(ks.some(k=>k.startsWith('freeze'))||(c.kw||[]).includes('chill'))notes.push(`<div><b>${STATUS_HELP.freeze[0]}</b> — ${STATUS_HELP.freeze[1]}</div>`);
+  {const all=[...(c.fx||[]),...(c.bc||[]),...(c.dr||[]),...(c.tr||[]).flatMap(x=>x.fx)];if(all.some(e=>e.need))notes.push(`<div><b>🔗 시너지</b> — 괄호 속 효과는 내 필드에 그 타입 포켓몬이 있을 때만 발동해요${all.some(e=>e.ally)?' (이 포켓몬 자신은 빼고 세요)':''}. 컨셉 덱에 넣을수록 세져요.</div>`);}
   if(ks.includes('ramp'))notes.push(`<div><b>${STATUS_HELP.ramp[0]}</b> — ${STATUS_HELP.ramp[1]}</div>`);
   const cc=c.kind==='pokemon'?conceptOf(c.type):null;
   if(cc&&cc.id!=='neutral')notes.push(`<div><b>${cc.icon} ${c.type} 컨셉: ${cc.name}</b> — ${cc.desc}</div>`);

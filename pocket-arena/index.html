@@ -414,6 +414,68 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 .fl{display:block;font-weight:normal;font-size:13px;color:var(--muted);margin:2px 0 -4px}
 .fchip{border:1.5px solid #d9cfb4;background:#efe6cd;border-radius:999px;padding:5px 11px;font-size:13px;color:var(--ink)}
 .fchip.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.spark{position:absolute;border-radius:2px;pointer-events:none;box-shadow:0 0 6px currentColor}
+.ring{position:absolute;transform:translate(-50%,-50%);border:3px solid;border-radius:50%;pointer-events:none}
+.ghost{position:absolute;border-radius:12px;background:#fbf5e6;pointer-events:none}
+.float.big{color:#ffe2a8;text-shadow:0 3px 0 #000,0 0 10px #ff9a3c}
+.float.huge{color:#fff;text-shadow:0 4px 0 #7a1a12,0 0 16px #ff5a3c,0 0 2px #000}
+.float.se{color:#ffb4a8}
+.float.info.strong{font-family:var(--font-num);font-size:24px;color:#ffd84a;text-shadow:0 2px 0 #000}
+.float.info.ko{font-family:var(--font-num);font-size:22px;color:#fbf5e6}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:59;opacity:0}
+#flash.go{animation:flashk .45s ease-out}
+#flash.white{background:#fff}
+#flash.se{background:#ffd9c9}
+#flash.hurt{background:radial-gradient(ellipse at center,transparent 45%,#e0301ecc 100%)}
+@keyframes flashk{0%{opacity:.75}100%{opacity:0}}
+.hitbig{animation:hitbig .5s}
+@keyframes hitbig{10%{transform:translate(-8px,2px) scale(.94);filter:brightness(2.2)}25%{transform:translate(8px,-2px) scale(.96)}45%{transform:translate(-5px,1px);filter:brightness(1.4)}70%{transform:translate(3px,0)}100%{transform:none;filter:none}}
+.unit.enter{animation:enter .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes enter{0%{transform:translateY(-60px) scale(1.25);opacity:0}60%{opacity:1}100%{transform:none}}
+.evo-glow{animation:evoglow .8s ease-out}
+@keyframes evoglow{0%{box-shadow:0 0 0 0 #ffd86b,0 0 40px 10px #ffd86b;filter:brightness(2)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){.hitbig,.unit.enter,.evo-glow{animation:none}}
+.iconbtn{flex:none;width:40px;height:40px;border-radius:12px;background:var(--felt);border:2px solid var(--felt-line);font-size:20px;color:var(--cream)}
+.esum{display:flex;gap:12px;align-items:stretch;background:var(--felt);border:2px solid var(--felt-line);border-radius:14px;padding:10px}
+.ecount{position:relative;flex:none;width:64px;height:64px;display:flex;align-items:center;justify-content:center;align-self:center}
+.ecount svg{position:absolute;inset:0;width:100%;height:100%}
+.ecount b{font-family:var(--font-num);font-weight:normal;font-size:22px;position:relative}
+.ecount small{font-size:10px;color:var(--soft);position:relative;margin-top:8px}
+.ecurve{flex:1;display:flex;gap:4px;align-items:flex-end;min-height:66px}
+.ecurve>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:66px;justify-content:flex-end}
+.ecurve .bar{position:relative;width:100%;flex:1;display:flex;align-items:flex-end}
+.ecurve .bar i{position:absolute;bottom:0;left:0;right:0;border-radius:3px 3px 0 0}
+.ecurve .bar i.rec{border:1.5px dashed #ffffff40;border-bottom:none;background:transparent}
+.ecurve .bar i.val{left:15%;right:15%;background:var(--c);min-height:2px}
+.ecurve .bar i.val.over{background:#ff9a5c}
+.ecurve .cn{font-size:10px;color:var(--cream);height:12px}
+.ecurve .ck{font-size:10px;color:var(--soft)}
+.emeta{display:flex;align-items:center;gap:8px;font-size:13px}
+.emeta .cbarw{flex:1;display:flex;height:8px;border-radius:999px;overflow:hidden;background:#0f2620;gap:1px}
+.emeta .cbarw i{display:block}
+.emeta .hint{font-size:11px}
+.seg.mini{flex:none;grid-template-columns:repeat(4,auto);padding:3px}
+.seg.mini button{padding:6px 9px;font-size:13px}
+.seg .warn{color:#ffb4a8;font-size:12px}
+.echips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.echips::-webkit-scrollbar{display:none}
+.echips .chipbtn{flex:none;font-size:13px;padding:5px 10px}
+#editor .eb{padding:4px 2px 12px}
+#editor .eb .dexbar{margin-bottom:6px}
+.drow{position:relative;overflow:hidden;display:flex;align-items:center;width:100%;height:42px;border-radius:9px;margin-bottom:4px;text-align:left;
+  background:linear-gradient(90deg,#1b3a31 55%,color-mix(in srgb,var(--tc) 45%,#1b3a31));border-left:4px solid var(--rc)}
+.drow .dcost{flex:none;width:28px;height:28px;margin:0 8px 0 6px;border-radius:50%;background:var(--mana);color:#fff;display:grid;place-items:center;font-family:var(--font-num);font-size:16px;box-shadow:0 0 0 2px #22261f}
+.drow .dname{flex:1;min-width:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.drow .dname small{font-size:11px;color:var(--soft);margin-left:6px}
+.drow .dart{flex:none;width:60px;height:42px;display:grid;place-items:center;opacity:.9}
+.drow .dart img{width:56px;height:56px}
+.drow .dn{flex:none;width:34px;text-align:center;font-family:var(--font-num);font-size:16px;color:var(--gold)}
+.drow.bad{box-shadow:inset 0 0 0 2px #ff7a5c}
+.dgroup{margin:10px 2px 6px;font-weight:normal;font-size:13px;color:var(--gold)}
+.issues{background:#4a2a24;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;color:#ffd9d2;margin-bottom:6px}
+.empty-deck{text-align:center;padding:40px 10px;color:var(--cream)}
+.flycard{position:fixed;z-index:70;pointer-events:none;transform-origin:top left}
+#editor .ef{padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
 </style>
 
 <div id="home" hidden>
@@ -445,6 +507,7 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 <div id="editor" hidden></div>
 <div id="layer"></div>
 <div id="banner"></div>
+<div id="flash"></div>
 <div id="fx"></div>
 
 <script src="engine.js"></script>
@@ -698,27 +761,91 @@ const showRules=()=>openLayer(`<div class="sheet"><h3>규칙</h3>${rulesHTML()}<
    화면: 대전
    ============================================================ */
 function snapshotRects(){const m={};document.querySelectorAll('#game [data-t]').forEach(el=>{m[el.dataset.t]=el.getBoundingClientRect();});return m;}
-function spawnFx(list,rects){
-  const layer=$('#fx'),count={};
+/* ---------- 타격감: 숫자 · 파편 · 충격파 · 화면 흔들림 · 번쩍임 · 쓰러짐 · 등장 ---------- */
+const BIG_HIT=5,HUGE_HIT=7;
+function particles(x,y,color,n,spread=70){
+  if(REDUCED)return;
+  const layer=$('#fx');
+  for(let i=0;i<n;i++){
+    const p=document.createElement('i');p.className='spark';p.style.left=x+'px';p.style.top=y+'px';p.style.background=color;
+    const sz=4+Math.random()*6;p.style.width=p.style.height=sz+'px';
+    layer.append(p);
+    const ang=Math.random()*Math.PI*2,dist=spread*(.4+Math.random()*.8);
+    p.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(ang)*dist}px),calc(-50% + ${Math.sin(ang)*dist+20}px)) scale(.3) rotate(${Math.random()*360}deg)`,opacity:0}],
+      {duration:500+Math.random()*350,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.then(()=>p.remove(),()=>p.remove());
+  }
+}
+function ring(x,y,color,size){
+  if(REDUCED)return;
+  const r=document.createElement('i');r.className='ring';r.style.left=x+'px';r.style.top=y+'px';r.style.borderColor=color;
+  $('#fx').append(r);
+  r.animate([{width:'10px',height:'10px',opacity:1},{width:size+'px',height:size+'px',opacity:0}],{duration:420,easing:'ease-out'}).finished.then(()=>r.remove(),()=>r.remove());
+}
+function shake(power){
+  if(REDUCED)return;
+  const g=$('#game'),p=Math.min(14,power);
+  g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.6}px,${-p*.3}px)`},{transform:`translate(${p*.4}px,${p*.2}px)`},{transform:'none'}],{duration:320+power*12,easing:'ease-out'});
+}
+function flash(kind){
+  if(REDUCED)return;
+  const f=$('#flash');f.className=kind;void f.offsetWidth;f.classList.add('go');
+}
+function shatter(r){
+  const x=r.left+r.width/2,y=r.top+r.height/2;
+  particles(x,y,'#fbf5e6',14,90);particles(x,y,'#bcb39a',8,60);
+  if(!REDUCED){const g=document.createElement('div');g.className='ghost';g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';g.style.height=r.height+'px';
+    $('#fx').append(g);g.animate([{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.25) rotate(4deg)'}],{duration:450,easing:'ease-out'}).finished.then(()=>g.remove(),()=>g.remove());}
+  floatText(x,y,'기절!','info ko',0);
+}
+function floatText(x,y,text,cls,delay,size){
+  const d=document.createElement('div');d.className='float '+cls;d.textContent=text;
+  d.style.left=x+'px';d.style.top=y+'px';d.style.animationDelay=delay+'ms';if(size)d.style.fontSize=size+'px';
+  $('#fx').append(d);setTimeout(()=>d.remove(),1700+delay);
+}
+function spawnFx(list,rects,before){
+  const count={};let maxHit=0,faceHit=0,se=false;
   for(const f of list){
     const el=document.querySelector(`#game [data-t="${f.target}"]`);
     const r=el?el.getBoundingClientRect():rects[f.target];if(!r)continue;
-    const k=count[f.target]=(count[f.target]||0)+1;
-    const d=document.createElement('div');d.className='float '+f.cls;d.textContent=f.text;
-    d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2+(k-1)*22)+'px';d.style.animationDelay=((k-1)*120)+'ms';
-    layer.append(d);setTimeout(()=>d.remove(),1500);
-    if(el&&f.cls!=='heal'&&f.cls!=='info'){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');}
+    const x=r.left+r.width/2,y=r.top+r.height/2;
+    const k=count[f.target]=(count[f.target]||0)+1,delay=(k-1)*120;
+    const dmg=f.data&&f.data.dmg||0;
+    if(dmg){
+      const color=(f.data.type&&TYPE_COLOR[f.data.type])||(f.data.face?'#ff7a5c':'#fff4d6');
+      const size=Math.min(64,26+dmg*4);
+      floatText(x,y+(k-1)*22,f.text,(f.cls||'')+(dmg>=HUGE_HIT?' huge':dmg>=BIG_HIT?' big':''),delay,size);
+      if(dmg>=HUGE_HIT)floatText(x,y-46,'강타!','info strong',delay+60);
+      particles(x,y,color,Math.min(22,4+dmg*2),50+dmg*8);
+      ring(x,y,color,60+dmg*14);
+      maxHit=Math.max(maxHit,dmg);if(f.data.face)faceHit=Math.max(faceHit,dmg-(f.data.armor||0));if(f.data.se)se=true;
+      if(el){el.classList.remove('hit','hitbig');void el.offsetWidth;el.classList.add(dmg>=BIG_HIT?'hitbig':'hit');}
+    }else{
+      floatText(x,y+(k-1)*22,f.text,f.cls,delay);
+      if(f.data&&f.data.evolve){ring(x,y,'#ffd86b',150);particles(x,y,'#ffd86b',16,80);if(el){el.classList.remove('evo-glow');void el.offsetWidth;el.classList.add('evo-glow');}}
+      else if(f.cls==='heal'){particles(x,y,'#8ff0a6',6,40);}
+    }
   }
+  if(maxHit>=BIG_HIT)shake(maxHit);
+  if(faceHit>=BIG_HIT)flash('hurt');else if(maxHit>=HUGE_HIT)flash(se?'se':'white');
+  // 쓰러진 포켓몬: 그리기 전에는 있었는데 지금 없는 카드
+  for(const t in rects){if(t.startsWith('u:')&&!document.querySelector(`#game [data-t="${t}"]`))shatter(rects[t]);}
+  // 새로 나온 포켓몬: 떨어지듯 등장
+  document.querySelectorAll('#game .unit').forEach(el=>{if(!rects[el.dataset.t]){el.classList.add('enter');const r=el.getBoundingClientRect();setTimeout(()=>{ring(r.left+r.width/2,r.top+r.height*.8,'#fbf5e6',110);},REDUCED?0:260);}});
 }
-/* 상태를 바꾸는 모든 동작은 이 함수를 거친다: 바꾸기 → 다시 그리기 → 숫자 띄우기 */
-function act(fn){const rects=snapshotRects();const r=fn();const list=G.fx;G.fx=[];render();spawnFx(list,rects);if(G.over)setTimeout(showResult,700);return r;}
+/* 상태를 바꾸는 모든 동작은 이 함수를 거친다: 바꾸기 → 다시 그리기 → 효과 */
+function act(fn){const rects=snapshotRects();const r=fn();const list=G.fx;G.fx=[];render();spawnFx(list,rects);if(G.over)setTimeout(showResult,900);return r;}
+/* 돌진: 공격력이 클수록 뒤로 크게 젖혔다가 세게 부딪친다 */
 async function lunge(fromT,toT){
   const a=document.querySelector(`#game [data-t="${fromT}"]`),b=document.querySelector(`#game [data-t="${toT}"]`);
   if(!a||!b||REDUCED)return;
+  const f=findUnit(+fromT.slice(2)),power=f?atkOf(f.u):0,strong=power>=BIG_HIT;
   const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
-  const dx=(rb.left+rb.width/2-ra.left-ra.width/2)*.75,dy=(rb.top+rb.height/2-ra.top-ra.height/2)*.75;
+  const dx=(rb.left+rb.width/2-ra.left-ra.width/2)*.78,dy=(rb.top+rb.height/2-ra.top-ra.height/2)*.78;
   a.style.zIndex=5;
-  await a.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(1.08)`,offset:.55},{transform:'none'}],{duration:380,easing:'ease-in-out'}).finished.catch(()=>{});
+  const frames=strong
+    ?[{transform:'none'},{transform:`translate(${-dx*.12}px,${-dy*.12}px) scale(1.12) rotate(${dx>0?-6:6}deg)`,filter:'brightness(1.5)',offset:.35},{transform:`translate(${dx}px,${dy}px) scale(1.15)`,filter:'brightness(1.2)',offset:.6},{transform:'none',filter:'none'}]
+    :[{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(1.08)`,offset:.55},{transform:'none'}];
+  await a.animate(frames,{duration:strong?620:380,easing:'ease-in-out'}).finished.catch(()=>{});
   a.style.zIndex='';
 }
 function banner(text){const b=$('#banner');b.textContent=text;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');}
@@ -1208,57 +1335,113 @@ function viewDecks(){
 
 /* ---------- 덱 편집 ---------- */
 let ED=null;
-function openEditor(i){ED={i,name:SAVE.decks[i].name,list:[...SAVE.decks[i].list],kind:'all'};$('#home').hidden=true;$('#editor').hidden=false;renderEditor();}
+/* ============================================================
+   덱 편집: 위 요약(장수 · 마나 곡선 vs 컨셉 추천 · 컨셉 비율) + [카드 추가 | 덱 목록] 두 탭
+   ============================================================ */
+function openEditor(i){
+  ED={i,name:SAVE.decks[i].name,list:[...SAVE.decks[i].list],tab:'add',kind:'all',concept:null,q:''};
+  $('#home').hidden=true;$('#editor').hidden=false;renderEditor();
+}
+function deckIssues(list){
+  const cnt={},out=[];list.forEach(id=>cnt[id]=(cnt[id]||0)+1);
+  for(const id in cnt){const c=CARDS[id];
+    if(c.from&&!cnt[c.from])out.push(`${c.name}: 진화 전 ${J.i(CARDS[c.from].name)} 덱에 없어요`);
+    if(cnt[id]>owned(id))out.push(`${c.name}: 가진 카드보다 많이 넣었어요`);}
+  const pk=list.filter(id=>CARDS[id].kind==='pokemon'&&!CARDS[id].from).length;
+  if(list.length>=20&&pk<8)out.push(`기본 포켓몬이 ${pk}장뿐이에요. 10장 이상을 추천해요`);
+  if(list.filter(id=>CARDS[id].kind==='supporter').length>5)out.push('서포터가 많아요. 한 턴에 1장만 쓸 수 있어요');
+  return out;
+}
 function renderEditor(){
   const E=$('#editor'),list=ED.list,cnt={};list.forEach(id=>cnt[id]=(cnt[id]||0)+1);
-  const curve=[0,0,0,0,0,0,0,0];list.forEach(id=>curve[Math.min(7,PA.effCost(CARDS[id]))]++);const mx=Math.max(1,...curve);
-  const pk=list.filter(id=>CARDS[id].kind==='pokemon').length;
-  const ids=Object.keys(cnt).sort((a,b)=>CARDS[a].cost-CARDS[b].cost||CARDS[a].name.localeCompare(CARDS[b].name));
-  const pool=COLLECTIBLE.filter(c=>owned(c.id)).filter(c=>ED.kind==='all'||(ED.kind==='trainer'?c.kind!=='pokemon':c.kind===ED.kind)).sort((a,b)=>a.cost-b.cost||a.name.localeCompare(b.name));
+  const dc=deckConcept({list}),cc=CONCEPTS.find(c=>c.id===dc),color=conceptColor(dc);
+  const curve=[0,0,0,0,0,0,0,0];list.forEach(id=>curve[Math.min(7,PA.effCost(CARDS[id]))]++);
+  const rec=PA.CURVES[dc]||PA.CURVES.neutral,mx=Math.max(1,...curve,...rec);
+  const byC={};list.forEach(id=>{const k=PA.cardConcept(CARDS[id]);byC[k]=(byC[k]||0)+1;});
+  const issues=deckIssues(list);
   const scrollTop=E.querySelector('.eb')?E.querySelector('.eb').scrollTop:0;
+  const pct=Math.min(100,list.length/30*100);
+  // 카드 추가 탭
+  const pool=COLLECTIBLE.filter(c=>owned(c.id)).filter(c=>(ED.kind==='all'||(ED.kind==='core'?c.core:ED.kind==='trainer'?c.kind!=='pokemon':c.kind===ED.kind))&&(!ED.concept||PA.cardConcept(c)===ED.concept)&&(!ED.q||c.name.includes(ED.q)))
+    .sort((a,b)=>PA.effCost(a)-PA.effCost(b)||a.name.localeCompare(b.name));
+  const addTab=`<div class="echips">${[['all','전체'],...CONCEPTS.map(c=>[c.id,c.icon+' '+c.name])].map(([k,n])=>`<button type="button" class="chipbtn${(ED.concept||'all')===k?' on':''}" data-ec="${k}">${n}</button>`).join('')}</div>
+    <div class="dexbar"><input id="eQ" type="search" placeholder="카드 이름 찾기" value="${esc(ED.q)}" aria-label="카드 찾기"><div class="seg mini">${[['all','전체'],['pokemon','포켓몬'],['trainer','그 외'],['core','⭐']].map(([k,n])=>`<button type="button" data-ek="${k}" class="${ED.kind===k?'on':''}">${n}</button>`).join('')}</div></div>
+    <div class="cgrid" id="ePool">${pool.map(c=>{const used=cnt[c.id]||0,left=Math.min(owned(c.id),maxCopies(c.id))-used;
+      return `<button type="button" class="dexitem" data-add="${c.id}" aria-label="${c.name} 추가">${cardFace(c,{count:left,cls:left>0&&list.length<30?'':'cant'})}<span class="dexno">${used?`덱에 ${used}장`:'&nbsp;'}</span></button>`;}).join('')||'<p class="hint">조건에 맞는 카드가 없어요.</p>'}</div>`;
+  // 덱 목록 탭 (하스스톤처럼 한 줄씩)
+  const ids=Object.keys(cnt).sort((a,b)=>PA.effCost(CARDS[a])-PA.effCost(CARDS[b])||CARDS[a].name.localeCompare(CARDS[b].name));
+  const rowsOf=f=>ids.filter(id=>f(CARDS[id])).map(id=>{const c=CARDS[id],bad=(c.from&&!cnt[c.from])||cnt[id]>owned(id);
+    return `<button type="button" class="drow${bad?' bad':''}" data-rm="${id}" style="--rc:var(--r-${c.r});--tc:${c.kind==='pokemon'?TYPE_COLOR[c.type]:KIND_COLOR[c.kind]}">
+      <span class="dcost">${c.cost}</span><span class="dname">${c.core?'⭐ ':''}${c.name}${c.from?`<small>← ${CARDS[c.from].name}</small>`:''}</span>
+      <span class="dart">${c.kind==='pokemon'?`<img class="spr" src="sprites/${c.dex}.png" alt="">`:/^[a-z-]+$/.test(c.art)?`<img class="spr" src="items/${c.art}.png" alt="" style="width:26px;height:26px;margin:7px">`:`<span>${c.art}</span>`}</span>
+      <span class="dn">${cnt[id]>1?'×'+cnt[id]:''}</span></button>`;}).join('');
+  const pkN=list.filter(id=>CARDS[id].kind==='pokemon').length;
+  const listTab=list.length?`${issues.length?`<div class="issues">${issues.map(t=>`<div>⚠️ ${t}</div>`).join('')}</div>`:''}
+    <h4 class="dgroup">포켓몬 ${pkN}장</h4><div class="dlist">${rowsOf(c=>c.kind==='pokemon')}</div>
+    <h4 class="dgroup">트레이너 · 기술 ${list.length-pkN}장</h4><div class="dlist">${rowsOf(c=>c.kind!=='pokemon')}</div>
+    <p class="hint" style="text-align:center">줄을 누르면 1장 빼요 · 꾹 누르면 자세히</p>`
+    :`<div class="empty-deck"><p>아직 빈 덱이에요.</p><p class="hint">"카드 추가" 탭에서 카드를 누르거나, 아래 <b>자동 채우기</b>로 컨셉에 맞게 짜 보세요.</p></div>`;
   E.innerHTML=`<div class="eh">
-      <div class="er"><button type="button" class="smallbtn2" id="eBack">← 저장</button><input id="eName" maxlength="14" value="${esc(ED.name)}" aria-label="덱 이름"><span class="count${list.length===30?' full':''}">${list.length}/30</span></div>
-      <div class="curve">${curve.map((n,k)=>`<div><span>${n||''}</span><i style="height:${n/mx*100}%"></i><span>${k===7?'7+':k}</span></div>`).join('')}</div>
-      <div class="hint">${(()=>{const m={};list.forEach(id=>{const k=cardConcept(CARDS[id]);m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{const c=CONCEPTS.find(x=>x.id===k);return `${c.icon}${c.name} ${n}`;}).join(' · ')||'컨셉 없음';})()}</div>
-      <div class="hint" id="eHint">마나 곡선의 진화 카드는 진화 전 비용을 더한 시점에 세요 · 포켓몬 ${pk}장 · 그 외 ${list.length-pk}장 · 아래 카드를 누르면 추가, 위 덱 카드를 누르면 빼요 (꾹 누르면 자세히)</div>
-      <div class="dchips">${ids.length?ids.map(id=>{const c=CARDS[id];return `<button type="button" class="dchip${cnt[id]>owned(id)?' miss':''}" style="--rc:var(--r-${c.r})" data-rm="${id}"><span class="c">${c.cost}</span>${c.name}${cnt[id]>1?` ×${cnt[id]}`:''}</button>`;}).join(''):'<span class="hint" style="margin:auto">아직 비어 있어요</span>'}</div>
-      <div class="chips">${[['all','전체'],['pokemon','포켓몬'],['trainer','트레이너·기술']].map(([k,n])=>`<button type="button" class="chipbtn${ED.kind===k?' on':''}" data-ek="${k}">${n}</button>`).join('')}</div>
+      <div class="er"><button type="button" class="iconbtn" id="eBack" aria-label="저장하고 나가기">←</button><input id="eName" maxlength="14" value="${esc(ED.name)}" aria-label="덱 이름"><button type="button" class="iconbtn" id="eMore" aria-label="더 보기">⋯</button></div>
+      <div class="esum" style="--c:${color}">
+        <div class="ecount"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#0f2620" stroke-width="5"/><circle cx="20" cy="20" r="16" fill="none" stroke="${list.length===30?'#58d37a':color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${pct*1.005} 200" transform="rotate(-90 20 20)"/></svg><b>${list.length}</b><small>/30</small></div>
+        <div class="ecurve" aria-label="마나 곡선">${curve.map((n,k)=>`<div><span class="cn">${n||''}</span><span class="bar"><i class="rec" style="height:${rec[k]/mx*100}%"></i><i class="val${n>rec[k]+1?' over':''}" style="height:${n/mx*100}%"></i></span><span class="ck">${k===7?'7+':k}</span></div>`).join('')}</div>
+      </div>
+      <div class="emeta"><span>${cc.icon} ${cc.name} 덱</span><span class="cbarw">${Object.entries(byC).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<i style="flex:${n};background:${conceptColor(k)}" title="${CONCEPTS.find(x=>x.id===k).name} ${n}"></i>`).join('')}</span><span class="hint">흐린 막대 = 추천 곡선</span></div>
+      <div class="seg"><button type="button" data-tab="add" class="${ED.tab==='add'?'on':''}">＋ 카드 추가</button><button type="button" data-tab="list" class="${ED.tab==='list'?'on':''}">🗂 덱 목록 ${list.length}${issues.length?` <span class="warn">⚠${issues.length}</span>`:''}</button></div>
+      <div class="hint" id="eHint" aria-live="polite"></div>
     </div>
-    <div class="eb"><div class="cgrid">${pool.map(c=>{const used=cnt[c.id]||0,left=Math.min(owned(c.id),maxCopies(c.id))-used;return `<button type="button" data-add="${c.id}" aria-label="${c.name} 추가">${cardFace(c,{count:left,cls:left>0&&list.length<30?'':'cant'})}</button>`;}).join('')}</div></div>
-    <div class="ef"><button type="button" class="ghost" id="eClear">비우기</button><button type="button" class="ghost" id="eAuto">자동 채우기</button><button type="button" class="ghost" id="eDel">덱 삭제</button></div>`;
+    <div class="eb">${ED.tab==='add'?addTab:listTab}</div>
+    <div class="ef"><button type="button" class="wide red" id="eAuto">✨ 컨셉 골라 자동 채우기</button></div>`;
   E.querySelector('.eb').scrollTop=scrollTop;
   E.querySelector('#eName').oninput=e=>{ED.name=e.target.value;};
   E.querySelector('#eBack').onclick=closeEditor;
-  E.querySelectorAll('[data-ek]').forEach(b=>b.onclick=()=>{ED.kind=b.dataset.ek;E.querySelector('.eb').scrollTop=0;renderEditor();});
-  E.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const k=ED.list.indexOf(b.dataset.rm);if(k>=0)ED.list.splice(k,1);renderEditor();});
-  E.querySelectorAll('[data-add]').forEach(b=>{
-    let t=null;const id=b.dataset.add;
+  E.querySelectorAll('.seg [data-tab]').forEach(b=>b.onclick=()=>{ED.tab=b.dataset.tab;E.querySelector('.eb').scrollTop=0;renderEditor();});
+  E.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{ED.concept=b.dataset.ec==='all'?null:b.dataset.ec;E.querySelector('.eb').scrollTop=0;renderEditor();});
+  E.querySelectorAll('[data-ek]').forEach(b=>b.onclick=()=>{ED.kind=b.dataset.ek;renderEditor();});
+  const q=E.querySelector('#eQ');if(q)q.oninput=e=>{ED.q=e.target.value;const pos=e.target.selectionStart;renderEditor();const n=$('#eQ');n.focus();n.setSelectionRange(pos,pos);};
+  const longPress=(b,id,onTap)=>{let t=null;
     b.onpointerdown=()=>{t=setTimeout(()=>{t='long';collectionDetail(id,renderEditor);},500);};
     b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{if(t&&t!=='long'){clearTimeout(t);t=null;}};
     b.oncontextmenu=e=>e.preventDefault();
-    b.onclick=()=>{if(t==='long'){t=null;return;}const used=ED.list.filter(x=>x===id).length;
-      if(ED.list.length>=30)return flashHint('덱이 이미 30장이에요.');
-      if(used>=maxCopies(id))return flashHint(CARDS[id].r==='L'?'전설 카드는 1장만 넣을 수 있어요.':'같은 카드는 2장까지예요.');
-      if(used>=owned(id))return flashHint('가진 카드를 모두 넣었어요.');
-      ED.list.push(id);renderEditor();};
-  });
-  E.querySelector('#eClear').onclick=()=>{ED.list=[];renderEditor();};
+    b.onclick=()=>{if(t==='long'){t=null;return;}onTap();};};
+  E.querySelectorAll('[data-add]').forEach(b=>{const id=b.dataset.add;longPress(b,id,()=>{
+    const used=ED.list.filter(x=>x===id).length;
+    if(ED.list.length>=30)return flashHint('덱이 이미 30장이에요. "덱 목록"에서 빼고 넣어 주세요.');
+    if(used>=maxCopies(id))return flashHint(CARDS[id].r==='L'?'전설 카드는 1장만 넣을 수 있어요.':'같은 카드는 2장까지예요.');
+    if(used>=owned(id))return flashHint('가진 카드를 모두 넣었어요.');
+    ED.list.push(id);
+    flyToCount(b,CARDS[id]);renderEditor();flashHint(`＋ ${CARDS[id].name}`,true);});});
+  E.querySelectorAll('[data-rm]').forEach(b=>{const id=b.dataset.rm;longPress(b,id,()=>{const k=ED.list.indexOf(id);if(k>=0)ED.list.splice(k,1);renderEditor();flashHint(`－ ${CARDS[id].name}`,true);});});
   E.querySelector('#eAuto').onclick=()=>{
     const cnt=id=>Math.min(owned(id),maxCopies(id));
     const rows=CONCEPTS.map(c=>{const n=COLLECTIBLE.filter(x=>PA.cardConcept(x)===c.id).reduce((s,x)=>s+cnt(x.id),0);const core=COLLECTIBLE.filter(x=>x.core&&PA.cardConcept(x)===c.id&&owned(x.id)).length;
       return {c,n,core};}).filter(r=>r.c.id!=='neutral').sort((a,b)=>b.n-a.n);
     const L=openLayer(`<div class="sheet"><h3>어떤 컨셉으로 짤까요?</h3><p class="muted">고른 컨셉의 카드와 중립 카드로, 컨셉에 맞는 마나 곡선을 따라 30장을 새로 짜요. 가진 카드가 많은 컨셉일수록 잘 짜여요.</p>
-      <div class="concepts">${rows.map(r=>`<button type="button" class="cbtn" data-ac="${r.c.id}" style="background:#efe6cd;border-color:#d9cfb4;color:var(--ink)"><span class="ci">${r.c.icon}</span>${r.c.name}<small style="color:var(--muted)">카드 ${r.n}장${r.core?` · ⭐${r.core}`:''}</small></button>`).join('')}</div>
+      <div class="concepts">${rows.map(r=>`<button type="button" class="cbtn" data-ac="${r.c.id}" style="background:#efe6cd;border-color:#d9cfb4;color:var(--ink);--c:${conceptColor(r.c.id)}"><span class="ci">${r.c.icon}</span>${r.c.name}<small style="color:var(--muted)">카드 ${r.n}장${r.core?` · ⭐${r.core}`:''}</small></button>`).join('')}</div>
       <div class="btns"><button type="button" class="btn" data-close>취소</button></div></div>`);
-    L.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{const c=CONCEPTS.find(x=>x.id===b.dataset.ac);ED.list=PA.buildDeck(c.id,id=>owned(id));if(/^새 덱/.test(ED.name))ED.name=`${c.icon} ${c.name} 덱`;closeLayer();renderEditor();});
+    L.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{const c=CONCEPTS.find(x=>x.id===b.dataset.ac);ED.list=PA.buildDeck(c.id,id=>owned(id));if(/^새 덱/.test(ED.name))ED.name=`${c.icon} ${c.name} 덱`;ED.tab='list';closeLayer();renderEditor();flashHint(`${c.icon} ${c.name} 덱을 짰어요`,true);});
   };
-  E.querySelector('#eDel').onclick=()=>{
-    if(SAVE.decks.length<=1)return flashHint('덱은 하나 이상 있어야 해요.');
-    const L=openLayer(`<div class="sheet"><p>"${esc(ED.name)}" 덱을 지울까요? 카드는 사라지지 않아요.</p><div class="btns"><button type="button" class="btn" data-close>취소</button><button type="button" class="btn go" id="yes">지우기</button></div></div>`);
-    L.querySelector('#yes').onclick=()=>{SAVE.decks.splice(ED.i,1);SAVE.active=Math.max(0,Math.min(SAVE.active,SAVE.decks.length-1));save();ED=null;closeLayer();showHome('decks');};
+  E.querySelector('#eMore').onclick=()=>{
+    const L=openLayer(`<div class="sheet"><h3>${esc(ED.name)}</h3><div class="btns" style="flex-direction:column">
+      <button type="button" class="btn" id="mClear">덱 비우기</button><button type="button" class="btn" id="mDel">덱 삭제</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
+    L.querySelector('#mClear').onclick=()=>{ED.list=[];closeLayer();renderEditor();};
+    L.querySelector('#mDel').onclick=()=>{
+      if(SAVE.decks.length<=1){closeLayer();return flashHint('덱은 하나 이상 있어야 해요.');}
+      const L2=openLayer(`<div class="sheet"><p>"${esc(ED.name)}" 덱을 지울까요? 카드는 사라지지 않아요.</p><div class="btns"><button type="button" class="btn" data-close>취소</button><button type="button" class="btn go" id="yes">지우기</button></div></div>`);
+      L2.querySelector('#yes').onclick=()=>{SAVE.decks.splice(ED.i,1);SAVE.active=Math.max(0,Math.min(SAVE.active,SAVE.decks.length-1));save();ED=null;closeLayer();showHome('decks');};
+    };
   };
 }
-function flashHint(m){const h=$('#eHint');if(h){h.textContent=m;h.style.color='#ffb4a8';}}
+/* 카드를 넣으면 작은 카드가 장수 표시로 날아간다 */
+function flyToCount(from,c){
+  if(REDUCED)return;
+  const a=from.getBoundingClientRect(),t=document.querySelector('#editor .ecount');if(!t)return;const b=t.getBoundingClientRect();
+  const g=document.createElement('div');g.className='flycard';g.style.left=a.left+'px';g.style.top=a.top+'px';g.innerHTML=cardFace(c,{w:60});
+  $('#fx').append(g);
+  g.animate([{transform:'scale(1)',opacity:1},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(.25)`,opacity:.3}],{duration:380,easing:'cubic-bezier(.5,0,.6,1)'}).finished.then(()=>g.remove(),()=>g.remove());
+}
+function flashHint(m,ok){const h=$('#eHint');if(!h)return;h.textContent=m;h.style.color=ok?'#8ff0a6':'#ffb4a8';clearTimeout(flashHint.t);flashHint.t=setTimeout(()=>{if(h.isConnected)h.textContent='';},2200);}
 function closeEditor(){if(!ED)return;SAVE.decks[ED.i]={name:ED.name.trim()||`덱 ${ED.i+1}`,list:ED.list};save();ED=null;showHome('decks');}
 
 /* ---------- 첫 실행: 스타터 덱 고르기 ---------- */

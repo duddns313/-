@@ -481,7 +481,7 @@ const findUnit=uid=>{for(const s of ['me','ai']){const u=G[s].board.find(x=>x.ui
 const parseT=t=>{const [k,v]=t.split(':');return k==='face'?{face:v}:{uid:+v};};
 const who=s=>s==='me'?'나':G[s].name;
 function log(text,w){if(G.quiet)return;G.log.push({text,who:w});if(G.log.length>100)G.log.shift();}
-function fx(target,text,cls=''){if(!G.quiet)G.fx.push({target,text,cls});}
+function fx(target,text,cls='',data=null){if(!G.quiet)G.fx.push({target,text,cls,data});}
 
 /* ---------- 트리거: "~할 때마다" 능력 ----------
    ev: 일어난 일, subject: 그 일의 대상 포켓몬. 연쇄가 끝없이 이어지지 않도록 깊이를 제한한다. */
@@ -564,7 +564,7 @@ function hurtUnit(u,n,type){
   let d=Math.max(1,n+m);
   if(u.tool==='focussash'&&d>=hpOf(u)&&hpOf(u)>1){d=hpOf(u)-1;u.tool=null;fx('u:'+u.uid,'기합의띠!','info');}
   u.dmg+=d;
-  fx('u:'+u.uid,'-'+d,m>0?'se':'');
+  fx('u:'+u.uid,'-'+d,m>0?'se':'',{dmg:d,type:type||null,se:m>0});
   if(m>0)fx('u:'+u.uid,'효과 굉장!','info');
   if(hpOf(u)>0&&has(u,'rage')){u.atkB+=1;fx('u:'+u.uid,'근성 +1','heal');}
   const own=sideOf(u);if(own){emit(own,'allyDamaged',u);if(hpOf(u)>0)emit(own,'selfDamaged',u);}
@@ -572,7 +572,7 @@ function hurtUnit(u,n,type){
 }
 function hurtFace(side,n){
   const p=G[side],a=Math.min(p.armor,n);p.armor-=a;p.hp-=n-a;
-  fx('face:'+side,a?`-${n} (방어막 ${a})`:'-'+n);
+  fx('face:'+side,a?`-${n} (방어막 ${a})`:'-'+n,'',{dmg:n,face:true,armor:a});
   if(G.turn===foe(side))G[foe(side)].stats.faceDmg+=n;
   if(n-a>0)emit(side,'faceDamaged');
 }
@@ -692,7 +692,7 @@ function playCard(side,i,target){
     u.id=c.id;u.dmg=Math.min(u.dmg,maxHpOf(u)-1);
     if(c.kw.includes('shield'))u.shield=true;
     if(c.kw.includes('charge'))u.sick=false;
-    fx('u:'+u.uid,'진화!','info');p.stats.evolve++;
+    fx('u:'+u.uid,'진화!','info',{evolve:true});p.stats.evolve++;
     log(`${J.eun(who(side))} ${J.eul(before)} ${J.ro(c.name)} 진화시켰다!`,side);
     runEffects(c.bc,side,null,u,c.type);
   }else if(c.kind==='pokemon'){

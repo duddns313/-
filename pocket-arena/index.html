@@ -530,6 +530,13 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 .genrow{display:flex;gap:6px;margin-top:8px}
 .genbtn{flex:1;background:#1b3a31;border-radius:9px;padding:6px;font-size:13px;border:2px solid transparent}
 .genbtn.on{border-color:var(--sel)}
+.peek{position:fixed;inset:0;z-index:90;background:rgba(10,20,16,.7);display:flex;align-items:flex-end;justify-content:center;padding:0 10px max(10px,env(safe-area-inset-bottom,0px))}
+.peek .sheet{max-width:460px;width:100%}
+.flip,.dexitem{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.costrow{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;margin:2px 0}
+.costrow>span{font-size:12px;color:var(--soft);flex:none;margin-right:2px}
+.ccost{flex:1 0 auto;min-width:38px;background:#1b3a31;border-radius:999px;padding:5px 8px;font-size:13px;border:2px solid transparent}
+.ccost.on{border-color:var(--sel);background:#24493d}
 </style>
 
 <div id="home" hidden>
@@ -785,6 +792,48 @@ function infoBlock(c,unit){
   if(c.type&&CHART[c.type]&&CHART[c.type][0].length)typeNote=`<p class="muted">${c.type} 타입으로 공격하면 ${CHART[c.type][0].join('·')} 타입에게 효과가 굉장해요 (피해 +1).</p>`;
   return `<div class="dtop">${cardFace(c,{w:120})}<div class="dinfo"><h3>${c.name}</h3><div class="dstats">${stats}</div><p>${cardText(c)||'특별한 능력 없음'}</p></div></div>
     ${notes.length?`<div class="rules">${notes.join('')}</div>`:''}${typeNote}`;
+}
+
+/* ---------- 검색: 한글 초성(ㅍㅋㅊ → 피카츄)도 찾는다 ---------- */
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const choOf=ch=>{const k=ch.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:ch;};
+const isJamo=ch=>/[ㄱ-ㅎ]/.test(ch);
+/* 검색어 한 글자가 대상 한 글자와 맞는지: 자음만 쓰면 초성으로, 마지막 글자가 받침 없이 조합 중이면 앞부분으로 */
+function charHit(q,ch,last){
+  if(q===ch)return true;
+  if(isJamo(q))return choOf(ch)===q;
+  if(last){const a=q.charCodeAt(0)-0xAC00,b=ch.charCodeAt(0)-0xAC00;
+    if(a>=0&&a<11172&&b>=0&&b<11172&&a%28===0&&Math.floor(a/28)===Math.floor(b/28))return true;}
+  return false;
+}
+function textHas(text,q){
+  q=q.replace(/\s+/g,'');if(!q)return true;
+  const s=text.replace(/\s+/g,'');
+  for(let i=0;i+q.length<=s.length;i++){let ok=true;for(let j=0;j<q.length;j++)if(!charHit(q[j],s[i+j],j===q.length-1)){ok=false;break;}if(ok)return true;}
+  return false;
+}
+/* 이름은 초성까지, 능력 설명은 글자 그대로 찾는다 */
+const cardMatch=(c,q)=>!q||textHas(c.name,q)||(!/^[ㄱ-ㅎ\s]+$/.test(q)&&cardText(c).includes(q.trim()));
+/* 코스트 필터: '1'은 1 이하, '5'·'7'은 그 이상, 나머지는 딱 그 코스트 */
+const COST_OPTS=[[null,'전체'],['1','0~1'],['2','2'],['3','3'],['4','4'],['5','5+'],['7','7+']];
+const costOk=(c,v)=>!v||(v==='1'?c.cost<=1:v==='5'||v==='7'?c.cost>=+v:c.cost===+v);
+const costChips=(cur,attr)=>`<div class="costrow"><span>코스트</span>${COST_OPTS.map(([v,n])=>`<button type="button" class="ccost${cur===v?' on':''}" ${attr}="${v??''}">${n}</button>`).join('')}</div>`;
+
+/* ---------- 카드 살짝 보기 (팩 연출 위에 띄움) ---------- */
+function peekCard(id){
+  const c=CARDS[id];document.querySelector('.peek')?.remove();
+  const d=document.createElement('div');d.className='peek';
+  d.innerHTML=`<div class="sheet">${infoBlock(c)}<p class="muted">가진 수 ${owned(id)}/${maxCopies(id)}장</p><div class="btns"><button type="button" class="btn">닫기</button></div></div>`;
+  d.onclick=e=>{if(e.target===d||e.target.closest('.btn'))d.remove();};
+  document.body.append(d);
+}
+/* 꾹 누르기: 0.45초 누르고 있으면 onLong, 짧게 누르면 onTap */
+function holdable(el,onLong,onTap){let t=null,sx=0,sy=0;
+  el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;t=setTimeout(()=>{t='long';if(navigator.vibrate)navigator.vibrate(15);onLong();},450);});
+  el.addEventListener('pointermove',e=>{if(t&&t!=='long'&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){clearTimeout(t);t=null;}});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>{if(t&&t!=='long'){clearTimeout(t);t=null;}}));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.onclick=e=>{if(t==='long'){t=null;return;}onTap&&onTap(e);};
 }
 
 /* ---------- 겹창 ---------- */
@@ -1250,6 +1299,8 @@ function wonderPick(i){
       el.classList.add('picked');flipCard(el,c,r.isNew);
       title.innerHTML=`${c.core&&r.isNew?'⭐ 핵심 카드! ':''}<b style="color:var(--gold);font-weight:normal">${c.name}</b>${r.isNew?' — 새 카드!':r.dust?` — 중복이라 ✨가루 +${r.dust}`:J.eul(c.name).slice(c.name.length)+' 받았어요'}`;
       setTimeout(()=>{slots.forEach(x=>{if(x!==el){x.classList.add('open','missed');}});
+        slots.forEach((x,j)=>{x.onclick=null;holdable(x,()=>peekCard(o.cards[order[j]]),()=>peekCard(o.cards[order[j]]));});
+        title.insertAdjacentHTML('beforeend','<br><span class="hint">카드를 누르면 능력을 볼 수 있어요</span>');
         const b=document.createElement('button');b.type='button';b.className='wide red';b.textContent='확인';b.onclick=()=>{closeLayer();showHome('packs');};
         L.querySelector('.opening').append(b);},900*T+100);
     });
@@ -1322,21 +1373,21 @@ function revealPack(res,pid){
     const r=pack.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
     flash(best>=4?'legend':best>=3?'epic':'white');ring(x,y,bc,300);particles(x,y,bc,24+best*8,160);particles(x,y,'#fff',14,120);
     if(best>=4)confetti(50);
-    stage.hidden=true;row.hidden=false;all.hidden=false;sum.textContent='카드를 눌러 뒤집으세요';
+    stage.hidden=true;row.hidden=false;all.hidden=false;sum.innerHTML='카드를 눌러 뒤집으세요<br><span class="hint">뒤집은 카드를 누르거나 꾹 누르면 능력을 볼 수 있어요</span>';
     // 카드가 팩 자리에서 날아와 펼쳐진다
     flips.forEach((el,k)=>{const b=el.getBoundingClientRect();
       if(!REDUCED)el.animate([{transform:`translate(${x-b.left-b.width/2}px,${y-b.top-b.height/2}px) scale(.3) rotate(${(k-2)*14}deg)`,opacity:0},{opacity:1,offset:.3},{transform:'none',opacity:1}],{duration:520,delay:k*90,easing:'cubic-bezier(.2,1.3,.4,1)',fill:'backwards'});});
   };
   pack.onclick=tear;
   setTimeout(()=>{if(!torn)stage.querySelector('.ps').textContent='눌러서 뜯기 ↓';},1200);
-  flips.forEach(el=>el.onclick=()=>flip(el));
+  flips.forEach(el=>holdable(el,async()=>{if(!el.classList.contains('open'))await flip(el);peekCard(res[+el.dataset.i].id);},()=>{if(el.classList.contains('open'))peekCard(res[+el.dataset.i].id);else flip(el);}));
   all.onclick=async()=>{all.disabled=true;for(const el of flips){if(!el.classList.contains('open')){await flip(el);await sleep(REDUCED?0:160);}}all.disabled=false;};
 }
 
 /* ============================================================
    도감: 컨셉별로 묶어 보고, 내 덱 · 컨셉 · 타입 · 희귀도 · 종류 · 보유 · 검색으로 거른다
    ============================================================ */
-const DEX={deck:null,concept:null,type:null,rarity:null,kind:'all',own:'all',sort:'dex',q:'',gen:null};
+const DEX={deck:null,concept:null,type:null,rarity:null,kind:'all',own:'all',sort:'dex',q:'',gen:null,cost:null};
 const KIND_FILTERS=[['all','전체'],['core','⭐핵심'],['pokemon','포켓몬'],['move','기술'],['item','아이템'],['supporter','서포터'],['tool','도구'],['stadium','경기장']];
 const KIND_ORDER=['pokemon','move','item','supporter','tool','stadium'];
 const dexNo=c=>c.kind==='pokemon'?'No.'+String(c.dex).padStart(3,'0'):KIND_NAME[c.kind]+(PA.genOf(c)===2?' · 성도':'');
@@ -1360,7 +1411,8 @@ function dexFiltered(){
     (DEX.kind==='all'||(DEX.kind==='core'?c.core:c.kind===DEX.kind))&&
     (DEX.own==='all'||(DEX.own==='have'?owned(c.id):!owned(c.id)))&&
     (!DEX.gen||PA.genOf(c)===DEX.gen)&&
-    (!q||c.name.includes(q)||cardText(c).includes(q))
+    (!DEX.cost||costOk(c,DEX.cost))&&
+    cardMatch(c,q)
   ).sort(dexSort).map(c=>({c,deckN:inDeck[c.id]||0}));
 }
 function dexCard({c,deckN}){
@@ -1379,6 +1431,7 @@ function viewCards(){
   if(DEX.kind!=='all')active.push(['kind',KIND_FILTERS.find(k=>k[0]===DEX.kind)[1]]);
   if(DEX.own!=='all')active.push(['own',DEX.own==='have'?'가진 카드':'없는 카드']);
   if(DEX.gen)active.push(['gen',`${PA.REGIONS[DEX.gen]} ${DEX.gen}세대`]);
+  if(DEX.cost)active.push(['cost',`코스트 ${COST_OPTS.find(o=>o[0]===DEX.cost)[1]}`]);
   V.innerHTML=`
     <div class="panel dexhead"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="sec" style="margin:0">카드 도감</h2><span class="hint">⭐핵심 ${coreHave}/${cores.length}</span></div>
       <div class="dexbig">${have}<small>/${COLLECTIBLE.length}종</small></div><div class="prog"><i style="width:${have/COLLECTIBLE.length*100}%"></i></div>
@@ -1386,13 +1439,15 @@ function viewCards(){
     <div><h2 class="sec">컨셉별 도감</h2><div class="concepts">${CONCEPTS.map(c=>{const [h,t]=prog(c.id);
       return `<button type="button" class="cbtn${DEX.concept===c.id?' on':''}" data-cc="${c.id}" style="--c:${conceptColor(c.id)}"><span class="ci">${c.icon}</span>${c.name}<small>${h}/${t}</small><span class="cbar"><i style="width:${h/t*100}%"></i></span></button>`;}).join('')}</div>
       ${DEX.concept?(c=>`<div class="cdesc" style="margin-top:8px"><b>${c.icon} ${c.types.join('·')} — ${c.name}</b><br>${c.desc}<br><span class="hint">하스스톤으로 치면: ${c.like}</span></div>`)(CONCEPTS.find(c=>c.id===DEX.concept)):''}</div>
-    <div class="dexbar"><input id="dexQ" type="search" placeholder="이름이나 능력으로 찾기" value="${esc(DEX.q)}" aria-label="카드 검색"><button type="button" class="chipbtn${active.length?' on':''}" id="dexF">필터${active.length?' '+active.length:''}</button></div>
+    <div class="dexbar"><input id="dexQ" type="search" placeholder="이름·능력 찾기 (ㅍㅋㅊ처럼 자음도 돼요)" value="${esc(DEX.q)}" aria-label="카드 검색" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" class="chipbtn${active.length?' on':''}" id="dexF">필터${active.length?' '+active.length:''}</button></div>
+    ${costChips(DEX.cost,'data-dcost')}
     <div class="chips">${SAVE.decks.length?`<button type="button" class="chipbtn${DEX.deck!=null?' on':''}" id="dexDeck">🗂 덱별 보기${DEX.deck!=null?': '+esc(SAVE.decks[DEX.deck]?.name||''):''}</button>`:''}${KIND_FILTERS.slice(0,3).map(([k,n])=>`<button type="button" class="chipbtn${DEX.kind===k?' on':''}" data-k="${k}">${n}</button>`).join('')}</div>
     ${active.length?`<div class="chips">${active.map(([k,t])=>`<button type="button" class="achip" data-clear="${k}">${t} ✕</button>`).join('')}<button type="button" class="achip all" data-clear="all">모두 지우기</button></div>`:''}
     <div id="dexList"></div>`;
   renderDexList();
   V.querySelector('#dexQ').oninput=e=>{DEX.q=e.target.value;renderDexList();};
   V.querySelector('#dexF').onclick=dexFilterSheet;
+  V.querySelectorAll('[data-dcost]').forEach(b=>b.onclick=()=>{const v=b.dataset.dcost||null;DEX.cost=DEX.cost===v?null:v;const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;});
   V.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{const g=+b.dataset.gen;DEX.gen=DEX.gen===g?null:g;showHome();});
   const dd=V.querySelector('#dexDeck');if(dd)dd.onclick=()=>{
     const L=openLayer(`<div class="sheet"><h3>덱별 보기</h3><p class="muted">고른 덱에 들어 있는 카드만 보여 줘요.</p><div style="display:flex;flex-direction:column;gap:8px">
@@ -1404,7 +1459,7 @@ function viewCards(){
   V.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{DEX.concept=DEX.concept===b.dataset.cc?null:b.dataset.cc;const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;});
   V.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{DEX.kind=b.dataset.k;showHome();});
   V.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const k=b.dataset.clear;
-    if(k==='all'){Object.assign(DEX,{deck:null,concept:null,type:null,rarity:null,kind:'all',own:'all',q:'',gen:null});}
+    if(k==='all'){Object.assign(DEX,{deck:null,concept:null,type:null,rarity:null,kind:'all',own:'all',q:'',gen:null,cost:null});}
     else DEX[k]=k==='kind'||k==='own'?'all':null;showHome();});
 }
 /* 결과 목록만 다시 그린다 (검색 칸 포커스 유지) */
@@ -1412,7 +1467,7 @@ function renderDexList(){
   const box=$('#dexList');if(!box)return;
   const list=dexFiltered();
   if(!list.length){box.innerHTML='<p class="hint" style="text-align:center;padding:24px 0">조건에 맞는 카드가 없어요.</p>';return;}
-  const grouped=DEX.sort==='dex'&&!DEX.concept&&DEX.deck==null&&!DEX.q;
+  const grouped=DEX.sort==='dex'&&!DEX.concept&&DEX.deck==null&&!DEX.q.trim();
   if(grouped){
     box.innerHTML=CONCEPTS.map(c=>{const items=list.filter(x=>PA.cardConcept(x.c)===c.id);if(!items.length)return '';
       const h=items.filter(x=>owned(x.c.id)).length;
@@ -1427,12 +1482,13 @@ function dexFilterSheet(){
     <b class="fl">종류</b>${row('kind',KIND_FILTERS)}
     <b class="fl">세대</b>${row('gen',[[null,'전체'],['1','관동 (1세대)'],['2','성도 (2세대)']])}
     <b class="fl">보유</b>${row('own',[['all','전체'],['have','가진 카드'],['miss','없는 카드']])}
+    <b class="fl">코스트</b>${row('cost',COST_OPTS)}
     <b class="fl">희귀도</b>${row('rarity',[[null,'전체'],...RORDER.split('').map(r=>[r,`${RARITY[r].m} ${RARITY[r].n}`])])}
     <b class="fl">타입</b>${row('type',[[null,'전체'],...types.map(t=>[t,t])])}
     <b class="fl">정렬</b>${row('sort',[['dex','도감 번호'],['cost','코스트'],['rarity','희귀도']])}
     <div class="btns"><button type="button" class="btn" id="fReset">초기화</button><button type="button" class="btn go" data-close>보기</button></div></div>`);
   L.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f,v=b.dataset.v;DEX[k]=v===''?null:(k==='gen'?+v:v);L.querySelectorAll(`[data-f="${k}"]`).forEach(x=>x.classList.toggle('on',x===b));});
-  L.querySelector('#fReset').onclick=()=>{Object.assign(DEX,{type:null,rarity:null,kind:'all',own:'all',sort:'dex',gen:null});closeLayer();showHome();};
+  L.querySelector('#fReset').onclick=()=>{Object.assign(DEX,{type:null,rarity:null,kind:'all',own:'all',sort:'dex',gen:null,cost:null});closeLayer();showHome();};
   L.querySelector('[data-close]').onclick=()=>{closeLayer();showHome();};
   L.querySelector('.veil').addEventListener('click',e=>{if(e.target.classList.contains('veil'))showHome();});
 }
@@ -1466,7 +1522,7 @@ let ED=null;
    덱 편집: 위 요약(장수 · 마나 곡선 vs 컨셉 추천 · 컨셉 비율) + [카드 추가 | 덱 목록] 두 탭
    ============================================================ */
 function openEditor(i){
-  ED={i,name:SAVE.decks[i].name,list:[...SAVE.decks[i].list],tab:'add',kind:'all',concept:null,q:''};
+  ED={i,name:SAVE.decks[i].name,list:[...SAVE.decks[i].list],tab:'add',kind:'all',concept:null,q:'',cost:null};
   $('#home').hidden=true;$('#editor').hidden=false;renderEditor();
 }
 function deckIssues(list){
@@ -1479,6 +1535,13 @@ function deckIssues(list){
   if(list.filter(id=>CARDS[id].kind==='supporter').length>5)out.push('서포터가 많아요. 한 턴에 1장만 쓸 수 있어요');
   return out;
 }
+function edPoolHTML(){
+  const list=ED.list,cnt={};list.forEach(id=>cnt[id]=(cnt[id]||0)+1);
+  const pool=COLLECTIBLE.filter(c=>owned(c.id)).filter(c=>(ED.kind==='all'||(ED.kind==='core'?c.core:ED.kind==='trainer'?c.kind!=='pokemon':c.kind===ED.kind))&&(!ED.concept||PA.cardConcept(c)===ED.concept)&&costOk(c,ED.cost)&&(!ED.q||textHas(c.name,ED.q)))
+    .sort((a,b)=>PA.effCost(a)-PA.effCost(b)||a.name.localeCompare(b.name));
+  return pool.map(c=>{const used=cnt[c.id]||0,left=Math.min(owned(c.id),maxCopies(c.id))-used;
+    return `<button type="button" class="dexitem" data-add="${c.id}" aria-label="${c.name} 추가">${cardFace(c,{count:left,cls:left>0&&list.length<30?'':'cant'})}<span class="dexno">${used?`덱에 ${used}장`:'&nbsp;'}</span></button>`;}).join('')||'<p class="hint">조건에 맞는 카드가 없어요.</p>';
+}
 function renderEditor(){
   const E=$('#editor'),list=ED.list,cnt={};list.forEach(id=>cnt[id]=(cnt[id]||0)+1);
   const dc=deckConcept({list}),cc=CONCEPTS.find(c=>c.id===dc),color=conceptColor(dc);
@@ -1489,12 +1552,10 @@ function renderEditor(){
   const scrollTop=E.querySelector('.eb')?E.querySelector('.eb').scrollTop:0;
   const pct=Math.min(100,list.length/30*100);
   // 카드 추가 탭
-  const pool=COLLECTIBLE.filter(c=>owned(c.id)).filter(c=>(ED.kind==='all'||(ED.kind==='core'?c.core:ED.kind==='trainer'?c.kind!=='pokemon':c.kind===ED.kind))&&(!ED.concept||PA.cardConcept(c)===ED.concept)&&(!ED.q||c.name.includes(ED.q)))
-    .sort((a,b)=>PA.effCost(a)-PA.effCost(b)||a.name.localeCompare(b.name));
   const addTab=`<div class="echips">${[['all','전체'],...CONCEPTS.map(c=>[c.id,c.icon+' '+c.name])].map(([k,n])=>`<button type="button" class="chipbtn${(ED.concept||'all')===k?' on':''}" data-ec="${k}">${n}</button>`).join('')}</div>
-    <div class="dexbar"><input id="eQ" type="search" placeholder="카드 이름 찾기" value="${esc(ED.q)}" aria-label="카드 찾기"><div class="seg mini">${[['all','전체'],['pokemon','포켓몬'],['trainer','그 외'],['core','⭐']].map(([k,n])=>`<button type="button" data-ek="${k}" class="${ED.kind===k?'on':''}">${n}</button>`).join('')}</div></div>
-    <div class="cgrid" id="ePool">${pool.map(c=>{const used=cnt[c.id]||0,left=Math.min(owned(c.id),maxCopies(c.id))-used;
-      return `<button type="button" class="dexitem" data-add="${c.id}" aria-label="${c.name} 추가">${cardFace(c,{count:left,cls:left>0&&list.length<30?'':'cant'})}<span class="dexno">${used?`덱에 ${used}장`:'&nbsp;'}</span></button>`;}).join('')||'<p class="hint">조건에 맞는 카드가 없어요.</p>'}</div>`;
+    <div class="dexbar"><input id="eQ" type="search" placeholder="이름 찾기 (자음도 돼요)" value="${esc(ED.q)}" aria-label="카드 찾기" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="seg mini">${[['all','전체'],['pokemon','포켓몬'],['trainer','그 외'],['core','⭐']].map(([k,n])=>`<button type="button" data-ek="${k}" class="${ED.kind===k?'on':''}">${n}</button>`).join('')}</div></div>
+    ${costChips(ED.cost||null,'data-ecost')}
+    <div class="cgrid" id="ePool">${edPoolHTML()}</div>`;
   // 덱 목록 탭 (하스스톤처럼 한 줄씩)
   const ids=Object.keys(cnt).sort((a,b)=>PA.effCost(CARDS[a])-PA.effCost(CARDS[b])||CARDS[a].name.localeCompare(CARDS[b].name));
   const rowsOf=f=>ids.filter(id=>f(CARDS[id])).map(id=>{const c=CARDS[id],bad=(c.from&&!cnt[c.from])||cnt[id]>owned(id);
@@ -1526,19 +1587,21 @@ function renderEditor(){
   E.querySelectorAll('.seg [data-tab]').forEach(b=>b.onclick=()=>{ED.tab=b.dataset.tab;E.querySelector('.eb').scrollTop=0;renderEditor();});
   E.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{ED.concept=b.dataset.ec==='all'?null:b.dataset.ec;E.querySelector('.eb').scrollTop=0;renderEditor();});
   E.querySelectorAll('[data-ek]').forEach(b=>b.onclick=()=>{ED.kind=b.dataset.ek;renderEditor();});
-  const q=E.querySelector('#eQ');if(q)q.oninput=e=>{ED.q=e.target.value;const pos=e.target.selectionStart;renderEditor();const n=$('#eQ');n.focus();n.setSelectionRange(pos,pos);};
+  const q=E.querySelector('#eQ');if(q)q.oninput=e=>{ED.q=e.target.value;E.querySelector('#ePool').innerHTML=edPoolHTML();bindPool();};
+  E.querySelectorAll('[data-ecost]').forEach(b=>b.onclick=()=>{const v=b.dataset.ecost||null;ED.cost=ED.cost===v?null:v;renderEditor();});
   const longPress=(b,id,onTap)=>{let t=null;
     b.onpointerdown=()=>{t=setTimeout(()=>{t='long';collectionDetail(id,renderEditor);},500);};
     b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{if(t&&t!=='long'){clearTimeout(t);t=null;}};
     b.oncontextmenu=e=>e.preventDefault();
     b.onclick=()=>{if(t==='long'){t=null;return;}onTap();};};
-  E.querySelectorAll('[data-add]').forEach(b=>{const id=b.dataset.add;longPress(b,id,()=>{
+  const bindPool=()=>E.querySelectorAll('[data-add]').forEach(b=>{const id=b.dataset.add;longPress(b,id,()=>{
     const used=ED.list.filter(x=>x===id).length;
     if(ED.list.length>=30)return flashHint('덱이 이미 30장이에요. "덱 목록"에서 빼고 넣어 주세요.');
     if(used>=maxCopies(id))return flashHint(CARDS[id].r==='L'?'전설 카드는 1장만 넣을 수 있어요.':'같은 카드는 2장까지예요.');
     if(used>=owned(id))return flashHint('가진 카드를 모두 넣었어요.');
     ED.list.push(id);
     flyToCount(b,CARDS[id]);renderEditor();flashHint(`＋ ${CARDS[id].name}`,true);});});
+  bindPool();
   E.querySelectorAll('[data-rm]').forEach(b=>{const id=b.dataset.rm;longPress(b,id,()=>{const k=ED.list.indexOf(id);if(k>=0)ED.list.splice(k,1);renderEditor();flashHint(`－ ${CARDS[id].name}`,true);});});
   E.querySelector('#eAuto').onclick=()=>{
     const cnt=id=>Math.min(owned(id),maxCopies(id));

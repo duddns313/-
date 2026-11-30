@@ -145,19 +145,19 @@ const POKEMON=[
   P('bellsprout','모다피',69,'풀',2,3,3),
   P('tangela','덩쿠리',114,'풀',3,2,5,{r:'U',kw:['taunt'],bc:[{k:'ramp',n:1}]}),
   P('exeggutor','나시',103,'풀',6,6,7,{r:'U',bc:[{k:'buffAll',n:1}]}),
-  P('bellossom','아르코',182,'풀',3,5,7,{from:'gloom',r:'R',bc:[{k:'buffType',types:['풀'],a:1,h:2}]}),
+  P('bellossom','아르코',182,'풀',3,5,7,{from:'gloom',r:'E',core:true,tr:[{on:'ramp',fx:[{k:'draw',n:1}]}]}),
   P('hoppip','통통코',187,'풀',1,1,1,{bc:[{k:'coin'}]}),
   P('skiploom','두코',188,'풀',2,3,4,{from:'hoppip'}),
   P('jumpluff','솜솜코',189,'풀',3,5,6,{from:'skiploom',r:'R',kw:['charge','shield']}),
   // 벌레 — 물량
   P('caterpie','캐터피',10,'벌레',1,1,2),
   P('metapod','단데기',11,'벌레',1,2,6,{from:'caterpie',kw:['taunt']}),
-  P('butterfree','버터플',12,'벌레',2,5,6,{from:'metapod',kw:['shield'],bc:[{k:'summon',id:'caterpie',n:1}]}),
+  P('butterfree','버터플',12,'벌레',2,5,6,{from:'metapod',r:'E',core:true,kw:['shield'],tr:[{on:'turnEnd',fx:[{k:'summon',id:'caterpie',n:1}]}]}),
   P('paras','파라스',46,'벌레',1,1,2),
   P('parasect','파라섹트',47,'벌레',2,3,4,{from:'paras',dr:[{k:'summon',id:'paras',n:2}]}),
   P('pinsir','쁘사이저',127,'벌레',4,4,5,{r:'R',core:true,tr:[{on:'allySummon',fx:[{k:'buffSelf',a:1,h:0}]}]}),
   P('ledyba','레디바',165,'벌레',1,1,2),
-  P('ledian','레디안',166,'벌레',2,3,4,{from:'ledyba',bc:[{k:'buffType',types:['벌레'],a:1,h:1}]}),
+  P('ledian','레디안',166,'벌레',2,3,4,{from:'ledyba',r:'R',core:true,tr:[{on:'allySummon',type:'벌레',fx:[{k:'buffType',types:['벌레'],a:1,h:0}]}]}),
   P('spinarak','페이검',167,'벌레',1,2,2),
   P('ariados','아리아도스',168,'벌레',2,3,4,{from:'spinarak',kw:['poison'],tr:[{on:'turnEnd',fx:[{k:'debuffRand',n:1}]}]}),
   P('pineco','피콘',204,'벌레',1,1,3),
@@ -175,7 +175,7 @@ const POKEMON=[
   P('raikou','라이코',243,'전기',7,5,6,{r:'L',kw:['charge','windfury']}),
   P('voltorb','찌리리공',100,'전기',2,3,1,{dr:[{k:'aoe',n:1}]}),
   P('electrode','붐볼',101,'전기',2,5,3,{from:'voltorb',dr:[{k:'aoe',n:2}]}),
-  P('electabuzz','에레브',125,'전기',4,4,4,{r:'U',bc:[{k:'dmgRand',n:2}]}),
+  P('electabuzz','에레브',125,'전기',4,3,4,{r:'E',core:true,tr:[{on:'playTrainer',kinds:['move'],fx:[{k:'dmgRand',n:1}]}]}),
   P('jolteon','쥬피썬더',135,'전기',2,6,4,{from:'eevee',r:'R',kw:['charge']}),
   P('zapdos','썬더',145,'전기',7,6,6,{r:'L',kw:['charge'],bc:[{k:'dmgRand',n:2},{k:'dmgRand',n:2}]}),
   P('pichu','피츄',172,'전기',1,2,2,{kw:['charge'],bc:[{k:'selfDmg',n:1}]}),
@@ -222,7 +222,7 @@ const POKEMON=[
   P('zubat','주뱃',41,'독',1,1,2,{kw:['poison']}),
   P('golbat','골뱃',42,'독',2,4,4,{from:'zubat',kw:['poison','charge']}),
   P('grimer','질퍽이',88,'독',2,2,3),
-  P('muk','질뻐기',89,'독',3,5,8,{from:'grimer',kw:['poison','taunt']}),
+  P('muk','질뻐기',89,'독',3,5,8,{from:'grimer',r:'E',core:true,kw:['poison','taunt'],tr:[{on:'allySummon',type:'독',fx:[{k:'dmgRand',n:1}]}]}),
   P('koffing','또가스',109,'독',2,1,3,{dr:[{k:'aoe',n:1}]}),
   P('weezing_b','독수의 또도가스',110,'독',3,3,6,{from:'koffing',r:'E',core:true,tr:[{on:'allyDeath',fx:[{k:'aoe',n:1}]}]}),
   P('weezing','또도가스',110,'독',2,4,6,{from:'koffing',dr:[{k:'aoe',n:2}]}),
@@ -247,16 +247,16 @@ const POKEMON=[
   P('sudowoodo','꼬지모',185,'바위',3,3,5,{r:'U',kw:['stealth'],bc:[{k:'armor',n:2}]}),
   P('corsola','코산호',222,'바위',2,2,4,{bc:[{k:'armor',n:1},{k:'healFace',n:3}]}),
   P('wooper','우파',194,'땅',1,1,4),
-  P('quagsire','누오',195,'땅',2,4,7,{from:'wooper',kw:['taunt'],tr:[{on:'turnEnd',fx:[{k:'armor',n:1}]}]}),
+  P('quagsire','누오',195,'땅',2,4,7,{from:'wooper',r:'R',core:true,kw:['taunt'],tr:[{on:'turnEnd',fx:[{k:'armor',n:1}]}]}),
   // 강철 — 철벽
   P('steelix','강철톤',208,'강철',3,4,8,{from:'onix',r:'R',kw:['taunt','tough']}),
   P('scizor','핫삼',212,'강철',2,5,4,{from:'scyther',r:'E',core:true,kw:['tough'],tr:[{on:'selfAttack',fx:[{k:'armor',n:2}]}]}),
   P('forretress','쏘콘',205,'강철',2,3,7,{from:'pineco',kw:['tough'],bc:[{k:'armor',n:2}]}),
-  P('skarmory','무장조',227,'강철',4,3,6,{r:'U',kw:['tough'],bc:[{k:'debuffRand',n:2}]}),
+  P('skarmory','무장조',227,'강철',4,3,6,{r:'E',core:true,kw:['tough'],tr:[{on:'allyDamaged',fx:[{k:'debuffRand',n:1}]}]}),
   // 악 — 기습
   P('houndour','델빌',228,'악',2,2,2,{kw:['stealth']}),
   P('houndoom','헬가',229,'악',2,5,4,{from:'houndour',r:'E',core:true,kw:['stealth'],tr:[{on:'selfAttack',fx:[{k:'discard',n:1}]}]}),
-  P('sneasel','포푸니',215,'악',2,3,2,{kw:['stealth','chill']}),
+  P('sneasel','포푸니',215,'악',2,3,2,{r:'R',core:true,kw:['stealth','chill'],tr:[{on:'enemyDeath',fx:[{k:'stealthSelf'}]}]}),
   P('murkrow','니로우',198,'악',3,3,3,{kw:['stealth'],bc:[{k:'steal',n:1}]}),
   P('umbreon','블래키',197,'악',3,3,7,{from:'eevee',r:'R',kw:['stealth'],bc:[{k:'debuffAll',n:1}]}),
   P('gligar','글라이거',207,'땅',3,2,3,{r:'U',kw:['stealth','poison']}),
@@ -277,7 +277,7 @@ const POKEMON=[
   P('hitmonchan','홍수몬',107,'격투',4,4,5,{r:'U',kw:['rage']}),
   P('tyrogue','배루키',236,'격투',2,1,2,{kw:['rage'],bc:[{k:'tutorType',type:'격투',disc:0}]}),
   P('teddiursa','깜지곰',216,'노말',1,1,3,{kw:['rage']}),
-  P('ursaring','링곰',217,'노말',2,5,6,{from:'teddiursa',r:'R',kw:['rage'],tr:[{on:'enemyDeath',fx:[{k:'buffSelf',a:1,h:1}]}]}),
+  P('ursaring','링곰',217,'노말',2,5,6,{from:'teddiursa',r:'E',core:true,kw:['rage'],tr:[{on:'enemyDeath',fx:[{k:'buffSelf',a:1,h:1}]}]}),
   // 에스퍼 — 예지
   P('abra','캐이시',63,'에스퍼',1,0,1,{bc:[{k:'draw',n:1}]}),
   P('kadabra','윤겔라',64,'에스퍼',3,4,4,{from:'abra',bc:[{k:'dmgRand',n:2}]}),
@@ -291,7 +291,7 @@ const POKEMON=[
   P('mew','뮤',151,'에스퍼',5,5,5,{r:'L',kw:['shield'],bc:[{k:'draw',n:1}]}),
   P('mewtwo','뮤츠',150,'에스퍼',8,8,8,{r:'L',bc:[{k:'aoe',n:2}]}),
   P('slowpoke','야돈',79,'물',2,1,5),
-  P('slowking','야도킹',199,'에스퍼',2,4,6,{from:'slowpoke',r:'R',bc:[{k:'draw',n:2}]}),
+  P('slowking','야도킹',199,'에스퍼',2,4,6,{from:'slowpoke',r:'E',core:true,bc:[{k:'draw',n:1}],tr:[{on:'turnEnd',fx:[{k:'discount',n:1}]}]}),
   P('unown','안농',201,'에스퍼',1,1,1,{dr:[{k:'draw',n:1}]}),
   P('wobbuffet','마자용',202,'에스퍼',3,0,6,{r:'R',kw:['taunt'],tr:[{on:'selfDamaged',fx:[{k:'dmgRand',n:1}]}]}),
   P('girafarig','키링키',203,'에스퍼',4,3,5,{r:'U',kw:['windfury']}),
@@ -299,12 +299,12 @@ const POKEMON=[
   P('gastly','고오스',92,'고스트',1,3,3,{bc:[{k:'selfDmg',n:1}]}),
   P('haunter','고우스트',93,'고스트',2,6,6,{from:'gastly',bc:[{k:'selfDmg',n:2}]}),
   P('gengar','팬텀',94,'고스트',3,9,8,{from:'haunter',r:'E',bc:[{k:'dmgRand',n:3}]}),
-  P('misdreavus','무우마',200,'고스트',2,3,3,{dr:[{k:'face',n:4}]}),
+  P('misdreavus','무우마',200,'고스트',2,3,3,{r:'R',core:true,tr:[{on:'allyDeath',fx:[{k:'face',n:3}]}]}),
   P('gengar_b','국화의 팬텀',94,'고스트',4,6,6,{from:'haunter',r:'E',core:true,tr:[{on:'faceDamaged',fx:[{k:'dmgRand',n:2}]}]}),
   // 드래곤 — 대형
   P('dratini','미뇽',147,'드래곤',2,2,3),
-  P('dragonair','신뇽',148,'드래곤',2,5,5,{from:'dratini',kw:['shield']}),
-  P('kingdra','킹드라',230,'드래곤',3,7,7,{from:'seadra',r:'E',tr:[{on:'turnEnd',fx:[{k:'dmgRand',n:2}]}]}),
+  P('dragonair','신뇽',148,'드래곤',2,5,5,{from:'dratini',r:'E',core:true,kw:['shield'],tr:[{on:'turnEnd',fx:[{k:'discount',n:1,big:true}]}]}),
+  P('kingdra','킹드라',230,'드래곤',3,7,7,{from:'seadra',r:'E',core:true,tr:[{on:'turnEnd',fx:[{k:'dmgRand',n:2}]}]}),
   P('dragonite','망나뇽',149,'드래곤',4,10,10,{from:'dragonair',r:'E',kw:['charge']}),
 ];
 /* 포켓몬 외 카드: kind — move 기술 · item 아이템 · supporter 서포터(한 턴 1장) · tool 포켓몬의 도구 · stadium 경기장
@@ -462,7 +462,8 @@ function effText(e,type){
     case 'debuffRand':return `무작위 상대 포켓몬 공격력 -${e.n}`;
     case 'debuffAll':return `상대 포켓몬 모두 공격력 -${e.n}`;
     case 'steal':return `상대 덱 맨 위 카드 ${e.n}장을 내 손으로 훔침`;
-    case 'discount':return `내 손패 무작위 카드 1장 비용 -${e.n}`;
+    case 'discount':return e.big?`내 손패에서 가장 비싼 카드 비용 -${e.n}`:`내 손패 무작위 카드 1장 비용 -${e.n}`;
+    case 'stealthSelf':return '이 포켓몬이 다시 잠복';
     case 'tutorType':return `덱에서 ${e.type} 포켓몬 1장을 손으로`+(e.disc?`, 그 카드 비용 -${e.disc}`:'');
     case 'dmgByLost':return `${t}피해 (내 트레이너가 잃은 체력 ÷ 4)`;
     case 'randomCard':return `무작위 ${e.kind?KIND_NAME[e.kind]+' ':''}카드 ${e.n||1}장을 손으로`;
@@ -509,7 +510,7 @@ function effShort(e){
     case 'faceCount':return `트레이너 -${e.type} 수`;case 'grantCharge':return `${e.type} 신속·+${e.n}`;case 'reviveSelf':return '손으로 부활';case 'shatterFrozen':return '언 적 처치';
     case 'fullHealAll':return `전체 완전 회복·+${e.n}`;case 'atkFromMana':return '공격+마나÷2';case 'atkFromCount':return `공격+${e.type} 수`;case 'dmgRandCount':return `랜덤 ${e.n}×${e.type} 수`;
     case 'sandstorm':return `모래바람 ${e.n}`;case 'aoeAll':return `양쪽 전체 -${e.n}`;case 'debuffRand':return `랜덤 적 공격 -${e.n}`;case 'debuffAll':return `적 공격 -${e.n}`;
-    case 'steal':return `덱 훔치기 ${e.n}`;case 'discount':return `손패 비용 -${e.n}`;case 'tutorType':return `${e.type} 서치`+(e.disc?`·-${e.disc}`:'');case 'dmgByLost':return '잃은 체력÷4 피해';case 'randomCard':return `랜덤 ${e.kind?KIND_NAME[e.kind]+' ':'카드 '}+${e.n||1}`;
+    case 'steal':return `덱 훔치기 ${e.n}`;case 'discount':return e.big?`가장 비싼 손패 -${e.n}`:`손패 비용 -${e.n}`;case 'stealthSelf':return '다시 잠복';case 'tutorType':return `${e.type} 서치`+(e.disc?`·-${e.disc}`:'');case 'dmgByLost':return '잃은 체력÷4 피해';case 'randomCard':return `랜덤 ${e.kind?KIND_NAME[e.kind]+' ':'카드 '}+${e.n||1}`;
   }
   return '';
 }
@@ -824,7 +825,8 @@ function runEffects(list,side,target,src,type,card){
       case 'debuffRand':{const pool=alive(op.board);if(pool.length){const u=pick(pool);u.atkB-=e.n;fx('u:'+u.uid,'공격 -'+e.n,'info');}break;}
       case 'debuffAll':for(const u of alive(op.board)){u.atkB-=e.n;fx('u:'+u.uid,'공격 -'+e.n,'info');}break;
       case 'steal':for(let i=0;i<e.n;i++){if(!op.deck.length)break;const id=op.deck.pop();if(me.hand.length<MAX_HAND){me.hand.push({uid:++UID,id});log(`${side==='me'?'상대':'내'} 덱에서 ${CARDS[id].name} 카드를 훔쳤다!`,side);fx('face:'+foe(side),'훔침!','info');}}break;
-      case 'discount':{const pool=me.hand.filter(h=>h.id!=='coin'&&CARDS[h.id].cost>0);if(pool.length){const h=pick(pool);h.disc=(h.disc||0)+e.n;log(`${CARDS[h.id].name} 카드의 비용이 ${e.n} 줄었다.`,side);}break;}
+      case 'stealthSelf':if(src&&src.uid&&has(src,'stealth')&&src.revealed){src.revealed=false;fx('u:'+src.uid,'잠복!','info');}break;
+      case 'discount':{const pool=me.hand.filter(h=>h.id!=='coin'&&CARDS[h.id].cost-(h.disc||0)>0);if(pool.length){const top=Math.max(...pool.map(h=>CARDS[h.id].cost-(h.disc||0)));const h=e.big?pick(pool.filter(h=>CARDS[h.id].cost-(h.disc||0)===top)):pick(pool);h.disc=(h.disc||0)+e.n;log(`${CARDS[h.id].name} 카드의 비용이 ${e.n} 줄었다.`,side);}break;}
       case 'tutorType':{const idx=me.deck.map((id,i)=>[id,i]).filter(([id])=>CARDS[id].kind==='pokemon'&&CARDS[id].type===e.type).map(x=>x[1]);
         if(idx.length&&me.hand.length<MAX_HAND){const [id]=me.deck.splice(pick(idx),1);me.hand.push({uid:++UID,id,disc:e.disc||0});log(`${CARDS[id].name} 카드를 가져왔다.`,side);}break;}
       case 'dmgByLost':{const n=Math.max(1,Math.floor((START_HP-me.hp)/4));const t=parseT(target);if(t.face)hurtFace(t.face,n);else{const u=tUnit();if(u)hurtUnit(u,n,type);}break;}

@@ -856,7 +856,7 @@ function cleanup(){
       for(const u of dead){
         p.grave.push(u.id);G[foe(side)].stats.kills++;
         log(`${side==='me'?'내':'상대'} ${J.eun(CARDS[u.id].name)} 쓰러졌다.`,side);
-        if(CARDS[u.id].dr)runEffects(CARDS[u.id].dr,side,null,u,typeOf(u));
+        if(CARDS[u.id].dr){const nm=CARDS[u.id].name;fx('u:'+u.uid,`${nm} 기절 효과!`,'info');log(`${side==='me'?'내':'상대'} ${nm}의 기절 효과: ${CARDS[u.id].dr.map(e=>effText(e)).join(', ')}`,side);runEffects(CARDS[u.id].dr,side,null,u,typeOf(u));}
         if(u.tool==='spelltag'){hurtFace(foe(side),4);fx('face:'+foe(side),'저주의부적!','info');}
         emit(side,'allyDeath',u);emit(foe(side),'enemyDeath',u);
       }

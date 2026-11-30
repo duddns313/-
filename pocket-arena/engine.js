@@ -506,7 +506,7 @@ function endTurn(side){emit(side,'turnEnd');cleanup();}
 /* myList: 내 덱, gym: {name,title,list,smart}, o: {meSmart, quiet} */
 function newGame(myList,gym,o={}){
   UID=0;
-  const mk=(name,list)=>({name,hp:START_HP,armor:0,mana:0,maxMana:0,deck:shuffle([...list]),hand:[],board:[],grave:[],fatigue:0,supporterUsed:false,played:[]});
+  const mk=(name,list)=>({name,hp:START_HP,armor:0,mana:0,maxMana:0,deck:shuffle([...list]),hand:[],board:[],grave:[],fatigue:0,supporterUsed:false,played:[],stats:{evolve:0,kills:0,faceDmg:0}});
   G={me:mk('나',myList),ai:mk(gym.name,gym.list),gym,smart:{me:o.meSmart??2,ai:gym.smart??1},quiet:!!o.quiet,
     turn:null,turnNo:0,over:null,log:[],fx:[],sel:null,pending:null,busy:false,stadium:null,rewarded:false};
   const first=o.first||(Math.random()<.5?'me':'ai'),second=foe(first);
@@ -569,6 +569,7 @@ function hurtUnit(u,n,type){
 function hurtFace(side,n){
   const p=G[side],a=Math.min(p.armor,n);p.armor-=a;p.hp-=n-a;
   fx('face:'+side,a?`-${n} (방어막 ${a})`:'-'+n);
+  if(G.turn===foe(side))G[foe(side)].stats.faceDmg+=n;
   if(n-a>0)emit(side,'faceDamaged');
 }
 function healFace(side,n){const p=G[side],b=p.hp;p.hp=Math.min(START_HP,p.hp+n);if(p.hp>b){fx('face:'+side,'+'+(p.hp-b),'heal');emit(side,'healed');}}
@@ -633,7 +634,7 @@ function cleanup(){
       if(!dead.length)continue;
       any=true;p.board=p.board.filter(u=>hpOf(u)>0);
       for(const u of dead){
-        p.grave.push(u.id);
+        p.grave.push(u.id);G[foe(side)].stats.kills++;
         log(`${side==='me'?'내':'상대'} ${J.eun(CARDS[u.id].name)} 쓰러졌다.`,side);
         if(CARDS[u.id].dr)runEffects(CARDS[u.id].dr,side,null,u,typeOf(u));
         if(u.tool==='spelltag'){hurtFace(foe(side),4);fx('face:'+foe(side),'저주의부적!','info');}
@@ -687,7 +688,7 @@ function playCard(side,i,target){
     u.id=c.id;u.dmg=Math.min(u.dmg,maxHpOf(u)-1);
     if(c.kw.includes('shield'))u.shield=true;
     if(c.kw.includes('charge'))u.sick=false;
-    fx('u:'+u.uid,'진화!','info');
+    fx('u:'+u.uid,'진화!','info');p.stats.evolve++;
     log(`${J.eun(who(side))} ${J.eul(before)} ${J.ro(c.name)} 진화시켰다!`,side);
     runEffects(c.bc,side,null,u,c.type);
   }else if(c.kind==='pokemon'){

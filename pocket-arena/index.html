@@ -61,6 +61,28 @@ input{font-family:inherit}
 .packsel button{border:2px solid var(--felt-line);border-radius:10px;padding:6px 2px;background:var(--felt);font-size:13px;display:flex;flex-direction:column;align-items:center}
 .packsel button img{width:44px;height:44px}
 .packsel button.on{border-color:var(--sel);background:var(--felt-hi)}
+.mrow{display:flex;align-items:center;gap:8px;background:#1b3a31;border-radius:10px;padding:8px 10px}
+.mrow .mi{flex:1;min-width:0;font-size:14px;line-height:1.35}
+.mrow .mi small{display:block;font-size:11.5px;color:var(--soft)}
+.mbar{height:6px;background:#0f2620;border-radius:999px;overflow:hidden;margin-top:4px}
+.mbar i{display:block;height:100%;background:var(--gold)}
+.mrow.done .mbar i{background:#58d37a}
+.mrow.claimed{opacity:.5}
+.mbtn{flex:none;border-radius:8px;padding:6px 10px;font-size:13px;background:var(--sel);color:var(--ink)}
+.mbtn.ghostb{background:transparent;border:1px solid var(--felt-line);color:var(--soft);padding:5px 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#1b3a31;border-radius:12px;padding:4px;gap:4px}
+.seg button{border-radius:9px;padding:9px;font-size:15px;color:var(--soft)}
+.seg button.on{background:var(--felt-hi);color:var(--cream);box-shadow:0 0 0 2px var(--sel) inset}
+.offer{background:var(--felt);border:2px solid var(--felt-line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.offer .oh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}
+.offer .oh b{font-weight:normal;color:var(--cream);font-size:14px}
+.offer .oc{display:flex;gap:6px;justify-content:space-between;padding:6px 2px 4px}
+.offer .oc .cf{--w:58px}
+.wtitle{color:var(--cream);font-size:15px;text-align:center;line-height:1.5}
+.opening .row.shuffling .flip{animation:shuf .9s ease-in-out}
+@keyframes shuf{30%{transform:translate(var(--sx),var(--sy)) rotate(var(--sr))}60%{transform:translate(calc(var(--sx)*-1),0) rotate(calc(var(--sr)*-1))}}
+.flip.picked .in{box-shadow:0 0 0 4px var(--sel),0 0 24px var(--sel);border-radius:12px}
+.flip.missed{opacity:.55}
 .cf.unowned{filter:grayscale(1) brightness(.6);opacity:.55}
 .cf.can{box-shadow:0 0 0 .2em #58d37a,0 0 .8em #58d37a99}
 .cf.cant{filter:saturate(.35) brightness(.8)}
@@ -355,13 +377,20 @@ const PACKS=[
   {id:'venu',name:'이상해꽃 팩',dex:[3,94,110],bg:'linear-gradient(150deg,#3f8a4a,#8cc75a 55%,#d9ef9a)',sh:'#2a5c31',concepts:['grass','poison','ghost','bug']},
 ];
 const packOf=id=>PACKS.find(p=>p.id===id)||PACKS[0];
-function openPack(pid){
-  const pk=packOf(pid),out=[];
+/* 팩 1개 분량의 카드 5장을 굴린다 (얻지는 않음). usePity: 전설 천장 적용 */
+function rollPackCards(pid,usePity){
+  const pk=packOf(pid),ids=[];
   for(let i=0;i<5;i++){
-    const rar=rollRarity(i===4),pool=COLLECTIBLE.filter(c=>c.r===rar),mine=pool.filter(c=>pk.concepts.includes(PA.cardConcept(c)));
-    out.push(gainCard(pick(mine.length&&Math.random()<.75?mine:pool).id));
+    const rar=usePity?rollRarity(i===4):(r=>i===4?(r<4?'L':r<20?'E':'R'):(r<.6?'L':r<2.6?'E':r<9?'R':r<30?'U':'C'))(Math.random()*100);
+    const pool=COLLECTIBLE.filter(c=>c.r===rar),mine=pool.filter(c=>pk.concepts.includes(PA.cardConcept(c)));
+    ids.push(pick(mine.length&&Math.random()<.75?mine:pool).id);
   }
+  return ids;
+}
+function openPack(pid){
+  const out=rollPackCards(pid,true).map(gainCard);
   SAVE.pity=out.some(x=>CARDS[x.id].r==='L')?0:SAVE.pity+1;
+  missionEvent('packs',1);
   save();return out;
 }
 function refreshFree(){
@@ -376,6 +405,76 @@ function deckCheck(list){
   if(missing.length)return{ok:false,msg:`없는 카드: ${missing.map(id=>CARDS[id].name).join(', ')}`,missing};
   if(list.length!==30)return{ok:false,msg:`${list.length}/30장`};
   return{ok:true,msg:'30/30장 완성'};
+}
+
+/* ============================================================
+   일일 미션 (하스스톤 퀘스트처럼: 매일 3개, 하루 1번 바꾸기, 3개 다 깨면 보너스)
+   ============================================================ */
+const MISSIONS={
+  win3:{text:()=>'대전에서 3번 이기기',goal:3,reward:{tickets:1},battle:r=>r.win?1:0},
+  concept:{text:m=>{const c=CONCEPTS.find(x=>x.id===m.p);return `${c.icon} ${c.name} 카드 12장 내기`;},goal:12,reward:{coins:60},battle:(r,m)=>r.played.filter(id=>PA.cardConcept(CARDS[id])===m.p).length},
+  evolve:{text:()=>'포켓몬 6번 진화시키기',goal:6,reward:{coins:50},battle:r=>r.stats.evolve},
+  kills:{text:()=>'상대 포켓몬 15마리 쓰러뜨리기',goal:15,reward:{coins:50},battle:r=>r.stats.kills},
+  face:{text:()=>'상대 트레이너에게 피해 60 주기',goal:60,reward:{coins:50},battle:r=>r.stats.faceDmg},
+  moves:{text:()=>'기술 카드 8장 쓰기',goal:8,reward:{coins:50},battle:r=>r.played.filter(id=>CARDS[id].kind==='move').length},
+  support:{text:()=>'서포터 카드 4장 쓰기',goal:4,reward:{coins:40},battle:r=>r.played.filter(id=>CARDS[id].kind==='supporter').length},
+  hard:{text:()=>'★2 이상 관장 1번 이기기',goal:1,reward:{tickets:1},battle:r=>r.win&&r.level>=2?1:0},
+  packs:{text:()=>'카드팩 2개 열기',goal:2,reward:{coins:40},event:'packs'},
+  wonder:{text:()=>'골라 받기 1번 하기',goal:1,reward:{coins:30},event:'wonder'},
+};
+const DAILY_BONUS={tickets:1,wonder:1};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
+const rewardText=r=>[r.tickets?`🎫 팩 ${r.tickets}개`:'',r.coins?`🪙 ${r.coins}`:'',r.wonder?`🃏 골라 받기 ${r.wonder}번`:''].filter(Boolean).join(' + ');
+function giveReward(r){SAVE.tickets+=r.tickets||0;SAVE.coins+=r.coins||0;if(r.wonder)SAVE.wonder.energy+=r.wonder;}
+function newMission(exclude){
+  const keys=Object.keys(MISSIONS).filter(k=>!exclude.includes(k));const k=pick(keys);
+  const m={k,prog:0,claimed:false};
+  if(k==='concept'){ // 가진 카드가 넉넉한 컨셉 중에서
+    const ok=CONCEPTS.filter(c=>c.id!=='neutral'&&COLLECTIBLE.filter(x=>PA.cardConcept(x)===c.id).reduce((s,x)=>s+owned(x.id),0)>=10);
+    m.p=(ok.length?pick(ok):CONCEPTS[0]).id;
+  }
+  return m;
+}
+function ensureDaily(){
+  if(SAVE.daily&&SAVE.daily.date===today())return;
+  const list=[];for(let i=0;i<3;i++)list.push(newMission(list.map(m=>m.k)));
+  SAVE.daily={date:today(),list,rerolled:false,bonus:false};save();
+}
+const mDone=m=>m.prog>=MISSIONS[m.k].goal;
+/* 대전이 끝나면 진행도를 올리고, 이번에 새로 끝난 미션 이름을 돌려준다 */
+function missionBattle(r){
+  ensureDaily();const done=[];
+  for(const m of SAVE.daily.list){const d=MISSIONS[m.k];if(!d.battle||m.claimed||mDone(m))continue;
+    m.prog=Math.min(d.goal,m.prog+d.battle(r,m));if(mDone(m))done.push(d.text(m));}
+  save();return done;
+}
+function missionEvent(ev,n){
+  ensureDaily();
+  for(const m of SAVE.daily.list){const d=MISSIONS[m.k];if(d.event===ev&&!m.claimed)m.prog=Math.min(d.goal,m.prog+n);}
+}
+function claimMission(i){
+  const m=SAVE.daily.list[i];if(!m||m.claimed||!mDone(m))return null;
+  m.claimed=true;giveReward(MISSIONS[m.k].reward);
+  let bonus=false;if(!SAVE.daily.bonus&&SAVE.daily.list.every(x=>x.claimed)){SAVE.daily.bonus=true;giveReward(DAILY_BONUS);bonus=true;}
+  save();return{r:MISSIONS[m.k].reward,bonus};
+}
+function rerollMission(i){
+  const m=SAVE.daily.list[i];if(!m||m.claimed||SAVE.daily.rerolled)return;
+  SAVE.daily.list[i]=newMission(SAVE.daily.list.map(x=>x.k));SAVE.daily.rerolled=true;save();
+}
+const missionClaimable=()=>{ensureDaily();return SAVE.daily.list.some(m=>!m.claimed&&mDone(m));};
+
+/* ============================================================
+   골라 받기 (포켓몬 포켓처럼: 다른 트레이너가 연 팩 5장 중 뒤집어 섞은 1장을 고른다)
+   ============================================================ */
+const WONDER={every:3*3600*1000,max:2,offers:3};
+const WONDER_WHO=['반바지 꼬마','짧은치마','등산가','캠프보이','아가씨','낚시꾼','곤충채집 소년','이과계 남자','엘리트 트레이너','사이킥'];
+function refreshWonder(){
+  if(!SAVE.wonder)SAVE.wonder={energy:WONDER.max,clock:Date.now(),offers:[]};
+  const w=SAVE.wonder,now=Date.now();
+  if(w.energy>=WONDER.max)w.clock=now;
+  else{while(w.energy<WONDER.max&&now-w.clock>=WONDER.every){w.energy++;w.clock+=WONDER.every;}if(w.energy>=WONDER.max)w.clock=now;}
+  while(w.offers.length<WONDER.offers){const pk=pick(PACKS);w.offers.push({pack:pk.id,who:pick(WONDER_WHO),cards:rollPackCards(pk.id,false)});}
 }
 
 /* ============================================================
@@ -585,6 +684,8 @@ function showResult(){
       rw.push(`★${lv} 첫 클리어`,`🎫 카드팩 ${lv}개`,`🪙 +${ECON.clearCoin*lv}`);
     }else if(win){SAVE.coins+=ECON.win*lv;rw.push(`🪙 +${ECON.win*lv}`);}
     else{SAVE.coins+=ECON.lose;rw.push(`🪙 +${ECON.lose}`);}
+    const done=missionBattle({win,level:lv,played:G.me.played,stats:G.me.stats});
+    done.forEach(t=>rw.push(`📋 미션 완료: ${t}`));
     save();G.rewardText=rw;
   }
   const title=win?'승리!':G.over==='draw'?'무승부':'패배…';
@@ -656,10 +757,12 @@ const cardConcept=PA.cardConcept;
 function showHome(tab){
   G=null;if(tab)TAB=tab;
   $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;
-  refreshFree();save();
+  refreshFree();refreshWonder();ensureDaily();save();
   $('#cCoin').textContent=SAVE.coins;$('#cDust').textContent=SAVE.dust;
   document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===TAB);const dot=b.querySelector('.dot');if(dot)dot.remove();});
-  if(SAVE.freeReady>0||SAVE.tickets>0){const s=document.createElement('span');s.className='dot';document.querySelector('#tabs [data-tab="packs"] .ti').append(s);}
+  const dot=tab=>{const s=document.createElement('span');s.className='dot';document.querySelector(`#tabs [data-tab="${tab}"] .ti`).append(s);};
+  if(SAVE.freeReady>0||SAVE.tickets>0||SAVE.wonder.energy>0)dot('packs');
+  if(missionClaimable())dot('battle');
   clearInterval(timerId);
   ({battle:viewBattle,packs:viewPacks,cards:viewCards,decks:viewDecks})[TAB]();
 }
@@ -672,7 +775,14 @@ function viewBattle(){
   const stars=n=>'★'.repeat(n)+'☆'.repeat(4-n);
   const total=GYMS.reduce((s,g)=>s+cl(g),0);
   const decks=SAVE.decks.map((d,i)=>{const ok=deckCheck(d.list).ok;return `<button type="button" class="chipbtn${i===SAVE.active?' on':''}${ok?'':' bad'}" data-deck="${i}">${esc(d.name)}${ok?'':' (미완성)'}</button>`;}).join('');
+  ensureDaily();
+  const D=SAVE.daily,claimedN=D.list.filter(m=>m.claimed).length;
+  const mrows=D.list.map((m,i)=>{const d=MISSIONS[m.k],done=mDone(m);
+    return `<div class="mrow${done?' done':''}${m.claimed?' claimed':''}"><div class="mi">${d.text(m)}<small>${m.claimed?'받았어요':`보상 ${rewardText(d.reward)}`} · ${m.prog}/${d.goal}</small><div class="mbar"><i style="width:${m.prog/d.goal*100}%"></i></div></div>
+      ${done&&!m.claimed?`<button type="button" class="mbtn" data-claim="${i}">받기</button>`:!m.claimed&&!D.rerolled?`<button type="button" class="mbtn ghostb" data-reroll="${i}" aria-label="다른 미션으로 바꾸기">↻ 바꾸기</button>`:''}</div>`;}).join('');
   V.innerHTML=`
+    <div class="panel"><h2 class="sec">오늘의 미션 ${claimedN}/3</h2><div style="display:flex;flex-direction:column;gap:6px">${mrows}</div>
+      <p class="hint" style="margin:8px 0 0">${D.bonus?'✓ 오늘 보너스를 받았어요.':`3개를 모두 받으면 보너스 ${rewardText(DAILY_BONUS)}`} · 자정에 새 미션 · 바꾸기는 하루 1번</p></div>
     <div class="panel"><h2 class="sec">배지 ${GYMS.filter(g=>cl(g)).length}/${GYMS.length} · 별 ${total}/${GYMS.length*4}</h2>
       <div class="badges">${GYMS.map(g=>`<div class="badge${cl(g)?' on':''}" title="${g.name}"><img class="spr" src="sprites/${CARDS[g.ace].dex}.png" alt=""></div>`).join('')}</div></div>
     <div><h2 class="sec">사용할 덱</h2><div class="chips">${decks}</div></div>
@@ -681,6 +791,8 @@ function viewBattle(){
         return `<button type="button" class="gym${ok?'':' locked'}" data-gym="${i}"><img class="spr" src="sprites/${CARDS[g.ace].dex}.png" alt=""><span class="gi"><b>${g.name}</b><small>${g.title} · ${c.icon} ${c.name}</small></span><span class="st${cl(g)===4?' done':''}"><span class="stars" style="color:${cl(g)?'#c88a00':'#999'}">${stars(cl(g))}</span></span></button>`;}).join('')}</div></div>
     <div class="rowbtns"><button type="button" class="ghost" id="hRules">규칙 보기</button></div>`;
   V.querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>{SAVE.active=+b.dataset.deck;save();showHome();});
+  V.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>오늘 미션을 모두 끝냈어요! 보너스 ${rewardText(DAILY_BONUS)}`:''}`);});
+  V.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();});
   V.querySelectorAll('[data-gym]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gym;if(!unlocked(i)){toast(`먼저 ${GYMS[i-1].name} 관장을 ★1 이상으로 이겨야 도전할 수 있어요.`);return;}levelSheet(GYMS[i]);});
   V.querySelector('#hRules').onclick=showRules;
 }
@@ -693,7 +805,11 @@ function levelSheet(g){
   L.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(b.disabled)return;startBattle(g,+b.dataset.lv);});
 }
 
+let PACKMODE='packs';
+function segHTML(){refreshWonder();return `<div class="seg"><button type="button" data-mode="packs" class="${PACKMODE==='packs'?'on':''}">🎁 카드팩</button><button type="button" data-mode="wonder" class="${PACKMODE==='wonder'?'on':''}">🃏 골라 받기 · ${SAVE.wonder.energy}회</button></div>`;}
+function bindSeg(V){V.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{PACKMODE=b.dataset.mode;$('#view').scrollTop=0;showHome();});}
 function viewPacks(){
+  if(PACKMODE==='wonder')return viewWonder();
   const V=$('#view');
   const pk=packOf(SAVE.pack);
   const left=()=>{const ms=Math.max(0,ECON.freeEvery-(Date.now()-SAVE.freeClock));const h=Math.floor(ms/3600000),m=Math.ceil(ms%3600000/60000);return `${h}시간 ${m}분`;};
@@ -717,9 +833,57 @@ function viewPacks(){
     $('#packArt').classList.add('shake');
     setTimeout(()=>revealPack(openPack(pk.id)),REDUCED?0:600);
   };
+  V.insertAdjacentHTML('afterbegin',segHTML());bindSeg(V);
   V.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{SAVE.pack=b.dataset.pk;save();showHome();});
   V.querySelector('#pFree').onclick=()=>go('free');V.querySelector('#pTicket').onclick=()=>go('ticket');V.querySelector('#pCoin').onclick=()=>go('coin');
   timerId=setInterval(()=>{const el=$('#freeTimer');if(!el)return;const before=SAVE.freeReady;refreshFree();if(SAVE.freeReady!==before){save();showHome();return;}if(SAVE.freeReady===0)el.textContent=`다음 무료 팩까지 ${left()}`;},20000);
+}
+function viewWonder(){
+  const V=$('#view'),w=SAVE.wonder;
+  const left=()=>{const ms=Math.max(0,WONDER.every-(Date.now()-w.clock));const h=Math.floor(ms/3600000),m=Math.ceil(ms%3600000/60000);return `${h}시간 ${m}분`;};
+  V.innerHTML=segHTML()+`
+    <p class="lead">다른 트레이너가 연 카드팩 5장을 보고, 뒤집어 섞은 뒤 <b style="color:var(--gold);font-weight:normal">1장을 골라</b> 받아요. 어떤 카드가 걸릴지는 운이에요!</p>
+    <p class="timer" id="wTimer">골라 받기 ${w.energy}/${WONDER.max}회 · ${w.energy>=WONDER.max?'가득 찼어요':`다음 1회까지 ${left()}`} · 일일 미션 보너스로도 받아요</p>
+    ${w.offers.map((o,i)=>{const pk=packOf(o.pack),best=[...o.cards].sort((a,b)=>RORDER.indexOf(CARDS[b].r)-RORDER.indexOf(CARDS[a].r))[0];
+      return `<div class="offer"><div class="oh"><b>${o.who}의 ${pk.name}</b><span>가장 좋은 카드: ${RARITY[CARDS[best].r].m} ${CARDS[best].name}</span></div>
+        <div class="oc">${o.cards.map(id=>cardFace(CARDS[id],{w:58,cls:owned(id)?'':'unowned'})).join('')}</div>
+        <button type="button" class="wide${w.energy?' red':''}" data-wp="${i}" ${w.energy?'':'disabled'}>🃏 골라 받기 (1회)</button></div>`;}).join('')}
+    <p class="hint">회색 카드는 아직 없는 카드예요. 이미 2장(전설 1장) 가진 카드가 걸리면 ✨가루로 바뀌어요.</p>`;
+  bindSeg(V);
+  V.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>wonderPick(+b.dataset.wp));
+  timerId=setInterval(()=>{const before=w.energy;refreshWonder();if(w.energy!==before){save();showHome();return;}const el=$('#wTimer');if(el&&w.energy<WONDER.max)el.textContent=`골라 받기 ${w.energy}/${WONDER.max}회 · 다음 1회까지 ${left()}`;},20000);
+}
+/* 골라 받기: 앞면 보여 주기 → 뒤집기 → 섞기 → 1장 고르기 → 나머지 공개 */
+function wonderPick(i){
+  const w=SAVE.wonder,o=w.offers[i];if(!o||w.energy<1)return;
+  w.energy--;w.offers.splice(i,1);save(); // 고르기 전에 써 버려서, 새로 고침으로 다시 뽑을 수 없게
+  const order=shuffle([0,1,2,3,4]);
+  const L=$('#layer');
+  L.innerHTML=`<div class="opening"><div class="wtitle">${o.who}의 ${packOf(o.pack).name}<br><span class="hint">잘 보세요… 곧 뒤집어 섞어요</span></div>
+    <div class="row">${o.cards.map((id,k)=>`<div class="flip open" data-s="${k}" style="--sx:${(2-k)*24}px;--sy:${k%2?-14:14}px;--sr:${(k-2)*6}deg"><div class="in"><div class="bk"></div><div class="fr">${cardFace(CARDS[id],{w:100})}</div></div></div>`).join('')}</div>
+    <div style="height:48px"></div></div>`;
+  const row=L.querySelector('.row'),slots=[...L.querySelectorAll('.flip')],title=L.querySelector('.wtitle');
+  const T=REDUCED?0:1;
+  setTimeout(()=>{slots.forEach(el=>el.classList.remove('open'));},1600*T+50);
+  setTimeout(()=>{
+    // 뒷면이 보이는 동안 앞면을 섞은 순서로 바꿔 둔다
+    slots.forEach((el,k)=>{el.querySelector('.fr').innerHTML=cardFace(CARDS[o.cards[order[k]]],{w:100});});
+    row.classList.add('shuffling');
+  },2200*T+60);
+  setTimeout(()=>{
+    row.classList.remove('shuffling');
+    title.innerHTML='한 장을 골라 주세요!';
+    slots.forEach((el,k)=>el.onclick=()=>{
+      if(row.dataset.done)return;row.dataset.done=1;
+      const id=o.cards[order[k]],r=gainCard(id);missionEvent('wonder',1);save();
+      el.classList.add('open','picked');
+      const c=CARDS[id];
+      title.innerHTML=`${c.core&&r.isNew?'⭐ 핵심 카드! ':''}<b style="color:var(--gold);font-weight:normal">${c.name}</b>${r.isNew?' — 새 카드!':r.dust?` — 중복이라 ✨가루 +${r.dust}`:' 을(를) 받았어요'}`;
+      setTimeout(()=>{slots.forEach(x=>{if(x!==el){x.classList.add('open','missed');}});
+        const b=document.createElement('button');b.type='button';b.className='wide red';b.textContent='확인';b.onclick=()=>{closeLayer();showHome('packs');};
+        L.querySelector('.opening').append(b);},900*T+100);
+    });
+  },3200*T+80);
 }
 function revealPack(res){
   const L=$('#layer');

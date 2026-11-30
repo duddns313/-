@@ -37,6 +37,8 @@ input{font-family:inherit}
 .cf .art{width:100%;height:52%;display:grid;place-items:center;position:relative}
 .cf .art img.spr{width:88%;height:auto;max-height:100%}
 .cf .art img.item{width:52%;height:auto}
+.cf .art img.trn{width:auto;height:84%;max-height:none;margin-top:-12%}
+.cf .band{z-index:1}
 .cf .art .ic{font-size:2.6em;line-height:1}
 .cf .band{font-size:.62em;color:#fff;background:var(--tc,#888);border-radius:999px;padding:0 .55em;line-height:1.5;margin-top:-.3em;white-space:nowrap}
 .cf .nm{font-size:.86em;line-height:1.15;padding:.1em .2em 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -795,6 +797,7 @@ function refreshWonder(){
    ============================================================ */
 function artHTML(c){
   if(c.kind==='pokemon')return `<img class="spr" src="sprites/${c.dex}.png" alt="">`;
+  if(c.art.startsWith('tr:'))return `<img class="spr trn" src="trainers/${c.art.slice(3)}.png" alt="">`;
   if(/^[a-z-]+$/.test(c.art))return `<img class="spr item" src="items/${c.art}.png" alt="">`;
   return `<span class="ic">${c.art}</span>`;
 }
@@ -1608,7 +1611,7 @@ function renderEditor(){
   const rowsOf=f=>ids.filter(id=>f(CARDS[id])).map(id=>{const c=CARDS[id],bad=(c.from&&!cnt[c.from])||cnt[id]>owned(id);
     return `<button type="button" class="drow${bad?' bad':''}" data-rm="${id}" style="--rc:var(--r-${c.r});--tc:${c.kind==='pokemon'?TYPE_COLOR[c.type]:KIND_COLOR[c.kind]}">
       <span class="dcost">${c.cost}</span><span class="dname">${c.core?'⭐ ':''}${c.name}${c.from?`<small>← ${CARDS[c.from].name}</small>`:''}</span>
-      <span class="dart">${c.kind==='pokemon'?`<img class="spr" src="sprites/${c.dex}.png" alt="">`:/^[a-z-]+$/.test(c.art)?`<img class="spr" src="items/${c.art}.png" alt="" style="width:26px;height:26px;margin:7px">`:`<span>${c.art}</span>`}</span>
+      <span class="dart">${c.kind==='pokemon'?`<img class="spr" src="sprites/${c.dex}.png" alt="">`:c.art.startsWith('tr:')?`<img class="spr" src="trainers/${c.art.slice(3)}.png" alt="" style="width:40px;height:40px">`:/^[a-z-]+$/.test(c.art)?`<img class="spr" src="items/${c.art}.png" alt="" style="width:26px;height:26px;margin:7px">`:`<span>${c.art}</span>`}</span>
       <span class="dn">${cnt[id]>1?'×'+cnt[id]:''}</span></button>`;}).join('');
   const pkN=list.filter(id=>CARDS[id].kind==='pokemon').length;
   const listTab=list.length?`${issues.length?`<div class="issues">${issues.map(t=>`<div>⚠️ ${t}</div>`).join('')}</div>`:''}

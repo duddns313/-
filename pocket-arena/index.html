@@ -541,7 +541,7 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 
 <div id="home" hidden>
   <div class="topbar"><div class="logo">포켓 아레나</div>
-    <div class="cur" title="코인">🪙 <span id="cCoin">0</span></div><div class="cur" title="가루">✨ <span id="cDust">0</span></div></div>
+    <span id="cCloud" class="cur" hidden></span><div class="cur" title="코인">🪙 <span id="cCoin">0</span></div><div class="cur" title="가루">✨ <span id="cDust">0</span></div></div>
   <div id="view"></div>
   <nav class="tabs" id="tabs">
     <button type="button" data-tab="battle"><span class="ti">⚔️</span>대전</button>
@@ -604,7 +604,43 @@ function load(){
   return{fresh:true,coins:ECON.start,dust:0,tickets:0,collection:{},decks:[],active:0,badges:old.badges||{},clears:Object.fromEntries(Object.keys(old.badges||{}).map(k=>[k,1])),pack:'char',freeReady:ECON.freeMax,freeClock:Date.now(),pity:0};
 }
 let SAVE=load();
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}}
+/* 이 기기에 마지막으로 저장된 때 — 화면을 그리며 바로 다시 저장하기 전에 기억해 둔다 */
+const BOOT_TS=SAVE.ts||0,BOOT_FRESH=!!SAVE.fresh;
+function save(){SAVE.ts=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}cloudPush();}
+/* ---------- 클라우드 저장: 브라우저 저장소는 지워질 수 있어서, 내 계정의 개인 저장 칸에도 둔다 ----------
+   data/users/<내 id>/save 는 나만 읽고 쓴다. 더 최근에 저장된 쪽을 쓴다. */
+const CLOUD={ref:null,busy:false,again:false,t:0,pending:null};
+function cloudPush(){if(!CLOUD.ref)return;clearTimeout(CLOUD.t);CLOUD.t=setTimeout(cloudWrite,1500);}
+async function cloudWrite(){
+  if(!CLOUD.ref||SAVE.fresh)return;
+  if(CLOUD.busy){CLOUD.again=true;return;}
+  CLOUD.busy=true;
+  try{await CLOUD.ref.set({json:JSON.stringify(SAVE),ts:SAVE.ts||Date.now()});cloudMark(true);}catch(e){cloudMark(false);}
+  CLOUD.busy=false;if(CLOUD.again){CLOUD.again=false;cloudWrite();}
+}
+function cloudMark(ok){const el=document.getElementById('cCloud');if(el){el.hidden=false;el.textContent=ok?'☁️':'⚠️';el.title=ok?'계정에 저장됨':'계정 저장 실패 (이 기기에는 저장됨)';}}
+function adoptSave(s){
+  SAVE=s;try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}
+  migrate();closeLayer();$('#tabs').hidden=false;showHome('battle');
+  const cards=Object.values(SAVE.collection).reduce((a,b)=>a+b,0),badges=Object.keys(SAVE.clears||{}).length;
+  toast(`계정에 저장된 진행을 불러왔어요! (카드 ${cards}장 · 클리어 ${badges}곳)`);cloudMark(true);
+}
+async function cloudInit(){
+  if(!window.claude||!window.claude.use)return;
+  const within=p=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),10000))]);
+  try{
+    const [user,db]=await Promise.all([claude.use('user'),claude.use('db')]);
+    if(!user||!db)return;
+    const uid=await within(user.id());if(!uid)return;
+    const ref=db.doc('data/users/'+uid+'/save');
+    const snap=await within(ref.get());if(!snap)return;
+    CLOUD.ref=ref;
+    let cloud=null;if(snap.exists){try{cloud=JSON.parse(snap.data().json);}catch(e){}}
+    if(cloud&&cloud.collection&&!cloud.fresh&&(BOOT_FRESH||(cloud.ts||0)>BOOT_TS)){
+      if(G&&!G.over)CLOUD.pending=cloud;else adoptSave(cloud);
+    }else if(!SAVE.fresh)cloudWrite();
+  }catch(e){}
+}
 const owned=id=>SAVE.collection[id]||0;
 /* 기본 카드 지급: 스타터 덱 3종의 카드 + 기본 카드 세트 2장씩 (한 번만) */
 const BASIC_VERSION=2;
@@ -615,6 +651,8 @@ function grantBasics(){
   SAVE.basicV=BASIC_VERSION;
 }
 // 이미 하고 있던 저장: 기본 카드를 한 번 지급하고, 새 스타터 덱 3종을 덱 목록에 더한다
+function migrate(){
+if(!SAVE.clears)SAVE.clears={};if(!SAVE.pack)SAVE.pack='char';
 if(!SAVE.fresh&&SAVE.basicV===1){grantBasics();SAVE.notice='2세대 포켓몬이 들어왔어요! 새 기본 카드(치코리타·브케인·리아코·델빌·메리프·마릴)를 2장씩 받았어요. 새 컨셉 🌑 기습(악)과 ⚙️ 철벽(강철)도 생겼어요.';save();}
 if(!SAVE.fresh&&SAVE.basicV!==BASIC_VERSION){
   grantBasics();
@@ -622,6 +660,8 @@ if(!SAVE.fresh&&SAVE.basicV!==BASIC_VERSION){
   SAVE.notice='기본 카드를 더 받았어요! 스타터 덱 3종의 카드와 기본 카드 세트 39종을 2장씩 받았고, 상성 대비 카드가 들어간 새 기본 덱 3개를 덱 목록에 넣었어요. (불꽃 덱에는 이슬을 상대할 전기 카드가 있어요)';
   save();
 }
+}
+migrate();
 /* 카드 1장을 얻는다. 덱에 넣을 수 있는 수(2장, 전설 1장)를 넘으면 가루로 바꾼다 */
 function gainCard(id){
   if(owned(id)<maxCopies(id)){const isNew=!owned(id);SAVE.collection[id]=owned(id)+1;return{id,isNew,dust:0};}
@@ -1143,6 +1183,7 @@ let TAB='battle',timerId=null;
 const cardConcept=PA.cardConcept;
 function showHome(tab){
   G=null;if(tab)TAB=tab;
+  if(CLOUD.pending){const s=CLOUD.pending;CLOUD.pending=null;adoptSave(s);return;}
   $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;
   refreshFree();refreshWonder();ensureDaily();save();
   $('#cCoin').textContent=SAVE.coins;$('#cDust').textContent=SAVE.dust;
@@ -1653,6 +1694,7 @@ function firstRun(){
   });
 }
 if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toast(SAVE.notice);delete SAVE.notice;save();}}
+cloudInit();
 window.__arena={get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();
 </script>

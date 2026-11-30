@@ -128,7 +128,7 @@ const POKEMON=[
   P('octillery','대포무노',224,'물',2,5,5,{from:'remoraid',r:'R',tr:[{on:'selfAttack',fx:[{k:'freezeRand',n:1}]}]}),
   P('delibird','딜리버드',225,'얼음',2,2,2,{bc:[{k:'randomCard',kind:'item'}]}),
   P('mantine','만타인',226,'물',4,3,6,{r:'U',kw:['charge','chill']}),
-  P('smoochum','뽀뽀라',238,'얼음',2,1,2,{bc:[{k:'freezeRand',n:1}]}),
+  P('smoochum','뽀뽀라',238,'얼음',2,1,3,{bc:[{k:'freezeRand',n:1}]}),
   // 풀 — 성장
   P('bulbasaur','이상해씨',1,'풀',1,1,4),
   P('ivysaur','이상해풀',2,'풀',2,4,6,{from:'bulbasaur'}),
@@ -275,7 +275,7 @@ const POKEMON=[
   P('hitmonlee','시라소몬',106,'격투',4,6,3,{r:'U',kw:['charge']}),
   P('hitmontop','카포에라',237,'격투',4,4,5,{r:'U',kw:['rage'],tr:[{on:'selfAttack',fx:[{k:'dmgRand',n:2}]}]}),
   P('hitmonchan','홍수몬',107,'격투',4,4,5,{r:'U',kw:['rage']}),
-  P('tyrogue','배루키',236,'격투',2,1,3,{kw:['rage'],bc:[{k:'tutorType',type:'격투',disc:1}]}),
+  P('tyrogue','배루키',236,'격투',2,1,2,{kw:['rage'],bc:[{k:'tutorType',type:'격투',disc:0}]}),
   P('teddiursa','깜지곰',216,'노말',1,1,3,{kw:['rage']}),
   P('ursaring','링곰',217,'노말',2,5,6,{from:'teddiursa',r:'R',kw:['rage'],tr:[{on:'enemyDeath',fx:[{k:'buffSelf',a:1,h:1}]}]}),
   // 에스퍼 — 예지
@@ -463,7 +463,7 @@ function effText(e,type){
     case 'debuffAll':return `상대 포켓몬 모두 공격력 -${e.n}`;
     case 'steal':return `상대 덱 맨 위 카드 ${e.n}장을 내 손으로 훔침`;
     case 'discount':return `내 손패 무작위 카드 1장 비용 -${e.n}`;
-    case 'tutorType':return `덱에서 ${e.type} 포켓몬 1장을 손으로, 그 카드 비용 -${e.disc}`;
+    case 'tutorType':return `덱에서 ${e.type} 포켓몬 1장을 손으로`+(e.disc?`, 그 카드 비용 -${e.disc}`:'');
     case 'dmgByLost':return `${t}피해 (내 트레이너가 잃은 체력 ÷ 4)`;
     case 'randomCard':return `무작위 ${e.kind?KIND_NAME[e.kind]+' ':''}카드 ${e.n||1}장을 손으로`;
   }
@@ -509,7 +509,7 @@ function effShort(e){
     case 'faceCount':return `트레이너 -${e.type} 수`;case 'grantCharge':return `${e.type} 신속·+${e.n}`;case 'reviveSelf':return '손으로 부활';case 'shatterFrozen':return '언 적 처치';
     case 'fullHealAll':return `전체 완전 회복·+${e.n}`;case 'atkFromMana':return '공격+마나÷2';case 'atkFromCount':return `공격+${e.type} 수`;case 'dmgRandCount':return `랜덤 ${e.n}×${e.type} 수`;
     case 'sandstorm':return `모래바람 ${e.n}`;case 'aoeAll':return `양쪽 전체 -${e.n}`;case 'debuffRand':return `랜덤 적 공격 -${e.n}`;case 'debuffAll':return `적 공격 -${e.n}`;
-    case 'steal':return `덱 훔치기 ${e.n}`;case 'discount':return `손패 비용 -${e.n}`;case 'tutorType':return `${e.type} 서치·-${e.disc}`;case 'dmgByLost':return '잃은 체력÷4 피해';case 'randomCard':return `랜덤 ${e.kind?KIND_NAME[e.kind]+' ':'카드 '}+${e.n||1}`;
+    case 'steal':return `덱 훔치기 ${e.n}`;case 'discount':return `손패 비용 -${e.n}`;case 'tutorType':return `${e.type} 서치`+(e.disc?`·-${e.disc}`:'');case 'dmgByLost':return '잃은 체력÷4 피해';case 'randomCard':return `랜덤 ${e.kind?KIND_NAME[e.kind]+' ':'카드 '}+${e.n||1}`;
   }
   return '';
 }

@@ -57,7 +57,13 @@ input{font-family:inherit}
 .lv.lock{opacity:.45}
 .lv .done{color:#1f6a35}
 .stars{color:#ffd86b;letter-spacing:1px}
-.packsel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.packsel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.packsel.two{grid-template-columns:repeat(2,1fr)}
+.packsel button{position:relative}
+.packsel small{display:block;font-size:10.5px;color:var(--soft);margin-top:1px}
+.packsel .pnew{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:10px;background:var(--hp);color:#fff;border-radius:999px;padding:1px 7px}
+.packgroup{display:flex;flex-direction:column;gap:5px}
+.packgroup>span{font-size:12px;color:var(--gold);letter-spacing:.04em}
 .packsel button{font-size:12px!important;line-height:1.2}
 .pk-concepts{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 .pk-concepts span{background:#1b3a31;border-radius:999px;padding:3px 9px;font-size:12.5px}
@@ -521,6 +527,9 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 .unit.stealth{opacity:.72;border-style:dashed}
 .unit.stealth img.spr{filter:brightness(.7) saturate(.7)}
 .unit .kw.h{background:#3a2f4a}.unit .kw.t{background:#6f7d8f}
+.genrow{display:flex;gap:6px;margin-top:8px}
+.genbtn{flex:1;background:#1b3a31;border-radius:9px;padding:6px;font-size:13px;border:2px solid transparent}
+.genbtn.on{border-color:var(--sel)}
 </style>
 
 <div id="home" hidden>
@@ -622,15 +631,18 @@ const PACKS=[
   {id:'char',name:'리자몽 팩',dex:[6,59,149],bg:'linear-gradient(150deg,#e14c3c,#f0a43a 55%,#f7d65c)',sh:'#8f2a21',concepts:['fire','fight','rock','dragon','steel']},
   {id:'blast',name:'거북왕 팩',dex:[9,26,65],bg:'linear-gradient(150deg,#2f6fd1,#4fb3e8 55%,#bfe8f7)',sh:'#1f4f99',concepts:['water','elec','psychic','neutral']},
   {id:'venu',name:'이상해꽃 팩',dex:[3,94,110],bg:'linear-gradient(150deg,#3f8a4a,#8cc75a 55%,#d9ef9a)',sh:'#2a5c31',concepts:['grass','poison','ghost','bug','dark']},
-  {id:'all',name:'관동 통합 팩',dex:[25,151,133],bg:'linear-gradient(150deg,#6a4fc0,#c46aa8 45%,#f2b84a 80%,#f7e08a)',sh:'#3f2a7a',concepts:'all'},
+  {id:'kanto',name:'관동 팩',region:1,dex:[25,151,133],bg:'linear-gradient(150deg,#6a4fc0,#c46aa8 45%,#f2b84a 80%,#f7e08a)',sh:'#3f2a7a',concepts:'all'},
+  {id:'johto',name:'성도 팩',region:2,isNew:true,dex:[155,249,158],bg:'linear-gradient(150deg,#1d3b6e,#3f7fc9 45%,#e0b14a 80%,#f6dd8a)',sh:'#14284d',concepts:'all'},
 ];
-const packOf=id=>PACKS.find(p=>p.id===id)||PACKS[0];
+const packOf=id=>PACKS.find(p=>p.id===(id==='all'?'kanto':id))||PACKS[0];
 /* 팩 1개 분량의 카드 5장을 굴린다 (얻지는 않음). usePity: 전설 천장 적용 */
 function rollPackCards(pid,usePity){
   const pk=packOf(pid),ids=[];
   for(let i=0;i<5;i++){
     const rar=usePity?rollRarity(i===4):(r=>i===4?(r<4?'L':r<20?'E':'R'):(r<.6?'L':r<2.6?'E':r<9?'R':r<30?'U':'C'))(Math.random()*100);
-    const pool=COLLECTIBLE.filter(c=>c.r===rar),mine=pk.concepts==='all'?pool:pool.filter(c=>pk.concepts.includes(PA.cardConcept(c)));
+    const pool=COLLECTIBLE.filter(c=>c.r===rar);
+    if(pk.region){const reg=pool.filter(c=>PA.genOf(c)===pk.region);ids.push(pick(reg.length?reg:pool).id);continue;}
+    const mine=pk.concepts==='all'?pool:pool.filter(c=>pk.concepts.includes(PA.cardConcept(c)));
     ids.push(pick(mine.length&&Math.random()<.75?mine:pool).id);
   }
   return ids;
@@ -1169,9 +1181,10 @@ function viewPacks(){
   const pk=packOf(SAVE.pack);
   const left=()=>{const ms=Math.max(0,ECON.freeEvery-(Date.now()-SAVE.freeClock));const h=Math.floor(ms/3600000),m=Math.ceil(ms%3600000/60000);return `${h}시간 ${m}분`;};
   V.innerHTML=`
-    <div class="packsel">${PACKS.map(p=>`<button type="button" data-pk="${p.id}" class="${p.id===pk.id?'on':''}"><img class="spr" src="sprites/${p.dex[0]}.png" alt="">${p.name}</button>`).join('')}</div>
-    <div class="pack" id="packArt" style="background:${pk.bg};box-shadow:0 8px 0 ${pk.sh},0 14px 30px #0006"><div class="pm">${pk.dex.map(n=>`<img class="spr" src="sprites/${n}.png" alt="">`).join('')}</div><div class="pt" style="text-shadow:0 2px 0 ${pk.sh}">${pk.name}</div><div class="ps">${pk.concepts==='all'?'모든 컨셉 고르게':pk.concepts.map(id=>CONCEPTS.find(x=>x.id===id).icon).join(' ')}</div><div class="ps">카드 5장 · 마지막 장은 희귀 이상</div></div>
-    <div class="pk-concepts">${pk.concepts==='all'?'<span>🌈 14개 컨셉 카드가 모두 같은 확률로 나와요</span>':pk.concepts.map(id=>(c=>`<span>${c.icon} ${c.name}</span>`)(CONCEPTS.find(x=>x.id===id))).join('')}</div>
+    <div class="packgroup"><span>지방 팩</span><div class="packsel two">${PACKS.filter(p=>p.region).map(p=>`<button type="button" data-pk="${p.id}" class="${p.id===pk.id?'on':''}">${p.isNew?'<i class="pnew">NEW</i>':''}<img class="spr" src="sprites/${p.dex[0]}.png" alt="">${p.name}<small>${PA.REGIONS[p.region]} ${p.region}세대 · ${COLLECTIBLE.filter(c=>PA.genOf(c)===p.region).length}종</small></button>`).join('')}</div></div>
+    <div class="packgroup"><span>타입 팩 · 1·2세대</span><div class="packsel">${PACKS.filter(p=>!p.region).map(p=>`<button type="button" data-pk="${p.id}" class="${p.id===pk.id?'on':''}"><img class="spr" src="sprites/${p.dex[0]}.png" alt="">${p.name}</button>`).join('')}</div></div>
+    <div class="pack" id="packArt" style="background:${pk.bg};box-shadow:0 8px 0 ${pk.sh},0 14px 30px #0006"><div class="pm">${pk.dex.map(n=>`<img class="spr" src="sprites/${n}.png" alt="">`).join('')}</div><div class="pt" style="text-shadow:0 2px 0 ${pk.sh}">${pk.name}</div><div class="ps">${pk.region?`${PA.REGIONS[pk.region]} 지방 · ${pk.region}세대 카드만`:pk.concepts.map(id=>CONCEPTS.find(x=>x.id===id).icon).join(' ')}</div><div class="ps">카드 5장 · 마지막 장은 희귀 이상</div></div>
+    <div class="pk-concepts">${pk.region?`<span>${pk.region===2?'🆕 치코리타·브케인·리아코부터 루기아·칠색조까지, 2세대 카드만 나와요':'🗾 피카츄부터 뮤까지, 1세대 카드만 나와요'} (${COLLECTIBLE.filter(c=>PA.genOf(c)===pk.region).length}종)</span>`:pk.concepts.map(id=>(c=>`<span>${c.icon} ${c.name}</span>`)(CONCEPTS.find(x=>x.id===id))).join('')}</div>
     <p class="timer" id="freeTimer">${SAVE.freeReady>0?`무료 팩 ${SAVE.freeReady}개 준비됨`:`다음 무료 팩까지 ${left()}`}</p>
     <div style="display:flex;flex-direction:column;gap:8px">
       <button type="button" class="wide red" id="pFree" ${SAVE.freeReady>0?'':'disabled'}>무료로 열기 (${SAVE.freeReady}/${ECON.freeMax})</button>
@@ -1180,7 +1193,7 @@ function viewPacks(){
     </div>
     <div class="panel"><h2 class="sec">나올 확률 (1~4번째 장)</h2>
       <div class="rates">${[['C','70%'],['U','21%'],['R','6.4%'],['E','2%'],['L','0.6%']].map(([r,p])=>`<div style="--rc:var(--r-${r})">${RARITY[r].m}<br>${RARITY[r].n}<br>${p}</div>`).join('')}</div>
-      <p class="hint" style="margin:8px 0 0;line-height:1.5"><b style="color:var(--cream);font-weight:normal">카드팩 4종:</b> 리자몽 · 거북왕 · 이상해꽃 팩은 컨셉 14개를 나눠 맡아요. 고른 팩의 컨셉 카드가 75%, 나머지 25%는 아무 컨셉에서나 나와요. 관동 통합 팩은 모든 카드가 고르게 나와요. ⭐핵심 카드는 희귀·영웅 등급이에요.<br>5번째 장: 희귀 80% · 영웅 16% · 전설 4%. 전설 없이 ${ECON.pity}팩을 열면 다음 팩에 전설 확정 (지금 ${SAVE.pity}/${ECON.pity}).<br>덱에 넣을 수 있는 수(2장, 전설은 1장)를 넘는 카드는 자동으로 ✨가루로 바뀌어요. 가루로 원하는 카드를 만들 수 있어요.</p></div>`;
+      <p class="hint" style="margin:8px 0 0;line-height:1.5"><b style="color:var(--cream);font-weight:normal">카드팩 5종:</b> 관동 팩은 1세대, 성도 팩은 2세대 카드만 나와요. 리자몽 · 거북왕 · 이상해꽃 팩은 1·2세대 카드 중 맡은 컨셉 카드가 75%, 나머지 25%는 아무 컨셉에서나 나와요. ⭐핵심 카드는 희귀·영웅 등급이에요.<br>5번째 장: 희귀 80% · 영웅 16% · 전설 4%. 전설 없이 ${ECON.pity}팩을 열면 다음 팩에 전설 확정 (지금 ${SAVE.pity}/${ECON.pity}).<br>덱에 넣을 수 있는 수(2장, 전설은 1장)를 넘는 카드는 자동으로 ✨가루로 바뀌어요. 가루로 원하는 카드를 만들 수 있어요.</p></div>`;
   const go=kind=>{
     if(kind==='free'){refreshFree();if(SAVE.freeReady<=0)return;if(SAVE.freeReady===ECON.freeMax)SAVE.freeClock=Date.now();SAVE.freeReady--;}
     else if(kind==='ticket'){if(SAVE.tickets<=0)return;SAVE.tickets--;}
@@ -1323,10 +1336,10 @@ function revealPack(res,pid){
 /* ============================================================
    도감: 컨셉별로 묶어 보고, 내 덱 · 컨셉 · 타입 · 희귀도 · 종류 · 보유 · 검색으로 거른다
    ============================================================ */
-const DEX={deck:null,concept:null,type:null,rarity:null,kind:'all',own:'all',sort:'dex',q:''};
+const DEX={deck:null,concept:null,type:null,rarity:null,kind:'all',own:'all',sort:'dex',q:'',gen:null};
 const KIND_FILTERS=[['all','전체'],['core','⭐핵심'],['pokemon','포켓몬'],['move','기술'],['item','아이템'],['supporter','서포터'],['tool','도구'],['stadium','경기장']];
 const KIND_ORDER=['pokemon','move','item','supporter','tool','stadium'];
-const dexNo=c=>c.kind==='pokemon'?'No.'+String(c.dex).padStart(3,'0'):KIND_NAME[c.kind];
+const dexNo=c=>c.kind==='pokemon'?'No.'+String(c.dex).padStart(3,'0'):KIND_NAME[c.kind]+(PA.genOf(c)===2?' · 성도':'');
 function dexSort(a,b){
   if(DEX.sort==='cost')return a.cost-b.cost||a.name.localeCompare(b.name);
   if(DEX.sort==='rarity')return RORDER.indexOf(b.r)-RORDER.indexOf(a.r)||a.cost-b.cost;
@@ -1346,6 +1359,7 @@ function dexFiltered(){
     (!DEX.rarity||c.r===DEX.rarity)&&
     (DEX.kind==='all'||(DEX.kind==='core'?c.core:c.kind===DEX.kind))&&
     (DEX.own==='all'||(DEX.own==='have'?owned(c.id):!owned(c.id)))&&
+    (!DEX.gen||PA.genOf(c)===DEX.gen)&&
     (!q||c.name.includes(q)||cardText(c).includes(q))
   ).sort(dexSort).map(c=>({c,deckN:inDeck[c.id]||0}));
 }
@@ -1364,9 +1378,11 @@ function viewCards(){
   if(DEX.rarity)active.push(['rarity',`${RARITY[DEX.rarity].m} ${RARITY[DEX.rarity].n}`]);
   if(DEX.kind!=='all')active.push(['kind',KIND_FILTERS.find(k=>k[0]===DEX.kind)[1]]);
   if(DEX.own!=='all')active.push(['own',DEX.own==='have'?'가진 카드':'없는 카드']);
+  if(DEX.gen)active.push(['gen',`${PA.REGIONS[DEX.gen]} ${DEX.gen}세대`]);
   V.innerHTML=`
     <div class="panel dexhead"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="sec" style="margin:0">카드 도감</h2><span class="hint">⭐핵심 ${coreHave}/${cores.length}</span></div>
-      <div class="dexbig">${have}<small>/${COLLECTIBLE.length}종</small></div><div class="prog"><i style="width:${have/COLLECTIBLE.length*100}%"></i></div></div>
+      <div class="dexbig">${have}<small>/${COLLECTIBLE.length}종</small></div><div class="prog"><i style="width:${have/COLLECTIBLE.length*100}%"></i></div>
+      <div class="genrow">${[1,2].map(g=>{const all=COLLECTIBLE.filter(c=>PA.genOf(c)===g),h=all.filter(c=>owned(c.id)).length;return `<button type="button" class="genbtn${DEX.gen===g?' on':''}" data-gen="${g}">${g===1?'🗾':'🆕'} ${PA.REGIONS[g]} ${h}/${all.length}</button>`;}).join('')}</div></div>
     <div><h2 class="sec">컨셉별 도감</h2><div class="concepts">${CONCEPTS.map(c=>{const [h,t]=prog(c.id);
       return `<button type="button" class="cbtn${DEX.concept===c.id?' on':''}" data-cc="${c.id}" style="--c:${conceptColor(c.id)}"><span class="ci">${c.icon}</span>${c.name}<small>${h}/${t}</small><span class="cbar"><i style="width:${h/t*100}%"></i></span></button>`;}).join('')}</div>
       ${DEX.concept?(c=>`<div class="cdesc" style="margin-top:8px"><b>${c.icon} ${c.types.join('·')} — ${c.name}</b><br>${c.desc}<br><span class="hint">하스스톤으로 치면: ${c.like}</span></div>`)(CONCEPTS.find(c=>c.id===DEX.concept)):''}</div>
@@ -1377,6 +1393,7 @@ function viewCards(){
   renderDexList();
   V.querySelector('#dexQ').oninput=e=>{DEX.q=e.target.value;renderDexList();};
   V.querySelector('#dexF').onclick=dexFilterSheet;
+  V.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{const g=+b.dataset.gen;DEX.gen=DEX.gen===g?null:g;showHome();});
   const dd=V.querySelector('#dexDeck');if(dd)dd.onclick=()=>{
     const L=openLayer(`<div class="sheet"><h3>덱별 보기</h3><p class="muted">고른 덱에 들어 있는 카드만 보여 줘요.</p><div style="display:flex;flex-direction:column;gap:8px">
       ${SAVE.decks.map((d,i)=>{const l=deckLead(d);return `<button type="button" class="lv" data-dk="${i}" style="${DEX.deck===i?'box-shadow:inset 0 0 0 2px var(--gold)':''}">${l?`<img class="spr" src="sprites/${l.dex}.png" alt="" style="width:44px;height:44px">`:''}<span class="li"><strong>${esc(d.name)}</strong><br>${d.list.length}장</span></button>`;}).join('')}
@@ -1387,7 +1404,7 @@ function viewCards(){
   V.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{DEX.concept=DEX.concept===b.dataset.cc?null:b.dataset.cc;const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;});
   V.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{DEX.kind=b.dataset.k;showHome();});
   V.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const k=b.dataset.clear;
-    if(k==='all'){Object.assign(DEX,{deck:null,concept:null,type:null,rarity:null,kind:'all',own:'all',q:''});}
+    if(k==='all'){Object.assign(DEX,{deck:null,concept:null,type:null,rarity:null,kind:'all',own:'all',q:'',gen:null});}
     else DEX[k]=k==='kind'||k==='own'?'all':null;showHome();});
 }
 /* 결과 목록만 다시 그린다 (검색 칸 포커스 유지) */
@@ -1408,13 +1425,14 @@ function dexFilterSheet(){
   const row=(key,opts)=>`<div class="chips">${opts.map(([v,t])=>`<button type="button" class="fchip${DEX[key]===v?' on':''}" data-f="${key}" data-v="${v===null?'':v}">${t}</button>`).join('')}</div>`;
   const L=openLayer(`<div class="sheet"><h3>필터</h3>
     <b class="fl">종류</b>${row('kind',KIND_FILTERS)}
+    <b class="fl">세대</b>${row('gen',[[null,'전체'],['1','관동 (1세대)'],['2','성도 (2세대)']])}
     <b class="fl">보유</b>${row('own',[['all','전체'],['have','가진 카드'],['miss','없는 카드']])}
     <b class="fl">희귀도</b>${row('rarity',[[null,'전체'],...RORDER.split('').map(r=>[r,`${RARITY[r].m} ${RARITY[r].n}`])])}
     <b class="fl">타입</b>${row('type',[[null,'전체'],...types.map(t=>[t,t])])}
     <b class="fl">정렬</b>${row('sort',[['dex','도감 번호'],['cost','코스트'],['rarity','희귀도']])}
     <div class="btns"><button type="button" class="btn" id="fReset">초기화</button><button type="button" class="btn go" data-close>보기</button></div></div>`);
-  L.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f,v=b.dataset.v;DEX[k]=v===''?null:v;L.querySelectorAll(`[data-f="${k}"]`).forEach(x=>x.classList.toggle('on',x===b));});
-  L.querySelector('#fReset').onclick=()=>{Object.assign(DEX,{type:null,rarity:null,kind:'all',own:'all',sort:'dex'});closeLayer();showHome();};
+  L.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f,v=b.dataset.v;DEX[k]=v===''?null:(k==='gen'?+v:v);L.querySelectorAll(`[data-f="${k}"]`).forEach(x=>x.classList.toggle('on',x===b));});
+  L.querySelector('#fReset').onclick=()=>{Object.assign(DEX,{type:null,rarity:null,kind:'all',own:'all',sort:'dex',gen:null});closeLayer();showHome();};
   L.querySelector('[data-close]').onclick=()=>{closeLayer();showHome();};
   L.querySelector('.veil').addEventListener('click',e=>{if(e.target.classList.contains('veil'))showHome();});
 }

@@ -636,9 +636,15 @@ async function cloudInit(){
     const snap=await within(ref.get());if(!snap)return;
     CLOUD.ref=ref;
     let cloud=null;if(snap.exists){try{cloud=JSON.parse(snap.data().json);}catch(e){}}
-    if(cloud&&cloud.collection&&!cloud.fresh&&(BOOT_FRESH||(cloud.ts||0)>BOOT_TS)){
-      if(G&&!G.over)CLOUD.pending=cloud;else adoptSave(cloud);
-    }else if(!SAVE.fresh)cloudWrite();
+    if(cloud&&(!cloud.collection||cloud.fresh))cloud=null;
+    /* 진행이 확실히 더 많은 쪽(클리어·카드 수)을 먼저 보고, 비슷하면 더 최근 저장을 쓴다 */
+    const score=s=>Object.keys(s.clears||{}).length*1000+Object.values(s.collection||{}).reduce((a,b)=>a+b,0);
+    const diff=cloud?score(cloud)-score(SAVE):0;
+    const useCloud=cloud&&(BOOT_FRESH||diff>5||(diff>=-5&&(cloud.ts||0)>BOOT_TS));
+    /* 밀려나는 저장은 지우지 않고 backup 칸에 남겨 둔다 */
+    const backup=s=>{if(s&&!s.fresh)db.doc('data/users/'+uid+'/backup').set({json:JSON.stringify(s),ts:s.ts||0}).catch(()=>{});};
+    if(useCloud){backup(BOOT_FRESH?null:SAVE);if(G&&!G.over)CLOUD.pending=cloud;else adoptSave(cloud);}
+    else{if(cloud&&diff!==0)backup(cloud);if(!SAVE.fresh)cloudWrite();}
   }catch(e){}
 }
 const owned=id=>SAVE.collection[id]||0;

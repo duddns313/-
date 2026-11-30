@@ -516,6 +516,11 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 .cf.crafted{animation:crafted .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes crafted{0%{transform:scale(.6) rotate(-8deg);filter:brightness(2.5)}100%{transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.pack.big,.pack.charging,.rays.on,.flip.charge .in{animation:none}}
+.cf .tx .fromtag{color:#7a4fb0}
+.cf .cost.disc{background:#2fae5a}
+.unit.stealth{opacity:.72;border-style:dashed}
+.unit.stealth img.spr{filter:brightness(.7) saturate(.7)}
+.unit .kw.h{background:#3a2f4a}.unit .kw.t{background:#6f7d8f}
 </style>
 
 <div id="home" hidden>
@@ -586,7 +591,7 @@ let SAVE=load();
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}}
 const owned=id=>SAVE.collection[id]||0;
 /* 기본 카드 지급: 스타터 덱 3종의 카드 + 기본 카드 세트 2장씩 (한 번만) */
-const BASIC_VERSION=1;
+const BASIC_VERSION=2;
 function grantBasics(){
   const add=(id,n)=>{SAVE.collection[id]=Math.min(maxCopies(id),owned(id)+n);};
   Object.values(STARTERS).forEach(d=>{const cnt={};d.list.forEach(id=>cnt[id]=(cnt[id]||0)+1);for(const id in cnt)SAVE.collection[id]=Math.max(owned(id),Math.min(maxCopies(id),cnt[id]));});
@@ -594,6 +599,7 @@ function grantBasics(){
   SAVE.basicV=BASIC_VERSION;
 }
 // 이미 하고 있던 저장: 기본 카드를 한 번 지급하고, 새 스타터 덱 3종을 덱 목록에 더한다
+if(!SAVE.fresh&&SAVE.basicV===1){grantBasics();SAVE.notice='2세대 포켓몬이 들어왔어요! 새 기본 카드(치코리타·브케인·리아코·델빌·메리프·마릴)를 2장씩 받았어요. 새 컨셉 🌑 기습(악)과 ⚙️ 철벽(강철)도 생겼어요.';save();}
 if(!SAVE.fresh&&SAVE.basicV!==BASIC_VERSION){
   grantBasics();
   for(const d of Object.values(STARTERS)){const nm=`${d.name} (새 기본)`;if(!SAVE.decks.some(x=>x.name===nm)&&SAVE.decks.length<8)SAVE.decks.push({name:nm,list:[...d.list]});}
@@ -613,9 +619,9 @@ function rollRarity(slot5){
 }
 /* 카드팩 3종: 각 팩은 자기 컨셉 카드가 75% 확률로 나온다 (포켓몬 포켓의 팩 선택처럼) */
 const PACKS=[
-  {id:'char',name:'리자몽 팩',dex:[6,59,149],bg:'linear-gradient(150deg,#e14c3c,#f0a43a 55%,#f7d65c)',sh:'#8f2a21',concepts:['fire','fight','rock','dragon']},
+  {id:'char',name:'리자몽 팩',dex:[6,59,149],bg:'linear-gradient(150deg,#e14c3c,#f0a43a 55%,#f7d65c)',sh:'#8f2a21',concepts:['fire','fight','rock','dragon','steel']},
   {id:'blast',name:'거북왕 팩',dex:[9,26,65],bg:'linear-gradient(150deg,#2f6fd1,#4fb3e8 55%,#bfe8f7)',sh:'#1f4f99',concepts:['water','elec','psychic','neutral']},
-  {id:'venu',name:'이상해꽃 팩',dex:[3,94,110],bg:'linear-gradient(150deg,#3f8a4a,#8cc75a 55%,#d9ef9a)',sh:'#2a5c31',concepts:['grass','poison','ghost','bug']},
+  {id:'venu',name:'이상해꽃 팩',dex:[3,94,110],bg:'linear-gradient(150deg,#3f8a4a,#8cc75a 55%,#d9ef9a)',sh:'#2a5c31',concepts:['grass','poison','ghost','bug','dark']},
   {id:'all',name:'관동 통합 팩',dex:[25,151,133],bg:'linear-gradient(150deg,#6a4fc0,#c46aa8 45%,#f2b84a 80%,#f7e08a)',sh:'#3f2a7a',concepts:'all'},
 ];
 const packOf=id=>PACKS.find(p=>p.id===id)||PACKS[0];
@@ -731,9 +737,9 @@ function cardFace(c,o={}){
   const cls=['cf','k-'+c.kind,'r-'+c.r];if(c.core)cls.push('core');if(o.cls)cls.push(o.cls);
   const band=c.kind==='pokemon'?`<span class="band" style="--tc:${TYPE_COLOR[c.type]}">${c.type}</span>`:`<span class="band" style="--tc:${KIND_COLOR[c.kind]}">${c.kind==='tool'?'도구':KIND_NAME[c.kind]}</span>`;
   return `<div class="${cls.join(' ')}"${o.w?` style="--w:${o.w}px"`:''}>
-    <span class="cost">${c.cost}</span>${c.from?'<span class="evo">진화</span>':''}${c.core?'<span class="corebadge">핵심</span>':''}${o.count!=null?`<span class="cnt">×${o.count}</span>`:''}
+    <span class="cost${o.cost!=null&&o.cost<c.cost?' disc':''}">${o.cost!=null?o.cost:c.cost}</span>${c.from?'<span class="evo">진화</span>':''}${c.core?'<span class="corebadge">핵심</span>':''}${o.count!=null?`<span class="cnt">×${o.count}</span>`:''}
     <div class="art">${artHTML(c)}</div>${band}
-    <div class="nm">${c.name}</div><div class="tx">${cardText(c)}</div>
+    <div class="nm">${c.name}</div><div class="tx">${c.from?`<span class="fromtag">← ${CARDS[c.from].name}</span> `:''}${PA.cardShort(c)}</div>
     ${c.kind==='pokemon'?`<span class="stat a">${c.atk}</span><span class="stat h">${c.hp}</span>`:`<span class="rar">${RARITY[c.r].m}</span>`}
   </div>`;
 }
@@ -785,7 +791,7 @@ function rulesHTML(){
     <div><b>진화</b> 카드는 필드의 진화 전 포켓몬 위에 내요. 받은 피해와 공격 가능 여부는 이어져요. 진화 전 포켓몬이 필드에 없으면 <b>교환</b>(마나 1, 턴당 1번)으로 진화 카드를 덱에 되돌리고 덱에서 진화 전 포켓몬을 가져올 수 있어요.</div>
     <div>첫 손패에는 기본 포켓몬이 꼭 1장 이상 들어와요.</div>
     <div><b>타입 상성</b>: 공격하는 쪽의 타입이 효과가 굉장하면 피해 +1. 공격할 대상 위에 표시돼요.</div>
-    <div><b>도발</b> 상대는 이 포켓몬부터 공격 · <b>신속</b> 낸 턴에 바로 공격 · <b>튼튼함</b> 첫 피해 무시 · <b>맹독</b> 싸워서 피해를 입힌 포켓몬을 쓰러뜨림 · <b>근성</b> 피해를 받고 살아남으면 공격력 +1 · <b>냉기</b> 싸워서 피해를 입힌 포켓몬을 얼림</div>
+    <div><b>도발</b> 상대는 이 포켓몬부터 공격 · <b>신속</b> 낸 턴에 바로 공격 · <b>튼튼함</b> 첫 피해 무시 · <b>맹독</b> 싸워서 피해를 입힌 포켓몬을 쓰러뜨림 · <b>근성</b> 피해를 받고 살아남으면 공격력 +1 · <b>냉기</b> 싸워서 피해를 입힌 포켓몬을 얼림 · <b>잠복</b> 공격하기 전까지 대상으로 지정되지 않음 · <b>강철몸</b> 받는 피해 -1 · <b>연속공격</b> 한 턴에 2번 공격</div>
     <div><b>❄ 얼음</b> 얼어붙은 포켓몬은 주인의 다음 턴에 공격할 수 없어요 · <b>🛡 방어막</b> 트레이너가 받는 피해를 먼저 막아요 · <b>마나 성장</b> 최대 마나가 늘어나요</div>
     <div><b>등장</b>은 낼 때, <b>기절 시</b>는 쓰러질 때 효과가 나와요. <b>"~할 때마다"</b> 능력은 그 포켓몬이 필드에 있는 동안 계속 발동해요.</div>
     <div><b>화상</b>: 불꽃 포켓몬이 상대 트레이너를 공격하면 피해 +1.</div>
@@ -899,10 +905,10 @@ function unitHTML(u,side){
   if(isT&&G.pending&&G.pending.type)m=typeMod(G.pending.type,c.type);
   const eff=m>0?'<span class="eff se">효과 굉장 +1</span>':'';
   const cls=['unit'];
-  if(has(u,'taunt'))cls.push('taunt');if(u.shield)cls.push('shield');if(u.frozen||u.iced)cls.push('frozen');
+  if(has(u,'taunt'))cls.push('taunt');if(u.shield)cls.push('shield');if(PA.hidden(u))cls.push('stealth');if(u.frozen||u.iced)cls.push('frozen');
   if(side==='me'&&myTurn&&!G.sel&&!G.pending&&canAttack(u))cls.push('ready');
   if(G.sel===u.uid)cls.push('sel');if(isT)cls.push('tgt');
-  const kws=[];if(has(u,'taunt'))kws.push(['도발','']);if(has(u,'charge'))kws.push(['신속','']);if(has(u,'poison'))kws.push(['맹독','p']);if(has(u,'rage'))kws.push(['근성','r']);if(has(u,'chill'))kws.push(['냉기','c']);if(u.shield)kws.push(['튼튼','s']);
+  const kws=[];if(PA.hidden(u))kws.push(['잠복','h']);if(has(u,'tough'))kws.push(['강철','t']);if(has(u,'windfury'))kws.push(['연속','']);if(has(u,'taunt'))kws.push(['도발','']);if(has(u,'charge'))kws.push(['신속','']);if(has(u,'poison'))kws.push(['맹독','p']);if(has(u,'rage'))kws.push(['근성','r']);if(has(u,'chill'))kws.push(['냉기','c']);if(u.shield)kws.push(['튼튼','s']);
   return `<button type="button" class="${cls.join(' ')}" style="--tc:${TYPE_COLOR[c.type]}" data-t="u:${u.uid}" aria-label="${c.name} 공격 ${atkOf(u)} 체력 ${hp}">
     ${eff}<span class="tchip" style="background:${TYPE_COLOR[c.type]}">${c.type}</span>
     ${u.tool?`<span class="tool">${artHTML(CARDS[u.tool]).replace('spr item','')}</span>`:''}
@@ -935,7 +941,7 @@ function render(){
   $('#boardMe').innerHTML=me.board.map(u=>unitHTML(u,'me')).join('')+slots(me.board.length);
   $('#hand').innerHTML=me.hand.length?me.hand.map((h,i)=>{
     const c=CARDS[h.id],chk=G.turn==='me'?playCheck('me',i):{ok:false};
-    return `<button type="button" data-hand="${i}" aria-label="${c.name}, 마나 ${c.cost}">${cardFace(c,{cls:chk.ok&&!G.busy&&!G.over?'can':c.cost>me.mana?'cant':''})}</button>`;
+    return `<button type="button" data-hand="${i}" aria-label="${c.name}, 마나 ${c.cost}">${cardFace(c,{cost:PA.costOf(h),cls:chk.ok&&!G.busy&&!G.over?'can':PA.costOf(h)>me.mana?'cant':''})}</button>`;
   }).join(''):'<span class="empty">손패가 비었어요</span>';
   $("#hand").classList.toggle("tight",me.hand.length>5);
   const tg=currentTargets();
@@ -1165,7 +1171,7 @@ function viewPacks(){
   V.innerHTML=`
     <div class="packsel">${PACKS.map(p=>`<button type="button" data-pk="${p.id}" class="${p.id===pk.id?'on':''}"><img class="spr" src="sprites/${p.dex[0]}.png" alt="">${p.name}</button>`).join('')}</div>
     <div class="pack" id="packArt" style="background:${pk.bg};box-shadow:0 8px 0 ${pk.sh},0 14px 30px #0006"><div class="pm">${pk.dex.map(n=>`<img class="spr" src="sprites/${n}.png" alt="">`).join('')}</div><div class="pt" style="text-shadow:0 2px 0 ${pk.sh}">${pk.name}</div><div class="ps">${pk.concepts==='all'?'모든 컨셉 고르게':pk.concepts.map(id=>CONCEPTS.find(x=>x.id===id).icon).join(' ')}</div><div class="ps">카드 5장 · 마지막 장은 희귀 이상</div></div>
-    <div class="pk-concepts">${pk.concepts==='all'?'<span>🌈 12개 컨셉 카드가 모두 같은 확률로 나와요</span>':pk.concepts.map(id=>(c=>`<span>${c.icon} ${c.name}</span>`)(CONCEPTS.find(x=>x.id===id))).join('')}</div>
+    <div class="pk-concepts">${pk.concepts==='all'?'<span>🌈 14개 컨셉 카드가 모두 같은 확률로 나와요</span>':pk.concepts.map(id=>(c=>`<span>${c.icon} ${c.name}</span>`)(CONCEPTS.find(x=>x.id===id))).join('')}</div>
     <p class="timer" id="freeTimer">${SAVE.freeReady>0?`무료 팩 ${SAVE.freeReady}개 준비됨`:`다음 무료 팩까지 ${left()}`}</p>
     <div style="display:flex;flex-direction:column;gap:8px">
       <button type="button" class="wide red" id="pFree" ${SAVE.freeReady>0?'':'disabled'}>무료로 열기 (${SAVE.freeReady}/${ECON.freeMax})</button>
@@ -1174,7 +1180,7 @@ function viewPacks(){
     </div>
     <div class="panel"><h2 class="sec">나올 확률 (1~4번째 장)</h2>
       <div class="rates">${[['C','70%'],['U','21%'],['R','6.4%'],['E','2%'],['L','0.6%']].map(([r,p])=>`<div style="--rc:var(--r-${r})">${RARITY[r].m}<br>${RARITY[r].n}<br>${p}</div>`).join('')}</div>
-      <p class="hint" style="margin:8px 0 0;line-height:1.5"><b style="color:var(--cream);font-weight:normal">카드팩 4종:</b> 리자몽 · 거북왕 · 이상해꽃 팩은 컨셉 12개를 4개씩 나눠 맡아요. 고른 팩의 컨셉 카드가 75%, 나머지 25%는 아무 컨셉에서나 나와요. 관동 통합 팩은 모든 카드가 고르게 나와요. ⭐핵심 카드는 희귀·영웅 등급이에요.<br>5번째 장: 희귀 80% · 영웅 16% · 전설 4%. 전설 없이 ${ECON.pity}팩을 열면 다음 팩에 전설 확정 (지금 ${SAVE.pity}/${ECON.pity}).<br>덱에 넣을 수 있는 수(2장, 전설은 1장)를 넘는 카드는 자동으로 ✨가루로 바뀌어요. 가루로 원하는 카드를 만들 수 있어요.</p></div>`;
+      <p class="hint" style="margin:8px 0 0;line-height:1.5"><b style="color:var(--cream);font-weight:normal">카드팩 4종:</b> 리자몽 · 거북왕 · 이상해꽃 팩은 컨셉 14개를 나눠 맡아요. 고른 팩의 컨셉 카드가 75%, 나머지 25%는 아무 컨셉에서나 나와요. 관동 통합 팩은 모든 카드가 고르게 나와요. ⭐핵심 카드는 희귀·영웅 등급이에요.<br>5번째 장: 희귀 80% · 영웅 16% · 전설 4%. 전설 없이 ${ECON.pity}팩을 열면 다음 팩에 전설 확정 (지금 ${SAVE.pity}/${ECON.pity}).<br>덱에 넣을 수 있는 수(2장, 전설은 1장)를 넘는 카드는 자동으로 ✨가루로 바뀌어요. 가루로 원하는 카드를 만들 수 있어요.</p></div>`;
   const go=kind=>{
     if(kind==='free'){refreshFree();if(SAVE.freeReady<=0)return;if(SAVE.freeReady===ECON.freeMax)SAVE.freeClock=Date.now();SAVE.freeReady--;}
     else if(kind==='ticket'){if(SAVE.tickets<=0)return;SAVE.tickets--;}

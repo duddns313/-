@@ -1,0 +1,880 @@
+<title>포켓 아레나</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&display=swap" rel="stylesheet">
+<style>
+/* Layout: 세로 한 화면 — 위에 상대, 가운데 두 줄의 필드, 아래에 내 트레이너와 손패 */
+:root{
+  --felt:#2f5b4f; --felt-dk:#22463c; --felt-line:#3e6d60;
+  --cream:#fbf5e6; --cream-dk:#eadfc4; --ink:#22261f; --muted:#6b6f60;
+  --mana:#3b8be0; --atk:#f0b02c; --hp:#dd4639; --heal:#3fae5a;
+  --sel:#ffd84a; --tgt:#ff7a5c; --gold:#e8c35a;
+  --font-ui:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-num:"Do Hyeon","Jua","Apple SD Gothic Neo",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--felt-dk);color:var(--cream);font-family:var(--font-ui);overflow:hidden;
+  padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+img.spr{image-rendering:pixelated;image-rendering:crisp-edges;display:block;pointer-events:none}
+
+/* ---------- 홈 ---------- */
+#home{height:100%;max-width:480px;margin:0 auto;overflow-y:auto;padding-block:16px 24px;display:flex;flex-direction:column;gap:16px}
+#home h1{font-family:var(--font-num);font-weight:normal;font-size:44px;margin:4px 0 0;letter-spacing:.04em;color:var(--cream);text-shadow:0 3px 0 #173229}
+#home .lead{margin:0;color:#cfe0d4;font-size:14px;line-height:1.5}
+.sec h2{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter-spacing:.04em}
+.decks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.deckbtn{background:var(--felt);border:2px solid var(--felt-line);border-radius:12px;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
+.deckbtn img{width:84px;height:84px;margin:-8px 0}
+.deckbtn small{font-size:11px;color:#bcd0c4}
+.deckbtn.on{border-color:var(--sel);background:#3a6b5d;box-shadow:0 0 0 2px var(--sel) inset}
+.gyms{display:flex;flex-direction:column;gap:8px}
+.gym{display:flex;align-items:center;gap:10px;background:var(--felt);border:2px solid var(--felt-line);border-radius:12px;padding:8px 10px;text-align:left;width:100%}
+.gym img{width:52px;height:52px;flex:none}
+.gym .gi{flex:1;min-width:0}
+.gym b{font-weight:normal;font-size:16px;display:block}
+.gym small{color:#bcd0c4;font-size:12px}
+.gym .st{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--cream);color:var(--ink);white-space:nowrap}
+.gym .st.done{background:var(--gold)}
+.gym.locked{opacity:.45}
+.rowbtns{display:flex;gap:8px}
+.ghost{flex:1;border:2px solid var(--felt-line);border-radius:10px;padding:10px;font-size:15px;background:var(--felt)}
+
+/* ---------- 대전 ---------- */
+#game{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding-block:6px}
+.tbar{display:flex;align-items:center;gap:8px;background:var(--felt);border:2px solid var(--felt-line);border-radius:12px;padding:6px 8px;min-height:50px;position:relative}
+.face{display:flex;align-items:center;gap:6px;min-width:0;flex:1;border-radius:9px;padding:2px 4px}
+.face .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face .nm small{display:block;font-size:11px;color:#bcd0c4}
+.hpgem{flex:none;min-width:44px;height:36px;border-radius:10px;background:var(--hp);color:#fff;font-family:var(--font-num);font-size:22px;display:grid;place-items:center;padding:0 6px;box-shadow:0 2px 0 #8f2a21}
+.manabox{display:flex;align-items:center;gap:5px;flex:none}
+.mgem{width:34px;height:34px;border-radius:50%;background:var(--mana);display:grid;place-items:center;font-family:var(--font-num);font-size:18px;color:#fff;box-shadow:0 2px 0 #1f5a99}
+.manabox .of{font-size:12px;color:#bcd0c4}
+.pills{display:flex;flex-direction:column;gap:2px;font-size:11px;color:#bcd0c4;flex:none;text-align:right}
+.endbtn{flex:none;background:var(--cream-dk);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:15px;box-shadow:0 3px 0 #a99b78}
+.endbtn.ready{background:var(--sel);animation:pulse 1.2s infinite}
+.endbtn:disabled{opacity:.45;animation:none}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.board{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--felt);border-radius:14px;padding:6px 8px;position:relative}
+.board.foe{background:linear-gradient(#2a5246,#2f5b4f)}
+.board .empty{color:#8fb0a3;font-size:13px}
+.mid{display:flex;align-items:center;gap:6px;min-height:30px}
+#status{flex:1;min-width:0;font-size:13.5px;color:#e9f1e7;background:#1b3a31;border-radius:999px;padding:6px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status.hot{background:var(--sel);color:var(--ink)}
+.smallbtn{flex:none;background:#1b3a31;border-radius:999px;padding:6px 11px;font-size:13px;color:#e9f1e7}
+.smallbtn.warn{background:var(--cream);color:var(--ink)}
+
+/* 필드 위 포켓몬 */
+.unit{position:relative;width:calc((100% - 40px)/5);max-width:84px;aspect-ratio:3/4;background:var(--cream);color:var(--ink);border-radius:10px;border:3px solid var(--cream-dk);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;transition:transform .15s,box-shadow .15s}
+.unit img.spr{width:100%;margin-top:-6%;}
+.unit .tchip{position:absolute;top:3px;left:3px;font-size:9.5px;padding:1px 5px;border-radius:999px;color:#fff;line-height:1.3}
+.unit .stat{position:absolute;bottom:-7px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-num);font-size:16px;color:#fff;border:2px solid var(--ink)}
+.unit .stat.a{left:-6px;background:var(--atk);color:var(--ink)}
+.unit .stat.h{right:-6px;background:var(--hp)}
+.unit .stat.h.hurt{background:#fff;color:var(--hp)}
+.unit .stat.up{box-shadow:0 0 0 2px var(--heal)}
+.unit .zz{position:absolute;top:2px;right:4px;font-size:11px;color:var(--muted)}
+.unit .kws{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.unit .kw{font-size:9px;background:var(--ink);color:var(--cream);border-radius:4px;padding:0 3px;line-height:1.35}
+.unit.taunt{border-color:#7b8796;box-shadow:0 0 0 3px #a9b4c2,inset 0 0 0 2px #7b8796;border-radius:12px 12px 22px 22px}
+.unit.ready{border-color:#58d37a;box-shadow:0 0 0 2px #58d37a,0 0 12px #58d37a88}
+.unit.sel{transform:translateY(-8px) scale(1.05);border-color:var(--sel);box-shadow:0 0 0 3px var(--sel),0 0 16px var(--sel)}
+.tgt{animation:tgt .8s infinite;cursor:crosshair}
+.unit.tgt{border-color:var(--tgt);box-shadow:0 0 0 3px var(--tgt)}
+.face.tgt{box-shadow:0 0 0 3px var(--tgt);background:#5a3a30}
+@keyframes tgt{50%{filter:brightness(1.18)}}
+.eff{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:10px;padding:1px 6px;border-radius:999px;white-space:nowrap;z-index:3}
+.eff.se{background:#e2382d;color:#fff}
+.eff.nve{background:#6e7680;color:#fff}
+.hit{animation:hit .35s}
+@keyframes hit{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+
+/* 손패 */
+.hand{flex:none;height:128px;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hand::-webkit-scrollbar{display:none}
+.hand .empty{color:#8fb0a3;font-size:13px;margin:auto}
+.card{position:relative;flex:none;width:84px;height:116px;background:var(--cream);color:var(--ink);border-radius:10px;border:3px solid var(--cream-dk);display:flex;flex-direction:column;align-items:center;overflow:visible;text-align:center}
+.card .cost{position:absolute;top:-6px;left:-6px;width:26px;height:26px;border-radius:50%;background:var(--mana);color:#fff;display:grid;place-items:center;font-family:var(--font-num);font-size:17px;border:2px solid var(--ink);z-index:2}
+.card img.spr{width:62px;height:62px;margin-top:2px}
+.card .sp-ic{width:62px;height:62px;display:grid;place-items:center;font-size:30px}
+.card .cn{font-size:12px;line-height:1.1;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.card .ct{font-size:9.5px;color:var(--muted);line-height:1.15;padding:1px 3px 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .stat{position:absolute;bottom:-6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-num);font-size:15px;color:#fff;border:2px solid var(--ink)}
+.card .stat.a{left:-5px;background:var(--atk);color:var(--ink)}
+.card .stat.h{right:-5px;background:var(--hp)}
+.card.can{border-color:#58d37a;box-shadow:0 0 0 2px #58d37a}
+.card.cant{filter:saturate(.35) brightness(.82)}
+.card.spell{background:#f1ecdf}
+.card.evo{background:linear-gradient(#fbf5e6,#f3e5bd)}
+.card .tagline{position:absolute;top:-6px;right:-4px;font-size:9.5px;background:#7a4fb0;color:#fff;border-radius:999px;padding:1px 5px;z-index:2}
+
+/* 시트 · 겹창 */
+.veil{position:fixed;inset:0;background:rgba(10,20,16,.62);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0 max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-bottom,0px))}
+.sheet{background:var(--cream);color:var(--ink);border-radius:18px;width:100%;max-width:460px;max-height:86%;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sheet h3{margin:0;font-family:var(--font-num);font-weight:normal;font-size:24px}
+.sheet p{margin:0;line-height:1.55;font-size:15px}
+.sheet .muted{color:var(--muted);font-size:13px}
+.dtop{display:flex;gap:14px;align-items:center}
+.dart{position:relative;width:112px;height:112px;flex:none;background:#efe6cd;border-radius:14px;display:grid;place-items:center}
+.dart img.spr{width:104px;height:104px}
+.dart .sp-ic{font-size:54px}
+.dstats{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-size:13px;padding:3px 9px;border-radius:999px;background:#e7dcc0}
+.pill.c{background:var(--mana);color:#fff}.pill.a{background:var(--atk)}.pill.h{background:var(--hp);color:#fff}
+.chip{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;color:#fff;vertical-align:middle}
+.rules{display:flex;flex-direction:column;gap:6px}
+.rules div{background:#efe6cd;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.45}
+.rules b{font-weight:normal;color:#7a4fb0}
+.why{background:#fde9e4;color:#a23a2b;border-radius:10px;padding:8px 10px;font-size:14px}
+.btns{display:flex;gap:8px}
+.btn{flex:1;border-radius:12px;padding:12px;font-size:17px;background:#e7dcc0;color:var(--ink)}
+.btn.go{background:var(--hp);color:#fff;box-shadow:0 3px 0 #8f2a21}
+.btn:disabled{opacity:.4}
+.loglist{display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.4}
+.loglist div{padding:4px 8px;border-radius:8px;background:#efe6cd}
+.loglist div.me{background:#dcefe0}
+.loglist div.ai{background:#f6e0da}
+.loglist div.turn{background:transparent;color:var(--muted);text-align:center}
+.result{align-items:center}
+.result .sheet{text-align:center;align-items:center;margin-bottom:auto;margin-top:auto}
+.result .big{font-family:var(--font-num);font-size:44px}
+
+/* 떠오르는 숫자 */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+.float{position:absolute;transform:translate(-50%,-50%);font-family:var(--font-num);font-size:26px;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;animation:float 1s ease-out forwards;white-space:nowrap}
+.float.heal{color:#8ff0a6}.float.se{color:#ffb4a8}.float.info{font-size:15px;font-family:var(--font-ui)}
+@keyframes float{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-160%)}}
+@media (prefers-reduced-motion:reduce){.tgt,.endbtn.ready{animation:none}.float{animation-duration:.01s}}
+</style>
+
+<div id="home"></div>
+<div id="game" hidden>
+  <div class="tbar foe">
+    <div class="face" id="faceAi" data-t="face:ai"><div class="hpgem" id="hpAi">30</div><div class="nm" id="nameAi"></div></div>
+    <div class="pills"><span id="handAi"></span><span id="deckAi"></span></div>
+    <div class="manabox"><div class="mgem" id="manaAi">0</div></div>
+  </div>
+  <div class="board foe" id="boardAi"></div>
+  <div class="mid"><div id="status"></div><button class="smallbtn" id="btnCancel" type="button" hidden>취소</button><button class="smallbtn" id="btnLog" type="button">기록</button><button class="smallbtn" id="btnMenu" type="button">메뉴</button></div>
+  <div class="board me" id="boardMe"></div>
+  <div class="tbar me">
+    <div class="face" id="faceMe" data-t="face:me"><div class="hpgem" id="hpMe">30</div><div class="nm" id="nameMe"></div></div>
+    <div class="manabox"><div class="mgem" id="manaMe">0</div><span class="of" id="manaMax"></span></div>
+    <div class="pills"><span id="deckMe"></span></div>
+    <button class="endbtn" id="btnEnd" type="button">턴 종료</button>
+  </div>
+  <div class="hand" id="hand"></div>
+</div>
+<div id="layer"></div>
+<div id="fx"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---------- 한국어 조사 ---------- */
+function batchim(w){const c=w.charCodeAt(w.length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28!==0;return /[0136780]$/.test(w);}
+const J={i:w=>w+(batchim(w)?'이':'가'),eul:w=>w+(batchim(w)?'을':'를'),eun:w=>w+(batchim(w)?'은':'는'),ege:w=>w+'에게'};
+
+/* ---------- 타입 상성 ---------- */
+const TYPE_COLOR={노말:'#9a9a7a',불꽃:'#e8693a',물:'#4a8ce0',풀:'#4fab4a',전기:'#d9a90f',얼음:'#5cbfc4',격투:'#bd3b30',독:'#9a46a0',땅:'#c49a4a',비행:'#8a90e0',에스퍼:'#e85584',벌레:'#93a81f',바위:'#a88f3a',고스트:'#6a529a',드래곤:'#6a3ee8',악:'#6a5446',강철:'#8f9bb0',페어리:'#e48ac0'};
+// 공격 타입 → [효과 굉장 대상, 효과 별로/없음 대상]
+const CHART={
+  노말:[[],['바위','강철','고스트']],
+  불꽃:[['풀','얼음','벌레','강철'],['불꽃','물','바위','드래곤']],
+  물:[['불꽃','땅','바위'],['물','풀','드래곤']],
+  풀:[['물','땅','바위'],['불꽃','풀','독','비행','벌레','드래곤','강철']],
+  전기:[['물','비행'],['전기','풀','드래곤','땅']],
+  얼음:[['풀','땅','비행','드래곤'],['불꽃','물','얼음','강철']],
+  격투:[['노말','얼음','바위','악','강철'],['독','비행','에스퍼','벌레','페어리','고스트']],
+  독:[['풀','페어리'],['독','땅','바위','고스트','강철']],
+  땅:[['불꽃','전기','독','바위','강철'],['풀','벌레','비행']],
+  비행:[['풀','격투','벌레'],['전기','바위','강철']],
+  에스퍼:[['격투','독'],['에스퍼','강철','악']],
+  벌레:[['풀','에스퍼','악'],['불꽃','격투','독','비행','고스트','강철','페어리']],
+  바위:[['불꽃','얼음','비행','벌레'],['격투','땅','강철']],
+  고스트:[['에스퍼','고스트'],['악','노말']],
+  드래곤:[['드래곤'],['강철','페어리']],
+  악:[['에스퍼','고스트'],['격투','악','페어리']],
+  강철:[['얼음','바위','페어리'],['불꽃','물','전기','강철']],
+  페어리:[['격투','드래곤','악'],['불꽃','독','강철']],
+};
+// 효과가 굉장하면 +1, 별로면 -1 (피해는 최소 1)
+function typeMod(atkType,defType){const c=CHART[atkType];if(!c)return 0;if(c[0].includes(defType))return 1;if(c[1].includes(defType))return -1;return 0;}
+const chip=t=>`<span class="chip" style="background:${TYPE_COLOR[t]||'#888'}">${t}</span>`;
+
+/* ---------- 카드 ----------
+   포켓몬: [id, 이름, 도감번호, 타입, 코스트, 공격, 체력, {kw, from, bc, dr}]
+   kw: taunt(도발) charge(신속) · from: 진화 전 포켓몬 · bc: 등장 효과 · dr: 기절 시 효과 */
+const P=(id,name,dex,type,cost,atk,hp,o={})=>({id,name,dex,type,cost,atk,hp,kind:'pokemon',kw:o.kw||[],from:o.from||null,bc:o.bc||null,dr:o.dr||null});
+const POKEMON=[
+  // 불꽃
+  P('charmander','파이리',4,'불꽃',1,2,1),
+  P('charmeleon','리자드',5,'불꽃',3,4,3,{from:'charmander'}),
+  P('charizard','리자몽',6,'불꽃',5,6,5,{from:'charmeleon',bc:[{k:'face',n:3}]}),
+  P('growlithe','가디',58,'불꽃',2,2,3),
+  P('arcanine','윈디',59,'불꽃',4,5,4,{from:'growlithe',kw:['charge']}),
+  P('ponyta','포니타',77,'불꽃',3,3,2,{kw:['charge']}),
+  P('vulpix','식스테일',37,'불꽃',2,2,2,{bc:[{k:'dmgRand',n:1}]}),
+  P('magmar','마그마',126,'불꽃',5,5,5,{bc:[{k:'dmgRand',n:2}]}),
+  // 물
+  P('squirtle','꼬부기',7,'물',1,1,3),
+  P('wartortle','어니부기',8,'물',3,3,4,{from:'squirtle',kw:['taunt']}),
+  P('blastoise','거북왕',9,'물',5,5,7,{from:'wartortle',kw:['taunt'],bc:[{k:'aoe',n:1}]}),
+  P('psyduck','고라파덕',54,'물',2,2,2,{bc:[{k:'draw',n:1}]}),
+  P('magikarp','잉어킹',129,'물',1,0,3),
+  P('gyarados','갸라도스',130,'물',4,7,5,{from:'magikarp'}),
+  P('lapras','라프라스',131,'물',5,4,7,{bc:[{k:'healFace',n:4}]}),
+  P('staryu','별가사리',120,'물',2,3,2),
+  P('starmie','아쿠스타',121,'물',4,4,4,{from:'staryu',kw:['charge']}),
+  // 풀
+  P('bulbasaur','이상해씨',1,'풀',1,1,3),
+  P('ivysaur','이상해풀',2,'풀',3,3,5,{from:'bulbasaur'}),
+  P('venusaur','이상해꽃',3,'풀',5,5,8,{from:'ivysaur',kw:['taunt']}),
+  P('oddish','뚜벅쵸',43,'풀',1,1,2,{dr:[{k:'draw',n:1}]}),
+  P('bellsprout','모다피',69,'풀',2,3,2),
+  P('tangela','덩쿠리',114,'풀',3,2,5,{kw:['taunt']}),
+  P('exeggutor','나시',103,'풀',6,6,7,{bc:[{k:'buffAll',n:1}]}),
+  // 전기
+  P('pikachu','피카츄',25,'전기',2,2,2,{kw:['charge']}),
+  P('raichu','라이츄',26,'전기',3,4,3,{from:'pikachu',kw:['charge']}),
+  P('magnemite','코일',81,'전기',2,1,4,{kw:['taunt']}),
+  P('voltorb','찌리리공',100,'전기',2,3,1,{dr:[{k:'aoe',n:1}]}),
+  P('electabuzz','에레브',125,'전기',4,4,4,{bc:[{k:'dmgRand',n:2}]}),
+  P('zapdos','썬더',145,'전기',7,6,6,{kw:['charge'],bc:[{k:'dmgRand',n:2}]}),
+  // 노말 · 비행 · 페어리
+  P('rattata','꼬렛',19,'노말',1,2,1),
+  P('pidgey','구구',16,'비행',1,1,2),
+  P('pidgeotto','피죤',17,'비행',3,3,3,{from:'pidgey',kw:['charge']}),
+  P('eevee','이브이',133,'노말',2,2,3),
+  P('meowth','나옹',52,'노말',2,2,2,{bc:[{k:'draw',n:1}]}),
+  P('chansey','럭키',113,'노말',3,1,6,{bc:[{k:'healFace',n:5}]}),
+  P('snorlax','잠만보',143,'노말',6,4,10,{kw:['taunt']}),
+  P('clefairy','삐삐',35,'페어리',2,1,4,{bc:[{k:'healFace',n:3}]}),
+  // 바위 · 땅 · 격투
+  P('geodude','꼬마돌',74,'바위',2,2,3),
+  P('graveler','데구리',75,'바위',4,4,6,{from:'geodude'}),
+  P('onix','롱스톤',95,'바위',4,3,7,{kw:['taunt']}),
+  P('diglett','디그다',50,'땅',1,1,1,{kw:['charge']}),
+  P('dugtrio','닥트리오',51,'땅',3,4,2,{from:'diglett',kw:['charge']}),
+  P('rhyhorn','뿔카노',111,'땅',4,4,5),
+  P('machop','알통몬',66,'격투',2,3,2),
+  P('machoke','근육몬',67,'격투',4,5,4,{from:'machop'}),
+  P('machamp','괴력몬',68,'격투',6,8,6,{from:'machoke'}),
+  // 에스퍼 · 고스트 · 드래곤
+  P('abra','캐이시',63,'에스퍼',1,0,2,{bc:[{k:'draw',n:1}]}),
+  P('kadabra','윤겔라',64,'에스퍼',3,3,3,{from:'abra',bc:[{k:'dmgRand',n:2}]}),
+  P('alakazam','후딘',65,'에스퍼',5,5,4,{from:'kadabra',bc:[{k:'draw',n:2}]}),
+  P('mewtwo','뮤츠',150,'에스퍼',8,8,8,{bc:[{k:'aoe',n:2}]}),
+  P('gastly','고오스',92,'고스트',2,3,2),
+  P('haunter','고우스트',93,'고스트',4,5,3,{from:'gastly'}),
+  P('gengar','팬텀',94,'고스트',6,7,5,{from:'haunter',bc:[{k:'dmgRand',n:3}]}),
+  P('dratini','미뇽',147,'드래곤',2,2,2),
+  P('dragonair','신뇽',148,'드래곤',4,4,5,{from:'dratini'}),
+  P('dragonite','망나뇽',149,'드래곤',7,8,8,{from:'dragonair',kw:['charge']}),
+];
+/* 기술 · 도구: target — enemy-any(상대 포켓몬이나 트레이너), ally-any, ally-unit */
+const S=(id,name,icon,cost,type,target,fx)=>({id,name,icon,cost,type,target,fx,kind:'spell'});
+const SPELLS=[
+  S('quickattack','전광석화','💨',1,'노말','enemy-any',[{k:'dmg',n:1},{k:'draw',n:1}]),
+  S('flamethrower','화염방사','🔥',3,'불꽃','enemy-any',[{k:'dmg',n:4}]),
+  S('thunderbolt','10만볼트','⚡',3,'전기','enemy-any',[{k:'dmg',n:4}]),
+  S('psychic','사이코키네시스','🔮',3,'에스퍼','enemy-any',[{k:'dmg',n:4}]),
+  S('hydropump','하이드로펌프','🌊',4,'물','enemy-any',[{k:'dmg',n:5}]),
+  S('solarbeam','솔라빔','☀️',4,'풀','enemy-any',[{k:'dmg',n:5}]),
+  S('surf','파도타기','🏄',4,'물',null,[{k:'aoe',n:2}]),
+  S('earthquake','지진','🌋',5,'땅',null,[{k:'aoe',n:3}]),
+  S('potion','상처약','🧪',1,null,'ally-any',[{k:'heal',n:4}]),
+  S('rarecandy','이상한사탕','🍬',2,null,'ally-unit',[{k:'buff',a:2,h:2}]),
+  S('pokeball','몬스터볼','⚪',1,null,null,[{k:'tutor'}]),
+  S('research','오박사의 연구','📘',3,null,null,[{k:'draw',n:2}]),
+  S('coin','동전','🪙',0,null,null,[{k:'coin'}]),
+];
+const CARDS={};[...POKEMON,...SPELLS].forEach(c=>CARDS[c.id]=c);
+
+/* 카드 설명은 데이터에서 만든다 → 설명과 실제 효과가 어긋나지 않음 */
+function effText(e,type){
+  const t=type?`${type} 타입 `:'';
+  switch(e.k){
+    case 'dmg':return `${t}피해 ${e.n}`;
+    case 'dmgRand':return `무작위 상대 포켓몬에게 피해 ${e.n}`;
+    case 'face':return `상대 트레이너에게 피해 ${e.n}`;
+    case 'aoe':return `상대 포켓몬 모두에게 ${t}피해 ${e.n}`;
+    case 'heal':return `체력 ${e.n} 회복`;
+    case 'healFace':return `내 트레이너 체력 ${e.n} 회복`;
+    case 'draw':return `카드 ${e.n}장 뽑기`;
+    case 'buff':return `+${e.a}/+${e.h}`;
+    case 'buffAll':return `내 다른 포켓몬 모두 공격력 +${e.n}`;
+    case 'tutor':return '덱에서 포켓몬 카드 1장 뽑기';
+    case 'coin':return '이번 턴에만 마나 +1';
+  }
+  return '';
+}
+const TARGET_TEXT={'enemy-any':'상대 포켓몬이나 트레이너 하나에게','ally-any':'내 포켓몬이나 트레이너 하나의','ally-unit':'내 포켓몬 하나에게'};
+function cardText(c){
+  const out=[];
+  if(c.kind==='pokemon'){
+    if(c.from)out.push(`진화: 내 ${CARDS[c.from].name} 위에 낸다`);
+    if(c.kw.includes('taunt'))out.push('도발');
+    if(c.kw.includes('charge'))out.push('신속');
+    if(c.bc)out.push('등장: '+c.bc.map(e=>effText(e)).join(', '));
+    if(c.dr)out.push('기절 시: '+c.dr.map(e=>effText(e)).join(', '));
+  }else{
+    const pre=c.target?TARGET_TEXT[c.target]+' ':'';
+    out.push(pre+c.fx.map(e=>effText(e,e.k==='dmg'||e.k==='aoe'?c.type:null)).join(', 그리고 '));
+  }
+  return out.join(' · ');
+}
+const KW_HELP={taunt:['도발','상대는 이 포켓몬부터 공격해야 해요.'],charge:['신속','낸 턴에 바로 공격할 수 있어요.']};
+
+/* ---------- 덱 ---------- */
+const D=(...pairs)=>{const out=[];for(let i=0;i<pairs.length;i+=2)for(let k=0;k<pairs[i+1];k++)out.push(pairs[i]);if(out.length!==30)console.error('덱이 30장이 아님',out.length);return out;};
+const STARTER_DECKS={
+  fire:{name:'불꽃 덱',lead:'charmander',note:'빠르게 몰아치기',list:D('charmander',2,'charmeleon',2,'charizard',1,'growlithe',2,'arcanine',2,'ponyta',2,'vulpix',2,'magmar',1,'pikachu',2,'rattata',2,'snorlax',1,'meowth',1,'quickattack',2,'flamethrower',2,'potion',2,'rarecandy',1,'pokeball',2,'research',1)},
+  water:{name:'물 덱',lead:'squirtle',note:'단단하게 버티기',list:D('squirtle',2,'wartortle',2,'blastoise',1,'psyduck',2,'magikarp',2,'gyarados',2,'lapras',1,'staryu',2,'starmie',2,'clefairy',2,'snorlax',1,'eevee',1,'quickattack',2,'hydropump',1,'surf',2,'potion',2,'pokeball',2,'research',1)},
+  grass:{name:'풀 덱',lead:'bulbasaur',note:'크게 키워 밀기',list:D('bulbasaur',2,'ivysaur',2,'venusaur',1,'oddish',2,'bellsprout',2,'tangela',2,'exeggutor',1,'pidgey',2,'pidgeotto',2,'chansey',1,'eevee',2,'quickattack',2,'solarbeam',2,'potion',2,'rarecandy',2,'pokeball',2,'research',1)},
+};
+const GYMS=[
+  {id:'brock',name:'웅',title:'회색시티 관장',type:'바위',ace:'onix',smart:0,
+    list:D('geodude',2,'graveler',2,'onix',2,'diglett',2,'dugtrio',2,'rhyhorn',2,'rattata',2,'pidgey',2,'machop',2,'machoke',1,'meowth',2,'quickattack',2,'potion',2,'earthquake',1,'pokeball',2,'rarecandy',2)},
+  {id:'misty',name:'이슬',title:'블루시티 관장',type:'물',ace:'starmie',smart:1,
+    list:D('squirtle',2,'wartortle',2,'blastoise',1,'staryu',2,'starmie',2,'psyduck',2,'magikarp',2,'gyarados',2,'lapras',1,'clefairy',1,'chansey',1,'eevee',1,'surf',2,'hydropump',2,'quickattack',2,'potion',2,'research',1,'pokeball',2)},
+  {id:'surge',name:'마티스',title:'갈색시티 관장',type:'전기',ace:'raichu',smart:1,
+    list:D('pikachu',2,'raichu',2,'magnemite',2,'voltorb',2,'electabuzz',2,'zapdos',1,'rattata',2,'meowth',2,'pidgey',2,'pidgeotto',2,'thunderbolt',2,'quickattack',2,'rarecandy',2,'pokeball',2,'potion',1,'research',2)},
+  {id:'erika',name:'민화',title:'무지개시티 관장',type:'풀',ace:'venusaur',smart:2,
+    list:D('bulbasaur',2,'ivysaur',2,'venusaur',1,'oddish',2,'bellsprout',2,'tangela',2,'exeggutor',2,'clefairy',2,'chansey',1,'eevee',2,'solarbeam',2,'potion',2,'rarecandy',2,'pokeball',2,'quickattack',2,'research',2)},
+  {id:'blue',name:'그린',title:'라이벌 · 챔피언',type:'드래곤',ace:'dragonite',smart:2,
+    list:D('abra',2,'kadabra',2,'alakazam',1,'gastly',2,'haunter',2,'gengar',1,'dratini',2,'dragonair',2,'dragonite',1,'machop',2,'machoke',1,'mewtwo',1,'snorlax',1,'pikachu',2,'psychic',2,'earthquake',1,'flamethrower',1,'hydropump',1,'rarecandy',2,'research',1)},
+];
+
+/* ---------- 저장 ---------- */
+const SAVE_KEY='pocket-arena-v1';
+function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{};}catch(e){return {};}}
+function writeSave(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}}
+const SAVE=Object.assign({deck:'fire',badges:{}},loadSave());
+
+/* ============================================================
+   게임 엔진 (화면과 분리: 상태 G만 바꾼다)
+   ============================================================ */
+const MAX_HAND=10,MAX_BOARD=5,MAX_MANA=10,START_HP=30;
+let G=null,UID=0;
+const foe=s=>s==='me'?'ai':'me';
+const atkOf=u=>CARDS[u.id].atk+u.atkB;
+const maxHpOf=u=>CARDS[u.id].hp+u.hpB;
+const hpOf=u=>maxHpOf(u)-u.dmg;
+const has=(u,k)=>CARDS[u.id].kw.includes(k);
+const canAttack=u=>u.attacks>0&&!u.sick&&atkOf(u)>0&&hpOf(u)>0;
+const findUnit=uid=>{for(const s of ['me','ai']){const u=G[s].board.find(x=>x.uid===uid);if(u)return{u,side:s};}return null;};
+const parseT=t=>{const [k,v]=t.split(':');return k==='face'?{face:v}:{uid:+v};};
+
+function log(text,who){G.log.push({text,who});if(G.log.length>80)G.log.shift();}
+function fx(target,text,cls=''){G.fx.push({target,text,cls});}
+
+function newGame(deckId,gym){
+  UID=0;
+  const mk=(name,list)=>({name,hp:START_HP,mana:0,maxMana:0,deck:shuffle([...list]),hand:[],board:[],fatigue:0});
+  G={me:mk('나',STARTER_DECKS[deckId].list),ai:mk(gym.name,gym.list),gym,deckId,turn:null,turnNo:0,over:null,log:[],fx:[],sel:null,pending:null,busy:false};
+  const first=Math.random()<.5?'me':'ai',second=foe(first);
+  for(let i=0;i<3;i++)draw(first,true);
+  for(let i=0;i<4;i++)draw(second,true);
+  G[second].hand.push({uid:++UID,id:'coin'});
+  log(first==='me'?'내가 먼저 시작해요.':`${G.ai.name} 관장이 먼저 시작해요. 나는 카드 1장과 동전을 더 받았어요.`,'turn');
+  return first;
+}
+function draw(side,quiet){
+  const p=G[side];
+  if(!p.deck.length){p.fatigue++;p.hp-=p.fatigue;fx('face:'+side,'-'+p.fatigue);log(`${side==='me'?'내':p.name} 덱이 비었다! 탈진 피해 ${p.fatigue}`,side);return;}
+  const id=p.deck.pop();
+  if(p.hand.length>=MAX_HAND){log(`손패가 가득 차서 ${CARDS[id].name} 카드가 버려졌다.`,side);if(side==='me')fx('face:me','손패 가득!','info');return;}
+  p.hand.push({uid:++UID,id});
+  if(!quiet&&side==='me')log(`${CARDS[id].name} 카드를 뽑았다.`,'me');
+}
+function startTurn(side){
+  const p=G[side];G.turn=side;G.turnNo++;G.sel=null;G.pending=null;
+  p.maxMana=Math.min(MAX_MANA,p.maxMana+1);p.mana=p.maxMana;
+  for(const u of p.board){u.sick=false;u.attacks=1;}
+  log(side==='me'?'── 내 턴 ──':`── ${p.name} 관장의 턴 ──`,'turn');
+  draw(side);
+  cleanup();
+}
+function makeUnit(id){return{uid:++UID,id,atkB:0,hpB:0,dmg:0,sick:!CARDS[id].kw.includes('charge'),attacks:1};}
+
+/* 피해: 타입이 있으면 상성 적용 */
+function hurtUnit(u,n,type){
+  if(n<=0)return 0;
+  const m=type?typeMod(type,CARDS[u.id].type):0;
+  const d=Math.max(1,n+m);u.dmg+=d;
+  fx('u:'+u.uid,'-'+d,m>0?'se':'');
+  if(m>0)fx('u:'+u.uid,'효과 굉장!','info');else if(m<0)fx('u:'+u.uid,'효과 별로…','info');
+  return d;
+}
+function hurtFace(side,n){G[side].hp-=n;fx('face:'+side,'-'+n);}
+function healFace(side,n){const p=G[side],b=p.hp;p.hp=Math.min(START_HP,p.hp+n);if(p.hp>b)fx('face:'+side,'+'+(p.hp-b),'heal');}
+function healUnit(u,n){const b=u.dmg;u.dmg=Math.max(0,u.dmg-n);if(b>u.dmg)fx('u:'+u.uid,'+'+(b-u.dmg),'heal');}
+
+/* 효과 실행 — side: 쓰는 쪽, target: 'u:3' / 'face:ai', src: 효과를 낸 포켓몬, type: 피해 타입 */
+function runEffects(list,side,target,src,type){
+  const me=G[side],op=G[foe(side)];
+  for(const e of list||[]){
+    switch(e.k){
+      case 'dmg':{const t=parseT(target);if(t.face)hurtFace(t.face,e.n);else{const f=findUnit(t.uid);if(f)hurtUnit(f.u,e.n,type);}break;}
+      case 'dmgRand':{const pool=op.board.filter(u=>hpOf(u)>0);if(pool.length){const u=pick(pool);hurtUnit(u,e.n,type);log(`→ ${CARDS[u.id].name}에게 피해`,side);}break;}
+      case 'face':hurtFace(foe(side),e.n);break;
+      case 'aoe':for(const u of [...op.board])if(hpOf(u)>0)hurtUnit(u,e.n,type);break;
+      case 'heal':{const t=parseT(target);if(t.face)healFace(t.face,e.n);else{const f=findUnit(t.uid);if(f)healUnit(f.u,e.n);}break;}
+      case 'healFace':healFace(side,e.n);break;
+      case 'draw':for(let i=0;i<e.n;i++)draw(side);break;
+      case 'buff':{const f=findUnit(parseT(target).uid);if(f){f.u.atkB+=e.a;f.u.hpB+=e.h;fx('u:'+f.u.uid,`+${e.a}/+${e.h}`,'heal');}break;}
+      case 'buffAll':for(const u of me.board)if(!src||u.uid!==src.uid){u.atkB+=e.n;fx('u:'+u.uid,'+'+e.n,'heal');}break;
+      case 'tutor':{const idx=me.deck.map((id,i)=>[id,i]).filter(([id])=>CARDS[id].kind==='pokemon').map(x=>x[1]);
+        if(!idx.length){log('덱에 포켓몬 카드가 없다.',side);break;}
+        const i=pick(idx);const [id]=me.deck.splice(i,1);
+        if(me.hand.length>=MAX_HAND){log(`손패가 가득 차서 ${CARDS[id].name} 카드가 버려졌다.`,side);break;}
+        me.hand.push({uid:++UID,id});if(side==='me')log(`몬스터볼로 ${CARDS[id].name} 카드를 가져왔다.`,'me');break;}
+      case 'coin':me.mana+=1;break;
+    }
+  }
+}
+/* 기절 처리와 승패 판정. 기절 시 효과가 또 다른 기절을 부를 수 있어 반복한다 */
+function cleanup(){
+  for(let guard=0;guard<20;guard++){
+    let any=false;
+    for(const side of [G.turn||'me',foe(G.turn||'me')]){
+      const p=G[side];
+      const dead=p.board.filter(u=>hpOf(u)<=0);
+      if(!dead.length)continue;
+      any=true;
+      p.board=p.board.filter(u=>hpOf(u)>0);
+      for(const u of dead){
+        log(`${side==='me'?'내':'상대'} ${J.eun(CARDS[u.id].name)} 쓰러졌다.`,side);
+        if(CARDS[u.id].dr)runEffects(CARDS[u.id].dr,side,null,u,CARDS[u.id].type);
+      }
+    }
+    if(!any)break;
+  }
+  if(!G.over){
+    const meDead=G.me.hp<=0,aiDead=G.ai.hp<=0;
+    if(meDead&&aiDead)G.over='draw';else if(aiDead)G.over='win';else if(meDead)G.over='lose';
+  }
+}
+
+/* 카드를 낼 수 있는지와, 대상이 필요하면 고를 수 있는 대상 목록 */
+function playCheck(side,handIdx){
+  const p=G[side],h=p.hand[handIdx];if(!h)return{ok:false,why:'카드가 없어요.'};
+  const c=CARDS[h.id];
+  if(G.turn!==side)return{ok:false,why:'내 턴이 아니에요.'};
+  if(c.cost>p.mana)return{ok:false,why:`마나가 ${c.cost-p.mana} 부족해요.`};
+  if(c.kind==='pokemon'){
+    if(c.from){
+      const bases=p.board.filter(u=>u.id===c.from);
+      if(!bases.length)return{ok:false,why:`필드에 진화시킬 ${J.i(CARDS[c.from].name)} 없어요.`};
+      return{ok:true,targets:bases.map(u=>'u:'+u.uid),evo:true};
+    }
+    if(p.board.length>=MAX_BOARD)return{ok:false,why:`필드에는 포켓몬을 ${MAX_BOARD}마리까지만 둘 수 있어요.`};
+    return{ok:true,targets:null};
+  }
+  const op=G[foe(side)];
+  let targets=null;
+  if(c.target==='enemy-any')targets=[...op.board.map(u=>'u:'+u.uid),'face:'+foe(side)];
+  if(c.target==='ally-any')targets=[...p.board.map(u=>'u:'+u.uid),'face:'+side];
+  if(c.target==='ally-unit'){targets=p.board.map(u=>'u:'+u.uid);if(!targets.length)return{ok:false,why:'효과를 줄 내 포켓몬이 없어요.'};}
+  if(c.fx.some(e=>e.k==='aoe')&&!op.board.length)return{ok:true,targets:null,warn:'상대 필드에 포켓몬이 없어서 효과가 없어요.'};
+  return{ok:true,targets};
+}
+function playCard(side,handIdx,target){
+  const chk=playCheck(side,handIdx);if(!chk.ok)return false;
+  if(chk.targets&&!chk.targets.includes(target))return false;
+  const p=G[side],h=p.hand[handIdx],c=CARDS[h.id];
+  p.mana-=c.cost;p.hand.splice(handIdx,1);
+  const who=side==='me'?'나':p.name;
+  if(c.kind==='pokemon'&&c.from){
+    const u=findUnit(parseT(target).uid).u;const before=CARDS[u.id].name;
+    u.id=c.id;u.dmg=Math.min(u.dmg,maxHpOf(u)-1);
+    fx('u:'+u.uid,'진화!','info');
+    log(`${J.eun(who)} ${J.eul(before)} ${c.name}(으)로 진화시켰다!`,side);
+    runEffects(c.bc,side,null,u,c.type);
+  }else if(c.kind==='pokemon'){
+    const u=makeUnit(c.id);p.board.push(u);
+    log(`${J.eun(who)} ${J.eul(c.name)} 냈다.`,side);
+    runEffects(c.bc,side,null,u,c.type);
+  }else{
+    let tn='';if(target){const t=parseT(target);tn=t.face?` → ${t.face===side?'내':'상대'} 트레이너`:` → ${CARDS[findUnit(t.uid).u.id].name}`;}
+    log(`${J.eun(who)} ${J.eul(c.name)} 썼다${tn}.`,side);
+    runEffects(c.fx,side,target,null,c.type);
+  }
+  cleanup();
+  return true;
+}
+/* 공격: 도발이 있으면 도발 포켓몬만 노릴 수 있다 */
+function attackTargets(side,uid){
+  const f=findUnit(uid);if(!f||f.side!==side||!canAttack(f.u))return[];
+  const op=G[foe(side)];const taunts=op.board.filter(u=>has(u,'taunt'));
+  if(taunts.length)return taunts.map(u=>'u:'+u.uid);
+  return[...op.board.map(u=>'u:'+u.uid),'face:'+foe(side)];
+}
+function attack(side,uid,target){
+  if(!attackTargets(side,uid).includes(target))return false;
+  const a=findUnit(uid).u;a.attacks--;
+  const t=parseT(target),an=CARDS[a.id].name;
+  if(t.face){hurtFace(t.face,atkOf(a));log(`${J.i((side==='me'?'내 ':'상대 ')+an)} 트레이너를 공격! 피해 ${atkOf(a)}`,side);}
+  else{
+    const d=findUnit(t.uid).u;
+    const dealt=hurtUnit(d,atkOf(a),CARDS[a.id].type);
+    const back=hurtUnit(a,atkOf(d),CARDS[d.id].type);
+    log(`${J.i((side==='me'?'내 ':'상대 ')+an)} ${J.eul(CARDS[d.id].name)} 공격! 피해 ${dealt}${back?`, 반격 ${back}`:''}`,side);
+  }
+  cleanup();
+  return true;
+}
+/* 공격 전 미리 보기: 상성 표시용 */
+function previewMod(attackerUid,targetUid){const a=findUnit(attackerUid),d=findUnit(targetUid);if(!a||!d)return 0;return typeMod(CARDS[a.u.id].type,CARDS[d.u.id].type);}
+
+/* ============================================================
+   상대 AI
+   ============================================================ */
+const val=u=>CARDS[u.id].cost+atkOf(u)+hpOf(u)/2;
+const dmgTo=(n,type,u)=>Math.max(1,n+(type?typeMod(type,CARDS[u.id].type):0));
+function aiChoosePlay(){
+  const p=G.ai,op=G.me,opts=[];
+  p.hand.forEach((h,i)=>{
+    const c=CARDS[h.id];if(c.id==='coin')return;
+    const chk=playCheck('ai',i);if(!chk.ok)return;
+    if(c.kind==='pokemon'){
+      if(c.from){const base=chk.targets.map(t=>findUnit(parseT(t).uid).u).sort((a,b)=>a.dmg-b.dmg)[0];opts.push({i,t:'u:'+base.uid,s:c.cost*10+12});}
+      else opts.push({i,t:null,s:c.cost*10+(c.bc?3:0)+(c.kw.includes('charge')?2:0)});
+      return;
+    }
+    const e=c.fx[0];
+    if(e.k==='dmg'){
+      const n=e.n;
+      if(op.hp<=n){opts.push({i,t:'face:me',s:999});return;}
+      let best=null;
+      for(const u of op.board){if(dmgTo(n,c.type,u)>=hpOf(u)){const s=c.cost*10+val(u)*3;if(!best||s>best.s)best={i,t:'u:'+u.uid,s};}}
+      if(best){opts.push(best);return;}
+      if(c.fx.some(x=>x.k==='draw'))opts.push({i,t:'face:me',s:4});
+      else if(p.hand.length>=8)opts.push({i,t:'face:me',s:3});
+      return;
+    }
+    if(e.k==='aoe'){
+      const kills=op.board.filter(u=>dmgTo(e.n,c.type,u)>=hpOf(u)).length;
+      if(kills>=2||(kills>=1&&op.board.length>=3))opts.push({i,t:null,s:c.cost*10+kills*10});
+      return;
+    }
+    if(e.k==='heal'){
+      const hurt=p.board.filter(u=>u.dmg>=3).sort((a,b)=>val(b)-val(a))[0];
+      if(hurt)opts.push({i,t:'u:'+hurt.uid,s:12});else if(START_HP-p.hp>=e.n)opts.push({i,t:'face:ai',s:8});
+      return;
+    }
+    if(e.k==='buff'){const u=[...p.board].sort((a,b)=>(canAttack(b)-canAttack(a))||atkOf(b)-atkOf(a))[0];if(u)opts.push({i,t:'u:'+u.uid,s:c.cost*10+5});return;}
+    if(e.k==='draw'&&p.hand.length<=6){opts.push({i,t:null,s:c.cost*8});return;}
+    if(e.k==='tutor'&&p.hand.length<=7){opts.push({i,t:null,s:6});return;}
+  });
+  opts.sort((a,b)=>b.s-a.s);
+  if(opts.length)return opts[0];
+  // 동전: 그걸로 낼 수 있는 카드가 생길 때만
+  const ci=p.hand.findIndex(h=>h.id==='coin');
+  if(ci>=0&&p.hand.some(h=>CARDS[h.id].cost===p.mana+1&&CARDS[h.id].kind==='pokemon'&&!CARDS[h.id].from&&p.board.length<MAX_BOARD))return{i:ci,t:null,s:1};
+  return null;
+}
+function aiChooseAttack(u){
+  const targets=attackTargets('ai',u.uid);if(!targets.length)return null;
+  const smart=G.gym.smart;
+  const ready=G.ai.board.filter(canAttack).reduce((s,x)=>s+atkOf(x),0);
+  if(targets.includes('face:me')&&ready>=G.me.hp)return 'face:me';
+  if(smart===0&&Math.random()<.35)return pick(targets);
+  let best=null,bs=-Infinity;
+  for(const t of targets){
+    let s;
+    if(t==='face:me')s=atkOf(u)*(smart===2?1.1:1.6);
+    else{
+      const d=findUnit(parseT(t).uid).u;
+      const kill=dmgTo(atkOf(u),CARDS[u.id].type,d)>=hpOf(d);
+      const die=atkOf(d)>0&&dmgTo(atkOf(d),CARDS[d.id].type,u)>=hpOf(u);
+      s=(kill?val(d)*2.2:atkOf(u)*.4)-(die?val(u)*1.6:0)+(has(d,'taunt')?1:0);
+    }
+    if(s>bs){bs=s;best=t;}
+  }
+  return best;
+}
+
+/* ============================================================
+   화면
+   ============================================================ */
+const sprite=(c,cls='spr')=>c.kind==='pokemon'?`<img class="${cls}" src="sprites/${c.dex}.png" alt="${c.name}">`:`<div class="sp-ic">${c.icon}</div>`;
+function snapshotRects(){const m={};document.querySelectorAll('[data-t]').forEach(el=>{m[el.dataset.t]=el.getBoundingClientRect();});return m;}
+function spawnFx(list,rects){
+  const layer=$('#fx'),count={};
+  for(const f of list){
+    const el=document.querySelector(`[data-t="${f.target}"]`);
+    const r=el?el.getBoundingClientRect():rects[f.target];if(!r)continue;
+    const k=count[f.target]=(count[f.target]||0)+1;
+    const d=document.createElement('div');d.className='float '+f.cls;d.textContent=f.text;
+    d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2+(k-1)*22)+'px';
+    d.style.animationDelay=((k-1)*120)+'ms';
+    layer.append(d);setTimeout(()=>d.remove(),1400);
+    if(el&&f.cls!=='heal'&&f.cls!=='info'){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');}
+  }
+}
+/* 상태를 바꾸는 모든 동작은 이 함수를 거친다: 바꾸기 → 다시 그리기 → 숫자 띄우기 */
+function act(fn){const rects=snapshotRects();const r=fn();const list=G.fx;G.fx=[];render();spawnFx(list,rects);if(G.over)setTimeout(showResult,700);return r;}
+async function lunge(fromT,toT){
+  const a=document.querySelector(`[data-t="${fromT}"]`),b=document.querySelector(`[data-t="${toT}"]`);
+  if(!a||!b||REDUCED)return;
+  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const dx=(rb.left+rb.width/2-ra.left-ra.width/2)*.75,dy=(rb.top+rb.height/2-ra.top-ra.height/2)*.75;
+  a.style.zIndex=5;
+  await a.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(1.08)`,offset:.55},{transform:'none'}],{duration:380,easing:'ease-in-out'}).finished.catch(()=>{});
+  a.style.zIndex='';
+}
+
+function unitHTML(u,side){
+  const c=CARDS[u.id],hp=hpOf(u),sel=G.sel===u.uid;
+  const myTurn=G.turn==='me'&&!G.busy&&!G.over;
+  const tgts=currentTargets();
+  const isT=tgts.includes('u:'+u.uid);
+  let eff='';
+  if(isT&&G.sel){const m=previewMod(G.sel,u.uid);if(m>0)eff='<span class="eff se">효과 굉장 +1</span>';if(m<0)eff='<span class="eff nve">효과 별로 −1</span>';}
+  if(isT&&G.pending&&G.pending.type&&!G.pending.evo){const m=typeMod(G.pending.type,c.type);if(m>0)eff='<span class="eff se">효과 굉장 +1</span>';if(m<0)eff='<span class="eff nve">효과 별로 −1</span>';}
+  const cls=['unit'];
+  if(has(u,'taunt'))cls.push('taunt');
+  if(side==='me'&&myTurn&&!G.sel&&!G.pending&&canAttack(u))cls.push('ready');
+  if(sel)cls.push('sel');if(isT)cls.push('tgt');
+  const kws=[];if(has(u,'taunt'))kws.push('도발');if(has(u,'charge'))kws.push('신속');
+  return `<button type="button" class="${cls.join(' ')}" data-t="u:${u.uid}" aria-label="${c.name} 공격 ${atkOf(u)} 체력 ${hp}">
+    ${eff}<span class="tchip" style="background:${TYPE_COLOR[c.type]}">${c.type}</span>
+    ${u.sick&&side===G.turn?'<span class="zz">zZ</span>':''}
+    ${sprite(c)}
+    <span class="kws">${kws.map(k=>`<span class="kw">${k}</span>`).join('')}</span>
+    <span class="stat a${u.atkB>0?' up':''}">${atkOf(u)}</span><span class="stat h${u.dmg>0?' hurt':''}${u.hpB>0&&!u.dmg?' up':''}">${hp}</span>
+  </button>`;
+}
+function cardHTML(h,i){
+  const c=CARDS[h.id],chk=G.turn==='me'?playCheck('me',i):{ok:false};
+  const cls=['card',c.kind==='spell'?'spell':'',c.from?'evo':'',chk.ok&&!G.busy?'can':'',c.cost>G.me.mana?'cant':''].join(' ');
+  return `<button type="button" class="${cls}" data-hand="${i}" aria-label="${c.name} 카드, 마나 ${c.cost}">
+    <span class="cost">${c.cost}</span>${c.from?'<span class="tagline">진화</span>':''}
+    ${sprite(c)}<span class="cn">${c.name}</span><span class="ct">${cardText(c)||(c.type?c.type+' 타입':'')}</span>
+    ${c.kind==='pokemon'?`<span class="stat a">${c.atk}</span><span class="stat h">${c.hp}</span>`:''}
+  </button>`;
+}
+function currentTargets(){
+  if(G.pending)return G.pending.targets;
+  if(G.sel)return attackTargets('me',G.sel);
+  return [];
+}
+function render(){
+  const me=G.me,ai=G.ai;
+  $('#hpAi').textContent=ai.hp;$('#hpMe').textContent=me.hp;
+  $('#nameAi').innerHTML=`${ai.name}<small>${G.gym.title}</small>`;
+  $('#nameMe').innerHTML=`나<small>${STARTER_DECKS[G.deckId].name}</small>`;
+  $('#manaAi').textContent=ai.mana;
+  $('#manaMe').textContent=me.mana;$('#manaMax').textContent='/ '+me.maxMana;
+  $('#handAi').textContent=`손패 ${ai.hand.length}`;$('#deckAi').textContent=`덱 ${ai.deck.length}`;
+  $('#deckMe').textContent=`덱 ${me.deck.length}`;
+  $('#boardAi').innerHTML=ai.board.length?ai.board.map(u=>unitHTML(u,'ai')).join(''):'<span class="empty">상대 필드</span>';
+  $('#boardMe').innerHTML=me.board.length?me.board.map(u=>unitHTML(u,'me')).join(''):'<span class="empty">카드를 눌러 포켓몬을 내 보세요</span>';
+  $('#hand').innerHTML=me.hand.length?me.hand.map(cardHTML).join(''):'<span class="empty">손패가 비었어요</span>';
+  const tg=currentTargets();
+  $('#faceAi').classList.toggle('tgt',tg.includes('face:ai'));
+  $('#faceMe').classList.toggle('tgt',tg.includes('face:me'));
+  // 상태 줄
+  const st=$('#status');let msg,hot=false;
+  if(G.over)msg='대전 종료';
+  else if(G.turn!=='me')msg=`${ai.name} 관장이 생각 중…`;
+  else if(G.pending){msg=`${CARDS[G.pending.cardId].name}: ${G.pending.evo?'진화시킬 포켓몬':'대상'}을 고르세요`;hot=true;}
+  else if(G.sel){msg=`${CARDS[findUnit(G.sel).u.id].name}: 공격할 대상을 고르세요`;hot=true;}
+  else{
+    const canA=me.board.some(canAttack),canP=me.hand.some((h,i)=>playCheck('me',i).ok&&h.id!=='coin');
+    msg=canA?'초록 테두리 포켓몬을 눌러 공격하세요':canP?'카드를 눌러 내 보세요':'더 할 수 있는 게 없어요. 턴을 끝내세요';
+  }
+  st.textContent=msg;st.classList.toggle('hot',hot);
+  $('#btnCancel').hidden=!(G.pending||G.sel);
+  const end=$('#btnEnd');end.disabled=G.turn!=='me'||G.busy||!!G.over;
+  const nothing=G.turn==='me'&&!me.board.some(canAttack)&&!me.hand.some((h,i)=>playCheck('me',i).ok&&h.id!=='coin');
+  end.classList.toggle('ready',nothing&&!end.disabled);
+}
+
+/* ---------- 겹창 ---------- */
+function openLayer(html,cls=''){const L=$('#layer');L.innerHTML=`<div class="veil ${cls}">${html}</div>`;L.querySelector('.veil').addEventListener('click',e=>{if(e.target.classList.contains('veil'))closeLayer();});return L;}
+function closeLayer(){$('#layer').innerHTML='';}
+function cardDetail(c,{unit=null,handIdx=null}={}){
+  let stats=`<span class="pill c">마나 ${c.cost}</span>`;
+  if(c.kind==='pokemon'){
+    const a=unit?atkOf(unit):c.atk,h=unit?hpOf(unit):c.hp,mh=unit?maxHpOf(unit):c.hp;
+    stats+=`<span class="pill a">공격 ${a}</span><span class="pill h">체력 ${h}${h<mh?' / '+mh:''}</span>${chip(c.type)}`;
+  }else if(c.type)stats+=chip(c.type);
+  const kws=c.kind==='pokemon'?c.kw.map(k=>`<div><b>${KW_HELP[k][0]}</b> — ${KW_HELP[k][1]}</div>`).join(''):'';
+  let typeNote='';
+  if(c.type&&CHART[c.type]){const [se,nv]=CHART[c.type];typeNote=`<p class="muted">${c.type} 타입 공격은 ${se.length?se.join('·')+'에 강하고 ':''}${nv.length?nv.join('·')+'에 약해요':''}.</p>`;}
+  let action='';
+  if(handIdx!=null){
+    const chk=playCheck('me',handIdx);
+    const busy=G.busy||G.turn!=='me';
+    action=`${!chk.ok?`<div class="why">${chk.why}</div>`:chk.warn?`<div class="why">${chk.warn}</div>`:''}
+      <div class="btns"><button type="button" class="btn" data-close>닫기</button><button type="button" class="btn go" id="btnPlay" ${chk.ok&&!busy?'':'disabled'}>${c.kind==='pokemon'?(c.from?'진화시키기':'내기'):'사용하기'}</button></div>`;
+  }else action=`<div class="btns"><button type="button" class="btn" data-close>닫기</button></div>`;
+  const status=unit?(unit.sick?'<p class="muted">이번 턴에 나와서 아직 공격할 수 없어요.</p>':unit.attacks<=0?'<p class="muted">이번 턴에 이미 공격했어요.</p>':''):'';
+  const L=openLayer(`<div class="sheet">
+    <div class="dtop"><div class="dart">${sprite(c)}</div><div style="display:flex;flex-direction:column;gap:8px;min-width:0"><h3>${c.name}</h3><div class="dstats">${stats}</div></div></div>
+    <p>${cardText(c)||'특별한 능력 없음'}</p>${status}
+    ${kws?`<div class="rules">${kws}</div>`:''}${typeNote}${action}</div>`);
+  L.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeLayer);
+  const pb=L.querySelector('#btnPlay');
+  if(pb)pb.onclick=()=>{closeLayer();beginPlay(handIdx);};
+}
+function beginPlay(i){
+  const chk=playCheck('me',i);if(!chk.ok)return;
+  const c=CARDS[G.me.hand[i].id];
+  G.sel=null;
+  if(!chk.targets){act(()=>playCard('me',i,null));return;}
+  if(chk.evo&&chk.targets.length===1){act(()=>playCard('me',i,chk.targets[0]));return;}
+  G.pending={handIdx:i,cardId:c.id,targets:chk.targets,evo:!!chk.evo,type:c.kind==='spell'?c.type:null};
+  render();
+}
+function showLog(){
+  const items=G.log.slice().reverse().map(l=>`<div class="${l.who||''}">${l.text}</div>`).join('');
+  const L=openLayer(`<div class="sheet"><h3>대전 기록</h3><div class="loglist">${items}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  L.querySelector('[data-close]').onclick=closeLayer;
+}
+function rulesHTML(){
+  return `<div class="rules">
+    <div>상대 트레이너의 <b>체력 30</b>을 먼저 0으로 만들면 이겨요.</div>
+    <div>매 턴 <b>마나</b>가 1씩 늘어나요(최대 10). 카드 왼쪽 위 숫자만큼 마나를 써요.</div>
+    <div>포켓몬은 <b>낸 다음 턴부터</b> 공격할 수 있어요. 공격하면 서로의 공격력만큼 피해를 주고받아요.</div>
+    <div><b>신속</b> 포켓몬은 낸 턴에 바로 공격할 수 있어요.</div>
+    <div><b>도발</b> 포켓몬이 있으면 상대는 그 포켓몬부터 공격해야 해요. 기술 카드는 도발과 상관없어요.</div>
+    <div><b>진화</b> 카드는 필드에 있는 진화 전 포켓몬 위에 내요. 받은 피해와 공격 가능 여부는 이어져요.</div>
+    <div><b>타입 상성</b>: 효과가 굉장하면 피해 +1, 효과가 별로면 −1(최소 1). 공격할 때 대상 위에 표시돼요.</div>
+    <div><b>등장</b>은 낼 때, <b>기절 시</b>는 쓰러질 때 효과가 나와요.</div>
+    <div>손패는 10장까지예요. 덱이 비면 뽑을 때마다 피해가 1, 2, 3… 커져요.</div>
+    <div>나중에 시작하는 쪽은 카드 1장과 <b>동전</b>(이번 턴 마나 +1)을 더 받아요.</div>
+  </div>`;
+}
+function showRules(){const L=openLayer(`<div class="sheet"><h3>규칙</h3>${rulesHTML()}<div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);L.querySelector('[data-close]').onclick=closeLayer;}
+function showMenu(){
+  const L=openLayer(`<div class="sheet"><h3>메뉴</h3><div class="btns" style="flex-direction:column"><button type="button" class="btn" id="mRules">규칙 보기</button><button type="button" class="btn" id="mQuit">항복하고 나가기</button><button type="button" class="btn" data-close>계속하기</button></div></div>`);
+  L.querySelector('[data-close]').onclick=closeLayer;
+  L.querySelector('#mRules').onclick=showRules;
+  L.querySelector('#mQuit').onclick=()=>{closeLayer();if(!G.over){G.over='lose';log('항복했다.','me');}showResult();};
+}
+function showResult(){
+  if(!G||!G.over)return;
+  const win=G.over==='win';
+  if(win&&!SAVE.badges[G.gym.id]){SAVE.badges[G.gym.id]=true;writeSave();}
+  const title=win?'승리!':G.over==='draw'?'무승부':'패배…';
+  const line=win?`${G.gym.name}: "${G.gym.id==='blue'?'졌다… 네가 진짜 챔피언이야!':'좋은 승부였어! 배지를 가져가렴.'}"`:`${G.gym.name}: "다시 도전해 봐!"`;
+  const L=openLayer(`<div class="sheet"><div class="big">${title}</div><img class="spr" src="sprites/${CARDS[G.gym.ace].dex}.png" alt="" style="width:110px;height:110px"><p>${line}</p>
+    <div class="btns" style="width:100%"><button type="button" class="btn" id="rHome">홈으로</button><button type="button" class="btn go" id="rAgain">다시 하기</button></div></div>`,'result');
+  L.querySelector('.veil').onclick=null;
+  L.querySelector('#rHome').onclick=()=>{closeLayer();showHome();};
+  L.querySelector('#rAgain').onclick=()=>{closeLayer();startBattle(G.gym);};
+}
+
+/* ---------- 입력 ---------- */
+$('#game').addEventListener('click',e=>{
+  if(!G)return;
+  const handEl=e.target.closest('[data-hand]');
+  const tEl=e.target.closest('[data-t]');
+  if(handEl){
+    const i=+handEl.dataset.hand;G.sel=null;G.pending=null;render();
+    cardDetail(CARDS[G.me.hand[i].id],{handIdx:i});return;
+  }
+  if(!tEl)return;
+  const t=tEl.dataset.t;
+  const myTurn=G.turn==='me'&&!G.busy&&!G.over;
+  if(myTurn&&G.pending){
+    if(G.pending.targets.includes(t)){const p=G.pending;G.pending=null;act(()=>playCard('me',p.handIdx,t));}
+    return;
+  }
+  if(myTurn&&G.sel){
+    if(attackTargets('me',G.sel).includes(t)){
+      const from=G.sel;G.sel=null;G.busy=true;render();
+      lunge('u:'+from,t).then(()=>{G.busy=false;act(()=>attack('me',from,t));});
+      return;
+    }
+    const f=t.startsWith('u:')&&findUnit(+t.slice(2));
+    if(f&&f.side==='me'&&canAttack(f.u)&&f.u.uid!==G.sel){G.sel=f.u.uid;render();return;}
+    G.sel=null;render();return;
+  }
+  if(t.startsWith('u:')){
+    const f=findUnit(+t.slice(2));if(!f)return;
+    if(myTurn&&f.side==='me'&&canAttack(f.u)){G.sel=f.u.uid;render();return;}
+    cardDetail(CARDS[f.u.id],{unit:f.u});
+  }
+});
+$('#btnCancel').onclick=()=>{G.sel=null;G.pending=null;render();};
+$('#btnLog').onclick=showLog;
+$('#btnMenu').onclick=showMenu;
+$('#btnEnd').onclick=()=>{if(G.turn!=='me'||G.busy||G.over)return;G.sel=null;G.pending=null;aiTurn();};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#layer').innerHTML)closeLayer();else if(G){G.sel=null;G.pending=null;render();}}});
+
+/* ---------- 턴 흐름 ---------- */
+const PAUSE=REDUCED?150:700;
+async function aiTurn(){
+  G.busy=true;
+  act(()=>startTurn('ai'));
+  await sleep(PAUSE);
+  for(let pass=0;pass<2&&!G.over;pass++){
+    for(let n=0;n<12&&!G.over;n++){
+      const choice=aiChoosePlay();if(!choice)break;
+      act(()=>playCard('ai',choice.i,choice.t));
+      await sleep(PAUSE);
+    }
+    for(let n=0;n<MAX_BOARD+1&&!G.over;n++){
+      const u=G.ai.board.filter(canAttack).sort((a,b)=>atkOf(b)-atkOf(a))[0];if(!u)break;
+      const t=aiChooseAttack(u);if(!t){u.attacks=0;continue;}
+      await lunge('u:'+u.uid,t);
+      act(()=>attack('ai',u.uid,t));
+      await sleep(PAUSE);
+    }
+  }
+  if(G.over)return;
+  await sleep(250);
+  act(()=>startTurn('me'));
+  G.busy=false;render();
+}
+function startBattle(gym){
+  closeLayer();
+  $('#home').hidden=true;$('#game').hidden=false;
+  const first=newGame(SAVE.deck,gym);
+  if(first==='me'){act(()=>startTurn('me'));}
+  else{render();aiTurn();}
+}
+
+/* ---------- 홈 ---------- */
+function showHome(){
+  G=null;$('#game').hidden=true;const H=$('#home');H.hidden=false;
+  const unlocked=i=>i===0||SAVE.badges[GYMS[i-1].id];
+  const badgeCount=GYMS.filter(g=>SAVE.badges[g.id]).length;
+  H.innerHTML=`
+    <div><h1>포켓 아레나</h1><p class="lead">포켓몬 카드로 겨루는 체육관 도전. 관장을 차례로 이기고 챔피언 그린에게 도전하세요. (배지 ${badgeCount}/${GYMS.length})</p></div>
+    <div class="sec"><h2>내 덱</h2><div class="decks">${Object.entries(STARTER_DECKS).map(([id,d])=>`<button type="button" class="deckbtn${SAVE.deck===id?' on':''}" data-deck="${id}"><img class="spr" src="sprites/${CARDS[d.lead].dex}.png" alt=""><span>${d.name}</span><small>${d.note}</small></button>`).join('')}</div></div>
+    <div class="sec"><h2>도전</h2><div class="gyms">${GYMS.map((g,i)=>{const ok=unlocked(i),done=SAVE.badges[g.id];
+      return `<button type="button" class="gym${ok?'':' locked'}" data-gym="${i}" ${ok?'':'aria-disabled="true"'}><img class="spr" src="sprites/${CARDS[g.ace].dex}.png" alt=""><span class="gi"><b>${g.name}</b><small>${g.title} · ${g.type} 타입</small></span><span class="st${done?' done':''}">${done?'배지 획득':ok?'도전':'잠김'}</span></button>`;}).join('')}</div></div>
+    <div class="rowbtns"><button type="button" class="ghost" id="hRules">규칙 보기</button><button type="button" class="ghost" id="hDeck">덱 카드 보기</button></div>`;
+  H.querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>{SAVE.deck=b.dataset.deck;writeSave();showHome();});
+  H.querySelectorAll('[data-gym]').forEach(b=>b.onclick=()=>{const i=+b.dataset.gym;if(!unlocked(i)){const L=openLayer(`<div class="sheet"><p>먼저 ${GYMS[i-1].name} 관장을 이겨야 도전할 수 있어요.</p><div class="btns"><button type="button" class="btn" data-close>확인</button></div></div>`);L.querySelector('[data-close]').onclick=closeLayer;return;}startBattle(GYMS[i]);});
+  H.querySelector('#hRules').onclick=showRules;
+  H.querySelector('#hDeck').onclick=()=>{
+    const d=STARTER_DECKS[SAVE.deck],cnt={};d.list.forEach(id=>cnt[id]=(cnt[id]||0)+1);
+    const rows=Object.entries(cnt).sort((a,b)=>CARDS[a[0]].cost-CARDS[b[0]].cost).map(([id,n])=>{const c=CARDS[id];return `<div style="display:flex;gap:8px;align-items:center"><span class="pill c">${c.cost}</span><span style="flex:1">${c.name} ×${n}</span><span class="muted" style="font-size:12px">${c.kind==='pokemon'?c.atk+'/'+c.hp:'기술·도구'}</span></div>`;}).join('');
+    const L=openLayer(`<div class="sheet"><h3>${d.name} (30장)</h3><div class="loglist">${rows}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+    L.querySelector('[data-close]').onclick=closeLayer;
+  };
+}
+showHome();
+window.__arena={get G(){return G;},CARDS,GYMS,STARTER_DECKS,typeMod,act,playCard,attack,startTurn,newGame,aiTurn,playCheck,attackTargets};
+})();
+</script>

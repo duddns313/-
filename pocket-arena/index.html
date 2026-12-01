@@ -726,6 +726,18 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .lgm.beat{opacity:.45}.lgm.beat b::after{content:' ✓';color:#1f6a35}
 .lgm.cur{background:#ffd86b55;box-shadow:inset 0 0 0 2px var(--gold)}
 .lgar{color:var(--muted);font-style:normal}
+
+.skillbtn{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;position:relative;background:#2a3a44;border:3px solid #ffffff33;filter:grayscale(.8) brightness(.8)}
+.skillbtn .si{font-size:22px;line-height:1}
+.skillbtn .sc{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--mana);color:#fff;font-family:var(--font-num);font-size:13px;display:grid;place-items:center;border:2px solid var(--ink)}
+.skillbtn.ready{filter:none;border-color:#58d37a;box-shadow:0 0 0 2px #58d37a,0 0 14px #58d37a88;animation:skpulse 1.4s ease-in-out infinite}
+.skillbtn.used{opacity:.45;animation:none}
+.skillbtn.aim{border-color:var(--sel);box-shadow:0 0 0 3px var(--sel)}
+@keyframes skpulse{50%{transform:scale(1.06)}}
+.skbig{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:54px;background:#fbf5e6;color:var(--ink);border-radius:20px;padding:12px 26px;box-shadow:0 6px 0 #a99b78}
+.skbig b{font-size:18px;font-weight:normal}
+.mskill{background:#efe6cd;border-radius:10px;padding:6px 10px;font-size:13px;margin:4px 0 6px;text-align:left}
+@media (prefers-reduced-motion:reduce){.skillbtn.ready{animation:none}}
 </style>
 
 <div id="home" hidden>
@@ -750,6 +762,7 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
   <div class="tbar me">
     <div class="face" id="faceMe" data-t="face:me"><span class="ava" id="avaMe"></span><span class="hpwrap"><span class="hpgem" id="hpMe">30</span><span class="armor" id="armorMe" hidden></span></span><div class="nm" id="nameMe"></div></div>
     <div class="mana me"><span class="mgem" id="manaMe">0</span><span class="pips" id="pipsMe"></span></div>
+    <button class="skillbtn" id="btnSkill" type="button" aria-label="트레이너 기술"><span class="si">⭐</span><span class="sc">2</span></button>
     <button class="endbtn" id="btnEnd" type="button">턴 종료</button>
   </div>
   <div class="hand" id="hand"></div>
@@ -1118,6 +1131,7 @@ function toast(msg){openLayer(`<div class="sheet"><p>${msg}</p><div class="btns"
 function rulesHTML(){
   return `<div class="rules">
     <div>상대 트레이너의 <b>체력 30</b>을 먼저 0으로 만들면 이겨요.</div>
+    <div><b>트레이너 기술</b>: 2마나, 한 턴에 1번. 덱의 주력 컨셉 포켓몬이 필드에 있어야 쓸 수 있고, 그 포켓몬을 돕는 기술이에요. 마나가 남을 때 활용하세요.</div>
     <div>매 턴 <b>마나</b>가 1씩 늘어나요(최대 10). 카드 왼쪽 위 숫자만큼 마나를 써요.</div>
     <div>포켓몬은 <b>낸 다음 턴부터</b> 공격할 수 있어요. 공격하면 서로의 공격력만큼 피해를 주고받아요.</div>
     <div><b>진화</b> 카드는 필드의 진화 전 포켓몬 위에 내요. 받은 피해와 공격 가능 여부는 이어져요. 진화 전 포켓몬이 필드에 없으면 <b>교환</b>(마나 1, 턴당 1번)으로 진화 카드를 덱에 되돌리고 덱에서 진화 전 포켓몬을 가져올 수 있어요.</div>
@@ -1328,7 +1342,8 @@ function render(){
   const me=G.me,ai=G.ai;
   $('#hpAi').textContent=Math.max(0,ai.hp);$('#hpMe').textContent=Math.max(0,me.hp);
   for(const [el,p] of [['#armorAi',ai],['#armorMe',me]]){const a=$(el);a.hidden=!p.armor;a.textContent='🛡'+p.armor;}
-  $('#nameAi').innerHTML=`${ai.name}<small>${G.gym.title} · ★${G.level||1} ${PA.LEVELS[(G.level||1)-1].n}</small>`;
+  const aiSk=PA.SKILLS[ai.skill]||PA.SKILLS.neutral;
+  $('#nameAi').innerHTML=`${ai.name}<small>${G.gym.title} · ★${G.level||1} ${PA.LEVELS[(G.level||1)-1].n} · ${aiSk.icon}${aiSk.n}</small>`;
   $('#nameMe').innerHTML=`나<small>${esc(G.deckName)} · 덱 ${me.deck.length}${me.supporterUsed&&G.turn==='me'?' · <span class="sup">서포터 씀</span>':''}</small>`;
   if(!G.ui){ // 대전마다 한 번: 초상화와 필드 색
     const lead=deckLead(SAVE.decks[SAVE.active]);
@@ -1356,7 +1371,7 @@ function render(){
   const st=$('#status');let msg,hot=false;
   if(G.over)msg='대전 종료';
   else if(G.turn!=='me')msg=`${ai.name} 관장이 생각 중…`;
-  else if(G.pending){msg=`${CARDS[G.pending.cardId].name}: ${G.pending.evo?'진화시킬 포켓몬':'대상'}을 고르세요`;hot=true;}
+  else if(G.pending){msg=G.pending.skill?`${G.pending.skill.icon} ${G.pending.skill.n}: 대상을 고르세요`:`${CARDS[G.pending.cardId].name}: ${G.pending.evo?'진화시킬 포켓몬':'대상'}을 고르세요`;hot=true;}
   else if(G.sel){msg=`${CARDS[findUnit(G.sel).u.id].name}: 공격할 대상을 고르세요`;hot=true;}
   else{
     const canA=me.board.some(canAttack),canP=me.hand.some((h,i)=>h.id!=='coin'&&playCheck('me',i).ok);
@@ -1364,6 +1379,9 @@ function render(){
   }
   st.textContent=msg;st.classList.toggle('hot',hot);st.classList.toggle('ai',G.turn!=='me'&&!G.over);
   $('#btnCancel').hidden=!(G.pending||G.sel);
+  {const sk=PA.SKILLS[me.skill]||PA.SKILLS.neutral,b=$('#btnSkill'),ok=G.turn==='me'&&!G.busy&&!G.over&&PA.skillCheck('me').ok;
+    b.querySelector('.si').textContent=sk.icon;b.querySelector('.sc').textContent=PA.SKILL_COST;b.classList.toggle('ready',ok);b.classList.toggle('used',!!me.skillUsed);
+    b.classList.toggle('aim',!!(G.pending&&G.pending.skill));b.title=`${sk.n}: ${sk.text}`;}
   const end=$('#btnEnd');end.disabled=G.turn!=='me'||G.busy||!!G.over;end.textContent=G.over?'종료':G.turn!=='me'?'상대 턴':'턴 종료';
   const nothing=G.turn==='me'&&!me.board.some(canAttack)&&!me.hand.some((h,i)=>h.id!=='coin'&&playCheck('me',i).ok);
   end.classList.toggle('ready',nothing&&!end.disabled);
@@ -1477,7 +1495,7 @@ $('#game').addEventListener('click',e=>{
   if(handEl){const i=+handEl.dataset.hand;G.sel=null;G.pending=null;render();battleDetail(CARDS[G.me.hand[i].id],{handIdx:i});return;}
   if(!tEl)return;
   const t=tEl.dataset.t,myTurn=G.turn==='me'&&!G.busy&&!G.over;
-  if(myTurn&&G.pending){if(G.pending.targets.includes(t)){const p=G.pending;G.pending=null;act(()=>playCard('me',p.handIdx,t));}return;}
+  if(myTurn&&G.pending){if(G.pending.targets.includes(t)){const p=G.pending;G.pending=null;if(p.skill){SND.card();act(()=>PA.useSkill('me',t));}else act(()=>playCard('me',p.handIdx,t));}return;}
   if(myTurn&&G.sel){
     if(attackTargets('me',G.sel).includes(t)){const from=G.sel;G.sel=null;G.busy=true;render();lunge('u:'+from,t).then(()=>{G.busy=false;act(()=>attack('me',from,t));});return;}
     const f=t.startsWith('u:')&&findUnit(+t.slice(2));
@@ -1487,6 +1505,18 @@ $('#game').addEventListener('click',e=>{
   if(t.startsWith('u:')){const f=findUnit(+t.slice(2));if(!f)return;if(myTurn&&f.side==='me'&&canAttack(f.u)){G.sel=f.u.uid;render();return;}battleDetail(CARDS[f.u.id],{unit:f.u});}
 });
 $('#btnCancel').onclick=()=>{G.sel=null;G.pending=null;render();};
+/* 트레이너 기술 버튼: 쓸 수 있으면 바로(대상이 필요하면 고르기), 아니면 설명과 못 쓰는 이유 */
+function skillInfo(why){const sk=PA.SKILLS[G.me.skill]||PA.SKILLS.neutral,c=CONCEPTS.find(x=>x.id===G.me.skill);
+  openLayer(`<div class="sheet"><h3>${sk.icon} 트레이너 기술 · ${sk.n}</h3><p>${sk.text}</p><div class="rules"><div><b>${PA.SKILL_COST}마나 · 한 턴에 1번</b></div><div>${sk.free?'언제든 쓸 수 있어요.':`필드에 내 ${c.icon}${c.name} 포켓몬이 있어야 쓸 수 있어요. 덱의 주력 컨셉에 따라 기술이 정해져요.`}</div></div>${why?`<p class="muted">지금은 못 써요: ${why}</p>`:''}<div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);}
+$('#btnSkill').onclick=()=>{
+  if(!G||G.over)return;const myTurn=G.turn==='me'&&!G.busy;
+  if(G.pending&&G.pending.skill){G.pending=null;render();return;}
+  const chk=PA.skillCheck('me');
+  if(!myTurn||!chk.ok){skillInfo(myTurn?chk.why:'내 턴에 쓸 수 있어요.');return;}
+  G.sel=null;
+  if(chk.targets){G.pending={skill:PA.SKILLS[G.me.skill]||PA.SKILLS.neutral,targets:chk.targets};render();return;}
+  SND.card();act(()=>PA.useSkill('me'));
+};
 $('#btnLog').onclick=showLog;
 {const sync=()=>{$('#cSnd').textContent=sndIcon();$('#btnSnd').textContent=sndIcon();};$('#cSnd').onclick=()=>{SND.toggle();sync();};$('#btnSnd').onclick=()=>{SND.toggle();sync();};sync();}$('#btnMenu').onclick=showMenu;$('#btnQuit').onclick=confirmQuit;
 $('#btnStadium').onclick=()=>{if(G&&G.stadium)battleDetail(CARDS[G.stadium]);};
@@ -1502,6 +1532,7 @@ async function aiTurn(){
   for(let k=0;k<40&&!G.over;k++){
     const a=aiNextAction('ai');if(!a)break;
     if(a.type==='play'){const h=G.ai.hand[a.i];if(h&&h.id!=='coin')await showcase(CARDS[h.id],`${G.ai.name} 관장의 카드`,a.t);}
+    if(a.type==='skill')await showSkill(PA.SKILLS[G.ai.skill]||PA.SKILLS.neutral,`${G.ai.name} 관장의 트레이너 기술`,a.t);
     if(a.type==='attack')await lunge('u:'+a.uid,a.t);
     if(!act(()=>doAction('ai',a)))break;
     await sleep(PAUSE);
@@ -1546,7 +1577,7 @@ function showMulligan(first,done){
   G.busy=true;const pick=new Set();
   const hand=()=>G.me.hand.filter(h=>h.id!=='coin');
   const g=G.gymRef||G.gym,LD=LEADER[g.id];
-  const L=openLayer(`<div class="mull">${LD?`<div class="mlead">${leaderImg(g,'ml')}<div class="say"><b>${g.title} ${g.name}</b>${LD[2]}</div></div>`:''}<h3>처음 손패</h3><p class="hint">${first==='me'?'내가 <b>먼저</b> 시작해요.':'상대가 먼저 시작해요. 나는 카드 1장과 동전을 더 받아요.'}<br>바꾸고 싶은 카드를 눌러 고르세요 · 꾹 누르면 자세히</p>
+  const L=openLayer(`<div class="mull">${LD?`<div class="mlead">${leaderImg(g,'ml')}<div class="say"><b>${g.title} ${g.name}</b>${LD[2]}</div></div>`:''}<h3>처음 손패</h3>${(()=>{const sk=PA.SKILLS[G.me.skill]||PA.SKILLS.neutral;return `<p class="mskill">${sk.icon} 내 트레이너 기술 <b>${sk.n}</b> — ${sk.text} (2마나)</p>`;})()}<p class="hint">${first==='me'?'내가 <b>먼저</b> 시작해요.':'상대가 먼저 시작해요. 나는 카드 1장과 동전을 더 받아요.'}<br>바꾸고 싶은 카드를 눌러 고르세요 · 꾹 누르면 자세히</p>
     <div class="mrow"></div><button type="button" class="wide red" id="mOk">이대로 시작</button></div>`,'lock');
   const row=L.querySelector('.mrow'),ok=L.querySelector('#mOk');
   const draw=()=>{row.innerHTML=hand().map(h=>`<button type="button" class="mcard${pick.has(h.uid)?' out':''}" data-u="${h.uid}">${cardFace(CARDS[h.id],{w:76})}<span class="mx">바꾸기</span></button>`).join('');
@@ -1557,6 +1588,12 @@ function showMulligan(first,done){
     if(pick.size){const before=new Set(G.me.hand.map(h=>h.uid));PA.mulligan('me',[...pick]);pick.clear();draw();
       row.querySelectorAll('[data-u]').forEach(b=>{if(!before.has(+b.dataset.u)){b.classList.add('fresh');}});ok.textContent='시작!';await sleep(REDUCED?200:1100);}
     closeLayer();G.busy=false;render();done();};
+}
+async function showSkill(sk,who,target){
+  SND.card();const d=document.createElement('div');d.className='showcase';
+  d.innerHTML=`<div class="sc-who">${esc(who)}</div><div class="skbig">${sk.icon}<b>${sk.n}</b></div><div class="sc-tx">${esc(sk.text)}</div>`;
+  document.body.append(d);const tEl=target&&document.querySelector(`#game [data-t="${target}"]`);if(tEl)tEl.classList.add('aimed');
+  await sleep(REDUCED?500:1200);d.classList.add('out');setTimeout(()=>d.remove(),260);if(tEl)tEl.classList.remove('aimed');await sleep(120);
 }
 /* 상대가 낸 카드를 화면 가운데 크게 보여 준다 (무슨 효과인지 읽을 수 있게) */
 async function showcase(c,who,target){

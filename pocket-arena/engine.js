@@ -474,7 +474,7 @@ function effText(e,type){
   return '';
 }
 const TR_TEXT={allySummon:t=>`내 ${t.type?t.type+' ':''}포켓몬을 낼 때마다`,playTrainer:()=>'내가 기술 카드를 쓸 때마다',enemyFrozen:()=>'상대 포켓몬이 얼 때마다',
-  ramp:()=>'내 최대 마나가 늘어날 때마다',enemyDeath:()=>'상대 포켓몬이 쓰러질 때마다',allyDeath:t=>`내 다른 ${t.type?t.type+' ':''}포켓몬이 쓰러질 때마다`,allyDamaged:t=>`내 ${t.type?t.type+' ':''}포켓몬이 피해를 받을 때마다`,
+  ramp:()=>'내 최대 마나가 늘어날 때마다',enemyDeath:()=>'상대 포켓몬이 쓰러질 때마다',allyDeath:t=>`내 다른 ${t.type?t.type+' ':''}포켓몬이 쓰러질 때마다`,allyDamaged:t=>`내 ${t.type?t.type+' ':''}포켓몬이 피해를 받을 때마다`,skill:()=>'내가 트레이너 기술을 쓸 때마다',
   selfDamaged:()=>'피해를 받고 살아남을 때마다',faceDamaged:()=>'내 트레이너가 피해를 받을 때마다',draw:()=>'내가 카드를 뽑을 때마다',healed:()=>'내 쪽이 체력을 회복할 때마다',
   turnEnd:t=>`내 턴이 끝날 때${t.handMax?` 손패가 ${t.handMax}장 이하면`:''}`,turnStart:()=>'내 턴이 시작될 때',selfAttack:()=>'공격할 때마다'};
 /* 효과 목록 글: 같은 시너지 조건이 이어지면 조건을 한 번만 쓴다 */
@@ -529,7 +529,7 @@ function effShort(e){
   return '';
 }
 const TR_SHORT={allySummon:t=>`${t.type||'아군'} 등장 시`,playTrainer:()=>'기술 쓸 때',enemyFrozen:()=>'적이 얼면',ramp:()=>'마나 성장 시',enemyDeath:()=>'적 기절 시',allyDeath:t=>`${t.type||'아군'} 기절 시`,
-  allyDamaged:t=>`${t.type||'아군'} 피격 시`,selfDamaged:()=>'맞고 버티면',faceDamaged:()=>'내 트레이너 피격 시',draw:()=>'드로우 시',healed:()=>'회복 시',turnEnd:t=>t.handMax?`턴 끝 손패${t.handMax}↓`:'턴 끝',turnStart:()=>'턴 시작',selfAttack:()=>'공격 시'};
+  allyDamaged:t=>`${t.type||'아군'} 피격 시`,skill:()=>'기술 쓸 때',selfDamaged:()=>'맞고 버티면',faceDamaged:()=>'내 트레이너 피격 시',draw:()=>'드로우 시',healed:()=>'회복 시',turnEnd:t=>t.handMax?`턴 끝 손패${t.handMax}↓`:'턴 끝',turnStart:()=>'턴 시작',selfAttack:()=>'공격 시'};
 const shortList=list=>{const parts=[];let prev=null;for(const e of list){const k=needKey(e);let s=effShort(k?Object.assign({},e,{need:null}):e);if(!s)continue;if(k&&k===prev){parts[parts.length-1].s+='·'+s;continue;}if(k)s=`[${e.need[0]}] `+s;prev=k||null;const last=parts[parts.length-1];if(last&&last.s===s)last.n++;else parts.push({s,n:1});}return parts.map(p=>p.s+(p.n>1?`×${p.n}`:'')).join(', ');};
 function cardShort(c){
   if(c.kind==='pokemon'){
@@ -749,6 +749,7 @@ function newGame(myList,gym,o={}){
   const mk=(name,list)=>({name,hp:START_HP,armor:0,mana:0,maxMana:0,deck:shuffle([...list]),hand:[],board:[],grave:[],fatigue:0,supporterUsed:false,played:[],stats:{evolve:0,kills:0,faceDmg:0}});
   G={me:mk('나',myList),ai:mk(gym.name,gym.list),gym,smart:{me:o.meSmart??2,ai:gym.smart??1},quiet:!!o.quiet,
     turn:null,turnNo:0,over:null,log:[],full:[],fx:[],sel:null,pending:null,busy:false,stadium:null,rewarded:false};
+  G.me.skill=o.meSkill||listConcept(myList);G.ai.skill=gym.concept||listConcept(gym.list);
   const first=o.first||(Math.random()<.5?'me':'ai'),second=foe(first);
   G.first=first;
   // 첫 손패에 기본 포켓몬이 최소 1장 들어오도록 (포켓몬 카드게임 규칙)
@@ -799,7 +800,7 @@ function draw(side,quiet){
 function startTurn(side){
   const p=G[side];G.turn=side;G.turnNo++;G.sel=null;G.pending=null;
   for(const s of ['me','ai'])for(const u of G[s].board)u.tmp=0;
-  p.maxMana=Math.min(MAX_MANA,p.maxMana+1);p.mana=p.maxMana;if(p.lock){p.mana=Math.max(0,p.mana-p.lock);p.lock=0;}p.supporterUsed=false;p.exchanged=false;
+  p.maxMana=Math.min(MAX_MANA,p.maxMana+1);p.mana=p.maxMana;if(p.lock){p.mana=Math.max(0,p.mana-p.lock);p.lock=0;}p.supporterUsed=false;p.exchanged=false;p.skillUsed=false;
   log(side==='me'?'── 내 턴 ──':`── ${p.name} 관장의 턴 ──`,'turn');snapLog();
   for(const u of p.board){
     u.sick=false;u.attacks=has(u,'windfury')?2:1;
@@ -856,6 +857,9 @@ function runEffects(list,side,target,src,type,card){
     if(e.need&&!me.board.some(u=>u!==src&&hpOf(u)>0&&e.need.includes(typeOf(u))))continue; // 시너지: 그 타입 포켓몬이 내 필드에 있어야 발동
     switch(e.k){
       case 'selfKw':if(src&&src.uid){if(!has(src,e.kw))src.kwX.push(e.kw);if(e.kw==='charge')src.sick=false;fx('u:'+src.uid,KW[e.kw][0],'heal');}break;
+      case 'armorCount':{const n=Math.max(1,me.board.filter(u=>hpOf(u)>0&&e.types.includes(typeOf(u))).length);me.armor+=n;fx('face:'+side,'🛡+'+n,'heal');break;}
+      case 'hide':{const u=tUnit();if(u){if(!has(u,'stealth'))u.kwX.push('stealth');u.revealed=false;fx('u:'+u.uid,'잠복!','info');}break;}
+      case 'weaken':{const u=tUnit();if(u&&hpOf(u)>0){u.atkB-=e.n;fx('u:'+u.uid,'공격 -'+e.n,'info');}break;}
       case 'recharge':me.lock=(me.lock||0)+e.n;fx('face:'+side,'재충전…','info');break;
       case 'dmg':{const t=parseT(target);if(t.face)hurtFace(t.face,e.n);else{const u=tUnit();if(u)hurtUnit(u,e.n,type);}break;}
       case 'dmgRand':{const pool=alive(op.board);if(pool.length){const u=pick(pool);hurtUnit(u,e.n,type);log(`→ ${CARDS[u.id].name}에게 피해`,side);}break;}
@@ -989,6 +993,77 @@ function playCard(side,i,target){
     emit(side,'playTrainer',{kind:c.kind});
   }
   cleanup();return true;
+}
+/* ============================================================
+   트레이너 기술: 2마나, 턴당 1번. 덱 주력 컨셉의 포켓몬이 필드에 있어야 쓸 수 있고, 그 포켓몬과 시너지가 난다
+   ============================================================ */
+const SKILL_COST=2;
+const SKILLS={
+  fire:{n:'불꽃 응원',icon:'🔥',target:'ally-unit',mine:true,fx:[{k:'tmpAtk',n:2}],text:'내 속공 포켓몬 하나 이번 턴 공격 +2'},
+  water:{n:'냉동 지시',icon:'❄️',target:'enemy-unit',fx:[{k:'freeze'}],text:'상대 포켓몬 하나를 얼림'},
+  grass:{n:'광합성',icon:'🌱',target:'ally-unit',mine:true,fx:[{k:'buff',a:1,h:2}],text:'내 성장 포켓몬 하나 +1/+2'},
+  elec:{n:'번개 신호',icon:'⚡',fx:[{k:'dmgRandCount',n:1,type:'전기'}],text:'무작위 상대 포켓몬에게 피해 1을 내 전기 포켓몬 수만큼'},
+  rock:{n:'바위 쌓기',icon:'🛡️',fx:[{k:'armorCount',types:['바위','땅']}],text:'내 트레이너 방어막 + 내 바위·땅 포켓몬 수 (최소 1)'},
+  fight:{n:'특훈',icon:'💪',target:'ally-unit',mine:true,fx:[{k:'dmg',n:1},{k:'buff',a:1,h:0}],text:'내 근성 포켓몬 하나에게 피해 1, 공격 +1 (근성이 발동해요)'},
+  poison:{n:'독가스',icon:'☠️',target:'enemy-unit',fx:[{k:'dmg',n:1},{k:'weaken',n:1}],text:'상대 포켓몬 하나에게 피해 1, 공격 -1'},
+  psychic:{n:'예지',icon:'🔮',fx:[{k:'draw',n:1}],text:'카드 1장 뽑기'},
+  ghost:{n:'저주 의식',icon:'👻',target:'ally-unit',mine:true,fx:[{k:'selfDmg',n:2},{k:'buff',a:2,h:0}],text:'내 트레이너 -2, 내 저주 포켓몬 하나 +2/+0'},
+  bug:{n:'벌레 부르기',icon:'🐛',fx:[{k:'summon',id:'caterpie',n:1}],text:'캐터피 1마리 불러내기 (벌레 등장 능력 발동)'},
+  dark:{n:'그림자 숨기',icon:'🌑',target:'ally-unit',mine:true,fx:[{k:'hide'}],text:'내 기습 포켓몬 하나가 다시 잠복'},
+  steel:{n:'담금질',icon:'⚙️',target:'ally-unit',mine:true,fx:[{k:'buff',a:0,h:2},{k:'armor',n:1}],text:'내 철벽 포켓몬 하나 체력 +2, 방어막 +1'},
+  dragon:{n:'용의 기운',icon:'🐉',free:true,fx:[{k:'discount',n:1,big:true}],text:'손패에서 가장 비싼 카드 비용 -1'},
+  neutral:{n:'몸통박치기',icon:'⭐',free:true,target:'enemy-any',fx:[{k:'dmg',n:1}],text:'상대 포켓몬이나 트레이너 하나에게 피해 1'}};
+/* 덱의 주력 컨셉: 중립이 아닌 카드 중 가장 많은 컨셉 */
+function listConcept(list){const m={};list.forEach(id=>{const k=cardConcept(CARDS[id]);if(k!=='neutral')m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]?.[0]||'neutral';}
+const skillOf=side=>SKILLS[G[side].skill]||SKILLS.neutral;
+const conceptUnits=(side)=>G[side].board.filter(u=>hpOf(u)>0&&cardConcept(CARDS[u.id])===G[side].skill);
+function skillCheck(side){
+  const p=G[side],sk=skillOf(side),op=G[foe(side)];
+  if(G.turn!==side)return{ok:false,why:'내 턴이 아니에요.'};
+  if(p.skillUsed)return{ok:false,why:'트레이너 기술은 한 턴에 1번만 쓸 수 있어요.'};
+  if(p.mana<SKILL_COST)return{ok:false,why:`마나가 ${SKILL_COST-p.mana} 부족해요.`};
+  const mine=conceptUnits(side);
+  if(!sk.free&&!mine.length){const c=CONCEPTS.find(x=>x.id===p.skill);return{ok:false,why:`필드에 ${c.icon}${c.name} 포켓몬이 있어야 쓸 수 있어요.`};}
+  let targets=null;
+  if(sk.target==='ally-unit')targets=(sk.mine?mine:p.board).map(u=>'u:'+u.uid);
+  if(sk.target==='enemy-unit'){targets=op.board.filter(u=>!hidden(u)&&hpOf(u)>0).map(u=>'u:'+u.uid);if(!targets.length)return{ok:false,why:'상대 필드에 노릴 포켓몬이 없어요.'};}
+  if(sk.target==='enemy-any')targets=[...op.board.filter(u=>!hidden(u)).map(u=>'u:'+u.uid),'face:'+foe(side)];
+  return{ok:true,targets};
+}
+function useSkill(side,target){
+  const chk=skillCheck(side);if(!chk.ok)return false;
+  if(chk.targets&&!chk.targets.includes(target))return false;
+  const p=G[side],sk=skillOf(side);
+  p.mana-=SKILL_COST;p.skillUsed=true;p.stats.skill=(p.stats.skill||0)+1;
+  fx('face:'+side,`${sk.icon} ${sk.n}`,'info');
+  log(`${J.eun(who(side))} 트레이너 기술 「${sk.n}」을 썼다.`,side);
+  runEffects(sk.fx,side,target||null,null,null);
+  emit(side,'skill');
+  cleanup();return true;
+}
+/* AI가 기술을 쓸지, 어디에 쓸지 */
+function aiSkill(side){
+  const chk=skillCheck(side);if(!chk.ok)return null;
+  const p=G[side],op=G[foe(side)],sk=skillOf(side),id=p.skill;
+  const U=t=>findUnit(parseT(t).uid).u;
+  const best=(ts,f)=>{let b=null,bs=-Infinity;for(const t of ts){const s=f(t);if(s>bs){bs=s;b=t;}}return bs>-Infinity&&bs>0?b:null;};
+  let t=null;
+  switch(id){
+    case 'fire':t=best(chk.targets,x=>canAttack(U(x))?atkOf(U(x))+1:0);break;
+    case 'grass':case 'steel':t=best(chk.targets,x=>atkOf(U(x))+hpOf(U(x)));break;
+    case 'fight':t=best(chk.targets,x=>hpOf(U(x))>=2?atkOf(U(x))+(canAttack(U(x))?3:0):0);break;
+    case 'ghost':if(p.hp<=10)return null;t=best(chk.targets,x=>canAttack(U(x))?atkOf(U(x))+2:0);break;
+    case 'dark':t=best(chk.targets,x=>{const u=U(x);return hidden(u)?0:atkOf(u)+2;});break;
+    case 'water':t=best(chk.targets,x=>{const u=U(x);return u.frozen?0:atkOf(u);});break;
+    case 'poison':t=best(chk.targets,x=>{const u=U(x);return hpOf(u)<=1?10+atkOf(u):atkOf(u);});break;
+    case 'neutral':{const k=chk.targets.find(x=>x.startsWith('u:')&&hpOf(U(x))<=1);t=k||'face:'+foe(side);break;}
+    case 'elec':if(!op.board.length)return null;break;
+    case 'psychic':if(p.hand.length>=8)return null;break;
+    case 'bug':if(p.board.length>=MAX_BOARD)return null;break;
+    case 'dragon':if(!p.hand.some(h=>costOf(h)>p.mana))return null;break;
+  }
+  if(chk.targets&&!t)return null;
+  return{type:'skill',t};
 }
 /* 교환: 필드에 진화 전 포켓몬이 없는 진화 카드를 덱에 되돌리고, 덱에서 그 진화 전 포켓몬을 가져온다 (1마나, 턴당 1번) */
 const EXCHANGE_COST=1;
@@ -1136,6 +1211,7 @@ function aiNextAction(side){
   }
   const play=aiChoosePlay(side);
   if(play)return{type:'play',i:play.i,t:play.t};
+  const sk=aiSkill(side);if(sk)return sk;
   for(let n=0;n<MAX_BOARD+1;n++){
     const u=G[side].board.filter(canAttack).sort((a,b)=>atkOf(b)-atkOf(a))[0];if(!u)return null;
     const t=aiChooseAttack(side,u);if(t)return{type:'attack',uid:u.uid,t};
@@ -1143,7 +1219,7 @@ function aiNextAction(side){
   }
   return null;
 }
-function doAction(side,a){return a.type==='play'?playCard(side,a.i,a.t):a.type==='exchange'?exchange(side,a.i):attack(side,a.uid,a.t);}
+function doAction(side,a){return a.type==='skill'?useSkill(side,a.t):a.type==='play'?playCard(side,a.i,a.t):a.type==='exchange'?exchange(side,a.i):attack(side,a.uid,a.t);}
 
 /* ---------- 시뮬레이션: 두 덱을 AI끼리 한 판 ---------- */
 function simGame(listA,listB,o={}){
@@ -1159,7 +1235,7 @@ function simGame(listA,listB,o={}){
   return{winner:G.over==='win'?'A':G.over==='lose'?'B':'draw',turns:G.turnNo,first:G.first==='me'?'A':'B',playedA:G.me.played,playedB:G.ai.played,hpA:G.me.hp,hpB:G.ai.hp};
 }
 
-root.PA={LEAGUE,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
+root.PA={SKILLS,SKILL_COST,skillCheck,useSkill,aiSkill,listConcept,LEAGUE,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
   MAX_HAND,MAX_BOARD,MAX_MANA,START_HP,get G(){return G;},foe,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,
   newGame,draw,startTurn,playCheck,playCard,exchangeCheck,exchange,EXCHANGE_COST,attackTargets,attack,previewMod,aiChoosePlay,aiChooseAttack,aiNextAction,doAction,simGame};
 })(typeof window!=='undefined'?window:globalThis);

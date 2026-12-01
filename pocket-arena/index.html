@@ -813,6 +813,9 @@ const chip=t=>`<span class="chip" style="background:${TYPE_COLOR[t]||'#888'}">${
    ============================================================ */
 const SAVE_KEY='pocket-arena-v2',OLD_KEY='pocket-arena-v1';
 // 난이도 ★n을 처음 깨면 팩 n개 + 코인 50n, 다시 이기면 코인 20n
+/* 보상 곡선 (v23): 도감이 ★1 전부 ≈ 60% · ★2 ≈ 75% · ★3 ≈ 90% · ★4 ≈ 100%(가루 포함)가 되도록.
+   높은 별의 첫 클리어·승리 코인을 줄였다. 매일 무료 팩·미션은 그대로 */
+const GYM_TIX=lv=>[0,1,1,2,2][lv],GYM_COIN=lv=>30*lv,WIN_COIN=lv=>10+5*lv,LEAGUE_TIX=lv=>lv,LEAGUE_COIN=lv=>60*lv;
 const ECON={pack:100,clearCoin:50,win:20,lose:15,start:300,freeEvery:6*3600*1000,freeMax:2,pity:30};
 const CRAFT={C:30,U:80,R:200,E:500,L:1000},DUST={C:5,U:15,R:40,E:100,L:250};
 function load(){
@@ -938,7 +941,9 @@ function rollPackCards(pid,usePity){
   const pk=packOf(pid),ids=[];
   for(let i=0;i<5;i++){
     const rar=usePity?rollRarity(i===4):(r=>i===4?(r<4?'L':r<20?'E':'R'):(r<.6?'L':r<2.6?'E':r<9?'R':r<30?'U':'C'))(Math.random()*100);
-    const pool=COLLECTIBLE.filter(c=>c.r===rar);
+    let pool=COLLECTIBLE.filter(c=>c.r===rar);
+    // 전설은 아직 없는 것부터 (천장으로 받은 전설이 중복이면 허탈하니까)
+    if(rar==='L'){const f=pool.filter(c=>!owned(c.id));if(f.length)pool=f;}
     if(pk.region){const reg=pool.filter(c=>PA.genOf(c)===pk.region);ids.push(pick(reg.length?reg:pool).id);continue;}
     const mine=pk.concepts==='all'?pool:pool.filter(c=>pk.concepts.includes(PA.cardConcept(c)));
     ids.push(pick(mine.length&&Math.random()<.75?mine:pool).id);
@@ -1025,14 +1030,17 @@ const missionClaimable=()=>{ensureDaily();return SAVE.daily.list.some(m=>!m.clai
 /* ============================================================
    골라 받기 (포켓몬 포켓처럼: 다른 트레이너가 연 팩 5장 중 뒤집어 섞은 1장을 고른다)
    ============================================================ */
-const WONDER={every:3*3600*1000,max:2,offers:3};
+const WONDER={every:3*3600*1000,max:2,offers:3,rotate:6*3600*1000};
 const WONDER_WHO=['반바지 꼬마','짧은치마','등산가','캠프보이','아가씨','낚시꾼','곤충채집 소년','이과계 남자','엘리트 트레이너','사이킥'];
 function refreshWonder(){
   if(!SAVE.wonder)SAVE.wonder={energy:WONDER.max,clock:Date.now(),offers:[]};
   const w=SAVE.wonder,now=Date.now();
   if(w.energy>=WONDER.max)w.clock=now;
   else{while(w.energy<WONDER.max&&now-w.clock>=WONDER.every){w.energy++;w.clock+=WONDER.every;}if(w.energy>=WONDER.max)w.clock=now;}
-  while(w.offers.length<WONDER.offers){const pk=pick(PACKS);w.offers.push({pack:pk.id,who:pick(WONDER_WHO),cards:rollPackCards(pk.id,false)});}
+  // 로테이션: 6시간마다 목록이 통째로 바뀐다 (안 고른 것도). 새 목록은 내가 없는 카드가 많은 쪽으로 몇 번 굴려 고른다
+  if(!w.rot||now-w.rot>=WONDER.rotate){w.offers=[];w.rot=now-((now-(w.rot||now))%WONDER.rotate);}
+  const fresh=()=>{let best=null,bs=-1;for(let k=0;k<6;k++){const pk=pick(PACKS),cards=rollPackCards(pk.id,false),s=cards.filter(id=>!owned(id)).length*10+Math.max(...cards.map(id=>RORDER.indexOf(CARDS[id].r)));if(s>bs){bs=s;best={pack:pk.id,who:pick(WONDER_WHO),cards};}}return best;};
+  while(w.offers.length<WONDER.offers)w.offers.push(fresh());
 }
 
 /* ============================================================
@@ -1484,18 +1492,18 @@ function showResult(){
     G.rewarded=true;const rw=[];
     if(G.run){
       const key=G.run.league||'kanto',L5=LG(key),node=LNODE[key],last=G.run.stage===L5.length-1;
-      if(win&&!last){const c=ECON.win*lv;SAVE.run={league:key,lv,stage:G.run.stage+1};SAVE.coins+=c;rw.push(`🪙 +${c}`,`다음 상대: ${L5[G.run.stage+1].name}`);}
+      if(win&&!last){const c=WIN_COIN(lv);SAVE.run={league:key,lv,stage:G.run.stage+1};SAVE.coins+=c;rw.push(`🪙 +${c}`,`다음 상대: ${L5[G.run.stage+1].name}`);}
       else if(win&&last){SAVE.run=null;
-        if(clOf(node)<lv){if(!clOf(node)){G.newBadge=true;rw.push(key==='johto'?'🏆 성도 챔피언!':'🏆 챔피언!');}SAVE.clears[node.id]=lv;SAVE.tickets+=lv*2;SAVE.coins+=ECON.clearCoin*lv*2;rw.push(`★${lv} 첫 제패`,`🎫 카드팩 ${lv*2}개`,`🪙 +${ECON.clearCoin*lv*2}`);
+        if(clOf(node)<lv){if(!clOf(node)){G.newBadge=true;rw.push(key==='johto'?'🏆 성도 챔피언!':'🏆 챔피언!');}SAVE.clears[node.id]=lv;SAVE.tickets+=LEAGUE_TIX(lv);SAVE.coins+=LEAGUE_COIN(lv);rw.push(`★${lv} 첫 제패`,`🎫 카드팩 ${LEAGUE_TIX(lv)}개`,`🪙 +${LEAGUE_COIN(lv)}`);
           if(LEAGUE_FIN[lv]){const lg=G.rewardCard=leagueLegend(lv),F=finOf(lg.fin);rw.push(`🌟 전설 카드 ${CARDS[lg.id].name} · ${F.i}${F.n} 확정`);}}
-        else{SAVE.coins+=ECON.win*lv*3;rw.push(`🪙 +${ECON.win*lv*3}`);}}
+        else{SAVE.coins+=WIN_COIN(lv)*3;rw.push(`🪙 +${WIN_COIN(lv)*3}`);}}
       else{SAVE.run=null;rw.push(`💔 ${G.run.stage+1}번째 상대에서 탈락 · 처음부터 다시`);
         if(!G.surrendered){SAVE.coins+=ECON.lose;rw.push(`🪙 +${ECON.lose}`);}}
     }else if(win&&(SAVE.clears[gym.id]||0)<lv){
       if(!SAVE.clears[gym.id]){rw.push(`🏅 ${LEADER[gym.id]?LEADER[gym.id][1]:'배지'}`);G.newBadge=true;}
-      SAVE.clears[gym.id]=lv;SAVE.badges[gym.id]=true;SAVE.tickets+=lv;SAVE.coins+=ECON.clearCoin*lv;
-      rw.push(`★${lv} 첫 클리어`,`🎫 카드팩 ${lv}개`,`🪙 +${ECON.clearCoin*lv}`);
-    }else if(win){SAVE.coins+=ECON.win*lv;rw.push(`🪙 +${ECON.win*lv}`);}
+      SAVE.clears[gym.id]=lv;SAVE.badges[gym.id]=true;SAVE.tickets+=GYM_TIX(lv);SAVE.coins+=GYM_COIN(lv);
+      rw.push(`★${lv} 첫 클리어`,`🎫 카드팩 ${GYM_TIX(lv)}개`,`🪙 +${GYM_COIN(lv)}`);
+    }else if(win){SAVE.coins+=WIN_COIN(lv);rw.push(`🪙 +${WIN_COIN(lv)}`);}
     else if(G.surrendered)rw.push('🏳 포기');
     else{SAVE.coins+=ECON.lose;rw.push(`🪙 +${ECON.lose}`);}
     recordBattle(win);
@@ -1745,7 +1753,7 @@ function viewBattle(){
     </section>
     ${next?`<section class="next" style="--c:${conceptColor(next.g.concept)}">
       <div class="eb">다음 도전 · ${next.g.title}</div><h2>${next.g.name}</h2>
-      <div class="meta">★${next.lv} ${PA.LEVELS[next.lv-1].n} · ${next.g.league?'🏆 5연전':`${nc.icon} ${nc.name}`}<br>${cl(next.g)<next.lv?(next.g.league?`처음 제패하면 🎫 팩 ${next.lv*2}개${next.lv>=3?' + 🌟전설 카드':''}`:`처음 깨면 🎫 팩 ${next.lv}개 + 🪙${ECON.clearCoin*next.lv}`):''}</div>
+      <div class="meta">★${next.lv} ${PA.LEVELS[next.lv-1].n} · ${next.g.league?'🏆 5연전':`${nc.icon} ${nc.name}`}<br>${cl(next.g)<next.lv?(next.g.league?`처음 제패하면 🎫 팩 ${LEAGUE_TIX(next.lv)}개${next.lv>=3?' + 🌟전설 카드':''}`:`처음 깨면 🎫 팩 ${GYM_TIX(next.lv)}개 + 🪙${GYM_COIN(next.lv)}`):''}</div>
       <button type="button" class="go" id="hNext">도전하기 ›</button>
       <img class="spr ace" src="${spr(CARDS[next.g.ace].dex)}" alt="">${leaderImg(next.g,'nlead')}
     </section>`:`<section class="next" style="--c:#c88a00"><div class="eb">관동 리그 정복</div><h2>모든 별 획득!</h2><div class="meta">관장 ${GYMS.length}명을 ★4로 모두 이겼어요. 덱을 바꿔 다시 도전해 보세요.</div></section>`}
@@ -1781,7 +1789,7 @@ function leagueSheet(key='kanto'){
   const L5=LG(key),node=LNODE[key],cl=clOf(node),run=SAVE.run&&(SAVE.run.league||'kanto')===key?SAVE.run:null;
   const row=L5.map((g,k)=>`<div class="lgm${run&&k<run.stage?' beat':''}${run&&k===run.stage?' cur':''}">${leaderImg(g,'lgi')}<b>${g.name}</b><small>${g.role==='champ'?'챔피언':'사천왕'}</small></div>`).join('<i class="lgar">›</i>');
   const rows=PA.LEVELS.map((L,k)=>{const lv=k+1,lock=lv>cl+1,done=lv<=cl;
-    return `<button type="button" class="lv${lock?' lock':''}" data-lv="${lv}" ${lock?'disabled':''}><b>★${lv}</b><span class="li"><strong>${L.n}</strong><br>${done?'<span class="done">✓ 제패했어요</span>':`처음 제패하면 🎫 팩 ${lv*2}개 + 🪙${ECON.clearCoin*lv*2}${LEAGUE_FIN[lv]?` + 🌟전설 ${finOf(LEAGUE_FIN[lv]).i}`:''}`}</span></button>`;}).join('');
+    return `<button type="button" class="lv${lock?' lock':''}" data-lv="${lv}" ${lock?'disabled':''}><b>★${lv}</b><span class="li"><strong>${L.n}</strong><br>${done?'<span class="done">✓ 제패했어요</span>':`처음 제패하면 🎫 팩 ${LEAGUE_TIX(lv)}개 + 🪙${LEAGUE_COIN(lv)}${LEAGUE_FIN[lv]?` + 🌟전설 ${finOf(LEAGUE_FIN[lv]).i}`:''}`}</span></button>`;}).join('');
   const champ=L5[L5.length-1];
   const Ly=openLayer(`<div class="sheet"><h3>🏆 ${node.name} · 석영고원</h3><p class="muted">사천왕 4명과 챔피언 ${champ.name}까지 <b>5연승</b>해야 해요. 한 번이라도 지면 처음부터예요. ★3·★4를 처음 제패하면 <b>🌟 전설 카드 + 확정 포일</b>(🌈레인보우 · 🥇골드)을 받아요. 덱은 지금 쓰는 덱으로 싸워요.</p>
     <div class="lgrow">${row}</div>
@@ -1793,7 +1801,7 @@ function leagueSheet(key='kanto'){
 function levelSheet(g){
   const cl=SAVE.clears[g.id]||0,c=CONCEPTS.find(x=>x.id===g.concept);
   const rows=PA.LEVELS.map((L,k)=>{const lv=k+1,lock=lv>cl+1,done=lv<=cl;
-    return `<button type="button" class="lv${lock?' lock':''}" data-lv="${lv}" ${lock?'disabled':''}><b>★${lv}</b><span class="li"><strong>${L.n}</strong><br>${L.desc}<br>${done?`<span class="done">✓ 깼어요 · 다시 이기면 🪙${ECON.win*lv}</span>`:lock?`★${lv-1}을 먼저 깨야 해요`:`처음 깨면 🎫카드팩 ${lv}개 + 🪙${ECON.clearCoin*lv}`}</span></button>`;}).join('');
+    return `<button type="button" class="lv${lock?' lock':''}" data-lv="${lv}" ${lock?'disabled':''}><b>★${lv}</b><span class="li"><strong>${L.n}</strong><br>${L.desc}<br>${done?`<span class="done">✓ 깼어요 · 다시 이기면 🪙${WIN_COIN(lv)}</span>`:lock?`★${lv-1}을 먼저 깨야 해요`:`처음 깨면 🎫카드팩 ${GYM_TIX(lv)}개 + 🪙${GYM_COIN(lv)}`}</span></button>`;}).join('');
   const L=openLayer(`<div class="sheet"><div style="display:flex;gap:12px;align-items:center"><img class="spr" src="${spr(CARDS[g.ace].dex)}" alt="" style="width:72px;height:72px"><div><h3>${g.name}</h3><p class="muted">${g.title} · ${c.icon} ${c.name} — ${c.desc}</p></div></div>
     <div style="display:flex;flex-direction:column;gap:8px">${rows}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(b.disabled)return;startBattle(g,+b.dataset.lv);});
@@ -1848,6 +1856,7 @@ function viewWonder(){
   V.innerHTML=segHTML()+`
     <p class="lead">다른 트레이너가 연 카드팩 5장을 보고, 뒤집어 섞은 뒤 <b style="color:var(--gold);font-weight:normal">1장을 골라</b> 받아요. 어떤 카드가 걸릴지는 운이에요!</p>
     <p class="timer" id="wTimer">골라 받기 ${w.energy}/${WONDER.max}회 · ${w.energy>=WONDER.max?'가득 찼어요':`다음 1회까지 ${left()}`} · 일일 미션 보너스로도 받아요</p>
+    <p class="timer">🔄 목록이 바뀌기까지 ${(ms=>{const m=Math.ceil(ms/60000);return `${Math.floor(m/60)}시간 ${m%60}분`;})(Math.max(0,WONDER.rotate-(Date.now()-(w.rot||Date.now()))))} (6시간마다 새 목록)</p>
     ${w.offers.map((o,i)=>{const pk=packOf(o.pack),best=[...o.cards].sort((a,b)=>RORDER.indexOf(CARDS[b].r)-RORDER.indexOf(CARDS[a].r))[0];
       return `<div class="offer"><div class="oh"><b>${o.who}의 ${pk.name}</b><span>가장 좋은 카드: ${RARITY[CARDS[best].r].m} ${CARDS[best].name}</span></div>
         <div class="oc">${o.cards.map(id=>cardFace(CARDS[id],{w:58,fin:null,cls:owned(id)?'':'unowned'})).join('')}</div>

@@ -53,7 +53,7 @@ const CONCEPTS=[
   {id:'neutral',types:['노말','비행','페어리'],name:'중립',icon:'⭐',desc:'어느 덱에나 들어가는 기본기. 비행은 신속, 페어리는 회복을 잘해요.',like:'중립 카드'},
 ];
 const conceptOf=t=>CONCEPTS.find(c=>c.types.includes(t))||CONCEPTS[CONCEPTS.length-1];
-const CARD_CONCEPT={growth:'grass',gligar:'dark',teddiursa:'fight',ursaring:'fight',slowpoke:'psychic',brock:'rock',misty:'water',surge:'elec',erika:'grass',koga:'poison',sabrina:'psychic',blaine:'fire',giovanni:'fight',
+const CARD_CONCEPT={rocket_meowth:'dark',rocket_persian:'dark',growth:'grass',gligar:'dark',teddiursa:'fight',ursaring:'fight',slowpoke:'psychic',brock:'rock',misty:'water',surge:'elec',erika:'grass',koga:'poison',sabrina:'psychic',blaine:'fire',giovanni:'fight',
   firestone:'fire',jasmine:'steel',karen:'dark',morty:'ghost',clair:'dragon',metalcoat:'steel',blackglasses:'dark',waterstone:'water',leafstone:'grass',thunderstone:'elec',muscleband:'fight',toxicorb:'poison',spelltag:'ghost',dragonfang:'dragon',curse:'ghost',irondefense:'rock',bulkup:'fight'};
 function cardConcept(c){
   if(CARD_CONCEPT[c.id])return CARD_CONCEPT[c.id];
@@ -254,12 +254,16 @@ const POKEMON=[
   P('forretress','쏘콘',205,'강철',2,3,7,{from:'pineco',kw:['tough'],bc:[{k:'armor',n:2}],tr:[{on:'skill',fx:[{k:'armor',n:1}]}]}),
   P('skarmory','무장조',227,'강철',4,3,5,{r:'E',core:true,kw:['tough'],tr:[{on:'allyDamaged',type:'강철',fx:[{k:'debuffRand',n:1,need:['강철'],ally:true}]}]}),
   // 악 — 기습
-  P('houndour','델빌',228,'악',2,3,2,{kw:['stealth'],tr:[{on:'skill',fx:[{k:'buffSelf',a:1,h:0}]}]}),
+  P('houndour','델빌',228,'악',2,3,3,{kw:['stealth'],tr:[{on:'skill',fx:[{k:'buffSelf',a:1,h:0}]}]}),
   P('houndoom','헬가',229,'악',2,5,4,{from:'houndour',r:'E',core:true,kw:['stealth'],tr:[{on:'selfAttack',fx:[{k:'discard',n:1}]}]}),
-  P('sneasel','포푸니',215,'악',2,3,2,{r:'R',core:true,kw:['stealth','chill'],tr:[{on:'enemyDeath',fx:[{k:'stealthSelf'}]}]}),
-  P('murkrow','니로우',198,'악',2,3,2,{kw:['stealth'],bc:[{k:'steal',n:1,need:['악'],ally:true}]}),
+  P('sneasel','포푸니',215,'악',2,3,3,{r:'R',core:true,kw:['stealth','chill'],tr:[{on:'enemyDeath',fx:[{k:'stealthSelf'}]}]}),
+  P('murkrow','니로우',198,'악',2,3,3,{kw:['stealth'],bc:[{k:'steal',n:1,need:['악'],ally:true}]}),
   P('umbreon','블래키',197,'악',3,3,7,{from:'eevee',r:'R',kw:['stealth'],bc:[{k:'debuffAll',n:1}]}),
-  P('gligar','글라이거',207,'땅',3,3,3,{r:'U',kw:['stealth'],bc:[{k:'selfKw',kw:'poison',need:['악'],ally:true}]}),
+  P('karen_umbreon','카렌의 블래키',197,'악',3,3,6,{from:'eevee',r:'E',core:true,kw:['stealth'],tr:[{on:'skill',fx:[{k:'discard',n:1}]}]}),
+  // 로켓단: 잠복해서 훔치는 기습 (노말 타입이지만 기습 컨셉)
+  P('rocket_meowth','로켓단의 나옹',52,'노말',2,2,3,{r:'U',kw:['stealth'],bc:[{k:'steal',n:1,need:['악','노말'],ally:true}]}),
+  P('rocket_persian','로켓단의 페르시온',53,'노말',2,5,4,{from:'rocket_meowth',r:'R',kw:['stealth'],tr:[{on:'selfAttack',fx:[{k:'steal',n:1}]}]}),
+  P('gligar','글라이거',207,'땅',3,3,4,{r:'U',kw:['stealth'],bc:[{k:'selfKw',kw:'poison',need:['악'],ally:true}]}),
   P('diglett','디그다',50,'땅',1,1,1,{kw:['charge']}),
   P('dugtrio','닥트리오',51,'땅',1,5,3,{from:'diglett',kw:['charge']}),
   P('rhyhorn','뿔카노',111,'땅',4,4,5,{kw:['rage']}),
@@ -337,6 +341,8 @@ const TRAINERS=[
   T('move','shadowball','섀도볼','🌑',2,'U',{type:'고스트',target:'enemy-any',fx:[{k:'dmg',n:4},{k:'selfDmg',n:2},{k:'draw',n:1,need:['고스트']}]}),
   T('move','curse','저주','🕯️',1,'C',{fx:[{k:'selfDmg',n:2},{k:'draw',n:2}]}),
   T('move','thief','도둑질','🦹',1,'U',{type:'악',fx:[{k:'steal',n:1},{k:'discard',n:1,need:['악']}]}),
+  T('move','feintattack','속여때리기','🌘',1,'C',{type:'악',target:'enemy-any',fx:[{k:'dmg',n:2}]}),
+  T('move','crunch','깨물어부수기','🦷',3,'U',{type:'악',target:'enemy-unit',text:'상대 포켓몬 하나에게 악 타입 피해 3, 내 악 포켓몬이 있으면 공격 -2',fx:[{k:'dmg',n:3},{k:'weaken',n:2,need:['악']}]}),
   T('move','metalclaw','메탈크로우','🔩',1,'C',{type:'강철',target:'ally-unit',fx:[{k:'buff',a:2,h:0,kw:'tough'},{k:'armor',n:2,need:['강철']}]}),
   T('move','nightshade','나이트헤드','🌘',2,'U',{type:'고스트',target:'enemy-any',fx:[{k:'dmgByLost'}]}),
   T('move','outrage','역린','🐲',4,'R',{type:'드래곤',fx:[{k:'aoeAll',n:3}]}),
@@ -621,6 +627,17 @@ const GYMS=[
     list:D('swinub',2,'piloswine',2,'seel',2,'dewgong',2,'shellder',2,'cloyster',1,'smoochum',2,'jynx',1,'delibird',2,'lapras',1,'sneasel',2,'icebeam',2,'blizzard',1,'watergun',2,'potion',2,'pokeball',2,'superpotion',1,'research',1)},
   {id:'clair',name:'이향',title:'검은먹시티 관장',region:'johto',role:'gym',type:'드래곤',concept:'dragon',ace:'kingdra',smart:2,
     list:D('dratini',2,'dragonair',2,'dragonite',1,'horsea',2,'seadra',2,'kingdra',1,'magikarp',2,'gyarados',1,'charmander',2,'charmeleon',1,'ponyta',2,'rapidash',1,'outrage',2,'clair',2,'dragonfang',1,'potion',2,'pokeball',2,'research',2)},
+  // 성도 포켓몬 리그: 사천왕 일목 → 독수 → 시바 → 카렌 → 챔피언 목호 (성도 관장 8명을 이기면 열림)
+  {id:'will',name:'일목',title:'사천왕',region:'johto',role:'e4',type:'에스퍼',concept:'psychic',ace:'xatu',smart:2,
+    list:D('natu',2,'xatu',2,'slowpoke',2,'slowking',1,'abra',2,'kadabra',2,'alakazam',1,'girafarig',2,'jynx',1,'wobbuffet',1,'eevee',2,'espeon',1,'unown',2,'psychic',2,'sabrina',2,'research',1,'pokeball',2,'potion',2)},
+  {id:'koga2',name:'독수',title:'사천왕',region:'johto',role:'e4',type:'독',concept:'poison',ace:'crobat',smart:2,
+    list:D('spinarak',2,'ariados',1,'zubat',2,'golbat',2,'crobat',1,'koffing',2,'weezing',1,'grimer',2,'muk',1,'qwilfish',2,'ekans',2,'arbok',1,'gligar',2,'sludgebomb',1,'koga',2,'toxicorb',1,'pokeball',2,'potion',2,'xattack',1)},
+  {id:'bruno2',name:'시바',title:'사천왕',region:'johto',role:'e4',type:'격투',concept:'fight',ace:'hitmontop',smart:2,
+    list:D('onix',2,'steelix',1,'machop',2,'machoke',2,'machamp',1,'hitmontop',1,'hitmonlee',1,'hitmonchan',1,'tyrogue',2,'teddiursa',2,'ursaring',1,'mankey',2,'primeape_b',1,'crosschop',2,'bulkup',2,'muscleband',1,'potion',2,'pokeball',2,'xattack',2)},
+  {id:'karen',name:'카렌',title:'사천왕',region:'johto',role:'e4',type:'악',concept:'dark',ace:'umbreon',smart:2,
+    list:D('houndour',2,'houndoom',1,'sneasel',2,'murkrow',2,'eevee',2,'umbreon',1,'karen_umbreon',1,'rocket_meowth',2,'rocket_persian',1,'gligar',2,'thief',2,'feintattack',2,'crunch',2,'karen',1,'blackglasses',1,'pokeball',2,'potion',2,'research',1,'zubat',1)},
+  {id:'lance2',name:'목호',title:'챔피언',region:'johto',role:'champ',type:'드래곤',concept:'dragon',ace:'dragonite',smart:2,
+    list:D('dratini',2,'dragonair',2,'dragonite',2,'horsea',2,'seadra',2,'kingdra',1,'magikarp',2,'gyarados',2,'aerodactyl',1,'charmander',2,'charmeleon',1,'charizard',1,'dragonfang',1,'outrage',2,'hyperbeam',1,'clair',1,'pokeball',2,'research',1,'potion',2)},
 ];
 
 /* ---------- 컨셉별 자동 덱 짜기 ----------
@@ -683,13 +700,15 @@ const LEVELS=[
 // ★3 이상 관장 덱: 그 관장 컨셉으로 모든 카드를 써서 자동으로 짠다 (그린은 직접 짠 덱)
 GYMS.forEach(g=>{g.region=g.region||'kanto';g.role=g.role||'gym';});
 /* 포켓몬 리그 연전 순서 */
-const LEAGUE=['lorelei','bruno','agatha','lance','blue'].map(id=>GYMS.find(g=>g.id===id));
+const LEAGUES={kanto:['lorelei','bruno','agatha','lance','blue'],johto:['will','koga2','bruno2','karen','lance2']};
+for(const k in LEAGUES)LEAGUES[k]=LEAGUES[k].map(id=>GYMS.find(g=>g.id===id));
+const LEAGUE=LEAGUES.kanto;
 GYMS.forEach(g=>{if(!g.hard)g.hard=buildDeck(g.concept,id=>CARDS[id].token?0:maxCopies(id));});
 function gymDeck(gym,level){return LEVELS[level-1].hard?gym.hard:gym.list;}
 /* 관장별 보정 (시뮬레이션으로 맞춘 값). ★1·★2는 물 타입 관장(이슬·칸나·류옹)만 스타터 덱 기준으로 낮춤.
    ★3·★4: 카드를 꽤 모은 덱(전설 제외)으로 ★3 약 40%, ★4 약 20% 이기도록.
    포켓몬 리그는 5연전이라 판마다 ★3 약 55%, ★4 약 45%. hp: 상대 체력 더하기, mana: 시작 최대 마나 더하기 */
-const DIFF={"brock":{"3":{"hp":12,"mana":1},"4":{"hp":0,"mana":2}},"misty":{"3":{"hp":-6,"mana":0},"4":{"hp":8,"mana":1},"1":{"hp":-8,"mana":0},"2":{"hp":-12,"mana":0}},"surge":{"3":{"hp":12,"mana":0},"4":{"hp":12,"mana":0}},"erika":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"koga":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"sabrina":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"blaine":{"3":{"hp":12,"mana":0},"4":{"hp":4,"mana":1}},"giovanni":{"3":{"hp":4,"mana":1},"4":{"hp":8,"mana":1}},"lorelei":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0},"1":{"hp":-12,"mana":0},"2":{"hp":-12,"mana":0}},"bruno":{"3":{"hp":12,"mana":0},"4":{"hp":-9,"mana":0}},"agatha":{"3":{"hp":0,"mana":0},"4":{"hp":-9,"mana":0}},"lance":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"blue":{"3":{"hp":-12,"mana":0},"4":{"hp":-6,"mana":0}},"falkner":{"3":{"hp":0,"mana":2},"4":{"hp":0,"mana":2}},"bugsy":{"3":{"hp":12,"mana":0},"4":{"hp":0,"mana":1}},"whitney":{"3":{"hp":0,"mana":2},"4":{"hp":0,"mana":2}},"morty":{"3":{"hp":12,"mana":0},"4":{"hp":12,"mana":1}},"chuck":{"3":{"hp":0,"mana":1},"4":{"hp":4,"mana":1}},"jasmine":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"pryce":{"3":{"hp":-6,"mana":0},"4":{"hp":8,"mana":1},"1":{"hp":-8,"mana":0},"2":{"hp":-10,"mana":0}},"clair":{"3":{"hp":12,"mana":0},"4":{"hp":4,"mana":1}}};
+const DIFF={"brock":{"3":{"hp":12,"mana":1},"4":{"hp":0,"mana":2}},"misty":{"3":{"hp":-6,"mana":0},"4":{"hp":8,"mana":1},"1":{"hp":-8,"mana":0},"2":{"hp":-12,"mana":0}},"surge":{"3":{"hp":12,"mana":0},"4":{"hp":12,"mana":0}},"erika":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"koga":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"sabrina":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"blaine":{"3":{"hp":12,"mana":0},"4":{"hp":4,"mana":1}},"giovanni":{"3":{"hp":4,"mana":1},"4":{"hp":8,"mana":1}},"lorelei":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0},"1":{"hp":-12,"mana":0},"2":{"hp":-12,"mana":0}},"bruno":{"3":{"hp":12,"mana":0},"4":{"hp":-9,"mana":0}},"agatha":{"3":{"hp":0,"mana":0},"4":{"hp":-9,"mana":0}},"lance":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"blue":{"3":{"hp":-12,"mana":0},"4":{"hp":-6,"mana":0}},"falkner":{"3":{"hp":0,"mana":2},"4":{"hp":0,"mana":2}},"bugsy":{"3":{"hp":12,"mana":0},"4":{"hp":0,"mana":1}},"whitney":{"3":{"hp":0,"mana":2},"4":{"hp":0,"mana":2}},"morty":{"3":{"hp":12,"mana":0},"4":{"hp":12,"mana":1}},"chuck":{"3":{"hp":0,"mana":1},"4":{"hp":4,"mana":1}},"jasmine":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"pryce":{"3":{"hp":-6,"mana":0},"4":{"hp":8,"mana":1},"1":{"hp":-8,"mana":0},"2":{"hp":-10,"mana":0}},"clair":{"3":{"hp":12,"mana":0},"4":{"hp":4,"mana":1}},"will":{"3":{"hp":-6,"mana":0},"4":{"hp":-6,"mana":0}},"koga2":{"3":{"hp":-6,"mana":0},"4":{"hp":12,"mana":0}},"bruno2":{"3":{"hp":0,"mana":0},"4":{"hp":12,"mana":0}},"karen":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"lance2":{"3":{"hp":0,"mana":0},"4":{"hp":0,"mana":0}}};
 function gymBonus(gym,level){const b=Object.assign({},LEVELS[level-1].bonus||{}),x=(DIFF[gym.id]||{})[level];if(x){b.hp=(b.hp||0)+(x.hp||0);b.mana=(b.mana||0)+(x.mana||0);}return b;}
 
 /* ============================================================
@@ -1243,7 +1262,7 @@ function simGame(listA,listB,o={}){
   return{winner:G.over==='win'?'A':G.over==='lose'?'B':'draw',turns:G.turnNo,first:G.first==='me'?'A':'B',playedA:G.me.played,playedB:G.ai.played,hpA:G.me.hp,hpB:G.ai.hp};
 }
 
-root.PA={gymBonus,SKILLS,SKILL_COST,skillCheck,useSkill,aiSkill,listConcept,LEAGUE,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
+root.PA={gymBonus,SKILLS,SKILL_COST,skillCheck,useSkill,aiSkill,listConcept,LEAGUE,LEAGUES,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
   MAX_HAND,MAX_BOARD,MAX_MANA,START_HP,get G(){return G;},foe,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,
   newGame,draw,startTurn,playCheck,playCard,exchangeCheck,exchange,EXCHANGE_COST,attackTargets,attack,previewMod,aiChoosePlay,aiChooseAttack,aiNextAction,doAction,simGame};
 })(typeof window!=='undefined'?window:globalThis);

@@ -862,6 +862,7 @@ function grantBasics(){
 function migrate(){
 if(!SAVE.clears)SAVE.clears={};if(!SAVE.pack)SAVE.pack='char';
 if(SAVE.clears.blue&&!SAVE.clears.league)SAVE.clears.league=SAVE.clears.blue;
+if(SAVE.run&&!SAVE.run.league)SAVE.run.league='kanto';
 if(!SAVE.fresh&&SAVE.basicV===1){grantBasics();SAVE.notice='2세대 포켓몬이 들어왔어요! 새 기본 카드(치코리타·브케인·리아코·델빌·메리프·마릴)를 2장씩 받았어요. 새 컨셉 🌑 기습(악)과 ⚙️ 철벽(강철)도 생겼어요.';save();}
 if(!SAVE.fresh&&SAVE.basicV!==BASIC_VERSION){
   grantBasics();
@@ -1189,7 +1190,7 @@ const SND=(()=>{
     lose:()=>notes([392,370,349,330],.22,{type:'triangle',vol:.07}),
     bgm(name){this.stopBgm();if(!on())return;bgm=new Audio(`bgm/${name}.mp3`);bgm.loop=true;bgm.volume=.32;bgm.play().catch(()=>{});},
     stopBgm(){if(bgm){bgm.pause();bgm=null;}},
-    toggle(){SAVE.mute=!SAVE.mute;save();if(SAVE.mute)this.stopBgm();else if(G&&!G.over)this.bgm((G.gymRef||G.gym).id==='blue'?'rival':'gym');return !SAVE.mute;}
+    toggle(){SAVE.mute=!SAVE.mute;save();if(SAVE.mute)this.stopBgm();else if(G&&!G.over)this.bgm((G.gymRef||G.gym).role==='champ'?'rival':'gym');return !SAVE.mute;}
   };
 })();
 const sndIcon=()=>SAVE.mute?'🔇':'🔊';
@@ -1370,7 +1371,7 @@ function render(){
   const sb=$('#btnStadium');sb.hidden=!G.stadium;if(G.stadium)sb.textContent=CARDS[G.stadium].art+' '+CARDS[G.stadium].name;
   const st=$('#status');let msg,hot=false;
   if(G.over)msg='대전 종료';
-  else if(G.turn!=='me')msg=`${ai.name} 관장이 생각 중…`;
+  else if(G.turn!=='me')msg=`${ai.name} ${roleName(G.gym)}이 생각 중…`;
   else if(G.pending){msg=G.pending.skill?`${G.pending.skill.icon} ${G.pending.skill.n}: 대상을 고르세요`:`${CARDS[G.pending.cardId].name}: ${G.pending.evo?'진화시킬 포켓몬':'대상'}을 고르세요`;hot=true;}
   else if(G.sel){msg=`${CARDS[findUnit(G.sel).u.id].name}: 공격할 대상을 고르세요`;hot=true;}
   else{
@@ -1433,7 +1434,12 @@ const LEADER={
   blaine:['blaine','크림슨배지','우오오! 뜨겁게 가 보자고!','다 타 버렸군! 크림슨배지다!','불꽃이 아직 약하구먼!'],
   giovanni:['giovanni','그린배지','로켓단 보스의 힘, 보여 주지.','…훌륭하군. 그린배지를 주겠다.','아직 멀었다.'],
   blue:['blue','챔피언','기다렸다! 내가 관동 최강이야!','말도 안 돼… 네가 진짜 챔피언이야!','흥, 아직 나한텐 안 돼!'],
-  league:['blue','챔피언','',''],
+  league:['blue','챔피언','',''],league2:['lance','챔피언','',''],
+  will:['will','사천왕','내 예지 속에 네 패배가 보여.','…예지가 빗나갔군. 앞으로 가.','후후, 보이는 대로군.'],
+  koga2:['koga','사천왕','닌자의 길은 이제 사천왕의 길. 각오해라.','훌륭하다… 다음 방으로 가라.','독은 결코 서두르지 않지.'],
+  bruno2:['bruno','사천왕','다시 단련한 근육, 받아 봐라! 우하!','강해졌구나… 다음으로!','아직 근성이 모자라!'],
+  karen:['karen','사천왕','강한 포켓몬, 약한 포켓몬… 그건 사람이 정한 것일 뿐이야.','좋아하는 포켓몬과 함께 이겼구나. 가 봐.','좋아하는 포켓몬을 더 믿어 봐.'],
+  lance2:['lance','챔피언','기다리고 있었다. 성도의 챔피언으로서 상대하마!','…네가 새로운 챔피언이다!','드래곤의 벽은 높다.'],
   lorelei:['lorelei','사천왕','내 얼음 앞에서 얼어붙지 않도록 조심해.','후훗, 제법이네. 다음으로 가.','차갑게 식어 버렸네.'],
   bruno:['bruno','사천왕','단련한 근육으로 상대해 주마! 우하!','크윽… 다음 방으로 가라!','근성이 부족하다!'],
   agatha:['agatha','사천왕','늙었다고 얕보면 큰코다친단다.','호호, 오박사가 아낄 만하구나.','유령에게 홀렸구먼.'],
@@ -1453,13 +1459,13 @@ function showResult(){
   if(!G.rewarded){SND.stopBgm();win?SND.win():SND.lose();
     G.rewarded=true;const rw=[];
     if(G.run){
-      const last=G.run.stage===LEAGUE.length-1;
-      if(win&&!last){SAVE.run={lv,stage:G.run.stage+1,lives:(SAVE.run&&SAVE.run.lives)||LIVES};SAVE.coins+=ECON.win*lv;rw.push(`🪙 +${ECON.win*lv}`,`다음 상대: ${LEAGUE[G.run.stage+1].name}`);}
+      const key=G.run.league||'kanto',L5=LG(key),node=LNODE[key],last=G.run.stage===L5.length-1;
+      if(win&&!last){SAVE.run={league:key,lv,stage:G.run.stage+1,lives:(SAVE.run&&SAVE.run.lives)||LIVES};SAVE.coins+=ECON.win*lv;rw.push(`🪙 +${ECON.win*lv}`,`다음 상대: ${L5[G.run.stage+1].name}`);}
       else if(win&&last){SAVE.run=null;
-        if(clOf(LEAGUE_NODE)<lv){if(!clOf(LEAGUE_NODE)){G.newBadge=true;rw.push('🏆 챔피언!');}SAVE.clears.league=lv;SAVE.tickets+=lv*3;SAVE.coins+=ECON.clearCoin*lv*2;rw.push(`★${lv} 첫 제패`,`🎫 카드팩 ${lv*3}개`,`🪙 +${ECON.clearCoin*lv*2}`);}
+        if(clOf(node)<lv){if(!clOf(node)){G.newBadge=true;rw.push(key==='johto'?'🏆 성도 챔피언!':'🏆 챔피언!');}SAVE.clears[node.id]=lv;SAVE.tickets+=lv*3;SAVE.coins+=ECON.clearCoin*lv*2;rw.push(`★${lv} 첫 제패`,`🎫 카드팩 ${lv*3}개`,`🪙 +${ECON.clearCoin*lv*2}`);}
         else{SAVE.coins+=ECON.win*lv*2;rw.push(`🪙 +${ECON.win*lv*2}`);}}
       else{const lives=(SAVE.run&&SAVE.run.lives||1)-1;
-        if(lives>0){SAVE.run={lv,stage:G.run.stage,lives};rw.push(`💔 목숨 하나 잃음 · 남은 목숨 ${'❤'.repeat(lives)}`);G.retry=true;}
+        if(lives>0){SAVE.run={league:key,lv,stage:G.run.stage,lives};rw.push(`💔 목숨 하나 잃음 · 남은 목숨 ${'❤'.repeat(lives)}`);G.retry=true;}
         else{SAVE.run=null;rw.push('💔 목숨을 다 썼어요 · 처음부터 다시');}
         if(!G.surrendered){SAVE.coins+=ECON.lose;rw.push(`🪙 +${ECON.lose}`);}}
     }else if(win&&(SAVE.clears[gym.id]||0)<lv){
@@ -1474,18 +1480,18 @@ function showResult(){
     done.forEach(t=>rw.push(`📋 미션 완료: ${t}`));
     save();G.rewardText=rw;
   }
-  const runLast=G.run&&G.run.stage===LEAGUE.length-1,title=win?(G.run?(runLast?'포켓몬 리그 제패!':`${G.run.stage+1}승째!`):'승리!'):G.surrendered?'포기':G.over==='draw'?'무승부':'패배…';
+  const RL=G.run&&LG(G.run.league),runLast=G.run&&G.run.stage===RL.length-1,title=win?(G.run?(runLast?(G.run.league==='johto'?'성도 리그 제패!':'포켓몬 리그 제패!'):`${G.run.stage+1}승째!`):'승리!'):G.surrendered?'포기':G.over==='draw'?'무승부':'패배…';
   const LD=LEADER[gym.id],line=`${gym.name}: "${LD?(win?LD[3]:LD[4]):(win?'좋은 승부였어!':'다시 도전해 봐!')}"`;
-  const newBadge=win&&G.newBadge,badgeHTML=newBadge?`<div class="badgeaward" style="--c:${conceptColor(gym.concept)}"><span class="hex">${G.run?'🏆':CONCEPTS.find(c=>c.id===gym.concept).icon}</span><b>${G.run?'챔피언 등극!':(LD?LD[1]:'배지')+' 획득!'}</b></div>`:'';
+  const newBadge=win&&G.newBadge,badgeHTML=newBadge?`<div class="badgeaward" style="--c:${conceptColor(gym.concept)}"><span class="hex">${G.run?'🏆':CONCEPTS.find(c=>c.id===gym.concept).icon}</span><b>${G.run?(G.run.league==='johto'?'성도 챔피언 등극!':'챔피언 등극!'):(LD?LD[1]:'배지')+' 획득!'}</b></div>`:'';
   const L=openLayer(`<div class="sheet"><div class="big">${title}</div>${badgeHTML}<div class="rlead">${leaderImg(gym,'rl')}<img class="spr ra" src="sprites/${CARDS[gym.ace].dex}.png" alt=""></div><p class="rline">${line}</p>
     <div class="reward">${(G.rewardText||[]).map(r=>`<span>${r}</span>`).join('')}</div>
-    <div class="btns" style="width:100%">${G.run?`<button type="button" class="btn" id="rHome">홈으로</button>${win&&!runLast?`<button type="button" class="btn go" id="rLeague">다음: ${LEAGUE[G.run.stage+1].name} ›</button>`:G.retry?`<button type="button" class="btn go" id="rRetry">${gym.name}에게 다시 (${'❤'.repeat(SAVE.run.lives)})</button>`:`<button type="button" class="btn go" id="rLeagueAgain">${win?'리그 다시':'처음부터 다시'}</button>`}`:`<button type="button" class="btn" id="rHome">홈으로</button><button type="button" class="btn${win&&lv<4?'':' go'}" id="rAgain">다시 하기</button>${win&&lv<4?`<button type="button" class="btn go" id="rNext">★${lv+1} 도전</button>`:''}`}</div></div>`,'result center lock');
+    <div class="btns" style="width:100%">${G.run?`<button type="button" class="btn" id="rHome">홈으로</button>${win&&!runLast?`<button type="button" class="btn go" id="rLeague">다음: ${RL[G.run.stage+1].name} ›</button>`:G.retry?`<button type="button" class="btn go" id="rRetry">${gym.name}에게 다시 (${'❤'.repeat(SAVE.run.lives)})</button>`:`<button type="button" class="btn go" id="rLeagueAgain">${win?'리그 다시':'처음부터 다시'}</button>`}`:`<button type="button" class="btn" id="rHome">홈으로</button><button type="button" class="btn${win&&lv<4?'':' go'}" id="rAgain">다시 하기</button>${win&&lv<4?`<button type="button" class="btn go" id="rNext">★${lv+1} 도전</button>`:''}`}</div></div>`,'result center lock');
   if(G.newBadge&&!G.badgeShown){G.badgeShown=true;const bz=L.querySelector('.badgeaward');setTimeout(()=>{SND.reveal(4);const r=bz.getBoundingClientRect();ring(r.left+r.width/2,r.top+r.height/2,conceptColor(gym.concept),220);particles(r.left+r.width/2,r.top+r.height/2,'#ffd86b',30,140);confetti(40);},450);}
   L.querySelector('#rHome').onclick=()=>{closeLayer();showHome(win&&SAVE.tickets?'packs':'battle');};
   const ra=L.querySelector('#rAgain');if(ra)ra.onclick=()=>{closeLayer();startBattle(gym,lv);};
-  const rl=L.querySelector('#rLeague');if(rl)rl.onclick=()=>{closeLayer();const s=G.run.stage+1;startBattle(LEAGUE[s],lv,{stage:s});};
-  const rr=L.querySelector('#rRetry');if(rr)rr.onclick=()=>{closeLayer();startBattle(gym,lv,{stage:G.run.stage});};
-  const rla=L.querySelector('#rLeagueAgain');if(rla)rla.onclick=()=>{closeLayer();SAVE.run={lv,stage:0,lives:LIVES};save();startBattle(LEAGUE[0],lv,{stage:0});};
+  const rl=L.querySelector('#rLeague');if(rl)rl.onclick=()=>{closeLayer();const s=G.run.stage+1,k=G.run.league;startBattle(LG(k)[s],lv,{league:k,stage:s});};
+  const rr=L.querySelector('#rRetry');if(rr)rr.onclick=()=>{closeLayer();startBattle(gym,lv,{league:G.run.league,stage:G.run.stage});};
+  const rla=L.querySelector('#rLeagueAgain');if(rla)rla.onclick=()=>{closeLayer();const k=G.run.league||'kanto';SAVE.run={league:k,lv,stage:0,lives:LIVES};save();startBattle(LG(k)[0],lv,{league:k,stage:0});};
   const nx=L.querySelector('#rNext');if(nx)nx.onclick=()=>{closeLayer();startBattle(gym,lv+1);};
 }
 /* 입력 */
@@ -1526,13 +1532,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#layer').innerHTML)clo
 const PAUSE=REDUCED?150:700;
 async function aiTurn(){
   G.busy=true;
-  banner(`${G.ai.name} 관장의 턴`);
+  banner(`${G.ai.name} ${roleName(G.gym)}의 턴`);
   act(()=>startTurn('ai'));
   await sleep(PAUSE+200);
   for(let k=0;k<40&&!G.over;k++){
     const a=aiNextAction('ai');if(!a)break;
-    if(a.type==='play'){const h=G.ai.hand[a.i];if(h&&h.id!=='coin')await showcase(CARDS[h.id],`${G.ai.name} 관장의 카드`,a.t);}
-    if(a.type==='skill')await showSkill(PA.SKILLS[G.ai.skill]||PA.SKILLS.neutral,`${G.ai.name} 관장의 트레이너 기술`,a.t);
+    if(a.type==='play'){const h=G.ai.hand[a.i];if(h&&h.id!=='coin')await showcase(CARDS[h.id],`${G.ai.name} ${roleName(G.gym)}의 카드`,a.t);}
+    if(a.type==='skill')await showSkill(PA.SKILLS[G.ai.skill]||PA.SKILLS.neutral,`${G.ai.name} ${roleName(G.gym)}의 트레이너 기술`,a.t);
     if(a.type==='attack')await lunge('u:'+a.uid,a.t);
     if(!act(()=>doAction('ai',a)))break;
     await sleep(PAUSE);
@@ -1546,6 +1552,7 @@ async function aiTurn(){
 }
 /* 포켓몬 리그는 5연전이라 ★1·★2에서는 상대 체력을 조금 더 깎아 준다 (★3·★4는 그대로) */
 const LEAGUE_HP={1:-6,2:-8};
+const roleName=g=>g&&g.role==='e4'?'사천왕':g&&g.role==='champ'?'챔피언':'관장';
 function leagueBonus(gym,lv){const b=PA.gymBonus(gym,lv);b.hp=(b.hp||0)+(LEAGUE_HP[lv]||0);return b;}
 const LIVES=3;
 function startBattle(gym,level=1,run=null){
@@ -1555,7 +1562,7 @@ function startBattle(gym,level=1,run=null){
   const L=PA.LEVELS[level-1];
   const first=newGame(d.list,{...gym,list:PA.gymDeck(gym,level),smart:L.smart},{meSmart:2,aiBonus:run?leagueBonus(gym,level):PA.gymBonus(gym,level)});
   G=PA.G;G.deckName=d.name;G.level=level;G.gymRef=gym;G.myList=[...d.list];G.run=run;
-  setField(gym);SND.bgm(gym.id==='blue'?'rival':'gym');
+  setField(gym);SND.bgm(gym.role==='champ'?'rival':'gym');
   PA.aiMulligan('ai');render();
   showMulligan(first,()=>{if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}});
 }
@@ -1564,6 +1571,7 @@ const FIELDS={brock:['earthycave','#af9573',500/753],misty:['beach','#eef1c0',50
   koga:['dampcave','#7e9aa1',500/753],sabrina:['city','#b1b1a7',500/753],blaine:['volcanocave','#c17a68',500/753],giovanni:['desert','#e3bb7a',500/753],blue:['route','#98cb80',500/753],
   lorelei:['icecave','#a4e3df',500/753],bruno:['mountain','#c3a46b',500/753],agatha:['deepsea','#566870',500/753],lance:['volcanocave','#c17a68',500/753],
   falkner:['mountain','#c3a46b',500/753],bugsy:['forest','#6dba79',500/753],whitney:['city','#b1b1a7',500/753],morty:['dampcave','#7e9aa1',500/753],chuck:['beach','#eef1c0',500/700],
+  will:['city','#b1b1a7',500/753],koga2:['dampcave','#7e9aa1',500/753],bruno2:['mountain','#c3a46b',500/753],karen:['deepsea','#566870',500/753],lance2:['volcanocave','#c17a68',500/753],
   jasmine:['river','#baa962',500/753],pryce:['icecave','#a4e3df',500/753],clair:['deepsea','#566870',500/753]};
 function setField(gym){
   const [img,gc,ratio]=FIELDS[gym.id]||['meadow','#9cb780',500/753],g=$('#game');
@@ -1637,17 +1645,19 @@ const deckConcept=d=>{const m={};(d?d.list:[]).forEach(id=>{const k=PA.cardConce
 /* 파이어레드·리프그린 타운맵(원본 192×144)의 도시 점 위치 (%) */
 const CITY={brock:['회색',22.7,35.9],misty:['블루',64.4,30.3],surge:['갈색',64.4,63.7],erika:['무지개',51.9,47],koga:['연분홍',56.1,80.3],sabrina:['노랑',64.4,47],blaine:['홍련섬',22.7,91.4],giovanni:['상록',22.7,58.1],league:['석영고원',14.4,30.1],
 /* 크리스탈 타운맵(원본 144×128)의 성도 도시 위치 */
-  falkner:['도라지',52.8,40.6],bugsy:['고동',41.7,90.6],whitney:['금빛',30.6,65.6],morty:['인주',41.7,28.1],chuck:['진청',8.3,71.9],jasmine:['담청',19.4,40.6],pryce:['황토',69.4,28.1],clair:['검은먹',86.1,28.1]};
+  falkner:['도라지',52.8,40.6],bugsy:['고동',41.7,90.6],whitney:['금빛',30.6,65.6],morty:['인주',41.7,28.1],chuck:['진청',8.3,71.9],jasmine:['담청',19.4,40.6],pryce:['황토',69.4,28.1],clair:['검은먹',86.1,28.1],league2:['석영고원',92,47]};
 /* 도전 순서: 관동 관장 8 → 포켓몬 리그(사천왕 4연전 + 챔피언) → 성도 관장 8 */
-const KANTO=GYMS.filter(g=>g.region==='kanto'&&g.role==='gym'),JOHTO=GYMS.filter(g=>g.region==='johto');
-const LEAGUE=PA.LEAGUE;
-const LEAGUE_NODE={id:'league',name:'포켓몬 리그',title:'석영고원 · 사천왕 4연전 → 챔피언',region:'kanto',concept:'dragon',ace:'dragonite',league:true};
-const ROUTE=[...KANTO,LEAGUE_NODE,...JOHTO];
+const KANTO=GYMS.filter(g=>g.region==='kanto'&&g.role==='gym'),JOHTO=GYMS.filter(g=>g.region==='johto'&&g.role==='gym');
+const LG=k=>PA.LEAGUES[k||'kanto'];
+const LEAGUE_NODE={id:'league',name:'포켓몬 리그',title:'석영고원 · 사천왕 4연전 → 챔피언',region:'kanto',concept:'dragon',ace:'dragonite',league:'kanto'};
+const LEAGUE_NODE_J={id:'league2',name:'성도 포켓몬 리그',title:'석영고원 · 성도 사천왕 4연전 → 챔피언 목호',region:'johto',concept:'dark',ace:'dragonite',league:'johto'};
+const LNODE={kanto:LEAGUE_NODE,johto:LEAGUE_NODE_J};
+const ROUTE=[...KANTO,LEAGUE_NODE,...JOHTO,LEAGUE_NODE_J];
 const clOf=g=>SAVE.clears[g.id]||0;
 const openNode=g=>{const i=ROUTE.indexOf(g);return i<=0||clOf(ROUTE[i-1])>0;};
 const nodeById=id=>ROUTE.find(g=>g.id===id);
 function regionMap(region,next){
-  const nodes=region==='kanto'?[...KANTO,LEAGUE_NODE]:JOHTO;
+  const nodes=region==='kanto'?[...KANTO,LEAGUE_NODE]:[...JOHTO,LEAGUE_NODE_J];
   const towns=region==='kanto'?[['태초마을',22.7,74.8],['보라타운',81.1,47]]:[['연두마을',91.7,71.9]];
   return `<div class="kanto ${region}" role="group" aria-label="${region==='kanto'?'관동':'성도'} 지도">
     ${towns.map(([n,x,y])=>`<span class="town" style="left:${x}%;top:${y}%">${n}</span>`).join('')}
@@ -1701,7 +1711,7 @@ function viewBattle(){
           <div class="tc-stats"><span><i>배지</i>${badges}/${KANTO.length+JOHTO.length}</span><span><i>별</i>${total}/${ROUTE.length*4}</span><span><i>카드</i>${have}/${COLLECTIBLE.length}</span></div></div>
       </div>
       <div class="badgecase">${KANTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE)?' on':''}" title="챔피언">🏆</span></div>
-      ${johtoOpen?`<div class="badgecase johto">${JOHTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}</div>`:''}
+      ${johtoOpen?`<div class="badgecase johto">${JOHTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE_J)?' on':''}" title="성도 챔피언">🏆</span></div>`:''}
     </section>
     ${next?`<section class="next" style="--c:${conceptColor(next.g.concept)}">
       <div class="eb">다음 도전 · ${next.g.title}</div><h2>${next.g.name}</h2>
@@ -1721,12 +1731,12 @@ function viewBattle(){
       <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
     L.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(b.disabled)return;SAVE.active=+b.dataset.pick;save();closeLayer();showHome();});
   };
-  const nb=V.querySelector('#hNext');if(nb)nb.onclick=()=>next.g.league?leagueSheet():startBattle(next.g,next.lv);
+  const nb=V.querySelector('#hNext');if(nb)nb.onclick=()=>next.g.league?leagueSheet(next.g.league):startBattle(next.g,next.lv);
   V.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{if(b.dataset.reg==='johto'&&!johtoOpen){toast('🏆 포켓몬 리그(사천왕 4연전 → 챔피언)를 ★1 이상으로 제패하면 성도 지방으로 갈 수 있어요.');return;}SAVE.mapRegion=b.dataset.reg;save();const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;});
   V.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>오늘 미션을 모두 끝냈어요! 보너스 ${rewardText(DAILY_BONUS)}`:''}`);});
   V.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();});
   V.querySelector('#hPartner').onclick=partnerSheet;
-  const gymClick=b=>b.onclick=()=>{const g=nodeById(b.dataset.node);if(!openNode(g)){const prev=ROUTE[ROUTE.indexOf(g)-1];toast(prev.league?'먼저 🏆포켓몬 리그를 제패해야 해요.':`먼저 ${prev.name} 관장을 ★1 이상으로 이겨야 도전할 수 있어요.`);return;}if(g.league)leagueSheet();else levelSheet(g);};
+  const gymClick=b=>b.onclick=()=>{const g=nodeById(b.dataset.node);if(!openNode(g)){const prev=ROUTE[ROUTE.indexOf(g)-1];toast(prev.league?'먼저 🏆포켓몬 리그를 제패해야 해요.':`먼저 ${prev.name} 관장을 ★1 이상으로 이겨야 도전할 수 있어요.`);return;}if(g.league)leagueSheet(g.league);else levelSheet(g);};
   V.querySelectorAll('[data-node]').forEach(gymClick);
   V.querySelector('#mapZoom').onclick=()=>{
     const L=openLayer(`<div class="mapbig"><div class="mbar"><b>${SAVE.mapRegion==='johto'?'성도':'관동'} 지도</b><button type="button" class="btn" data-close>닫기</button></div><div class="mscroll">${regionMap(SAVE.mapRegion,next)}</div></div>`);
@@ -1737,17 +1747,18 @@ function viewBattle(){
   V.querySelector('#hRules').onclick=showRules;
 }
 /* 포켓몬 리그: 사천왕 4명과 챔피언을 연달아 이겨야 제패. 한 번 지면 처음부터 */
-function leagueSheet(){
-  const cl=clOf(LEAGUE_NODE),run=SAVE.run;
-  const row=LEAGUE.map((g,k)=>`<div class="lgm${run&&k<run.stage?' beat':''}${run&&k===run.stage?' cur':''}">${leaderImg(g,'lgi')}<b>${g.name}</b><small>${g.role==='champ'?'챔피언':'사천왕'}</small></div>`).join('<i class="lgar">›</i>');
+function leagueSheet(key='kanto'){
+  const L5=LG(key),node=LNODE[key],cl=clOf(node),run=SAVE.run&&(SAVE.run.league||'kanto')===key?SAVE.run:null;
+  const row=L5.map((g,k)=>`<div class="lgm${run&&k<run.stage?' beat':''}${run&&k===run.stage?' cur':''}">${leaderImg(g,'lgi')}<b>${g.name}</b><small>${g.role==='champ'?'챔피언':'사천왕'}</small></div>`).join('<i class="lgar">›</i>');
   const rows=PA.LEVELS.map((L,k)=>{const lv=k+1,lock=lv>cl+1,done=lv<=cl;
     return `<button type="button" class="lv${lock?' lock':''}" data-lv="${lv}" ${lock?'disabled':''}><b>★${lv}</b><span class="li"><strong>${L.n}</strong><br>${done?'<span class="done">✓ 제패했어요</span>':`처음 제패하면 🎫 팩 ${lv*3}개 + 🪙${ECON.clearCoin*lv*2}`}</span></button>`;}).join('');
-  const L=openLayer(`<div class="sheet"><h3>🏆 포켓몬 리그 · 석영고원</h3><p class="muted">사천왕 4명을 차례로 이기고 챔피언 그린에게 도전해요. 목숨 ❤❤❤ — 지면 목숨 하나를 쓰고 같은 상대에게 다시 도전하고, 목숨이 다 떨어지면 처음부터예요. 덱은 지금 쓰는 덱으로 싸워요.</p>
+  const champ=L5[L5.length-1];
+  const Ly=openLayer(`<div class="sheet"><h3>🏆 ${node.name} · 석영고원</h3><p class="muted">사천왕 4명을 차례로 이기고 챔피언 ${champ.name}에게 도전해요. 목숨 ❤❤❤ — 지면 목숨 하나를 쓰고 같은 상대에게 다시 도전하고, 목숨이 다 떨어지면 처음부터예요. 덱은 지금 쓰는 덱으로 싸워요.</p>
     <div class="lgrow">${row}</div>
-    ${run?`<button type="button" class="wide red" id="lgCont">이어서 도전: ${LEAGUE[run.stage].name} (★${run.lv} · ${'❤'.repeat(run.lives||1)})</button>`:''}
+    ${run?`<button type="button" class="wide red" id="lgCont">이어서 도전: ${L5[run.stage].name} (★${run.lv} · ${'❤'.repeat(run.lives||1)})</button>`:''}
     <div style="display:flex;flex-direction:column;gap:8px">${rows}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  const c=L.querySelector('#lgCont');if(c)c.onclick=()=>startBattle(LEAGUE[run.stage],run.lv,{stage:run.stage});
-  L.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const lv=+b.dataset.lv;SAVE.run={lv,stage:0,lives:LIVES};save();startBattle(LEAGUE[0],lv,{stage:0});});
+  const c=Ly.querySelector('#lgCont');if(c)c.onclick=()=>startBattle(L5[run.stage],run.lv,{league:key,stage:run.stage});
+  Ly.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const lv=+b.dataset.lv;SAVE.run={league:key,lv,stage:0,lives:LIVES};save();startBattle(L5[0],lv,{league:key,stage:0});});
 }
 function levelSheet(g){
   const cl=SAVE.clears[g.id]||0,c=CONCEPTS.find(x=>x.id===g.concept);

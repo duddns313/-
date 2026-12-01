@@ -539,6 +539,23 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 .costrow>span{font-size:12px;color:var(--soft);flex:none;margin-right:2px}
 .ccost{flex:1 0 auto;min-width:38px;background:#1b3a31;border-radius:999px;padding:5px 8px;font-size:13px;border:2px solid transparent}
 .ccost.on{border-color:var(--sel);background:#24493d}
+.cf .foil{position:absolute;inset:0;border-radius:.55em;pointer-events:none;z-index:1}
+.cf .finb{position:absolute;bottom:-.62em;left:50%;transform:translateX(-50%);font-size:.7em;line-height:1;background:var(--ink);border-radius:999px;padding:.12em .35em;z-index:3}
+.cf.fin-holo{box-shadow:0 0 0 .12em #d9c8ff,0 0 .7em #b9a4ffaa}
+.cf.fin-holo .foil{background:linear-gradient(115deg,transparent 18%,#ff5fb499 30%,#ffe35a99 39%,#4dffa999 48%,#4fc3ff99 57%,#b06bff99 66%,transparent 78%);background-size:260% 260%;mix-blend-mode:overlay;animation:foilsweep 3.4s linear infinite}
+.cf.fin-rainbow{background:linear-gradient(135deg,#ffd9ec,#fff2c2 25%,#d6ffe4 50%,#d3ecff 75%,#ecd9ff)!important;border-color:transparent!important;box-shadow:0 0 0 .2em #fff,0 0 .9em #ff9bd6aa}
+.cf.fin-rainbow .foil{background:repeating-linear-gradient(110deg,#ff5fb433 0 8%,#ffe35a33 8% 16%,#4dffa933 16% 24%,#4fc3ff33 24% 32%,#b06bff33 32% 40%);background-size:300% 100%;animation:foilsweep 5s linear infinite;mix-blend-mode:multiply}
+.cf.fin-gold{background:linear-gradient(160deg,#fff6cf,#f3d27a 40%,#fff1b8 58%,#e2b54a)!important;border-color:#c99512!important;box-shadow:0 0 .8em #ffd86b99}
+.cf.fin-gold .foil{background:linear-gradient(115deg,transparent 35%,#ffffffcc 48%,transparent 60%);background-size:300% 300%;animation:foilsweep 2.6s ease-in-out infinite;mix-blend-mode:soft-light}
+.cf.fin-anim{box-shadow:0 0 0 .12em #8fd8ff,0 0 .7em #8fd8ff88}
+@keyframes foilsweep{0%{background-position:100% 100%}100%{background-position:-160% -160%}}
+.unit.ufin-holo,.unit.ufin-anim{box-shadow:0 0 10px #8fd8ffaa}.unit.ufin-rainbow{box-shadow:0 0 12px #ff9bd6cc}.unit.ufin-gold{box-shadow:0 0 12px #ffd86bcc}
+.flip .tag.fintag{background:linear-gradient(90deg,#ff7ab8,#ffd86b,#6bffb8,#6bc8ff);color:#2a1c00}
+.finpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px}
+.finpick>span{font-size:12px;color:var(--muted)}
+.finpick button{background:#efe6cd;border-radius:999px;padding:5px 10px;font-size:13px;border:2px solid transparent}
+.finpick button.on{border-color:var(--gold)}
+@media (prefers-reduced-motion: reduce){.cf .foil{animation:none}}
 </style>
 
 <div id="home" hidden>
@@ -672,9 +689,26 @@ if(!SAVE.fresh&&SAVE.basicV!==BASIC_VERSION){
 migrate();
 /* 카드 1장을 얻는다. 덱에 넣을 수 있는 수(2장, 전설 1장)를 넘으면 가루로 바꾼다 */
 function gainCard(id){
-  if(owned(id)<maxCopies(id)){const isNew=!owned(id);SAVE.collection[id]=owned(id)+1;return{id,isNew,dust:0};}
-  const d=DUST[CARDS[id].r];SAVE.dust+=d;return{id,isNew:false,dust:d};
+  const fin=rollFin(CARDS[id]),finNew=addFin(id,fin);
+  if(owned(id)<maxCopies(id)){const isNew=!owned(id);SAVE.collection[id]=owned(id)+1;return{id,isNew,dust:0,fin,finNew};}
+  const d=DUST[CARDS[id].r];SAVE.dust+=d;return{id,isNew:false,dust:d,fin,finNew};
 }
+/* ---------- 포일: 카드를 얻거나 만들 때 확률로 특별한 모습이 된다 (능력은 같음, 겉모습만) ----------
+   한 장마다 굴림: 🥇골드 0.5% · 🌈레인보우 1% · 🎞️움직이는 2%(포켓몬만, 아니면 홀로) · ✨홀로 5% */
+const FINS=[{id:'holo',n:'홀로',i:'✨',p:5},{id:'anim',n:'움직이는',i:'🎞️',p:2},{id:'rainbow',n:'레인보우',i:'🌈',p:1},{id:'gold',n:'골드',i:'🥇',p:.5}];
+const finOf=id=>FINS.find(f=>f.id===id),finRank=id=>FINS.findIndex(f=>f.id===id);
+function rollFin(c){let r=Math.random()*100;for(const f of [...FINS].reverse()){if(r<f.p)return f.id==='anim'&&c.kind!=='pokemon'?'holo':f.id;r-=f.p;}return null;}
+/* 가진 포일에 더하고, 지금 보이는 것보다 좋은 포일이면 그걸로 보여 준다 */
+function addFin(id,f){if(!f)return false;SAVE.fins=SAVE.fins||{};SAVE.finShow=SAVE.finShow||{};
+  const l=SAVE.fins[id]=SAVE.fins[id]||[];const isNew=!l.includes(f);if(isNew)l.push(f);
+  const cur=SAVE.finShow[id];if(!cur||finRank(f)>=finRank(cur))SAVE.finShow[id]=f;return isNew;}
+const shownFin=id=>(SAVE.finShow||{})[id]||null;
+/* 움직이는 그림은 크기가 제각각이라, 정지 그림(96px 캔버스)과 같은 배율이 되도록 너비를 맞춘다 */
+const ANIM_SIZE={"1":[37,38],"2":[58,51],"3":[86,71],"4":[41,42],"5":[69,56],"6":[87,89],"7":[39,43],"8":[60,57],"9":[70,66],"10":[36,37],"11":[37,38],"12":[61,58],"16":[42,48],"17":[82,117],"18":[58,68],"19":[43,43],"20":[57,52],"23":[59,45],"24":[78,75],"25":[50,46],"26":[74,73],"32":[37,37],"33":[52,56],"34":[86,71],"35":[47,42],"37":[60,50],"38":[74,73],"39":[47,46],"41":[53,46],"42":[110,82],"43":[37,50],"44":[50,45],"45":[56,50],"46":[45,37],"47":[62,62],"50":[38,31],"51":[52,42],"52":[48,65],"53":[72,62],"54":[39,46],"55":[60,59],"56":[65,61],"57":[66,61],"58":[56,49],"59":[75,69],"60":[53,34],"61":[74,55],"63":[62,53],"64":[78,61],"65":[92,69],"66":[50,50],"67":[61,71],"68":[63,77],"69":[41,44],"74":[61,45],"75":[71,44],"76":[72,57],"77":[58,57],"78":[74,73],"79":[65,54],"81":[37,33],"82":[68,60],"86":[62,47],"87":[75,74],"88":[66,42],"89":[94,68],"90":[42,37],"91":[73,65],"92":[67,75],"93":[85,69],"94":[74,63],"95":[74,74],"100":[46,31],"101":[48,52],"103":[78,73],"104":[49,43],"105":[67,55],"106":[67,78],"107":[34,59],"109":[90,59],"110":[85,67],"111":[68,54],"112":[79,68],"113":[59,47],"114":[49,42],"115":[78,61],"116":[34,43],"117":[57,56],"120":[57,49],"121":[65,61],"122":[58,53],"123":[54,61],"124":[63,60],"125":[72,65],"126":[73,61],"127":[73,63],"128":[75,59],"129":[47,64],"130":[102,84],"131":[68,72],"132":[47,32],"133":[46,47],"134":[50,59],"135":[47,49],"136":[66,60],"137":[57,53],"142":[94,82],"143":[74,75],"144":[73,81],"145":[96,71],"146":[128,97],"147":[44,51],"148":[64,73],"149":[80,82],"150":[90,69],"151":[77,53],"152":[41,56],"153":[52,80],"154":[59,82],"155":[44,37],"156":[63,53],"157":[59,72],"158":[43,58],"159":[45,59],"160":[82,72],"161":[50,68],"162":[55,58],"163":[51,60],"164":[44,67],"165":[44,51],"166":[55,65],"167":[43,28],"168":[64,51],"169":[105,73],"170":[66,52],"171":[74,58],"172":[44,49],"173":[36,34],"174":[55,51],"175":[40,38],"176":[34,70],"177":[37,41],"178":[45,60],"179":[50,41],"180":[40,51],"181":[61,68],"182":[42,56],"183":[53,37],"184":[73,61],"185":[65,58],"186":[51,79],"187":[64,66],"188":[52,42],"189":[66,59],"190":[35,56],"191":[26,40],"192":[40,51],"193":[87,57],"194":[43,33],"195":[67,58],"196":[63,58],"197":[43,51],"198":[43,45],"199":[46,69],"200":[50,57],"201":[25,45],"202":[53,58],"203":[59,77],"204":[36,58],"205":[63,57],"206":[41,45],"207":[93,60],"208":[94,88],"209":[42,41],"210":[49,62],"211":[49,56],"212":[75,73],"213":[54,46],"214":[61,70],"215":[58,52],"216":[30,36],"217":[71,81],"218":[39,40],"219":[54,59],"220":[35,25],"221":[55,56],"222":[51,43],"223":[47,44],"224":[67,49],"225":[49,52],"226":[82,77],"227":[69,70],"228":[45,44],"229":[77,72],"230":[54,91],"231":[46,34],"232":[83,55],"233":[49,48],"234":[57,78],"235":[58,49],"236":[36,45],"237":[82,63],"238":[31,48],"239":[53,43],"240":[34,56],"241":[58,53],"242":[61,58],"243":[84,69],"244":[76,69],"245":[81,72],"246":[37,52],"247":[54,51],"248":[88,76],"249":[153,94],"250":[107,101],"251":[36,63]};
+const animImg=(c,base)=>`<img class="spr anim" src="anim/${c.dex}.gif" alt="" style="width:${((ANIM_SIZE[c.dex]||[96])[0]/96*base).toFixed(1)}%">`;
+function finBurst(el,f){if(!el||!f)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,F=finOf(f);
+  const cols=f==='gold'?['#ffd86b','#fff3b0','#e8a52a']:['#ff7ab8','#ffe36b','#6bffb8','#6bc8ff','#c47bff'];
+  cols.forEach((c,k)=>particles(x,y,c,8,90+k*12));ring(x,y,cols[0],170);floatText(x,r.top-6,`${F.i} ${F.n}!`,'info rare',150,22);}
 function rollRarity(slot5){
   if(slot5&&SAVE.pity>=ECON.pity-1)return 'L';
   const r=Math.random()*100;
@@ -795,20 +829,23 @@ function refreshWonder(){
 /* ============================================================
    화면: 카드 그리기
    ============================================================ */
-function artHTML(c){
+function artHTML(c,fin){
+  if(fin==='anim'&&c.kind==='pokemon')return animImg(c,88);
   if(c.kind==='pokemon')return `<img class="spr" src="sprites/${c.dex}.png" alt="">`;
   if(c.art.startsWith('tr:'))return `<img class="spr trn" src="trainers/${c.art.slice(3)}.png" alt="">`;
   if(/^[a-z-]+$/.test(c.art))return `<img class="spr item" src="items/${c.art}.png" alt="">`;
   return `<span class="ic">${c.art}</span>`;
 }
 function cardFace(c,o={}){
-  const cls=['cf','k-'+c.kind,'r-'+c.r];if(c.core)cls.push('core');if(o.cls)cls.push(o.cls);
+  const fin=o.fin!==undefined?o.fin:shownFin(c.id);
+  const cls=['cf','k-'+c.kind,'r-'+c.r];if(c.core)cls.push('core');if(o.cls)cls.push(o.cls);if(fin)cls.push('fin-'+fin);
   const band=c.kind==='pokemon'?`<span class="band" style="--tc:${TYPE_COLOR[c.type]}">${c.type}</span>`:`<span class="band" style="--tc:${KIND_COLOR[c.kind]}">${c.kind==='tool'?'도구':KIND_NAME[c.kind]}</span>`;
   return `<div class="${cls.join(' ')}"${o.w?` style="--w:${o.w}px"`:''}>
     <span class="cost${o.cost!=null&&o.cost<c.cost?' disc':''}">${o.cost!=null?o.cost:c.cost}</span>${c.from?'<span class="evo">진화</span>':''}${c.core?'<span class="corebadge">핵심</span>':''}${o.count!=null?`<span class="cnt">×${o.count}</span>`:''}
-    <div class="art">${artHTML(c)}</div>${band}
+    <div class="art">${artHTML(c,fin)}</div>${band}
     <div class="nm">${c.name}</div><div class="tx">${c.from?`<span class="fromtag">← ${CARDS[c.from].name}</span> `:''}${PA.cardShort(c)}</div>
     ${c.kind==='pokemon'?`<span class="stat a">${c.atk}</span><span class="stat h">${c.hp}</span>`:`<span class="rar">${RARITY[c.r].m}</span>`}
+    ${fin&&fin!=='anim'?'<i class="foil"></i>':''}${fin?`<span class="finb">${finOf(fin).i}</span>`:''}
   </div>`;
 }
 function infoBlock(c,unit){
@@ -1028,7 +1065,7 @@ function unitHTML(u,side){
   if(isT&&G.sel)m=previewMod(G.sel,u.uid);
   if(isT&&G.pending&&G.pending.type)m=typeMod(G.pending.type,c.type);
   const eff=m>0?'<span class="eff se">효과 굉장 +1</span>':'';
-  const cls=['unit'];
+  const cls=['unit'];if(side==='me'&&shownFin(c.id))cls.push('ufin-'+shownFin(c.id));
   if(has(u,'taunt'))cls.push('taunt');if(u.shield)cls.push('shield');if(PA.hidden(u))cls.push('stealth');if(u.frozen||u.iced)cls.push('frozen');
   if(side==='me'&&myTurn&&!G.sel&&!G.pending&&canAttack(u))cls.push('ready');
   if(G.sel===u.uid)cls.push('sel');if(isT)cls.push('tgt');
@@ -1037,7 +1074,7 @@ function unitHTML(u,side){
     ${eff}<span class="tchip" style="background:${TYPE_COLOR[c.type]}">${c.type}</span>
     ${u.tool?`<span class="tool">${artHTML(CARDS[u.tool]).replace('spr item','')}</span>`:''}
     ${u.sick&&side===G.turn&&!u.tool?'<span class="zz">zZ</span>':''}${u.frozen||u.iced?'<span class="ice">❄</span>':''}
-    <img class="spr" src="sprites/${c.dex}.png" alt="">
+    ${side==='me'&&shownFin(c.id)==='anim'?animImg(c,100):`<img class="spr" src="sprites/${c.dex}.png" alt="">`}
     <span class="kws">${kws.map(([k,x])=>`<span class="kw ${x}">${k}</span>`).join('')}</span>
     <span class="stat a${atkOf(u)>c.atk?' up':''}">${atkOf(u)}</span><span class="stat h${u.dmg>0?' hurt':''}${maxHpOf(u)>c.hp&&!u.dmg?' up':''}">${hp}</span>
   </button>`;
@@ -1329,7 +1366,7 @@ function viewWonder(){
     <p class="timer" id="wTimer">골라 받기 ${w.energy}/${WONDER.max}회 · ${w.energy>=WONDER.max?'가득 찼어요':`다음 1회까지 ${left()}`} · 일일 미션 보너스로도 받아요</p>
     ${w.offers.map((o,i)=>{const pk=packOf(o.pack),best=[...o.cards].sort((a,b)=>RORDER.indexOf(CARDS[b].r)-RORDER.indexOf(CARDS[a].r))[0];
       return `<div class="offer"><div class="oh"><b>${o.who}의 ${pk.name}</b><span>가장 좋은 카드: ${RARITY[CARDS[best].r].m} ${CARDS[best].name}</span></div>
-        <div class="oc">${o.cards.map(id=>cardFace(CARDS[id],{w:58,cls:owned(id)?'':'unowned'})).join('')}</div>
+        <div class="oc">${o.cards.map(id=>cardFace(CARDS[id],{w:58,fin:null,cls:owned(id)?'':'unowned'})).join('')}</div>
         <button type="button" class="wide${w.energy?' red':''}" data-wp="${i}" ${w.energy?'':'disabled'}>🃏 골라 받기 (1회)</button></div>`;}).join('')}
     <p class="hint">회색 카드는 아직 없는 카드예요. 이미 2장(전설 1장) 가진 카드가 걸리면 ✨가루로 바뀌어요.</p>`;
   bindSeg(V);
@@ -1343,14 +1380,14 @@ function wonderPick(i){
   const order=shuffle([0,1,2,3,4]);
   const L=$('#layer');
   L.innerHTML=`<div class="opening"><div class="wtitle">${o.who}의 ${packOf(o.pack).name}<br><span class="hint">잘 보세요… 곧 뒤집어 섞어요</span></div>
-    <div class="row">${o.cards.map((id,k)=>`<div class="flip open" data-s="${k}" style="--sx:${(2-k)*24}px;--sy:${k%2?-14:14}px;--sr:${(k-2)*6}deg"><div class="in"><div class="bk"></div><div class="fr">${cardFace(CARDS[id],{w:100})}</div></div></div>`).join('')}</div>
+    <div class="row">${o.cards.map((id,k)=>`<div class="flip open" data-s="${k}" style="--sx:${(2-k)*24}px;--sy:${k%2?-14:14}px;--sr:${(k-2)*6}deg"><div class="in"><div class="bk"></div><div class="fr">${cardFace(CARDS[id],{w:100,fin:null})}</div></div></div>`).join('')}</div>
     <div style="height:48px"></div></div>`;
   const row=L.querySelector('.row'),slots=[...L.querySelectorAll('.flip')],title=L.querySelector('.wtitle');
   const T=REDUCED?0:1;
   setTimeout(()=>{slots.forEach(el=>el.classList.remove('open'));},1600*T+50);
   setTimeout(()=>{
     // 뒷면이 보이는 동안 앞면을 섞은 순서로 바꿔 둔다
-    slots.forEach((el,k)=>{el.querySelector('.fr').innerHTML=cardFace(CARDS[o.cards[order[k]]],{w:100});});
+    slots.forEach((el,k)=>{el.querySelector('.fr').innerHTML=cardFace(CARDS[o.cards[order[k]]],{w:100,fin:null});});
     row.classList.add('shuffling');
   },2200*T+60);
   setTimeout(()=>{
@@ -1361,7 +1398,8 @@ function wonderPick(i){
       const id=o.cards[order[k]],r=gainCard(id);missionEvent('wonder',1);save();
       const c=CARDS[id];
       el.insertAdjacentHTML('afterbegin',`<div class="rays" style="--rc:${RCOLOR[c.r]}"></div>`);
-      el.classList.add('picked');flipCard(el,c,r.isNew);
+      if(r.fin)el.querySelector('.fr').innerHTML=`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}</span>`+cardFace(c,{w:100,fin:r.fin});
+      el.classList.add('picked');flipCard(el,c,r.isNew).then(()=>{if(r.fin)finBurst(el,r.fin);});
       title.innerHTML=`${c.core&&r.isNew?'⭐ 핵심 카드! ':''}<b style="color:var(--gold);font-weight:normal">${c.name}</b>${r.isNew?' — 새 카드!':r.dust?` — 중복이라 ✨가루 +${r.dust}`:J.eul(c.name).slice(c.name.length)+' 받았어요'}`;
       setTimeout(()=>{slots.forEach(x=>{if(x!==el){x.classList.add('open','missed');}});
         slots.forEach((x,j)=>{x.onclick=null;holdable(x,()=>peekCard(o.cards[order[j]]),()=>peekCard(o.cards[order[j]]));});
@@ -1416,20 +1454,20 @@ function revealPack(res,pid){
   const best=res.reduce((m,r)=>Math.max(m,rankOf(CARDS[r.id])),0),bc=RCOLOR[RORDER[best]];
   L.innerHTML=`<div class="opening"><div class="sum">${pk.name}</div>
     <div class="stage" style="--g:${bc}">${packArtHTML(pk)}</div>
-    <div class="row" hidden>${res.map((r,i)=>{const c=CARDS[r.id];return `<div class="flip glow-${c.r}" data-i="${i}"><div class="rays" style="--rc:${RCOLOR[c.r]}"></div><div class="in"><div class="bk"></div><div class="fr">${c.core&&r.isNew?'<span class="tag core">⭐ 핵심 NEW</span>':r.isNew?'<span class="tag">NEW</span>':r.dust?`<span class="tag dust">✨+${r.dust}</span>`:''}${cardFace(c,{w:100})}</div></div></div>`;}).join('')}</div>
+    <div class="row" hidden>${res.map((r,i)=>{const c=CARDS[r.id];return `<div class="flip glow-${c.r}" data-i="${i}"><div class="rays" style="--rc:${RCOLOR[c.r]}"></div><div class="in"><div class="bk"></div><div class="fr">${r.fin?`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}${r.isNew?' · NEW':''}</span>`:c.core&&r.isNew?'<span class="tag core">⭐ 핵심 NEW</span>':r.isNew?'<span class="tag">NEW</span>':r.dust?`<span class="tag dust">✨+${r.dust}</span>`:''}${cardFace(c,{w:100,fin:r.fin})}</div></div></div>`;}).join('')}</div>
     <button type="button" class="wide" id="flipAll" hidden>모두 뒤집기</button></div>`;
   const stage=L.querySelector('.stage'),pack=stage.querySelector('.pack'),row=L.querySelector('.row'),all=L.querySelector('#flipAll'),sum=L.querySelector('.sum');
   const flips=[...L.querySelectorAll('.flip')];
   let opened=0,torn=false;
   const finish=()=>{
-    const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),cores=res.filter(r=>r.isNew&&CARDS[r.id].core).length;
+    const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),cores=res.filter(r=>r.isNew&&CARDS[r.id].core).length,fins=res.filter(r=>r.fin);
     const top=res.map(r=>CARDS[r.id]).sort((a,b)=>rankOf(b)-rankOf(a))[0];
-    sum.innerHTML=`최고: <b style="color:${RCOLOR[top.r]};font-weight:normal">${RARITY[top.r].m} ${top.name}</b><br>새 카드 ${news}장${cores?` (⭐핵심 ${cores}장!)`:''}${dust?` · 중복 카드는 ✨가루 +${dust}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
+    sum.innerHTML=`최고: <b style="color:${RCOLOR[top.r]};font-weight:normal">${RARITY[top.r].m} ${top.name}</b><br>새 카드 ${news}장${cores?` (⭐핵심 ${cores}장!)`:''}${fins.length?` · ${fins.map(r=>finOf(r.fin).i).join('')} 포일 ${fins.length}장`:''}${dust?` · 중복 카드는 ✨가루 +${dust}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
     all.textContent='확인';all.onclick=()=>{closeLayer();showHome('packs');};
     if(SAVE.tickets>0){const m=document.createElement('button');m.type='button';m.className='wide red';m.textContent=`🎫 한 팩 더 (${packOf(SAVE.pack).name}, 티켓 ${SAVE.tickets}개)`;
       m.onclick=()=>{if(SAVE.tickets<=0)return;SAVE.tickets--;revealPack(openPack(SAVE.pack),SAVE.pack);};all.before(m);}
   };
-  const flip=async(el)=>{const r=res[+el.dataset.i];if(el.classList.contains('open'))return;await flipCard(el,CARDS[r.id],r.isNew);opened=L.querySelectorAll('.flip.open').length;if(opened===res.length&&!all.dataset.done){all.dataset.done=1;finish();}};
+  const flip=async(el)=>{const r=res[+el.dataset.i];if(el.classList.contains('open'))return;await flipCard(el,CARDS[r.id],r.isNew);if(r.fin)finBurst(el,r.fin);opened=L.querySelectorAll('.flip.open').length;if(opened===res.length&&!all.dataset.done){all.dataset.done=1;finish();}};
   const tear=async()=>{
     if(torn)return;torn=true;
     // 좋은 카드가 들었을수록 오래, 세게 흔들리며 그 등급 색으로 빛난다
@@ -1498,7 +1536,7 @@ function viewCards(){
   if(DEX.gen)active.push(['gen',`${PA.REGIONS[DEX.gen]} ${DEX.gen}세대`]);
   if(DEX.cost)active.push(['cost',`코스트 ${COST_OPTS.find(o=>o[0]===DEX.cost)[1]}`]);
   V.innerHTML=`
-    <div class="panel dexhead"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="sec" style="margin:0">카드 도감</h2><span class="hint">⭐핵심 ${coreHave}/${cores.length}</span></div>
+    <div class="panel dexhead"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="sec" style="margin:0">카드 도감</h2><span class="hint">⭐핵심 ${coreHave}/${cores.length}${Object.keys(SAVE.fins||{}).length?` · ✨포일 ${Object.keys(SAVE.fins).length}종`:''}</span></div>
       <div class="dexbig">${have}<small>/${COLLECTIBLE.length}종</small></div><div class="prog"><i style="width:${have/COLLECTIBLE.length*100}%"></i></div>
       <div class="genrow">${[1,2].map(g=>{const all=COLLECTIBLE.filter(c=>PA.genOf(c)===g),h=all.filter(c=>owned(c.id)).length;return `<button type="button" class="genbtn${DEX.gen===g?' on':''}" data-gen="${g}">${g===1?'🗾':'🆕'} ${PA.REGIONS[g]} ${h}/${all.length}</button>`;}).join('')}</div></div>
     <div><h2 class="sec">컨셉별 도감</h2><div class="concepts">${CONCEPTS.map(c=>{const [h,t]=prog(c.id);
@@ -1557,15 +1595,23 @@ function dexFilterSheet(){
   L.querySelector('[data-close]').onclick=()=>{closeLayer();showHome();};
   L.querySelector('.veil').addEventListener('click',e=>{if(e.target.classList.contains('veil'))showHome();});
 }
+function finPicker(id){
+  const own=(SAVE.fins||{})[id]||[],cur=shownFin(id);
+  if(!own.length)return `<p class="hint">포일 없음 — 카드를 얻거나 만들 때 확률로 나와요: ${FINS.map(f=>`${f.i}${f.n} ${f.p}%`).join(' · ')}${CARDS[id].kind!=='pokemon'?' (움직이는 카드는 포켓몬만)':''}</p>`;
+  return `<div class="finpick"><span>보이는 모습</span><button type="button" data-fin="" class="${cur?'':'on'}">기본</button>${FINS.filter(f=>own.includes(f.id)).map(f=>`<button type="button" data-fin="${f.id}" class="${cur===f.id?'on':''}">${f.i} ${f.n}</button>`).join('')}</div>`;
+}
 function collectionDetail(id,after){
   const c=CARDS[id],n=owned(id),mx=maxCopies(id),cost=CRAFT[c.r],gain=DUST[c.r];
   const refresh=()=>{if(after)after();else{const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;}};
   const L=openLayer(`<div class="sheet">${infoBlock(c)}
     <p class="muted">가진 수 ${n}/${mx}장 · ✨가루 ${SAVE.dust}</p>
+    ${finPicker(id)}
     <div class="btns"><button type="button" class="btn" id="cDis" ${n>0?'':'disabled'}>갈기 (✨+${gain})</button><button type="button" class="btn go" id="cCraft" ${n<mx&&SAVE.dust>=cost?'':'disabled'}>만들기 (✨${cost})</button></div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  L.querySelector('#cCraft').onclick=()=>{if(n>=mx||SAVE.dust<cost)return;SAVE.dust-=cost;SAVE.collection[id]=n+1;save();refresh();collectionDetail(id,after);
+  L.querySelector('#cCraft').onclick=()=>{if(n>=mx||SAVE.dust<cost)return;SAVE.dust-=cost;SAVE.collection[id]=n+1;const f=rollFin(c);addFin(id,f);save();refresh();collectionDetail(id,after);
+    if(f)setTimeout(()=>finBurst(document.querySelector('#layer .dtop .cf'),f),350);
     const cf=document.querySelector('#layer .dtop .cf');if(cf){const r=cf.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;cf.classList.add('crafted');ring(x,y,RCOLOR[c.r],200);particles(x,y,RCOLOR[c.r],18+rankOf(c)*6,100);particles(x,y,'#fff',8,60);floatText(x,r.top,'✨ 만들었어요!','info rare',0,20);if(rankOf(c)>=3)flash(rankOf(c)===4?'legend':'epic');}};
+  L.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>{SAVE.finShow=SAVE.finShow||{};if(b.dataset.fin)SAVE.finShow[id]=b.dataset.fin;else delete SAVE.finShow[id];save();refresh();collectionDetail(id,after);});
   L.querySelector('#cDis').onclick=()=>{if(n<=0)return;SAVE.collection[id]=n-1;SAVE.dust+=gain;save();refresh();collectionDetail(id,after);};
 }
 

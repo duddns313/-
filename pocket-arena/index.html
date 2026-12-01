@@ -747,6 +747,13 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .restbox{width:100%;max-width:380px}.restbox h4{margin:4px 0 8px;color:var(--cream);font-weight:normal;text-align:center;opacity:.8}
 .mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 6px;justify-items:center}
 .mc{position:relative;width:62px;cursor:pointer}.mc .nw{position:absolute;top:-6px;right:-4px;z-index:3;background:var(--hp);color:#fff;font:700 9px/1 system-ui;padding:2px 4px;border-radius:6px;font-style:normal}
+.craftpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-bottom:6px}
+.craftpick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border-radius:12px;border:2px solid #0002;background:#fffaf0;color:#2b2b2b;font:inherit;font-size:13px;cursor:pointer}
+.craftpick button b{font-weight:normal;color:#6a5fb0}.craftpick button small{font-size:10px;color:#8a8070}
+.craftpick button:disabled{opacity:.45;cursor:default}
+.craftpick button[data-cf="holo"]:not(:disabled){background:linear-gradient(135deg,#fffaf0,#e6f7ff)}.craftpick button[data-cf="anim"]:not(:disabled){background:linear-gradient(135deg,#fffaf0,#eefbe6)}
+.craftpick button[data-cf="rainbow"]:not(:disabled){background:linear-gradient(135deg,#ffe3f1,#fff7d6,#dcffef,#dcefff)}.craftpick button[data-cf="gold"]:not(:disabled){background:linear-gradient(135deg,#fff3b0,#ffd86b);border-color:#e8a52a}
+.finlink{background:none;border:0;padding:0;font:inherit;color:#ffd86b;text-decoration:underline;cursor:pointer}
 </style>
 
 <div id="home" hidden>
@@ -2021,7 +2028,7 @@ function dexFiltered(){
     (!DEX.type||c.type===DEX.type)&&
     (!DEX.rarity||c.r===DEX.rarity)&&
     (DEX.kind==='all'||(DEX.kind==='core'?c.core:c.kind===DEX.kind))&&
-    (DEX.own==='all'||(DEX.own==='have'?owned(c.id):!owned(c.id)))&&
+    (DEX.own==='all'||(DEX.own==='fin'?((SAVE.fins||{})[c.id]||[]).length>0:DEX.own==='have'?owned(c.id):!owned(c.id)))&&
     (!DEX.gen||PA.genOf(c)===DEX.gen)&&
     (!DEX.cost||costOk(c,DEX.cost))&&
     cardMatch(c,q)
@@ -2041,11 +2048,11 @@ function viewCards(){
   if(DEX.type)active.push(['type',`${DEX.type} 타입`]);
   if(DEX.rarity)active.push(['rarity',`${RARITY[DEX.rarity].m} ${RARITY[DEX.rarity].n}`]);
   if(DEX.kind!=='all')active.push(['kind',KIND_FILTERS.find(k=>k[0]===DEX.kind)[1]]);
-  if(DEX.own!=='all')active.push(['own',DEX.own==='have'?'가진 카드':'없는 카드']);
+  if(DEX.own!=='all')active.push(['own',DEX.own==='fin'?'✨포일 있는 카드':DEX.own==='have'?'가진 카드':'없는 카드']);
   if(DEX.gen)active.push(['gen',`${PA.REGIONS[DEX.gen]} ${DEX.gen}세대`]);
   if(DEX.cost)active.push(['cost',`코스트 ${COST_OPTS.find(o=>o[0]===DEX.cost)[1]}`]);
   V.innerHTML=`
-    <div class="panel dexhead"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="sec" style="margin:0">카드 도감</h2><span class="hint">⭐핵심 ${coreHave}/${cores.length}${Object.keys(SAVE.fins||{}).length?` · ✨포일 ${Object.keys(SAVE.fins).length}종`:''}</span></div>
+    <div class="panel dexhead"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="sec" style="margin:0">카드 도감</h2><span class="hint">⭐핵심 ${coreHave}/${cores.length}${Object.keys(SAVE.fins||{}).length?` · <button type="button" class="finlink" id="dFin">✨포일 ${Object.keys(SAVE.fins).length}종 ›</button>`:''}</span></div>
       <div class="dexbig">${have}<small>/${COLLECTIBLE.length}종</small></div><div class="prog"><i style="width:${have/COLLECTIBLE.length*100}%"></i></div>
       <div class="genrow">${[1,2].map(g=>{const all=COLLECTIBLE.filter(c=>PA.genOf(c)===g),h=all.filter(c=>owned(c.id)).length;return `<button type="button" class="genbtn${DEX.gen===g?' on':''}" data-gen="${g}">${g===1?'🗾':'🆕'} ${PA.REGIONS[g]} ${h}/${all.length}</button>`;}).join('')}</div></div>
     <div><h2 class="sec">컨셉별 도감</h2><div class="concepts">${CONCEPTS.map(c=>{const [h,t]=prog(c.id);
@@ -2057,6 +2064,7 @@ function viewCards(){
     ${active.length?`<div class="chips">${active.map(([k,t])=>`<button type="button" class="achip" data-clear="${k}">${t} ✕</button>`).join('')}<button type="button" class="achip all" data-clear="all">모두 지우기</button></div>`:''}
     <div id="dexList"></div>`;
   renderDexList();
+  {const df=V.querySelector('#dFin');if(df)df.onclick=()=>{DEX.own='fin';showHome();};}
   V.querySelector('#dexQ').oninput=e=>{DEX.q=e.target.value;renderDexList();};
   V.querySelector('#dexF').onclick=dexFilterSheet;
   V.querySelectorAll('[data-dcost]').forEach(b=>b.onclick=()=>{const v=b.dataset.dcost||null;DEX.cost=DEX.cost===v?null:v;const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;});
@@ -2093,7 +2101,7 @@ function dexFilterSheet(){
   const L=openLayer(`<div class="sheet"><h3>필터</h3>
     <b class="fl">종류</b>${row('kind',KIND_FILTERS)}
     <b class="fl">세대</b>${row('gen',[[null,'전체'],['1','관동 (1세대)'],['2','성도 (2세대)']])}
-    <b class="fl">보유</b>${row('own',[['all','전체'],['have','가진 카드'],['miss','없는 카드']])}
+    <b class="fl">보유</b>${row('own',[['all','전체'],['have','가진 카드'],['miss','없는 카드'],['fin','✨포일 있는 카드']])}
     <b class="fl">코스트</b>${row('cost',COST_OPTS)}
     <b class="fl">희귀도</b>${row('rarity',[[null,'전체'],...RORDER.split('').map(r=>[r,`${RARITY[r].m} ${RARITY[r].n}`])])}
     <b class="fl">타입</b>${row('type',[[null,'전체'],...types.map(t=>[t,t])])}
@@ -2109,17 +2117,27 @@ function finPicker(id){
   if(!own.length)return `<p class="hint">포일 없음 — 카드를 얻거나 만들 때 확률로 나와요: ${FINS.map(f=>`${f.i}${f.n} ${f.p}%`).join(' · ')}${CARDS[id].kind!=='pokemon'?' (움직이는 카드는 포켓몬만)':''}</p>`;
   return `<div class="finpick"><span>보이는 모습</span><button type="button" data-fin="" class="${cur?'':'on'}">기본</button>${FINS.filter(f=>own.includes(f.id)).map(f=>`<button type="button" data-fin="${f.id}" class="${cur===f.id?'on':''}">${f.i} ${f.n}</button>`).join('')}</div>`;
 }
+/* 만들기: 기본(확률로 포일) 또는 포일을 골라서. 포일은 값이 배로 든다. 다 가진 카드는 모습만 입힘(카드 값만큼 싸게) */
+const CRAFT_FIN={holo:3,anim:4,rainbow:6,gold:10};
+function craftOpts(c,n,mx){const base=CRAFT[c.r],have=(SAVE.fins||{})[c.id]||[];
+  const o=[{f:'',i:'🃏',n:'기본',cost:base,note:'포일은 확률(2%)',ok:n<mx&&SAVE.dust>=base}];
+  for(const F of FINS){if(F.id==='anim'&&c.kind!=='pokemon')continue;const cost=base*(CRAFT_FIN[F.id]-(n<mx?0:1)),got=have.includes(F.id);
+    o.push({f:F.id,i:F.i,n:F.n,cost,note:got?'이미 가짐':'',ok:!got&&SAVE.dust>=cost&&(n>0||n<mx)});}
+  return o;}
 function collectionDetail(id,after){
   const c=CARDS[id],n=owned(id),mx=maxCopies(id),cost=CRAFT[c.r],gain=DUST[c.r];
   const refresh=()=>{if(after)after();else{const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;}};
   const L=openLayer(`<div class="sheet">${infoBlock(c)}
     <p class="muted">가진 수 ${n}/${mx}장 · ✨가루 ${SAVE.dust}</p>
     ${finPicker(id)}
-    <div class="btns"><button type="button" class="btn" id="cDis" ${n>0?'':'disabled'}>갈기 (✨+${gain})</button><button type="button" class="btn go" id="cCraft" ${n<mx&&SAVE.dust>=cost?'':'disabled'}>만들기 (✨${cost})</button></div>
+    <b class="fl" style="display:block;margin:10px 0 6px">만들기 <small class="muted">${n<mx?'카드 1장 + 고른 모습':'이미 다 가져서 모습만 입혀요'}</small></b>
+    <div class="craftpick">${craftOpts(c,n,mx).map(o=>`<button type="button" data-cf="${o.f}" ${o.ok?'':'disabled'}><span>${o.i} ${o.n}</span><b>✨${o.cost}</b>${o.note?`<small>${o.note}</small>`:''}</button>`).join('')}</div>
+    <div class="btns"><button type="button" class="btn" id="cDis" ${n>0?'':'disabled'}>갈기 (✨+${gain})</button></div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  L.querySelector('#cCraft').onclick=()=>{if(n>=mx||SAVE.dust<cost)return;SAVE.dust-=cost;SAVE.collection[id]=n+1;const f=rollFin(c);addFin(id,f);save();refresh();collectionDetail(id,after);
+  L.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{const o=craftOpts(c,n,mx).find(x=>x.f===b.dataset.cf);if(!o||!o.ok)return;
+    SAVE.dust-=o.cost;if(n<mx)SAVE.collection[id]=n+1;const f=o.f?o.f:rollFin(c);if(f){addFin(id,f);if(o.f){SAVE.finShow=SAVE.finShow||{};SAVE.finShow[id]=f;}}save();refresh();collectionDetail(id,after);
     if(f)setTimeout(()=>finBurst(document.querySelector('#layer .dtop .cf'),f),350);
-    const cf=document.querySelector('#layer .dtop .cf');if(cf){const r=cf.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;cf.classList.add('crafted');ring(x,y,RCOLOR[c.r],200);particles(x,y,RCOLOR[c.r],18+rankOf(c)*6,100);particles(x,y,'#fff',8,60);floatText(x,r.top,'✨ 만들었어요!','info rare',0,20);if(rankOf(c)>=3)flash(rankOf(c)===4?'legend':'epic');}};
+    const cf=document.querySelector('#layer .dtop .cf');if(cf){const r=cf.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;cf.classList.add('crafted');ring(x,y,RCOLOR[c.r],200);particles(x,y,RCOLOR[c.r],18+rankOf(c)*6,100);particles(x,y,'#fff',8,60);floatText(x,r.top,'✨ 만들었어요!','info rare',0,20);if(rankOf(c)>=3)flash(rankOf(c)===4?'legend':'epic');}});
   L.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>{SAVE.finShow=SAVE.finShow||{};if(b.dataset.fin)SAVE.finShow[id]=b.dataset.fin;else delete SAVE.finShow[id];save();refresh();collectionDetail(id,after);});
   L.querySelector('#cDis').onclick=()=>{if(n<=0)return;SAVE.collection[id]=n-1;SAVE.dust+=gain;save();refresh();collectionDetail(id,after);};
 }
@@ -2175,6 +2193,7 @@ function renderEditor(){
   const addTab=`<div class="echips">${[['all','전체'],...CONCEPTS.map(c=>[c.id,c.icon+' '+c.name])].map(([k,n])=>`<button type="button" class="chipbtn${(ED.concept||'all')===k?' on':''}" data-ec="${k}">${n}</button>`).join('')}</div>
     <div class="dexbar"><input id="eQ" type="search" placeholder="이름 찾기 (자음도 돼요)" value="${esc(ED.q)}" aria-label="카드 찾기" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="seg mini">${[['all','전체'],['pokemon','포켓몬'],['trainer','그 외'],['core','⭐']].map(([k,n])=>`<button type="button" data-ek="${k}" class="${ED.kind===k?'on':''}">${n}</button>`).join('')}</div></div>
     ${costChips(ED.cost||null,'data-ecost')}
+    <p class="hint" style="text-align:center;margin:2px 0 6px">카드를 <b>한 번 누르면 1장 추가</b> · 꾹 누르면 자세히</p>
     <div class="cgrid" id="ePool">${edPoolHTML()}</div>`;
   // 덱 목록 탭 (하스스톤처럼 한 줄씩)
   const ids=Object.keys(cnt).sort((a,b)=>PA.effCost(CARDS[a])-PA.effCost(CARDS[b])||CARDS[a].name.localeCompare(CARDS[b].name));

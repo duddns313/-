@@ -675,8 +675,8 @@ function buildDeck(concept,avail,base=[]){
 const LEVELS=[
   {n:'쉬움',smart:0,bonus:{hp:-10},desc:'관장이 기본 덱에 체력 20으로 시작하고, 가끔 실수해요.'},
   {n:'보통',smart:1,desc:'관장이 기본 덱으로 제대로 싸워요.'},
-  {n:'어려움',smart:2,hard:true,desc:'관장 덱에 핵심 카드가 들어가고, 교환을 잘 따져요.'},
-  {n:'마스터',smart:2,hard:true,bonus:{armor:5,cards:1},desc:'어려움 + 관장이 방어막 5와 카드 1장을 더 갖고 시작해요.'},
+  {n:'어려움',smart:2,hard:true,desc:'관장이 핵심 카드로 짠 덱으로 제대로 싸우고, 관장마다 체력이나 마나를 더 받아요. 카드를 꽤 모아야 해볼 만해요.'},
+  {n:'마스터',smart:2,hard:true,bonus:{armor:5,cards:1},desc:'어려움 + 방어막 5, 카드 1장, 관장마다 체력·마나 보정. 잘 짠 덱으로도 5번에 1번 이기는 정도예요.'},
 ];
 // ★3 이상 관장 덱: 그 관장 컨셉으로 모든 카드를 써서 자동으로 짠다 (그린은 직접 짠 덱)
 GYMS.forEach(g=>{g.region=g.region||'kanto';g.role=g.role||'gym';});
@@ -684,6 +684,10 @@ GYMS.forEach(g=>{g.region=g.region||'kanto';g.role=g.role||'gym';});
 const LEAGUE=['lorelei','bruno','agatha','lance','blue'].map(id=>GYMS.find(g=>g.id===id));
 GYMS.forEach(g=>{if(!g.hard)g.hard=buildDeck(g.concept,id=>CARDS[id].token?0:maxCopies(id));});
 function gymDeck(gym,level){return LEVELS[level-1].hard?gym.hard:gym.list;}
+/* ★3·★4 관장별 보정 (시뮬레이션으로 맞춘 값): 카드를 꽤 모은 덱(전설 제외)으로 ★3 약 40%, ★4 약 20% 이기도록.
+   포켓몬 리그는 5연전이라 판마다 ★3 약 55%, ★4 약 45%. hp: 상대 체력 더하기, mana: 시작 최대 마나 더하기 */
+const DIFF={"brock":{"3":{"hp":12,"mana":1},"4":{"hp":0,"mana":2}},"misty":{"3":{"hp":-6,"mana":0},"4":{"hp":8,"mana":1}},"surge":{"3":{"hp":12,"mana":0},"4":{"hp":12,"mana":0}},"erika":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"koga":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"sabrina":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"blaine":{"3":{"hp":12,"mana":0},"4":{"hp":4,"mana":1}},"giovanni":{"3":{"hp":4,"mana":1},"4":{"hp":8,"mana":1}},"lorelei":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"bruno":{"3":{"hp":12,"mana":0},"4":{"hp":-9,"mana":0}},"agatha":{"3":{"hp":0,"mana":0},"4":{"hp":-9,"mana":0}},"lance":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"blue":{"3":{"hp":-12,"mana":0},"4":{"hp":-6,"mana":0}},"falkner":{"3":{"hp":0,"mana":2},"4":{"hp":0,"mana":2}},"bugsy":{"3":{"hp":12,"mana":0},"4":{"hp":0,"mana":1}},"whitney":{"3":{"hp":0,"mana":2},"4":{"hp":0,"mana":2}},"morty":{"3":{"hp":12,"mana":0},"4":{"hp":12,"mana":1}},"chuck":{"3":{"hp":0,"mana":1},"4":{"hp":4,"mana":1}},"jasmine":{"3":{"hp":12,"mana":0},"4":{"hp":8,"mana":1}},"pryce":{"3":{"hp":-6,"mana":0},"4":{"hp":8,"mana":1}},"clair":{"3":{"hp":12,"mana":0},"4":{"hp":4,"mana":1}}};
+function gymBonus(gym,level){const b=Object.assign({},LEVELS[level-1].bonus||{}),x=(DIFF[gym.id]||{})[level];if(x){b.hp=(b.hp||0)+(x.hp||0);b.mana=(b.mana||0)+(x.mana||0);}return b;}
 
 /* ============================================================
    게임 엔진 (상태 G만 바꾼다)
@@ -763,7 +767,7 @@ function newGame(myList,gym,o={}){
   for(let i=0;i<3;i++)draw(first,true);
   for(let i=0;i<4;i++)draw(second,true);
   G[second].hand.push({uid:++UID,id:'coin'});
-  if(o.aiBonus){G.ai.armor+=o.aiBonus.armor||0;G.ai.hp+=o.aiBonus.hp||0;for(let i=0;i<(o.aiBonus.cards||0);i++)draw('ai',true);}
+  if(o.aiBonus){G.ai.armor+=o.aiBonus.armor||0;G.ai.hp+=o.aiBonus.hp||0;G.ai.maxMana+=o.aiBonus.mana||0;for(let i=0;i<(o.aiBonus.cards||0);i++)draw('ai',true);}
   log(first==='me'?'내가 먼저 시작해요.':`${gym.name} 관장이 먼저 시작해요. 나는 카드 1장과 동전을 더 받았어요.`,'turn');
   return first;
 }
@@ -857,7 +861,7 @@ function runEffects(list,side,target,src,type,card){
     if(e.need&&!me.board.some(u=>u!==src&&hpOf(u)>0&&e.need.includes(typeOf(u))))continue; // 시너지: 그 타입 포켓몬이 내 필드에 있어야 발동
     switch(e.k){
       case 'selfKw':if(src&&src.uid){if(!has(src,e.kw))src.kwX.push(e.kw);if(e.kw==='charge')src.sick=false;fx('u:'+src.uid,KW[e.kw][0],'heal');}break;
-      case 'armorCount':{const n=Math.max(1,me.board.filter(u=>hpOf(u)>0&&e.types.includes(typeOf(u))).length);me.armor+=n;fx('face:'+side,'🛡+'+n,'heal');break;}
+      case 'armorCount':{const n=1+me.board.filter(u=>hpOf(u)>0&&e.types.includes(typeOf(u))).length;me.armor+=n;fx('face:'+side,'🛡+'+n,'heal');break;}
       case 'hide':{const u=tUnit();if(u){if(!has(u,'stealth'))u.kwX.push('stealth');u.revealed=false;fx('u:'+u.uid,'잠복!','info');}break;}
       case 'weaken':{const u=tUnit();if(u&&hpOf(u)>0){u.atkB-=e.n;fx('u:'+u.uid,'공격 -'+e.n,'info');}break;}
       case 'recharge':me.lock=(me.lock||0)+e.n;fx('face:'+side,'재충전…','info');break;
@@ -1001,16 +1005,16 @@ const SKILL_COST=2;
 const SKILLS={
   fire:{n:'불꽃 응원',icon:'🔥',target:'ally-unit',mine:true,fx:[{k:'tmpAtk',n:2}],text:'내 속공 포켓몬 하나 이번 턴 공격 +2'},
   water:{n:'냉동 지시',icon:'❄️',target:'enemy-unit',fx:[{k:'freeze'}],text:'상대 포켓몬 하나를 얼림'},
-  grass:{n:'광합성',icon:'🌱',target:'ally-unit',mine:true,fx:[{k:'buff',a:1,h:2}],text:'내 성장 포켓몬 하나 +1/+2'},
+  grass:{n:'광합성',icon:'🌱',target:'ally-unit',mine:true,fx:[{k:'buff',a:1,h:1}],text:'내 성장 포켓몬 하나 +1/+1'},
   elec:{n:'번개 신호',icon:'⚡',fx:[{k:'dmgRandCount',n:1,type:'전기'}],text:'무작위 상대 포켓몬에게 피해 1을 내 전기 포켓몬 수만큼'},
-  rock:{n:'바위 쌓기',icon:'🛡️',fx:[{k:'armorCount',types:['바위','땅']}],text:'내 트레이너 방어막 + 내 바위·땅 포켓몬 수 (최소 1)'},
+  rock:{n:'바위 쌓기',icon:'🛡️',fx:[{k:'armorCount',types:['바위','땅']}],text:'내 트레이너 방어막 +1, 내 바위·땅 포켓몬 수만큼 더'},
   fight:{n:'특훈',icon:'💪',target:'ally-unit',mine:true,fx:[{k:'dmg',n:1},{k:'buff',a:1,h:0}],text:'내 근성 포켓몬 하나에게 피해 1, 공격 +1 (근성이 발동해요)'},
   poison:{n:'독가스',icon:'☠️',target:'enemy-unit',fx:[{k:'dmg',n:1},{k:'weaken',n:1}],text:'상대 포켓몬 하나에게 피해 1, 공격 -1'},
   psychic:{n:'예지',icon:'🔮',fx:[{k:'draw',n:1}],text:'카드 1장 뽑기'},
   ghost:{n:'저주 의식',icon:'👻',target:'ally-unit',mine:true,fx:[{k:'selfDmg',n:2},{k:'buff',a:2,h:0}],text:'내 트레이너 -2, 내 저주 포켓몬 하나 +2/+0'},
   bug:{n:'벌레 부르기',icon:'🐛',fx:[{k:'summon',id:'caterpie',n:1}],text:'캐터피 1마리 불러내기 (벌레 등장 능력 발동)'},
-  dark:{n:'그림자 숨기',icon:'🌑',target:'ally-unit',mine:true,fx:[{k:'hide'}],text:'내 기습 포켓몬 하나가 다시 잠복'},
-  steel:{n:'담금질',icon:'⚙️',target:'ally-unit',mine:true,fx:[{k:'buff',a:0,h:2},{k:'armor',n:1}],text:'내 철벽 포켓몬 하나 체력 +2, 방어막 +1'},
+  dark:{n:'그림자 숨기',icon:'🌑',target:'ally-unit',mine:true,fx:[{k:'hide'},{k:'buff',a:1,h:0}],text:'내 기습 포켓몬 하나가 다시 잠복하고 공격 +1'},
+  steel:{n:'담금질',icon:'⚙️',target:'ally-unit',mine:true,fx:[{k:'buff',a:1,h:2},{k:'armor',n:1}],text:'내 철벽 포켓몬 하나 +1/+2, 방어막 +1'},
   dragon:{n:'용의 기운',icon:'🐉',free:true,fx:[{k:'discount',n:1,big:true}],text:'손패에서 가장 비싼 카드 비용 -1'},
   neutral:{n:'몸통박치기',icon:'⭐',free:true,target:'enemy-any',fx:[{k:'dmg',n:1}],text:'상대 포켓몬이나 트레이너 하나에게 피해 1'}};
 /* 덱의 주력 컨셉: 중립이 아닌 카드 중 가장 많은 컨셉 */
@@ -1235,7 +1239,7 @@ function simGame(listA,listB,o={}){
   return{winner:G.over==='win'?'A':G.over==='lose'?'B':'draw',turns:G.turnNo,first:G.first==='me'?'A':'B',playedA:G.me.played,playedB:G.ai.played,hpA:G.me.hp,hpB:G.ai.hp};
 }
 
-root.PA={SKILLS,SKILL_COST,skillCheck,useSkill,aiSkill,listConcept,LEAGUE,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
+root.PA={gymBonus,SKILLS,SKILL_COST,skillCheck,useSkill,aiSkill,listConcept,LEAGUE,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
   MAX_HAND,MAX_BOARD,MAX_MANA,START_HP,get G(){return G;},foe,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,
   newGame,draw,startTurn,playCheck,playCard,exchangeCheck,exchange,EXCHANGE_COST,attackTargets,attack,previewMod,aiChoosePlay,aiChooseAttack,aiNextAction,doAction,simGame};
 })(typeof window!=='undefined'?window:globalThis);

@@ -40,7 +40,7 @@ console.log(`\n== 2) 스타터 덱(보통 AI) vs 관장 — 플레이어 승률 
 for(const g of PA.GYMS){
   let row=g.name.padEnd(5);
   for(let lv=1;lv<=4;lv++){const L=PA.LEVELS[lv-1];const r=[];
-    for(const s of Object.values(PA.STARTERS)){let w=0;for(let i=0;i<N;i++){if(PA.simGame(s.list,PA.gymDeck(g,lv),{smartA:1,smartB:L.smart,bonusB:L.bonus}).winner==='A')w++;}r.push((w/N*100).toFixed(0));}
+    for(const s of Object.values(PA.STARTERS)){let w=0;for(let i=0;i<N;i++){if(PA.simGame(s.list,PA.gymDeck(g,lv),{smartA:1,smartB:L.smart,bonusB:PA.gymBonus(g,lv)}).winner==='A')w++;}r.push((w/N*100).toFixed(0));}
     row+=`  ★${lv} ${r.join('/').padEnd(9)}`;}
   console.log(row);
 }
@@ -51,7 +51,7 @@ for(const d of auto){const cv=[0,0,0,0,0,0,0,0];d.list.forEach(id=>cv[Math.min(7
   console.log(d.name.padEnd(9),cv.join(' '),'| 포켓몬',d.list.filter(id=>PA.CARDS[id].kind==='pokemon').length,'| 컨셉',mine,'| 핵심',core.join(','));}
 // 3-2) 카드를 다 모은 자동 덱 vs 관장 ★3/★4
 console.log('\n== 카드를 다 모은 자동 덱(보통 AI) vs 관장 ★3 / ★4 (그 관장 컨셉과 다른 덱들 평균) ==');
-console.log(PA.GYMS.map(g=>{const r=[3,4].map(lv=>{const L=PA.LEVELS[lv-1];let w=0,n=0;for(const d of auto){for(let i=0;i<Math.ceil(N/4);i++){n++;if(PA.simGame(d.list,PA.gymDeck(g,lv),{smartA:1,smartB:L.smart,bonusB:L.bonus}).winner==='A')w++;}}return pct(w/n);});return g.name+' '+r.join('/');}).join(' · '));
+console.log(PA.GYMS.map(g=>{const r=[3,4].map(lv=>{const L=PA.LEVELS[lv-1];let w=0,n=0;for(const d of auto){for(let i=0;i<Math.ceil(N/4);i++){n++;if(PA.simGame(d.list,PA.gymDeck(g,lv),{smartA:1,smartB:L.smart,bonusB:PA.gymBonus(g,lv)}).winner==='A')w++;}}return pct(w/n);});return g.name+' '+r.join('/');}).join(' · '));
 // 4) 핵심 카드
 console.log('\n== 4) 핵심 카드: 냈을 때 승률 ==');
 console.log(PA.COLLECTIBLE.filter(c=>c.core&&card[c.id]).map(c=>`${c.name} ${pct(card[c.id].w/card[c.id].n)}(${card[c.id].n})`).join(' · '));

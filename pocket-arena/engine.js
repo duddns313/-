@@ -53,8 +53,8 @@ const CONCEPTS=[
   {id:'neutral',types:['노말','비행','페어리'],name:'중립',icon:'⭐',desc:'어느 덱에나 들어가는 기본기. 비행은 신속, 페어리는 회복을 잘해요.',like:'중립 카드'},
 ];
 const conceptOf=t=>CONCEPTS.find(c=>c.types.includes(t))||CONCEPTS[CONCEPTS.length-1];
-const CARD_CONCEPT={rocket_meowth:'dark',rocket_persian:'dark',growth:'grass',gligar:'dark',teddiursa:'fight',ursaring:'fight',slowpoke:'psychic',brock:'rock',misty:'water',surge:'elec',erika:'grass',koga:'poison',sabrina:'psychic',blaine:'fire',giovanni:'fight',
-  firestone:'fire',jasmine:'steel',karen:'dark',morty:'ghost',clair:'dragon',metalcoat:'steel',blackglasses:'dark',waterstone:'water',leafstone:'grass',thunderstone:'elec',muscleband:'fight',toxicorb:'poison',spelltag:'ghost',dragonfang:'dragon',curse:'ghost',irondefense:'rock',bulkup:'fight'};
+const CARD_CONCEPT={metalpowder:'steel',dragonscale:'dragon',lance_gyarados:'dragon',lance_aerodactyl:'dragon',jasmine_magneton:'steel',rocket_persian:'dark',growth:'grass',gligar:'dark',teddiursa:'fight',ursaring:'fight',slowpoke:'psychic',brock:'rock',misty:'water',surge:'elec',erika:'grass',koga:'poison',sabrina:'psychic',blaine:'fire',giovanni:'fight',
+  firestone:'fire',jasmine:'steel',karen:'dark',morty:'ghost',clair:'dragon',metalcoat:'steel',blackglasses:'dark',waterstone:'water',leafstone:'grass',thunderstone:'elec',muscleband:'fight',toxicorb:'poison',spelltag:'ghost',dragonfang:'dragon',curse:'ghost',irondefense:'steel',bulkup:'fight'};
 function cardConcept(c){
   if(CARD_CONCEPT[c.id])return CARD_CONCEPT[c.id];
   if(c.kind==='stadium')return conceptOf(c.types[0]).id;
@@ -310,6 +310,12 @@ const POKEMON=[
   P('dragonair','신뇽',148,'드래곤',2,5,5,{from:'dratini',r:'E',core:true,kw:['shield'],tr:[{on:'turnEnd',fx:[{k:'discount',n:1,big:true}]}]}),
   P('kingdra','킹드라',230,'드래곤',3,7,7,{from:'seadra',r:'E',core:true,tr:[{on:'turnEnd',fx:[{k:'dmgRand',n:2}]}]}),
   P('dragonite','망나뇽',149,'드래곤',4,10,10,{from:'dragonair',r:'E',kw:['charge']}),
+  // 대형 보강: 목호·이향 포켓몬과 용 기술 (1·2세대 드래곤 포켓몬은 이미 다 있음)
+  P('lance_gyarados','목호의 갸라도스',130,'물',6,8,8,{r:'R',kw:['taunt'],bc:[{k:'aoe',n:2,need:['드래곤'],ally:true}]}),
+  P('lance_aerodactyl','목호의 프테라',142,'바위',4,5,4,{r:'U',kw:['charge'],tr:[{on:'skill',fx:[{k:'buffSelf',a:1,h:1}]}]}),
+  // 철벽 보강: 규리의 포켓몬
+  P('jasmine_steelix','규리의 강철톤',208,'강철',4,4,8,{from:'onix',r:'E',core:true,kw:['taunt','tough'],tr:[{on:'turnEnd',fx:[{k:'armor',n:1}]}]}),
+  P('jasmine_magneton','규리의 레어코일',82,'전기',3,2,5,{r:'R',kw:['tough'],bc:[{k:'buffType',types:['강철'],a:1,h:1}]}),
 ];
 /* 포켓몬 외 카드: kind — move 기술 · item 아이템 · supporter 서포터(한 턴 1장) · tool 포켓몬의 도구 · stadium 경기장
    target — enemy-any(상대 포켓몬·트레이너) · enemy-unit(상대 포켓몬) · ally-any(내 포켓몬·트레이너) · ally-unit(내 포켓몬) */
@@ -346,8 +352,15 @@ const TRAINERS=[
   T('move','metalclaw','메탈크로우','🔩',1,'C',{type:'강철',target:'ally-unit',fx:[{k:'buff',a:2,h:0,kw:'tough'},{k:'armor',n:2,need:['강철']}]}),
   T('move','nightshade','나이트헤드','🌘',2,'U',{type:'고스트',target:'enemy-any',fx:[{k:'dmgByLost'}]}),
   T('move','outrage','역린','🐲',4,'R',{type:'드래곤',fx:[{k:'aoeAll',n:3}]}),
+  T('move','dragonbreath','용의숨결','🐉',2,'C',{type:'드래곤',target:'enemy-unit',fx:[{k:'dmg',n:2},{k:'freeze',need:['드래곤']}]}),
+  T('move','twister','회오리','🌪️',3,'U',{type:'드래곤',fx:[{k:'aoe',n:1},{k:'draw',n:1,need:['드래곤']}]}),
+  T('move','dragondance','용의춤','💫',1,'U',{type:'드래곤',target:'ally-unit',fx:[{k:'buff',a:2,h:0},{k:'discount',n:1,big:true,need:['드래곤']}]}),
+  T('move','steelwing','강철날개','🪽',1,'C',{type:'강철',target:'ally-unit',fx:[{k:'buff',a:0,h:3,kw:'tough'}]}),
+  T('move','irontail','아이언테일','🔨',3,'U',{type:'강철',target:'enemy-unit',fx:[{k:'dmg',n:3},{k:'weaken',n:2,need:['강철']}]}),
   // 아이템
   T('item','potion','상처약','potion',1,'C',{target:'ally-any',fx:[{k:'heal',n:4}]}),
+  T('item','metalpowder','메탈파우더','metal-powder',1,'U',{fx:[{k:'armor',n:2},{k:'draw',n:1,need:['강철']}]}),
+  T('item','dragonscale','용의비늘','dragon-scale',2,'U',{target:'ally-unit',fx:[{k:'buff',a:1,h:2},{k:'discount',n:1,big:true,need:['드래곤']}]}),
   T('item','superpotion','좋은상처약','super-potion',2,'U',{target:'ally-unit',fx:[{k:'fullheal'}]}),
   T('item','pokeball','몬스터볼','poke-ball',1,'C',{fx:[{k:'tutor',n:1}]}),
   T('item','greatball','슈퍼볼','great-ball',3,'U',{fx:[{k:'tutor',n:2}]}),
@@ -399,7 +412,7 @@ const stageOf=c=>c.from?stageOf(CARDS[c.from])+1:0;
 POKEMON.forEach(c=>{if(!c.r)c.r=['C','U','R'][stageOf(c)];c.stage=stageOf(c);});
 const COLLECTIBLE=[...POKEMON,...TRAINERS].filter(c=>!c.token);
 /* 세대: 1 관동 · 2 성도 (포켓몬은 도감 번호로, 트레이너 카드는 2세대에 추가된 것만 표시) */
-const GEN2_TRAINERS=['thief','metalclaw','nightshade','outrage','jasmine','karen','morty','clair','metalcoat','blackglasses'];
+const GEN2_TRAINERS=['dragonbreath','twister','dragondance','steelwing','irontail','metalpowder','dragonscale','thief','metalclaw','nightshade','outrage','jasmine','karen','morty','clair','metalcoat','blackglasses'];
 const genOf=c=>c.kind==='pokemon'?(c.dex>151?2:1):(GEN2_TRAINERS.includes(c.id)?2:1);
 const REGIONS={1:'관동',2:'성도'};
 const KIND_NAME={pokemon:'포켓몬',move:'기술',item:'아이템',supporter:'서포터',tool:'포켓몬의 도구',stadium:'경기장'};

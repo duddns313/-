@@ -556,6 +556,23 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 .finpick button{background:#efe6cd;border-radius:999px;padding:5px 10px;font-size:13px;border:2px solid transparent}
 .finpick button.on{border-color:var(--gold)}
 @media (prefers-reduced-motion: reduce){.cf .foil{animation:none}}
+.mull{background:var(--cream);color:var(--ink);border-radius:18px;padding:16px 12px;width:100%;max-width:520px;margin-bottom:auto;margin-top:auto;text-align:center}
+.mull h3{margin:0 0 4px}.mull .hint{color:var(--muted);margin:0 0 12px}
+.mrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;margin:6px 0 16px}
+.mcard{position:relative;padding:0;background:none;border:0;-webkit-touch-callout:none;user-select:none}
+.mcard .mx{position:absolute;inset:18% 4% auto;background:#c0392bdd;color:#fff;border-radius:8px;font-size:13px;padding:4px 0;opacity:0;transform:scale(.8);transition:.15s;z-index:5}
+.mcard.out .cf{filter:grayscale(.8) brightness(.8);transform:translateY(6px)}
+.mcard.out .mx{opacity:1;transform:none}
+.mcard.fresh .cf{animation:mfresh .6s ease-out}
+@keyframes mfresh{0%{transform:rotateY(90deg) scale(.8)}100%{transform:none}}
+.showcase{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;animation:scin .25s cubic-bezier(.2,1.4,.4,1)}
+.showcase.out{animation:scout .25s ease-in forwards}
+.showcase .sc-who{background:#000a;color:#fff;border-radius:999px;padding:3px 12px;font-size:13px}
+.showcase .sc-tx{background:#000c;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;max-width:260px;text-align:center;line-height:1.4}
+@keyframes scin{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes scout{to{opacity:0;transform:translate(-50%,-70%) scale(.85)}}
+.aimed{outline:3px solid #ff4d4d;outline-offset:2px;animation:aimpulse .5s ease-in-out infinite alternate}
+@keyframes aimpulse{from{outline-color:#ff4d4d}to{outline-color:#ffb3b3}}
 </style>
 
 <div id="home" hidden>
@@ -1215,6 +1232,7 @@ async function aiTurn(){
   await sleep(PAUSE+200);
   for(let k=0;k<40&&!G.over;k++){
     const a=aiNextAction('ai');if(!a)break;
+    if(a.type==='play'){const h=G.ai.hand[a.i];if(h&&h.id!=='coin')await showcase(CARDS[h.id],`${G.ai.name} 관장의 카드`,a.t);}
     if(a.type==='attack')await lunge('u:'+a.uid,a.t);
     if(!act(()=>doAction('ai',a)))break;
     await sleep(PAUSE);
@@ -1233,7 +1251,34 @@ function startBattle(gym,level=1){
   const L=PA.LEVELS[level-1];
   const first=newGame(d.list,{...gym,list:PA.gymDeck(gym,level),smart:L.smart},{meSmart:2,aiBonus:L.bonus});
   G=PA.G;G.deckName=d.name;G.level=level;G.gymRef=gym;G.myList=[...d.list];
-  if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}
+  PA.aiMulligan('ai');render();
+  showMulligan(first,()=>{if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}});
+}
+/* 멀리건: 처음 손패에서 바꿀 카드를 고른다 */
+function showMulligan(first,done){
+  G.busy=true;const pick=new Set();
+  const hand=()=>G.me.hand.filter(h=>h.id!=='coin');
+  const L=openLayer(`<div class="mull"><h3>처음 손패</h3><p class="hint">${first==='me'?'내가 <b>먼저</b> 시작해요.':'상대가 먼저 시작해요. 나는 카드 1장과 동전을 더 받아요.'}<br>바꾸고 싶은 카드를 눌러 고르세요 · 꾹 누르면 자세히</p>
+    <div class="mrow"></div><button type="button" class="wide red" id="mOk">이대로 시작</button></div>`,'lock');
+  const row=L.querySelector('.mrow'),ok=L.querySelector('#mOk');
+  const draw=()=>{row.innerHTML=hand().map(h=>`<button type="button" class="mcard${pick.has(h.uid)?' out':''}" data-u="${h.uid}">${cardFace(CARDS[h.id],{w:76})}<span class="mx">바꾸기</span></button>`).join('');
+    row.querySelectorAll('[data-u]').forEach(b=>{const u=+b.dataset.u;holdable(b,()=>peekCard(G.me.hand.find(h=>h.uid===u).id),()=>{pick.has(u)?pick.delete(u):pick.add(u);draw();});});
+    ok.textContent=pick.size?`${pick.size}장 바꾸고 시작`:'이대로 시작';};
+  draw();
+  ok.onclick=async()=>{ok.disabled=true;
+    if(pick.size){const before=new Set(G.me.hand.map(h=>h.uid));PA.mulligan('me',[...pick]);pick.clear();draw();
+      row.querySelectorAll('[data-u]').forEach(b=>{if(!before.has(+b.dataset.u)){b.classList.add('fresh');}});ok.textContent='시작!';await sleep(REDUCED?200:1100);}
+    closeLayer();G.busy=false;render();done();};
+}
+/* 상대가 낸 카드를 화면 가운데 크게 보여 준다 (무슨 효과인지 읽을 수 있게) */
+async function showcase(c,who,target){
+  const d=document.createElement('div');d.className='showcase';
+  d.innerHTML=`<div class="sc-who">${esc(who)}</div>${cardFace(c,{w:120,fin:null})}<div class="sc-tx">${esc(cardText(c)||(c.kind==='pokemon'?`공격 ${c.atk} · 체력 ${c.hp}`:c.name))}</div>`;
+  document.body.append(d);
+  const tEl=target&&document.querySelector(`#game [data-t="${target}"]`);if(tEl)tEl.classList.add('aimed');
+  await sleep(REDUCED?500:1400);
+  d.classList.add('out');setTimeout(()=>d.remove(),260);if(tEl)tEl.classList.remove('aimed');
+  await sleep(120);
 }
 
 /* ============================================================

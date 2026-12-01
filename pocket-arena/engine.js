@@ -737,6 +737,27 @@ function newGame(myList,gym,o={}){
   log(first==='me'?'내가 먼저 시작해요.':`${gym.name} 관장이 먼저 시작해요. 나는 카드 1장과 동전을 더 받았어요.`,'turn');
   return first;
 }
+/* 멀리건: 처음 손패에서 고른 카드를 덱에 섞어 넣고 같은 수만큼 다시 뽑는다 (동전은 그대로) */
+function mulligan(side,uids){
+  const p=G[side],back=p.hand.filter(h=>uids.includes(h.uid)&&h.id!=='coin');
+  if(!back.length)return 0;
+  p.hand=p.hand.filter(h=>!back.includes(h));
+  p.deck.push(...back.map(h=>h.id));p.deck=shuffle(p.deck);
+  const coin=p.hand.filter(h=>h.id==='coin');p.hand=p.hand.filter(h=>h.id!=='coin');
+  for(let i=0;i<back.length;i++)draw(side,true);
+  // 기본 포켓몬이 한 장도 없으면 덱의 기본 포켓몬 하나와 바꿔 준다
+  const isBasic=id=>CARDS[id].kind==='pokemon'&&!CARDS[id].from;
+  if(!p.hand.some(h=>isBasic(h.id))){const k=p.deck.findIndex(isBasic);if(k>=0){const out=p.hand.pop();const [id]=p.deck.splice(k,1,out.id);p.hand.push({uid:++UID,id});}}
+  p.hand.push(...coin);
+  log(`${side==='me'?'나는':p.name+' 관장은'} 카드 ${back.length}장을 바꿨다.`,side);
+  return back.length;
+}
+/* AI 멀리건: 비싼 카드(5 이상)와 진화 전이 손에 없는 진화 카드를 바꾼다 */
+function aiMulligan(side){
+  const p=G[side],ids=p.hand.map(h=>h.id);
+  const bad=p.hand.filter(h=>{const c=CARDS[h.id];if(h.id==='coin')return false;if(c.from)return !ids.includes(c.from);return effCost(c)>=5;});
+  return mulligan(side,bad.map(h=>h.uid));
+}
 function draw(side,quiet){
   const p=G[side];
   if(!p.deck.length){p.fatigue++;hurtFace(side,p.fatigue);log(`${side==='me'?'내':p.name} 덱이 비었다! 탈진 피해 ${p.fatigue}`,side);return;}
@@ -1098,6 +1119,7 @@ function doAction(side,a){return a.type==='play'?playCard(side,a.i,a.t):a.type==
 /* ---------- 시뮬레이션: 두 덱을 AI끼리 한 판 ---------- */
 function simGame(listA,listB,o={}){
   newGame(listA,{name:'B',list:listB,smart:o.smartB??2},{meSmart:o.smartA??2,quiet:true,first:o.first,aiBonus:o.bonusB});
+  aiMulligan('me');aiMulligan('ai');
   let side=G.first;
   for(let turn=0;turn<80&&!G.over;turn++){
     startTurn(side);
@@ -1108,7 +1130,7 @@ function simGame(listA,listB,o={}){
   return{winner:G.over==='win'?'A':G.over==='lose'?'B':'draw',turns:G.turnNo,first:G.first==='me'?'A':'B',playedA:G.me.played,playedB:G.ai.played,hpA:G.me.hp,hpB:G.ai.hp};
 }
 
-root.PA={genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
+root.PA={mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
   MAX_HAND,MAX_BOARD,MAX_MANA,START_HP,get G(){return G;},foe,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,
   newGame,draw,startTurn,playCheck,playCard,exchangeCheck,exchange,EXCHANGE_COST,attackTargets,attack,previewMod,aiChoosePlay,aiChooseAttack,aiNextAction,doAction,simGame};
 })(typeof window!=='undefined'?window:globalThis);

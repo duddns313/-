@@ -92,3 +92,9 @@ function traps(spec,{maxNodes=60000}={}){PA.setupPuzzle(JSON.parse(JSON.stringif
     for(const a of A){const s=clone(),nm=label(a);PA.seedRng(spec.seed||1);PA.doAction('me',a);dfs([...path,nm]);PA.G=s;}};
   dfs([]);return near.size;}
 module.exports.traps=traps;
+// 세 수 앞(greedy3): 사람이 작은 퍼즐을 머릿속으로 끝까지 따져 보는 것을 흉내 낸다.
+// 매 순간 "세 수 안에 도달할 수 있는 가장 좋은 판"을 기준으로 첫 수를 고른다. 이걸로 풀리면 "따져 보면 풀리는" 퍼즐.
+function look(spec,d){let v=evalState(spec);if(d<=0||v>=1e6||v<=-1e6)return v;for(const b of acts()){const s=clone();PA.seedRng(spec.seed||1);PA.doAction('me',b);v=Math.max(v,look(spec,d-1));PA.G=s;if(v>=1e6)break;}
+  if(spec.goal.type==='survive'){const s=clone();const st=foeTurn(spec.seed||1);PA.G=s;if(st==='win')v=1e6;}return v;}
+function greedyK(spec,K){return playPolicy(spec,A=>{const base=evalState(spec);let best=null,bs=base+0.01;for(const a of A){const s=clone();PA.seedRng(spec.seed||1);PA.doAction('me',a);const v=look(spec,K-1)+noise();PA.G=s;if(v>bs){bs=v;best=a;}}return best;});}
+module.exports.greedyK=greedyK;module.exports.depthToSolve=(spec,maxK=5,n=10)=>{for(let K=1;K<=maxK;K++){let w=0;for(let i=0;i<n;i++)if(greedyK(spec,K))w++;if(w/n>0.3)return K;}return maxK+1;};

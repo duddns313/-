@@ -38,7 +38,8 @@ function typeMod(a,d){const c=CHART[a];return c&&c[0].includes(d)?1:0;}
 /* ---------- 타입별 컨셉 (하스스톤의 직업처럼) ---------- */
 const CONCEPTS=[
   {id:'fire',types:['불꽃'],name:'속공',icon:'🔥',desc:'싸고 빠른 포켓몬과 신속으로 밀어붙여요. 화상: 불꽃 포켓몬이 상대 트레이너를 공격하면 피해 +1. 대신 체력이 낮아요.',like:'흑마법사·사냥꾼의 초반 러시'},
-  {id:'water',types:['물','얼음'],name:'빙결·회복',icon:'❄️',desc:'상대 포켓몬을 얼려 공격을 막고, 높은 체력과 회복으로 오래 버텨요.',like:'마법사의 빙결 + 사제의 회복'},
+  {id:'water',types:['물'],name:'회복',icon:'💧',desc:'높은 체력과 회복으로 오래 버티고, 회복할 때마다 강해져요.',like:'사제의 회복'},
+  {id:'ice',types:['얼음'],name:'빙결',icon:'❄️',desc:'상대 포켓몬을 얼려 공격을 막고, 얼어붙은 적을 노려 부숴요.',like:'마법사의 빙결'},
   {id:'grass',types:['풀'],name:'성장',icon:'🌱',desc:'최대 마나를 늘려 남보다 먼저 큰 포켓몬을 내요. 회복도 잘해요.',like:'드루이드의 마나 성장'},
   {id:'elec',types:['전기'],name:'번개 연쇄',icon:'⚡',desc:'무작위 피해와 쓰러질 때 터지는 폭발로 상대 필드를 정리해요. 신속도 많아요.',like:'주술사의 과부하'},
   {id:'rock',types:['바위','땅'],name:'방어막',icon:'🛡️',desc:'트레이너에게 방어막을 쌓고 도발로 버텨요. 방어막은 트레이너가 받는 피해를 먼저 막아 줘요.',like:'전사의 방어도'},
@@ -53,11 +54,11 @@ const CONCEPTS=[
   {id:'neutral',types:['노말','비행','페어리'],name:'중립',icon:'⭐',desc:'어느 덱에나 들어가는 기본기. 비행은 신속, 페어리는 회복을 잘해요.',like:'중립 카드'},
 ];
 const conceptOf=t=>CONCEPTS.find(c=>c.types.includes(t))||CONCEPTS[CONCEPTS.length-1];
-const CARD_CONCEPT={rocket_meowth:'dark',
+const CARD_CONCEPT={rocket_meowth:'dark',powdersnow:'ice',aurorabeam:'ice',pryce:'ice',lorelei:'ice',nevermeltice:'ice',
   // v20 컨셉 비율 조정: 원작 두 번째 타입·설정을 따라 옮김
   horsea:'dragon',seadra:'dragon', // 킹드라 계열
   cubone:'ghost',marowak:'ghost', // 포켓몬타워의 텅구리 엄마 유령
-  jynx:'psychic',smoochum:'psychic', // 얼음·에스퍼
+  seel:'ice',shellder:'ice', // 쥬레곤·파르셀의 진화 전
   larvitar:'dark',pupitar:'dark',tyranitar:'dark', // 마기라스 바위·악
   heracross:'fight', // 벌레·격투
   magnemite:'steel', // 전기·강철
@@ -66,7 +67,7 @@ const CARD_CONCEPT={rocket_meowth:'dark',
   bite:'dark',pursuit:'dark',
   karatechop:'fight',dynamicpunch:'fight',chuck:'fight',
   pinmissile:'bug',bugsy:'bug',
-  spikes:'steel',gyroball:'steel',magnet:'steel',lance:'dragon',delibird:'neutral',
+  spikes:'steel',gyroball:'steel',magnet:'steel',lance:'dragon',
 metalpowder:'steel',dragonscale:'dragon',lance_gyarados:'dragon',lance_aerodactyl:'dragon',jasmine_magneton:'steel',rocket_persian:'dark',growth:'grass',gligar:'dark',teddiursa:'fight',ursaring:'fight',slowpoke:'psychic',brock:'rock',misty:'water',surge:'elec',erika:'grass',koga:'poison',sabrina:'psychic',blaine:'fire',giovanni:'fight',
   firestone:'fire',jasmine:'steel',karen:'dark',morty:'ghost',clair:'dragon',metalcoat:'steel',blackglasses:'dark',waterstone:'water',leafstone:'grass',thunderstone:'elec',muscleband:'fight',toxicorb:'poison',spelltag:'ghost',dragonfang:'dragon',curse:'ghost',irondefense:'steel',bulkup:'fight'};
 function cardConcept(c){
@@ -117,20 +118,20 @@ const POKEMON=[
   P('gyarados','갸라도스',130,'물',3,8,6,{from:'magikarp',r:'R'}),
   P('staryu','별가사리',120,'물',2,2,4),
   P('starmie','아쿠스타',121,'물',2,5,5,{from:'staryu',kw:['chill']}),
-  P('seel','쥬쥬',86,'물',2,3,4,{kw:['chill'],tr:[{on:'enemyFrozen',fx:[{k:'buffSelf',a:1,h:0}]}]}),
-  P('dewgong','쥬레곤',87,'얼음',3,5,7,{from:'seel',kw:['chill','taunt']}),
-  P('shellder','셀러',90,'물',1,1,4),
-  P('cloyster','파르셀',91,'얼음',2,3,7,{from:'shellder',kw:['taunt','shield']}),
-  P('lapras','라프라스',131,'얼음',5,4,7,{r:'E',kw:['chill'],bc:[{k:'healFace',n:4,need:['물','얼음'],ally:true}]}),
-  P('jynx','루주라',124,'얼음',3,3,5,{r:'U',bc:[{k:'freezeRand',n:1}]}),
+  P('seel','쥬쥬',86,'물',2,2,4,{kw:['chill'],tr:[{on:'enemyFrozen',fx:[{k:'buffSelf',a:1,h:0}]}]}),
+  P('dewgong','쥬레곤',87,'얼음',3,4,6,{from:'seel',kw:['chill','taunt']}),
+  P('shellder','셀러',90,'물',1,1,3),
+  P('cloyster','파르셀',91,'얼음',2,2,6,{from:'shellder',kw:['taunt','shield']}),
+  P('lapras','라프라스',131,'얼음',5,3,6,{r:'E',kw:['chill'],bc:[{k:'healFace',n:4,need:['물','얼음'],ally:true}]}),
+  P('jynx','루주라',124,'얼음',3,2,4,{r:'U',bc:[{k:'freezeRand',n:1}]}),
   P('vaporeon','샤미드',134,'물',3,4,8,{from:'eevee',r:'R',kw:['taunt'],bc:[{k:'healFace',n:4}]}),
   P('totodile','리아코',158,'물',1,2,2),
   P('croconaw','엘리게이',159,'물',2,5,4,{from:'totodile'}),
   P('feraligatr','장크로다일',160,'물',3,7,6,{from:'croconaw',r:'E',bc:[{k:'shatterFrozen'}]}),
   P('marill','마릴',183,'물',1,1,3),
   P('azumarill','마릴리',184,'물',2,3,7,{from:'marill',kw:['taunt'],dr:[{k:'healFace',n:4}]}),
-  P('swinub','꾸꾸리',220,'얼음',1,1,3),
-  P('piloswine','메꾸리',221,'얼음',2,4,6,{from:'swinub',kw:['chill','taunt']}),
+  P('swinub','꾸꾸리',220,'얼음',1,1,2),
+  P('piloswine','메꾸리',221,'얼음',2,3,5,{from:'swinub',kw:['chill','taunt']}),
   P('horsea','쏘드라',116,'물',1,1,3,{tr:[{on:'skill',fx:[{k:'buffSelf',a:1,h:0}]}]}),
   P('seadra','시드라',117,'물',2,3,5,{from:'horsea',bc:[{k:'discount',n:1,big:true}]}),
   P('suicune','스이쿤',245,'물',7,5,8,{r:'L',core:true,bc:[{k:'fullHealAll',n:3}],tr:[{on:'turnEnd',fx:[{k:'freezeRand',n:1}]}]}),
@@ -360,7 +361,7 @@ const POKEMON=[
   P('slowbro','야도란',80,'에스퍼',2,4,7,{from:'slowpoke',r:'R',kw:['taunt'],bc:[{k:'draw',n:1}]}),
   P('drowzee','슬리프',96,'에스퍼',2,1,4,{bc:[{k:'freezeRand',n:1}]}),
   P('hypno','슬리퍼',97,'에스퍼',2,4,5,{from:'drowzee',r:'R',tr:[{on:'skill',fx:[{k:'freezeRand',n:1}]}]}),
-  // 빙결·회복(물)
+  // 회복(물)
   P('krabby','크랩',98,'물',1,2,2),
   P('kingler','킹크랩',99,'물',2,6,4,{from:'krabby',r:'U'}),
   P('goldeen','콘치',118,'물',1,2,1),
@@ -388,6 +389,8 @@ const TRAINERS=[
   T('move','watergun','물대포','💧',2,'C',{type:'물',target:'enemy-any',fx:[{k:'dmg',n:2},{k:'freeze'},{k:'healFace',n:2,need:['물','얼음']}]}),
   T('move','icebeam','냉동빔','🧊',3,'U',{type:'얼음',target:'enemy-any',fx:[{k:'dmg',n:3},{k:'freeze'},{k:'draw',n:1,need:['물','얼음']}]}),
   T('move','surf','파도타기','🏄',4,'R',{type:'물',fx:[{k:'aoe',n:2},{k:'healFace',n:3}]}),
+  T('move','powdersnow','눈싸라기','❄️',1,'C',{type:'얼음',fx:[{k:'freezeRand',n:1},{k:'draw',n:1,need:['얼음']}]}),
+  T('move','aurorabeam','오로라빔','🌈',2,'U',{type:'얼음',target:'enemy-unit',fx:[{k:'dmg',n:2},{k:'weaken',n:2,need:['얼음']}]}),
   T('move','blizzard','눈보라','🌨️',6,'E',{type:'얼음',fx:[{k:'aoe',n:2},{k:'freezeAll'}]}),
   T('move','vinewhip','덩굴채찍','🌿',1,'C',{type:'풀',target:'enemy-any',fx:[{k:'dmg',n:2},{k:'healFace',n:2,need:['풀']}]}),
   T('move','leechseed','씨뿌리기','🌱',2,'C',{type:'풀',target:'enemy-any',fx:[{k:'dmg',n:3},{k:'healFace',n:2}]}),
@@ -430,6 +433,7 @@ const TRAINERS=[
   T('move','irontail','아이언테일','🔨',3,'U',{type:'강철',target:'enemy-unit',fx:[{k:'dmg',n:3},{k:'weaken',n:2,need:['강철']}]}),
   // 아이템
   T('item','potion','상처약','potion',1,'C',{target:'ally-any',fx:[{k:'heal',n:4}]}),
+  T('item','nevermeltice','녹지않는얼음','never-melt-ice',1,'U',{target:'ally-unit',fx:[{k:'buff',a:1,h:1,kw:'chill'}]}),
   T('item','magnet','자석','magnet',1,'U',{target:'ally-unit',fx:[{k:'buff',a:1,h:1,kw:'tough'}]}),
   T('item','cleansetag','순결의부적','cleanse-tag',1,'U',{fx:[{k:'healFace',n:4},{k:'draw',n:1,need:['고스트']}]}),
   T('item','metalpowder','메탈파우더','metal-powder',1,'U',{fx:[{k:'armor',n:2},{k:'draw',n:1,need:['강철']}]}),
@@ -445,6 +449,8 @@ const TRAINERS=[
   T('supporter','nurse','간호순','tr:nurse',3,'U',{fx:[{k:'healAll',n:3},{k:'healFace',n:3}]}),
   T('supporter','rocket','로켓단','tr:teamrocket',2,'U',{fx:[{k:'discard',n:1},{k:'draw',n:1}]}),
   T('supporter','brock','웅','tr:brock',2,'R',{target:'ally-unit',fx:[{k:'buff',a:1,h:2,kw:'taunt'},{k:'armor',n:2}]}),
+  T('supporter','pryce','류옹','tr:pryce',3,'R',{fx:[{k:'buffType',types:['얼음'],a:1,h:2},{k:'freezeRand',n:1}]}),
+  T('supporter','lorelei','칸나','tr:lorelei',3,'R',{fx:[{k:'tutorType',type:'얼음',disc:1},{k:'draw',n:1}]}),
   T('supporter','misty','이슬','tr:misty',3,'R',{fx:[{k:'draw',n:1},{k:'buffType',types:['물','얼음'],a:1,h:1}]}),
   T('supporter','surge','마티스','tr:ltsurge',3,'R',{type:'전기',fx:[{k:'dmgRand',n:2},{k:'dmgRand',n:2}]}),
   T('supporter','erika','민화','tr:erika',2,'R',{fx:[{k:'ramp',n:1},{k:'healAll',n:2}]}),
@@ -471,6 +477,7 @@ const TRAINERS=[
   T('stadium','garden','무지개시티 정원','🌷',2,'R',{fx:[{k:'stadium'}],types:['풀','벌레'],stadium:'턴이 시작될 때 그 턴 플레이어의 풀·벌레 포켓몬 체력 2 회복',short:'풀·벌레 턴마다 회복 2'}),
   T('stadium','pewter','회색시티 체육관','🏔️',2,'R',{fx:[{k:'stadium'}],types:['바위','땅'],stadium:'모든 바위·땅 포켓몬의 체력 +2',short:'바위·땅 체력 +2'}),
   T('stadium','tower','포켓몬타워','🕯️',1,'R',{fx:[{k:'stadium'}],types:['고스트'],stadium:'모든 고스트 포켓몬의 공격력 +1',short:'고스트 공격 +1'}),
+  T('stadium','icepath','얼음샛길','🧊',2,'R',{fx:[{k:'stadium'}],types:['얼음'],stadium:'모든 얼음 포켓몬의 체력 +2',short:'얼음 체력 +2'}),
   T('stadium','dojo','격투도장','🥋',2,'R',{fx:[{k:'stadium'}],types:['격투'],stadium:'모든 격투 포켓몬의 공격력 +1',short:'격투 공격 +1'}),
   T('stadium','dragonsden','용의 굴','🐉',2,'R',{fx:[{k:'stadium'}],types:['드래곤'],stadium:'모든 드래곤 포켓몬의 공격력 +1',short:'드래곤 공격 +1'}),
   T('stadium','lighthouse','담청시티 등대','🗼',2,'R',{fx:[{k:'stadium'}],types:['강철'],stadium:'모든 강철 포켓몬의 체력 +2',short:'강철 체력 +2'}),
@@ -495,7 +502,7 @@ const stageOf=c=>c.from?stageOf(CARDS[c.from])+1:0;
 POKEMON.forEach(c=>{if(!c.r)c.r=['C','U','R'][stageOf(c)];c.stage=stageOf(c);});
 const COLLECTIBLE=[...POKEMON,...TRAINERS].filter(c=>!c.token);
 /* 세대: 1 관동 · 2 성도 (포켓몬은 도감 번호로, 트레이너 카드는 2세대에 추가된 것만 표시) */
-const GEN2_TRAINERS=['magnet','destinybond','pursuit','dynamicpunch','spikes','lance','chuck','bugsy','dragonsden','lighthouse','nationalpark','cleansetag','dragonbreath','twister','dragondance','steelwing','irontail','metalpowder','dragonscale','thief','metalclaw','nightshade','outrage','jasmine','karen','morty','clair','metalcoat','blackglasses'];
+const GEN2_TRAINERS=['powdersnow','pryce','nevermeltice','icepath','magnet','destinybond','pursuit','dynamicpunch','spikes','lance','chuck','bugsy','dragonsden','lighthouse','nationalpark','cleansetag','dragonbreath','twister','dragondance','steelwing','irontail','metalpowder','dragonscale','thief','metalclaw','nightshade','outrage','jasmine','karen','morty','clair','metalcoat','blackglasses'];
 const genOf=c=>c.kind==='pokemon'?(c.dex>151?2:1):(GEN2_TRAINERS.includes(c.id)?2:1);
 const REGIONS={1:'관동',2:'성도'};
 const KIND_NAME={pokemon:'포켓몬',move:'기술',item:'아이템',supporter:'서포터',tool:'포켓몬의 도구',stadium:'경기장'};
@@ -667,7 +674,7 @@ function D(...pairs){
 const STARTERS={
   fire:{name:'불꽃 덱',concept:'fire',lead:'charmander',note:'속공 — 빠르게 몰아치기 (물 대비 전기 카드 포함)',
     list:D('charmander',2,'charmeleon',2,'charizard',1,'vulpix',2,'ninetales',1,'growlithe',2,'arcanine',1,'ponyta',2,'rapidash',1,'tauros',2,'pikachu',2,'raichu',1,'ember',2,'flamethrower',2,'thundershock',2,'xattack',2,'pokeball',1,'research',1,'blaine',1)},
-  water:{name:'물 덱',concept:'water',lead:'squirtle',note:'빙결·회복 — 얼리고 버티기 (전기 대비 땅 카드 포함)',
+  water:{name:'물 덱',concept:'water',lead:'squirtle',note:'회복 — 버티고 회복하기 (전기 대비 땅 카드 포함)',
     list:D('squirtle',2,'wartortle',2,'blastoise',1,'shellder',2,'cloyster',1,'seel',2,'dewgong',1,'psyduck',2,'magikarp',1,'gyarados',1,'cubone',2,'watergun',2,'icebeam',2,'surf',1,'potion',2,'pokeball',2,'research',1,'misty',1,'focussash',1,'superpotion',1)},
   grass:{name:'풀 덱',concept:'grass',lead:'bulbasaur',note:'성장 — 마나를 늘려 크게 밀기 (불꽃 대비 물 카드 포함)',
     list:D('bulbasaur',2,'ivysaur',2,'venusaur',1,'oddish',2,'bellsprout',2,'tangela',2,'exeggutor',1,'squirtle',2,'wartortle',1,'vinewhip',2,'leechseed',2,'growth',2,'solarbeam',1,'watergun',1,'potion',2,'pokeball',2,'research',1,'erika',1,'leftovers',1)},
@@ -695,7 +702,7 @@ const GYMS=[
   {id:'giovanni',name:'비주기',title:'상록시티 관장',type:'땅',concept:'fight',ace:'nidoking',smart:2,
     list:D('nidoranm',2,'nidorino',2,'nidoking',1,'machop',2,'machoke',2,'machamp',1,'hitmonlee',1,'hitmonchan',1,'rhyhorn',2,'cubone',2,'marowak',1,'diglett',2,'dugtrio',1,'giovanni',2,'bulkup',2,'crosschop',2,'earthquake',1,'irondefense',1,'rarecandy',1,'xattack',1)},
   // 포켓몬 리그 (석영고원): 사천왕 4연전 → 챔피언 그린
-  {id:'lorelei',name:'칸나',title:'사천왕',region:'kanto',role:'e4',type:'얼음',concept:'water',ace:'lapras',smart:2,
+  {id:'lorelei',name:'칸나',title:'사천왕',region:'kanto',role:'e4',type:'얼음',concept:'ice',ace:'lapras',smart:2,
     list:D('seel',2,'dewgong',2,'shellder',2,'cloyster',2,'jynx',2,'lapras',1,'slowpoke',2,'psyduck',1,'smoochum',2,'swinub',2,'piloswine',1,'icebeam',2,'blizzard',1,'watergun',2,'potion',2,'pokeball',2,'superpotion',1,'research',1)},
   {id:'bruno',name:'시바',title:'사천왕',region:'kanto',role:'e4',type:'격투',concept:'fight',ace:'machamp',smart:2,
     list:D('onix',2,'machop',2,'machoke',2,'machamp',1,'hitmonlee',1,'hitmonchan',1,'hitmontop',1,'mankey',2,'tyrogue',2,'geodude',2,'graveler',1,'rhyhorn',2,'crosschop',2,'bulkup',2,'xattack',2,'potion',2,'pokeball',2,'muscleband',1)},
@@ -719,7 +726,7 @@ const GYMS=[
     list:D('machop',2,'machoke',2,'machamp',1,'mankey',2,'primeape_b',1,'poliwag',2,'poliwhirl',2,'tyrogue',2,'hitmontop',1,'hitmonlee',1,'hitmonchan',1,'teddiursa',2,'ursaring',1,'crosschop',2,'bulkup',2,'potion',2,'pokeball',2,'xattack',2)},
   {id:'jasmine',name:'규리',title:'담청시티 관장',region:'johto',role:'gym',type:'강철',concept:'steel',ace:'steelix',smart:2,
     list:D('magnemite',2,'magneton_b',1,'onix',2,'steelix',2,'pineco',2,'forretress',2,'scyther',1,'scizor',1,'skarmory',2,'geodude',2,'graveler',1,'metalclaw',2,'irondefense',2,'jasmine',1,'metalcoat',1,'potion',2,'pokeball',2,'superpotion',1,'research',1)},
-  {id:'pryce',name:'류옹',title:'황토마을 관장',region:'johto',role:'gym',type:'얼음',concept:'water',ace:'piloswine',smart:2,
+  {id:'pryce',name:'류옹',title:'황토마을 관장',region:'johto',role:'gym',type:'얼음',concept:'ice',ace:'piloswine',smart:2,
     list:D('swinub',2,'piloswine',2,'seel',2,'dewgong',2,'shellder',2,'cloyster',1,'smoochum',2,'jynx',1,'delibird',2,'lapras',1,'sneasel',2,'icebeam',2,'blizzard',1,'watergun',2,'potion',2,'pokeball',2,'superpotion',1,'research',1)},
   {id:'clair',name:'이향',title:'검은먹시티 관장',region:'johto',role:'gym',type:'드래곤',concept:'dragon',ace:'kingdra',smart:2,
     list:D('dratini',2,'dragonair',2,'dragonite',1,'horsea',2,'seadra',2,'kingdra',1,'magikarp',2,'gyarados',1,'charmander',2,'charmeleon',1,'ponyta',2,'rapidash',1,'outrage',2,'clair',2,'dragonfang',1,'potion',2,'pokeball',2,'research',2)},
@@ -740,7 +747,7 @@ const GYMS=[
    avail(id): 쓸 수 있는 장수. base: 이미 넣어 둔 카드. 컨셉 카드 + 중립 카드로, 컨셉에 맞는 마나 곡선을 따라 채운다. */
 const CURVES={ // 코스트 0~7+ 장수 (합 30)
   fire:[0,6,9,7,5,2,1,0], elec:[0,4,8,7,5,3,2,1], fight:[0,5,8,7,5,3,2,0], poison:[0,4,8,7,5,3,2,1], bug:[0,5,8,7,5,3,1,1], ghost:[0,5,7,7,5,3,2,1],
-  water:[0,3,7,6,6,4,2,2], dark:[0,4,8,7,5,3,2,1], steel:[0,3,7,6,6,4,2,2], rock:[0,3,7,6,6,4,2,2], psychic:[0,3,7,7,5,4,2,2], grass:[0,3,7,5,5,4,3,3], dragon:[0,2,6,6,6,4,3,3], neutral:[0,4,8,7,5,3,2,1],
+  water:[0,3,7,6,6,4,2,2], ice:[0,4,7,6,6,4,2,1], dark:[0,4,8,7,5,3,2,1], steel:[0,3,7,6,6,4,2,2], rock:[0,3,7,6,6,4,2,2], psychic:[0,3,7,7,5,4,2,2], grass:[0,3,7,5,5,4,3,3], dragon:[0,2,6,6,6,4,3,3], neutral:[0,4,8,7,5,3,2,1],
 };
 const POKEMON_TARGET={fire:17,grass:16,water:16,rock:16,psychic:15,ghost:16,default:17};
 function buildDeck(concept,avail,base=[]){
@@ -828,7 +835,7 @@ function toolBonus(u){
 }
 const handAtkOf=u=>{const c=CARDS[u.id];if(!c.handAtk)return 0;const f=findUnit(u.uid);return f&&G[f.side].hand.length>=6?c.handAtk:0;};
 const atkOf=u=>Math.max(0,CARDS[u.id].atk+u.atkB+u.tmp+toolBonus(u).a+stadiumAtk(u)+handAtkOf(u));
-const maxHpOf=u=>CARDS[u.id].hp+u.hpB+toolBonus(u).h+(G.stadium==='pewter'&&['바위','땅'].includes(typeOf(u))?2:0)+(G.stadium==='lighthouse'&&typeOf(u)==='강철'?2:0)+(G.stadium==='nationalpark'&&typeOf(u)==='벌레'?1:0);
+const maxHpOf=u=>CARDS[u.id].hp+u.hpB+toolBonus(u).h+(G.stadium==='pewter'&&['바위','땅'].includes(typeOf(u))?2:0)+(G.stadium==='lighthouse'&&typeOf(u)==='강철'?2:0)+(G.stadium==='icepath'&&typeOf(u)==='얼음'?2:0)+(G.stadium==='nationalpark'&&typeOf(u)==='벌레'?1:0);
 const hpOf=u=>maxHpOf(u)-u.dmg;
 const has=(u,k)=>CARDS[u.id].kw.includes(k)||u.kwX.includes(k)||TOOL_KW[u.tool]===k;
 const hidden=u=>has(u,'stealth')&&!u.revealed;
@@ -1125,7 +1132,8 @@ function playCard(side,i,target){
 const SKILL_COST=2;
 const SKILLS={
   fire:{n:'불꽃 응원',icon:'🔥',target:'ally-unit',mine:true,fx:[{k:'tmpAtk',n:2}],text:'내 속공 포켓몬 하나 이번 턴 공격 +2'},
-  water:{n:'냉동 지시',icon:'❄️',target:'enemy-unit',fx:[{k:'freeze'},{k:'draw',n:1}],text:'상대 포켓몬 하나를 얼리고 카드 1장 뽑기'},
+  water:{n:'물의 파동',icon:'💧',target:'ally-any',fx:[{k:'heal',n:3},{k:'draw',n:1}],text:'내 포켓몬이나 트레이너 하나 체력 3 회복, 카드 1장 뽑기'},
+  ice:{n:'냉동 지시',icon:'❄️',target:'enemy-unit',fx:[{k:'freeze'},{k:'dmg',n:1}],text:'상대 포켓몬 하나를 얼리고 피해 1'},
   grass:{n:'광합성',icon:'🌱',target:'ally-unit',mine:true,fx:[{k:'buff',a:1,h:1}],text:'내 성장 포켓몬 하나 +1/+1'},
   elec:{n:'번개 신호',icon:'⚡',fx:[{k:'dmgRandCount',n:1,type:'전기'}],text:'무작위 상대 포켓몬에게 피해 1을 내 전기 포켓몬 수만큼'},
   rock:{n:'바위 쌓기',icon:'🛡️',fx:[{k:'armorCount',types:['바위','땅']},{k:'buffType',types:['바위','땅'],a:0,h:1}],text:'방어막 +1, 내 바위·땅 포켓몬 수만큼 더 · 내 바위·땅 포켓몬 모두 체력 +1'},
@@ -1153,6 +1161,7 @@ function skillCheck(side){
   if(sk.target==='ally-unit')targets=(sk.mine?mine:p.board).map(u=>'u:'+u.uid);
   if(sk.target==='enemy-unit'){targets=op.board.filter(u=>!hidden(u)&&hpOf(u)>0).map(u=>'u:'+u.uid);if(!targets.length)return{ok:false,why:'상대 필드에 노릴 포켓몬이 없어요.'};}
   if(sk.target==='enemy-any')targets=[...op.board.filter(u=>!hidden(u)).map(u=>'u:'+u.uid),'face:'+foe(side)];
+  if(sk.target==='ally-any')targets=[...p.board.filter(u=>hpOf(u)>0).map(u=>'u:'+u.uid),'face:'+side];
   return{ok:true,targets};
 }
 function useSkill(side,target){
@@ -1179,7 +1188,8 @@ function aiSkill(side){
     case 'fight':t=best(chk.targets,x=>hpOf(U(x))>=2?atkOf(U(x))+(canAttack(U(x))?3:0):0);break;
     case 'ghost':if(p.hp<=10)return null;t=best(chk.targets,x=>canAttack(U(x))?atkOf(U(x))+2:0);break;
     case 'dark':t=best(chk.targets,x=>{const u=U(x);return hidden(u)?0:atkOf(u)+2;});break;
-    case 'water':t=best(chk.targets,x=>{const u=U(x);return u.frozen?0:atkOf(u);});break;
+    case 'ice':t=best(chk.targets,x=>{const u=U(x);return u.frozen?0:atkOf(u);});break;
+    case 'water':t=best(chk.targets,x=>x.startsWith('face:')?Math.min(3,START_HP-p.hp)+0.5:Math.min(3,U(x).dmg||0)+(U(x).id==='golduck'?1:0));if(!t&&p.hand.length>=7)return null;if(!t)t=chk.targets[0];break;
     case 'poison':t=best(chk.targets,x=>{const u=U(x);return hpOf(u)<=1?10+atkOf(u):atkOf(u);});break;
     case 'neutral':{const k=chk.targets.find(x=>x.startsWith('u:')&&hpOf(U(x))<=1);t=k||'face:'+foe(side);break;}
     case 'elec':if(!op.board.length)return null;break;

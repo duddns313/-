@@ -632,25 +632,17 @@ body.battle{background:var(--gc)!important}
 .pgrid button.on{border-color:var(--gold)}
 .pgrid img{width:56px;height:56px}.pgrid small{font-size:10.5px;color:var(--ink);white-space:nowrap;overflow:hidden;max-width:60px;text-overflow:ellipsis}
 /* 관동 지도 */
-.kanto{position:relative;aspect-ratio:1/1.05;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(135deg,#ffffff0d 0 6px,transparent 6px 14px),linear-gradient(#3d8fd0,#2b6fb0);box-shadow:inset 0 0 0 3px #ffffff30,0 6px 18px #0005}
-.kanto .land{position:absolute;background:linear-gradient(#8fcf6f,#6fb257);box-shadow:0 0 0 3px #e8dca0,0 0 0 5px #00000020}
-.kanto .l1{left:4%;top:6%;width:84%;height:64%;border-radius:22% 30% 24% 18%}
-.kanto .l2{left:36%;top:60%;width:44%;height:30%;border-radius:20% 30% 40% 30%}
-.kanto .l3{left:13%;top:85%;width:15%;height:11%;border-radius:45%}
-.kanto svg{position:absolute;inset:0;width:100%;height:100%}
-.kanto line{stroke:#fff8;stroke-width:1.4;stroke-dasharray:2 2;vector-effect:non-scaling-stroke;stroke-width:3;stroke-linecap:round}
-.kanto line.on{stroke:#ffd86b;stroke-dasharray:none}
-.kanto .town{position:absolute;transform:translate(-50%,-50%);font-size:10px;color:#20361f;display:flex;flex-direction:column;align-items:center;gap:1px}
-.kanto .town i{width:10px;height:10px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #20361f}
-.city{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:0;width:74px}
-.city .cn{width:44px;height:44px;border-radius:50%;background:#fbf5e6;box-shadow:0 0 0 3px var(--c),0 3px 0 3px #0003;display:grid;place-items:center;overflow:visible;font-size:16px}
-.city .cn img{width:54px;height:54px;margin-top:-8px}
-.city b{font-weight:normal;font-size:11px;color:#fff;background:#0009;border-radius:999px;padding:0 6px;margin-top:4px;white-space:nowrap}
-.city .cs{font-size:10px;color:#ffd86b;text-shadow:0 1px 2px #000;white-space:nowrap}
-.city.locked .cn{filter:grayscale(1);opacity:.75;box-shadow:0 0 0 3px #777}
+.kanto{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:url(bg/kanto.png) 0 0/100% 100% no-repeat;image-rendering:pixelated;box-shadow:0 0 0 3px #fbf5e6,0 0 0 6px #2b2b2b,0 8px 20px #0006;margin:6px 6px 4px}
+.kanto .town{position:absolute;transform:translate(-50%,10px);font-size:9.5px;color:#fff;background:#0007;border-radius:999px;padding:0 5px;white-space:nowrap;pointer-events:none}
+.city{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:54px;image-rendering:auto}
+.city .cn{width:30px;height:30px;border-radius:50%;background:#fbf5e6;box-shadow:0 0 0 2.5px var(--c),0 2px 0 2.5px #0004;display:grid;place-items:center;overflow:visible;font-size:12px}
+.city .cn img{width:40px;height:40px;margin-top:-8px}
+.city b{font-weight:normal;font-size:10px;line-height:1.3;color:#fff;background:#000a;border-radius:999px;padding:0 5px;margin-top:3px;white-space:nowrap}
+.city .cs{font-size:9px;line-height:1;color:#ffd86b;text-shadow:0 1px 2px #000;white-space:nowrap}
+.city.locked .cn{filter:grayscale(1);opacity:.8;box-shadow:0 0 0 2.5px #777}
 .city.now .cn{animation:citypulse 1.2s ease-in-out infinite}
-@keyframes citypulse{50%{box-shadow:0 0 0 3px var(--c),0 0 0 9px color-mix(in srgb,var(--c) 40%,transparent),0 3px 0 3px #0003}}
-.city.clear .cn::after{content:'🏅';position:absolute;transform:translate(16px,-16px);font-size:14px}
+@keyframes citypulse{50%{box-shadow:0 0 0 2.5px var(--c),0 0 0 8px color-mix(in srgb,var(--c) 45%,transparent),0 2px 0 2.5px #0004}}
+.city.clear .cn::after{content:'🏅';position:absolute;transform:translate(12px,-12px);font-size:11px}
 @media (prefers-reduced-motion:reduce){.city.now .cn{animation:none}}
 
 .hero{position:relative;height:150px;margin-bottom:-6px;flex:none}
@@ -1409,16 +1401,14 @@ const conceptColor=id=>TYPE_COLOR[(CONCEPTS.find(c=>c.id===id)||CONCEPTS[0]).typ
 const deckLead=d=>d&&d.list.map(id=>CARDS[id]).filter(c=>c.kind==='pokemon').sort((a,b)=>RORDER.indexOf(b.r)-RORDER.indexOf(a.r)||b.cost-a.cost)[0];
 const deckConcept=d=>{const m={};(d?d.list:[]).forEach(id=>{const k=PA.cardConcept(CARDS[id]);if(k!=='neutral')m[k]=(m[k]||0)+1;});return Object.entries(m).sort((x,y)=>y[1]-x[1])[0]?.[0]||'neutral';};
 /* 관동 지도: 관장 도시를 원작 지도 위치에 놓고, 도전 순서대로 길을 잇는다 */
-const CITY={brock:['회색시티',24,30],misty:['블루시티',70,20],surge:['갈색시티',70,62],erika:['무지개시티',46,40],koga:['연분홍시티',56,82],sabrina:['노랑시티',70,41],blaine:['홍련섬',20,90],giovanni:['상록시티',24,62],blue:['석영고원',8,16]};
+/* 파이어레드·리프그린 타운맵(원본 192×144)의 도시 점 위치 (%) */
+const CITY={brock:['회색',22.7,35.9],misty:['블루',64.4,30.3],surge:['갈색',64.4,63.7],erika:['무지개',51.9,47],koga:['연분홍',56.1,80.3],sabrina:['노랑',64.4,47],blaine:['홍련섬',22.7,91.4],giovanni:['상록',22.7,58.1],blue:['석영고원',14.4,30.1]};
 function kantoMap(next,cl,unlocked){
-  const pts=[[24,78],...GYMS.map(g=>CITY[g.id].slice(1))];
-  const seg=pts.slice(1).map((p,k)=>{const a=pts[k],done=k===0||cl(GYMS[k-1])>0;return `<line x1="${a[0]}" y1="${a[1]}" x2="${p[0]}" y2="${p[1]}" class="${done&&unlocked(k)?'on':''}"/>`;}).join('');
-  return `<div class="kanto"><div class="land l1"></div><div class="land l2"></div><div class="land l3"></div>
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${seg}</svg>
-    <span class="town" style="left:24%;top:78%"><i></i>태초마을</span>
+  return `<div class="kanto" role="group" aria-label="관동 지도">
+    <span class="town" style="left:22.7%;top:74.8%">태초마을</span><span class="town" style="left:81.1%;top:47%">보라타운</span>
     ${GYMS.map((g,i)=>{const [nm,x,y]=CITY[g.id],ok=unlocked(i),n=cl(g),cur=next&&next.g===g;
       return `<button type="button" class="city${ok?'':' locked'}${cur?' now':''}${n?' clear':''}" data-gym="${i}" style="left:${x}%;top:${y}%;--c:${conceptColor(g.concept)}" aria-label="${nm} ${g.name} 관장">
-        <span class="cn">${ok?`<img class="spr" src="sprites/${CARDS[g.ace].dex}.png" alt="">`:'🔒'}</span><b>${nm}</b><span class="cs">${n?'★'.repeat(n):g.name}</span></button>`;}).join('')}
+        <span class="cn">${ok?`<img class="spr" src="sprites/${CARDS[g.ace].dex}.png" alt="">`:'🔒'}</span><b>${nm}</b><span class="cs">${n?'★'.repeat(n):''}</span></button>`;}).join('')}
   </div>`;
 }
 /* 파트너 포켓몬: 움직이는 그림 */

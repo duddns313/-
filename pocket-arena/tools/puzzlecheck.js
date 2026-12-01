@@ -34,7 +34,7 @@ function check(spec,tier='T3'){const g=TIERS[tier];const r=L.solve(spec,{maxNode
   const intent=spec.intent?spec.intent.slice().sort().join(' + '):null;
   const cooks=r.strategies.filter(s=>!intent||s.set!==intent).length-(intent?0:1);
   const cards=[...spec.me.hand,...(spec.me.deck||[])],used=path.join(' ');const unused=cards.filter((id,i)=>{const nm=PA.CARDS[id].name;return (used.split(nm).length-1)<cards.slice(0,i+1).filter(x=>x===id).length;});
-  const depth=L.depthToSolve(spec,6,6);const hr=L.humanRates(spec,40),hm=Math.max(...Object.values(hr));const tr=tries(spec,24);const tk=tricksOf(spec,spec.intentPath||path);
+  const depth=L.depthToSolve(spec,6,6);const hr=L.humanRates(spec,40),hm=Math.max(...Object.values(hr));const tr=tries(spec,72);const tk=tricksOf(spec,spec.intentPath||path);
   // 조용한 첫 수: 정답 첫 수가 "판을 당장 좋게 보이게" 하지 않음(평가값이 오르지 않음)
   PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const e0=L.evalState?L.evalState(spec):0;
   rep.info={steps,depth,human:Math.round(hm*100)+'%',cooks:Math.max(0,cooks),unused,tricks:tk,tries:tr.all,path:path.join(' · '),strategies:r.strategies.length};

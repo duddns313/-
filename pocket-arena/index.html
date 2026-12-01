@@ -1719,9 +1719,16 @@ function evolveScene(stage,[a,b],cb){
 function startStage(ch,i){const s=ch.stages[i];if(s.kind==='puzzle')startPuzzle(ch,i);else startAdvBattle(ch,i);}
 function advFoe(ch,s){return s.kind==='battle'?{...s.foe}:{id:'adv_'+s.id,name:s.foe,title:ch.name,img:s.foeImg,role:'adv',concept:'neutral',ace:'pidgey'};}
 function enterAdv(ch){closeLayer();$('#home').hidden=true;$('#editor').hidden=true;$('#game').hidden=false;setField({id:'adv_'+ch.id});SND.bgm('gym');}
-function startPuzzle(ch,i){const s=ch.stages[i];enterAdv(ch);
+/* 퍼즐 기록: 시도·실패·힌트·걸린 시간·둔 수를 남겨 난이도를 실제 플레이로 맞춘다 (계정 저장소 puzzle-NNN) */
+const pStat=(ch,s)=>{const a=SAVE.advStat||(SAVE.advStat={}),k=ch.id+':'+s.id+':v'+(s.ver||1);return a[k]||(a[k]={tries:0,fails:0,hints:0,first:Date.now(),clearMs:0});};
+function recordPuzzle(result){if(!G||!G.adv||!G.puzzle)return;const ch=ADV.find(c=>c.id===G.adv.ch),s=ch.stages[G.adv.i],st=pStat(ch,s);
+  if(result==='fail')st.fails++;if(result==='win'&&!st.clearMs)st.clearMs=Date.now()-st.first;save();
+  if(!CLOUD.db||!CLOUD.uid)return;const n=SAVE.plogN=(SAVE.plogN||0)+1;
+  CLOUD.db.doc('data/users/'+CLOUD.uid+'/puzzle-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,ms:Date.now()-(G.adv.t0||Date.now()),hints:G.adv.hint||0,
+    tries:st.tries,fails:st.fails,why:result==='fail'?(G.puzzle?failReason():''):'',played:G.me.played,log:(G.full||[]).join('\n').slice(-20000)}).catch(()=>{});}
+function startPuzzle(ch,i){const s=ch.stages[i];enterAdv(ch);pStat(ch,s).tries++;
   PA.setupPuzzle(JSON.parse(JSON.stringify(s.spec)));G=PA.G;G.gym=advFoe(ch,s);G.gymRef=G.gym;
-  G.adv={ch:ch.id,i,lead:s.lead,hint:0,seed:s.spec.seed||1};G.deckName=s.name;G.level=1;G.myList=[];
+  G.adv={ch:ch.id,i,lead:s.lead,hint:0,seed:s.spec.seed||1,t0:Date.now()};G.deckName=s.name;G.level=1;G.myList=[];
   advHud(ch,s);render();banner(`${s.icon} ${s.name}`);}
 function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
   if(!d||!deckCheck(d.list).ok){showHome('decks');toast('보스전은 내 덱으로 싸워요. 덱 탭에서 30장을 채워 주세요.');return;}
@@ -1732,12 +1739,12 @@ function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
   showMulligan(first,()=>{if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}});}
 function advHud(ch,s){let h=$('#advHud');if(!h){h=document.createElement('div');h.id='advHud';$('#game').prepend(h);}
   h.hidden=false;h.innerHTML=`<div class="ah-goal"><b>${s.icon} ${s.name}</b><span>${s.goal}</span></div><div class="ah-btns">${s.kind==='puzzle'?'<button type="button" id="ahRetry">↺ 다시</button><button type="button" id="ahHint">💡 힌트</button>':''}<button type="button" id="ahQuit">나가기</button></div>`;
-  const r=h.querySelector('#ahRetry');if(r)r.onclick=()=>{if(G&&G.busy)return;closeLayer();startPuzzle(ch,ADV.find(c=>c.id===ch.id).stages.indexOf(s));};
+  const r=h.querySelector('#ahRetry');if(r)r.onclick=()=>{if(G&&G.busy)return;if(G&&G.puzzle&&!G.over)recordPuzzle('retry');closeLayer();startPuzzle(ch,ADV.find(c=>c.id===ch.id).stages.indexOf(s));};
   const hb=h.querySelector('#ahHint');if(hb)hb.onclick=showHint;
   h.querySelector('#ahQuit').onclick=()=>{if(G&&G.busy)return;advExit(ch.id);};}
-function showHint(){if(!G||!G.adv)return;const s=ADV.find(c=>c.id===G.adv.ch).stages[G.adv.i],k=Math.min(G.adv.hint,s.hints.length-1);G.adv.hint=k+1;
+function showHint(){if(!G||!G.adv)return;const ch0=ADV.find(c=>c.id===G.adv.ch),s=ch0.stages[G.adv.i],k=Math.min(G.adv.hint,s.hints.length-1);if(G.adv.hint<=k)pStat(ch0,s).hints++;G.adv.hint=k+1;
   openLayer(`<div class="sheet"><h3>💡 힌트 ${k+1}/${s.hints.length}</h3><p style="line-height:1.6">${s.hints[k]}</p><div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}
-function advExit(id){const h=$('#advHud');if(h)h.hidden=true;PA.unseedRng();closeLayer();showHome('battle');advSheet(id);}
+function advExit(id){if(G&&G.puzzle&&!G.over)recordPuzzle('quit');const h=$('#advHud');if(h)h.hidden=true;PA.unseedRng();closeLayer();showHome('battle');advSheet(id);}
 function puzzleJudge(phase){const st=PA.puzzleStatus(phase);if(st==='win')G.over='win';else if(st==='fail')G.over='lose';}
 function failReason(){const z=G.puzzle;if(!z)return '';
   if(G.me.hp<=0)return '내 트레이너가 쓰러졌어요.';
@@ -1745,6 +1752,7 @@ function failReason(){const z=G.puzzle;if(!z)return '';
   return G.failWhy||'다시 해 봐요.';}
 function advResult(){const ch=ADV.find(c=>c.id===G.adv.ch),i=G.adv.i,s=ch.stages[i],win=G.over==='win';
   SND.stopBgm();win?SND.win():SND.lose();PA.unseedRng();
+  if(G.puzzle)recordPuzzle(win?'win':'fail');
   if(!win){const why=G.puzzle?failReason():'사무라이 소년의 벌레 포켓몬이 한 수 위였어요.';
     const L=openLayer(`<div class="sheet advres"><div class="big">${G.puzzle?'실패…':'패배…'}</div><p class="muted" style="text-align:center">${why}</p>
       <div class="btns"><button type="button" class="btn" id="arQuit">나가기</button>${G.puzzle?'<button type="button" class="btn" id="arHint">💡 힌트</button>':''}<button type="button" class="btn go" id="arRetry">↺ 다시 하기</button></div></div>`);

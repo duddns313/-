@@ -514,6 +514,13 @@ const ADV_CARDS=[
   T('move','harden','단단해지기','🛡️',1,'C',{token:true,type:'노말',target:'ally-unit',fx:[{k:'buff',a:0,h:2},{k:'shieldUp'}]}),
   T('move','stringshot','실뿜기','🕸️',1,'C',{token:true,type:'벌레',target:'enemy-unit',fx:[{k:'freeze'}]}),
   T('move','sleeppowder','수면가루','💤',1,'C',{token:true,type:'풀',target:'enemy-unit',fx:[{k:'freeze'}]}),
+  T('item','recall','돌아와!','poke-ball',0,'C',{token:true,target:'ally-unit',text:'내 포켓몬 하나를 내 손으로 되돌려요. 다시 내면 등장 효과도 다시 일어나요.',fx:[{k:'bounce'}]}),
+  T('move','roar','울부짖기','📢',1,'C',{token:true,type:'노말',target:'enemy-unit',text:'상대 포켓몬 하나를 상대 손으로 되돌려요.',fx:[{k:'bounce'}]}),
+  T('move','mimic','흉내내기','🪞',2,'U',{token:true,type:'노말',target:'any-unit',text:'아무 포켓몬 하나를 골라, 같은 포켓몬 1마리를 내 필드에 내요. (등장 효과는 없어요)',fx:[{k:'copyUnit'}]}),
+  T('move','powertrick','파워트릭','🔄',1,'U',{token:true,type:'에스퍼',target:'any-unit',text:'아무 포켓몬 하나의 지금 공격력과 체력을 맞바꿔요. (체력이 0이 되면 쓰러져요)',fx:[{k:'swapStats'}]}),
+  T('move','helpinghand','도우미','🤝',1,'C',{token:true,type:'노말',target:'any-unit',text:'아무 포켓몬 하나에게 공격력 +2. 상대 포켓몬에게도 쓸 수 있어요.',fx:[{k:'buff',a:2,h:0}]}),
+  T('item','ether','PP에이드','🧃',0,'U',{token:true,fx:[{k:'refresh',n:2}]}),
+  T('move','explosion','대폭발','💥',2,'U',{token:true,type:'노말',target:'ally-unit',text:'내 포켓몬 하나를 쓰러뜨리고, 그 공격력만큼 상대 포켓몬 모두에게 피해를 줘요.',fx:[{k:'explode'}]}),
   T('move','gust','바람일으키기','🌬️',2,'C',{token:true,type:'비행',target:'enemy-any',fx:[{k:'dmg',n:3}]}),
 ];
 for(const c of ADV_CARDS){(c.kind==='pokemon'?POKEMON:TRAINERS).push(c);CARDS[c.id]=c;}
@@ -570,6 +577,8 @@ function effText(e,type){
     case 'ramp':return `최대 마나 +${e.n}`;
     case 'freeze':return '얼림';
     case 'shieldUp':return '튼튼함(처음 받는 피해 무시) 얻음';
+    case 'bounce':return '포켓몬 하나를 주인의 손으로 되돌림 (다시 내면 등장 효과도 다시)';case 'copyUnit':return '그 포켓몬과 같은 포켓몬 1마리를 내 필드에 냄';
+    case 'swapStats':return '공격력과 체력을 맞바꿈';case 'refresh':return `이번 턴 마나 +${e.n}`;case 'explode':return '내 포켓몬 하나를 쓰러뜨리고, 그 공격력만큼 상대 포켓몬 모두에게 피해';
     case 'freezeRand':return `무작위 상대 포켓몬 ${e.n}마리를 얼림`;
     case 'freezeAll':return '상대 포켓몬 모두 얼림';
     case 'summon':return `${CARDS[e.id].name} ${e.n}마리 불러내기`;
@@ -647,7 +656,7 @@ function effShort(e){
     case 'draw':return `드로우 ${e.n}`;case 'buff':return (e.a||e.h?`+${e.a}/+${e.h}`:'')+(e.kw?(e.a||e.h?'·':'')+KW[e.kw][0]:'');
     case 'buffAll':return e.h?`아군 +${e.n}/+${e.h}`:`아군 공격+${e.n}`;case 'buffType':return `${e.types.join('·')} `+(e.a||e.h?`+${e.a}/+${e.h}`:'')+(e.kw?(e.a||e.h?'·':'')+KW[e.kw][0]:'');case 'selfKw':return KW[e.kw][0];case 'tmpAtk':return `이번 턴 공격 +${e.n}`;
     case 'tutor':return `포켓몬 서치 ${e.n}`;case 'revive':return '기절한 포켓몬 회수';case 'discard':return `상대 손패 -${e.n}`;case 'coin':return '마나 +1';
-    case 'armor':return `방어막 +${e.n}`;case 'ramp':return `최대 마나 +${e.n}`;case 'shieldUp':return '튼튼함';case 'freeze':return '얼림';case 'freezeRand':return `랜덤 ${e.n}마리 얼림`;case 'freezeAll':return '적 전체 얼림';
+    case 'armor':return `방어막 +${e.n}`;case 'ramp':return `최대 마나 +${e.n}`;case 'bounce':return '손으로';case 'copyUnit':return '복사';case 'swapStats':return '공↔체';case 'refresh':return `마나+${e.n}`;case 'explode':return '대폭발';case 'shieldUp':return '튼튼함';case 'freeze':return '얼림';case 'freezeRand':return `랜덤 ${e.n}마리 얼림`;case 'freezeAll':return '적 전체 얼림';
     case 'summon':return `${CARDS[e.id].name} ${e.n} 소환`;case 'selfDmg':return `내 트레이너 -${e.n}`;case 'destroy':return '처치';case 'buffSelf':return `자신 +${e.a}/+${e.h}`;
     case 'atkFromArmor':return '방어막만큼 공격+';case 'transformRand':return '랜덤 변신';case 'attach':return '';case 'stadium':return '';
     case 'faceCount':return `트레이너 -${e.type} 수`;case 'grantCharge':return `${e.type} 신속·+${e.n}`;case 'reviveSelf':return '손으로 부활';case 'shatterFrozen':return '언 적 처치';
@@ -1023,6 +1032,11 @@ function runEffects(list,side,target,src,type,card){
       case 'healAll':for(const u of me.board)healUnit(u,e.n);break;
       case 'healFace':healFace(side,e.n);break;
       case 'draw':for(let i=0;i<e.n;i++)draw(side);break;
+      case 'bounce':{const t=parseT(target),f=t.uid?findUnit(t.uid):null;if(f){const owner=G[f.side];if(owner.hand.length<MAX_HAND){owner.board=owner.board.filter(x=>x!==f.u);owner.hand.push({uid:++UID,id:f.u.id});fx('face:'+f.side,`${CARDS[f.u.id].name} 손으로!`,'info');log(`${CARDS[f.u.id].name}${J.i?'':''} 카드가 손으로 돌아갔다.`,side);}}break;}
+      case 'copyUnit':{const u=tUnit();if(u){const k=summon(side,u.id);if(k)fx('u:'+k.uid,'복사!','info');}break;}
+      case 'swapStats':{const u=tUnit();if(u){const A=atkOf(u),H=hpOf(u);u.atkB+=H-A;u.dmg=0;u.hpB+=A-maxHpOf(u);fx('u:'+u.uid,`${H}/${A}`,'info');}break;}
+      case 'refresh':me.mana=Math.min(MAX_MANA,me.mana+e.n);fx('face:'+side,`마나 +${e.n}`,'heal');break;
+      case 'explode':{const u=tUnit();if(u&&hpOf(u)>0){const n=atkOf(u);for(const x of [...op.board])if(hpOf(x)>0)hurtUnit(x,n,typeOf(u));u.dmg=maxHpOf(u);fx('u:'+u.uid,'대폭발!','info');}break;}
       case 'shieldUp':{const u=tUnit();if(u){u.shield=true;fx('u:'+u.uid,'튼튼함','heal');}break;}
       case 'buff':{const u=tUnit();if(u){u.atkB+=e.a;u.hpB+=e.h;if(e.kw&&!has(u,e.kw))u.kwX.push(e.kw);if(e.kw==='charge')u.sick=false;fx('u:'+u.uid,e.a||e.h?`+${e.a}/+${e.h}`:KW[e.kw][0],'heal');}break;}
       case 'buffAll':for(const u of me.board)if(e.h||!src||u.uid!==src.uid){u.atkB+=e.n;u.hpB+=e.h||0;fx('u:'+u.uid,e.h?`+${e.n}/+${e.h}`:'+'+e.n,'heal');}break;
@@ -1114,6 +1128,7 @@ function playCheck(side,i){
   if(c.target==='enemy-any')targets=[...vis.map(u=>'u:'+u.uid),'face:'+foe(side)];
   if(c.target==='enemy-unit'){targets=vis.map(u=>'u:'+u.uid);if(!targets.length)return{ok:false,why:'상대 필드에 포켓몬이 없어요.'};}
   if(c.target==='ally-any')targets=[...p.board.map(u=>'u:'+u.uid),'face:'+side];
+  if(c.target==='any-unit'){targets=[...p.board.map(u=>'u:'+u.uid),...vis.map(u=>'u:'+u.uid)];if(!targets.length)return{ok:false,why:'대상이 될 포켓몬이 없어요.'};}
   if(c.target==='ally-unit'){
     const pool=p.board.filter(u=>(c.kind!=='tool'||!u.tool)&&(!c.only||c.only.includes(typeOf(u)))&&(!c.evo||CARDS[u.id].from));
     targets=pool.map(u=>'u:'+u.uid);

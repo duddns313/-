@@ -91,7 +91,7 @@ function traps(spec,{maxNodes=60000}={}){PA.setupPuzzle(JSON.parse(JSON.stringif
     const A=acts();if(!A.length||true){if(nearMiss())near.add(path.slice().sort().join('+'));}
     for(const a of A){const s=clone(),nm=label(a);PA.seedRng(spec.seed||1);PA.doAction('me',a);dfs([...path,nm]);PA.G=s;}};
   dfs([]);return near.size;}
-module.exports.traps=traps;
+module.exports.traps=traps;module.exports.evalState=evalState;module.exports.label=label;
 // 세 수 앞(greedy3): 사람이 작은 퍼즐을 머릿속으로 끝까지 따져 보는 것을 흉내 낸다.
 // 매 순간 "세 수 안에 도달할 수 있는 가장 좋은 판"을 기준으로 첫 수를 고른다. 이걸로 풀리면 "따져 보면 풀리는" 퍼즐.
 function look(spec,d){let v=evalState(spec);if(d<=0||v>=1e6||v<=-1e6)return v;for(const b of acts()){const s=clone();PA.seedRng(spec.seed||1);PA.doAction('me',b);v=Math.max(v,look(spec,d-1));PA.G=s;if(v>=1e6)break;}

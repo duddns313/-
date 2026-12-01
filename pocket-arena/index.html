@@ -709,8 +709,8 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .mscroll .city{transform:translate(-50%,-50%) scale(1.35)}
 .mscroll .kanto .town{transform:translate(-50%,14px) scale(1.3)}
 
-.kanto.johto{background-image:url(bg/johto.png);aspect-ratio:9/8}
-.mscroll .kanto.johto{aspect-ratio:9/8}
+.kanto.johto{background-image:url(bg/johto.png);aspect-ratio:232/144}
+.mscroll .kanto.johto{aspect-ratio:232/144}
 .city .trophy{font-size:17px}
 .city.leaguec .cn{box-shadow:0 0 0 2.5px #ffd86b,0 2px 0 2.5px #0004}
 .mapsec{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1650,8 +1650,8 @@ const deckConcept=d=>{const m={};(d?d.list:[]).forEach(id=>{const k=PA.cardConce
 /* 관동 지도: 관장 도시를 원작 지도 위치에 놓고, 도전 순서대로 길을 잇는다 */
 /* 파이어레드·리프그린 타운맵(원본 192×144)의 도시 점 위치 (%) */
 const CITY={brock:['회색',22.7,35.9],misty:['블루',64.4,30.3],surge:['갈색',64.4,63.7],erika:['무지개',51.9,47],koga:['연분홍',56.1,80.3],sabrina:['노랑',64.4,47],blaine:['홍련섬',22.7,91.4],giovanni:['상록',22.7,58.1],league:['석영고원',14.4,30.1],
-/* 크리스탈 타운맵(원본 144×128)의 성도 도시 위치 */
-  falkner:['도라지',52.8,40.6],bugsy:['고동',41.7,90.6],whitney:['금빛',30.6,65.6],morty:['인주',41.7,28.1],chuck:['진청',8.3,71.9],jasmine:['담청',19.4,40.6],pryce:['황토',69.4,28.1],clair:['검은먹',86.1,28.1],league2:['석영고원',92,47]};
+/* 하트골드·소울실버 포켓기어 지도(pret/pokeheartgold의 pgmap_gra 10·11번을 그려 성도 부분 232×144만 자름)의 도시 위치 */
+  falkner:['도라지',48.3,48.6],bugsy:['고동',41.4,86.1],whitney:['금빛',32.8,65.3],morty:['인주',37.5,32.6],chuck:['진청',16.8,65.3],jasmine:['담청',27.6,48.6],pryce:['황토',53.4,36.1],clair:['검은먹',69,33.3],league2:['석영고원',93.5,43.1]};
 /* 도전 순서: 관동 관장 8 → 포켓몬 리그(사천왕 4연전 + 챔피언) → 성도 관장 8 */
 const KANTO=GYMS.filter(g=>g.region==='kanto'&&g.role==='gym'),JOHTO=GYMS.filter(g=>g.region==='johto'&&g.role==='gym');
 const LG=k=>PA.LEAGUES[k||'kanto'];
@@ -1664,7 +1664,7 @@ const openNode=g=>{const i=ROUTE.indexOf(g);return i<=0||clOf(ROUTE[i-1])>0;};
 const nodeById=id=>ROUTE.find(g=>g.id===id);
 function regionMap(region,next){
   const nodes=region==='kanto'?[...KANTO,LEAGUE_NODE]:[...JOHTO,LEAGUE_NODE_J];
-  const towns=region==='kanto'?[['태초마을',22.7,74.8],['보라타운',81.1,47]]:[['연두마을',91.7,71.9]];
+  const towns=region==='kanto'?[['태초마을',22.7,74.8],['보라타운',81.1,47]]:[['연두마을',72,75],['무궁시티',54.7,75]];
   return `<div class="kanto ${region}" role="group" aria-label="${region==='kanto'?'관동':'성도'} 지도">
     ${towns.map(([n,x,y])=>`<span class="town" style="left:${x}%;top:${y}%">${n}</span>`).join('')}
     ${nodes.map(g=>{const [nm,x,y]=CITY[g.id],ok=openNode(g),n=clOf(g),cur=next&&next.g===g;

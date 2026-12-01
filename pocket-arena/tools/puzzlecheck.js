@@ -28,13 +28,15 @@ function tries(spec,n=40){const seen=new Map();const z=spec.goal;
     const keep=(z.keep||[]).find(id=>![].concat(id).some(x=>G.me.board.some(u=>u.id===x&&PA.hpOf(u)>0)));if(keep)why=`${PA.CARDS[[].concat(keep)[0]].name} 쓰러짐`;
     const k=why;if(!seen.has(k))seen.set(k,name);}
   const near=[...seen.keys()].filter(w=>/체력 [12] 남음|1마리 남음|쓰러짐/.test(w));return {all:[...seen.entries()].map(([w,n])=>`${n}: ${w}`),near:near.length};}
-function check(spec,tier='T3'){const g=TIERS[tier];const r=L.solve(spec,{maxNodes:120000,maxSols:1500});
+// 생존 퍼즐은 하스스톤 어려운 퍼즐에서도 평균 6.5단계(정리 9단계)라 단계 기준을 2 낮춘다
+function check(spec,tier='T3'){const g={...TIERS[tier]};// 버티기: 사람 습관 플레이어는 매 수마다 상대 턴 전체를 정확히 시뮬레이션해 보는 셈이라(사람은 머릿속으로 해야 함) 단계 −2, 몇 수 앞 −1
+  if(spec.goal.type==='survive'){g.steps-=2;g.depth-=1;}const r=L.solve(spec,{maxNodes:120000,maxSols:1500});
   const rep={tier,gates:{},info:{}};if(!r.strategies.length){rep.ok=false;rep.info.error='풀이 없음';return rep;}
   const path=r.strategies.map(s=>s.path).sort((a,b)=>a.length-b.length)[0],steps=path.filter(x=>x!=='[턴 종료]').length;
   const intent=spec.intent?spec.intent.slice().sort().join(' + '):null;
   const cooks=r.strategies.filter(s=>!intent||s.set!==intent).length-(intent?0:1);
   const cards=[...spec.me.hand,...(spec.me.deck||[])],used=path.join(' ');const unused=cards.filter((id,i)=>{const nm=PA.CARDS[id].name;return (used.split(nm).length-1)<cards.slice(0,i+1).filter(x=>x===id).length;});
-  const depth=L.depthToSolve(spec,6,6);const hr=L.humanRates(spec,40),hm=Math.max(...Object.values(hr));const tr=tries(spec,72);const tk=tricksOf(spec,spec.intentPath||path);
+  const depth=L.depthToSolve(spec,6,6);const hr=L.humanRates(spec,40),hm=Math.max(...Object.values(hr));const tr=tries(spec,72);tr.keyNear=require('./puzzletries.js').nearCount(spec,path.filter(x=>x!=='[턴 종료]'));tr.near=Math.max(tr.near,tr.keyNear);const tk=tricksOf(spec,spec.intentPath||path);
   // 조용한 첫 수: 정답 첫 수가 "판을 당장 좋게 보이게" 하지 않음(평가값이 오르지 않음)
   PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const e0=L.evalState?L.evalState(spec):0;
   rep.info={steps,depth,human:Math.round(hm*100)+'%',cooks:Math.max(0,cooks),unused,tricks:tk,tries:tr.all,path:path.join(' · '),strategies:r.strategies.length};

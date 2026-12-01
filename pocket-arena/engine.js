@@ -1426,17 +1426,18 @@ const ADVENTURE=[
      {who:'곤충채집 소년',img:'tr:bugcatcher',text:'싸우는 도중에 진화하다니! 그 단데기, 분명 너를 따라가고 싶은 거야.'},
      {text:'단데기가 동료가 되었다!'}],
     reward:{dust:40}},
-   {id:'p2',ver:2,kind:'puzzle',icon:'🛡️',name:'단단해지기',foe:'독침붕 떼',foeImg:'mon:15',lead:11,
+   {id:'p2',ver:3,tier:'T4',kind:'puzzle',icon:'🛡️',name:'독침붕 떼를 버텨라',foe:'독침붕 떼',foeImg:'mon:15',lead:11,
     goal:'상대 턴을 버텨요 · 단데기가 살아남아야 해요',
     before:[
      {text:'단데기가 된 지 이틀째. 아직 단데기가 할 줄 아는 건 단단해지기뿐이다.'},
      {text:'숲 깊은 곳을 지나던 그때, 머리 위에서 웅웅거리는 날갯소리가 쏟아졌다.'},
      {who:'피카츄',img:'mon:25',text:'피카피카!!'},
-     {text:'독침붕 떼다! 덩치 큰 독침붕 둘과, 독침이 번뜩이는 야생 독침붕 둘. 녀석들은 움직이지 못하는 단데기를 노리고 있다.'}],
-    hints:['단데기에게 도발이 있어서 모두 단데기만 노려요. 야생 독침붕은 맹독이라, 한 번만 찔려도 끝이에요.','큰 독침붕은 맹독은 없지만 연속공격으로 두 번 때려요.','튼튼함은 첫 피해만 막아요. 그 대신 단단해지기는 체력도 올려 줘요. 두 번 맞아도 버틸 수 있는 상대는 누구일까요?','전광석화는 피해를 주고 카드를 1장 뽑아요. 덱에 남은 카드는?'],
+     {text:'독침붕 떼다! 덩치 큰 독침붕 셋 — 그중 하나는 몸이 가늘고 독침이 유난히 길다. 그 뒤로 독이 번뜩이는 야생 독침붕 둘.'},
+     {text:'다섯을 다 쓰러뜨릴 순 없다. 움직이지 못하는 단데기를 지켜, 이번 턴만 버티면 된다.'}],
+    hints:['다섯 마리를 다 쓰러뜨릴 수는 없어요. 쓰러뜨리지 않고도 공격을 막는 방법이 손패에 몇 가지인지 세어 보세요. 전광석화로 뽑힐 카드까지요.','단단해지기의 튼튼함은 첫 피해 한 번만 막아요. 맹독 야생 독침붕 둘이 모두 단데기를 찌르면 끝이에요. 체력 2짜리 독침붕을 피카츄로 잡으면, 야생 독침붕은 누가 맡죠?','파워트릭은 상대에게도 쓸 수 있어요. 공격력 7·체력 2인 독침붕이 2·7이 되면, 두 번 찔러도 4뿐이에요.'],
     spec:{foe:'독침붕 떼',goal:{type:'survive',keep:['metapod']},seed:3,
-     me:{mana:5,board:[{id:'metapod',atk:0},{id:'pikachu'}],hand:['harden','quickattack','quickattack','stringshot'],deck:['quickattack']},
-     ai:{board:[{id:'beedrill'},{id:'wild_beedrill',hp:3},{id:'beedrill'},{id:'wild_beedrill'}]}},
+     me:{mana:5,board:[{id:'metapod',atk:0},{id:'pikachu'}],hand:['harden','powertrick','roar','quickattack'],deck:['stringshot']},
+     ai:{board:[{id:'beedrill'},{id:'beedrill'},{id:'beedrill',atk:7,hp:2},{id:'wild_beedrill',hp:3},{id:'wild_beedrill',hp:3}]}},
     after:[
      {text:'마지막 독침붕의 침이 단데기의 껍질에 부딪혀 튕겨 나갔다.'},
      {text:'그 순간, 단데기의 등에 가느다란 금이 갔다.'},
@@ -1445,17 +1446,17 @@ const ADVENTURE=[
      {text:'버터플이 날갯짓하자 반짝이는 가루가 흩날렸고, 독침붕 떼는 숲 저편으로 물러났다.'},
      {text:'단데기는 버터플로 진화했다!'}],
     reward:{dust:40}},
-   {id:'p3',ver:2,kind:'puzzle',icon:'🗡️',name:'로켓단을 날려 보내라',foe:'로켓단',foeImg:'tr:teamrocket',lead:12,
+   {id:'p3',ver:3,tier:'T5',kind:'puzzle',icon:'🗡️',name:'로켓단을 날려 보내라',foe:'로켓단',foeImg:'tr:teamrocket',lead:12,
     goal:'이번 턴에 로켓단을 쓰러뜨려요 · 피카츄는 살아 있어야 해요',
     before:[
      {text:'숲 출구가 보일 무렵, 길 한가운데에 그림자 셋이 버티고 섰다.'},
      {who:'로켓단',img:'tr:teamrocket',text:'거기 서라! 그 피카츄, 우리가 접수하겠다!'},
-     {who:'로켓단',img:'tr:teamrocket',text:'아보, 길을 막아! 아보크, 또도가스, 버텨! 나옹, 너는 숨어서 기회를 노려!'},
-     {text:'맨 앞의 아보가 독니를 번뜩인다. 피카츄를 넘겨줄 순 없다. 이번 턴에 끝내야 한다!'}],
-    hints:['아보에게 도발이 있어요. 아보를 넘어야 트레이너를 직접 칠 수 있어요.','버터플이 아보를 맡으면, 남은 공격으로 로켓단 체력 10을 채울 수 있을까요? 세어 보세요.','튼튼함은 맹독을 막아 줘요. 그런데 튼튼함이 필요한 게 버터플뿐일까요?'],
+     {who:'로켓단',img:'tr:teamrocket',text:'아보, 아보크! 둘이서 길을 막아! 또도가스는 버티고, 나옹은 숨어서 기회를 노려!'},
+     {text:'독니를 드러낸 뱀 두 마리가 겹겹이 길을 막았다. 피카츄를 넘겨줄 순 없다. 이번 턴에 끝내야 한다!'}],
+    hints:['길을 막는 도발이 둘이에요. 둘 다 쓰러뜨려야만 지나갈 수 있을까요? 그리고 전광석화로 뽑을 카드까지 세어 보세요.','버터플은 원래 튼튼함이 있어서 아보를 칠 수 있지만, 그러면 1~2가 모자라요. 공격력 4인 버터플은 트레이너를 쳐야 해요. 아보는 맹독이라, 튼튼함 없이 치면 쓰러져요.','아보크는 울부짖기로 손으로 돌려보내고, 단단해지기는 피카츄에게. 아보를 친 피카츄를 돌아와!로 되돌렸다 다시 내면, 신속이라 한 번 더 칠 수 있어요.'],
     spec:{foe:'로켓단',goal:{type:'lethal',keep:['pikachu']},seed:94,
-     me:{mana:5,board:[{id:'forest_butterfree'},{id:'pikachu'}],hand:['harden','gust','gust'],deck:[]},
-     ai:{hp:10,board:[{id:'weezing',atk:3,hp:6},{id:'ekans',kw:['taunt']},{id:'arbok',atk:4,hp:6},{id:'rocket_meowth'}]}},
+     me:{mana:9,board:[{id:'forest_butterfree'},{id:'pikachu'}],hand:['roar','harden','recall','quickattack','gust'],deck:['gust']},
+     ai:{hp:13,board:[{id:'ekans',kw:['taunt']},{id:'arbok',kw:['taunt']},{id:'weezing'},{id:'rocket_meowth'}]}},
     after:[
      {text:'버터플의 날갯바람에 휘말린 로켓단이 하늘 높이 떠올랐다.'},
      {who:'로켓단',img:'tr:teamrocket',text:'이번에도 이렇게 되는 거냐아아~!'},
@@ -1494,7 +1495,8 @@ function setupPuzzle(s){
 /* phase: 'act'(내 행동 뒤) · 'end'(내가 턴을 끝냄) · 'foe'(상대 턴이 끝남) → 'win' | 'fail' | null */
 function puzzleStatus(phase){
   const z=G.puzzle;if(!z)return null;
-  const alive=id=>G.me.board.some(u=>u.id===id&&hpOf(u)>0);
+  // 지켜야 할 포켓몬: 필드에 살아 있거나, 손으로 돌아가 있으면(돌아와!) 무사
+  const alive=id=>G.me.board.some(u=>u.id===id&&hpOf(u)>0)||G.me.hand.some(h=>h.id===id);
   if(G.me.hp<=0||G.over==='lose')return 'fail';
   if(z.keep&&z.keep.some(id=>![].concat(id).some(alive)))return 'fail';
   if(z.type==='lethal'&&(G.ai.hp<=0||G.over==='win'))return 'win';

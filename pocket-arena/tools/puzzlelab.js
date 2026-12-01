@@ -98,3 +98,5 @@ function look(spec,d){let v=evalState(spec);if(d<=0||v>=1e6||v<=-1e6)return v;fo
   if(spec.goal.type==='survive'){const s=clone();const st=foeTurn(spec.seed||1);PA.G=s;if(st==='win')v=1e6;}return v;}
 function greedyK(spec,K){return playPolicy(spec,A=>{const base=evalState(spec);let best=null,bs=base+0.01;for(const a of A){const s=clone();PA.seedRng(spec.seed||1);PA.doAction('me',a);const v=look(spec,K-1)+noise();PA.G=s;if(v>bs){bs=v;best=a;}}return best;});}
 module.exports.greedyK=greedyK;module.exports.depthToSolve=(spec,maxK=5,n=10)=>{for(let K=1;K<=maxK;K++){let w=0;for(let i=0;i<n;i++)if(greedyK(spec,K))w++;if(w/n>0.3)return K;}return maxK+1;};
+module.exports.acts=acts;module.exports.clone=clone;module.exports.key=key;
+module.exports.foeTurn=foeTurn;

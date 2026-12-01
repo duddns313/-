@@ -375,7 +375,7 @@ const TRAINERS=[
   T('stadium','pewter','회색시티 체육관','🏔️',2,'R',{fx:[{k:'stadium'}],types:['바위','땅'],stadium:'모든 바위·땅 포켓몬의 체력 +2',short:'바위·땅 체력 +2'}),
   T('stadium','tower','포켓몬타워','🕯️',2,'R',{fx:[{k:'stadium'}],types:['고스트'],stadium:'모든 고스트 포켓몬의 공격력 +1',short:'고스트 공격 +1'}),
   // 핵심 카드 — 아이템 · 도구
-  T('item','firestone','불꽃의돌','fire-stone',0,'R',{core:true,target:'ally-unit',only:['불꽃'],fx:[{k:'buff',a:3,h:1,kw:'charge'}]}),
+  T('item','firestone','불꽃의돌','fire-stone',1,'R',{core:true,target:'ally-unit',only:['불꽃'],fx:[{k:'buff',a:3,h:1,kw:'charge'}]}),
   T('item','waterstone','물의돌','water-stone',1,'R',{core:true,target:'enemy-unit',fx:[{k:'freeze'},{k:'draw',n:1}]}),
   T('item','leafstone','리프의돌','leaf-stone',3,'R',{core:true,target:'ally-unit',only:['풀','벌레'],fx:[{k:'ramp',n:1},{k:'buff',a:1,h:1}]}),
   T('item','thunderstone','천둥의돌','thunder-stone',2,'R',{core:true,type:'전기',fx:[{k:'dmgRand',n:1},{k:'dmgRand',n:1},{k:'dmgRand',n:1}]}),

@@ -906,7 +906,15 @@ function addFin(id,f){if(!f)return false;SAVE.fins=SAVE.fins||{};SAVE.finShow=SA
 const shownFin=id=>(SAVE.finShow||{})[id]||null;
 /* 움직이는 그림은 크기가 제각각이라, 정지 그림(96px 캔버스)과 같은 배율이 되도록 너비를 맞춘다 */
 const ANIM_SIZE={"1":[37,38],"2":[58,51],"3":[86,71],"4":[41,42],"5":[69,56],"6":[87,89],"7":[39,43],"8":[60,57],"9":[70,66],"10":[36,37],"11":[37,38],"12":[61,58],"16":[42,48],"17":[82,117],"18":[58,68],"19":[43,43],"20":[57,52],"23":[59,45],"24":[78,75],"25":[50,46],"26":[74,73],"32":[37,37],"33":[52,56],"34":[86,71],"35":[47,42],"37":[60,50],"38":[74,73],"39":[47,46],"41":[53,46],"42":[110,82],"43":[37,50],"44":[50,45],"45":[56,50],"46":[45,37],"47":[62,62],"50":[38,31],"51":[52,42],"52":[48,65],"53":[72,62],"54":[39,46],"55":[60,59],"56":[65,61],"57":[66,61],"58":[56,49],"59":[75,69],"60":[53,34],"61":[74,55],"63":[62,53],"64":[78,61],"65":[92,69],"66":[50,50],"67":[61,71],"68":[63,77],"69":[41,44],"74":[61,45],"75":[71,44],"76":[72,57],"77":[58,57],"78":[74,73],"79":[65,54],"81":[37,33],"82":[68,60],"86":[62,47],"87":[75,74],"88":[66,42],"89":[94,68],"90":[42,37],"91":[73,65],"92":[67,75],"93":[85,69],"94":[74,63],"95":[74,74],"100":[46,31],"101":[48,52],"103":[78,73],"104":[49,43],"105":[67,55],"106":[67,78],"107":[34,59],"109":[90,59],"110":[85,67],"111":[68,54],"112":[79,68],"113":[59,47],"114":[49,42],"115":[78,61],"116":[34,43],"117":[57,56],"120":[57,49],"121":[65,61],"122":[58,53],"123":[54,61],"124":[63,60],"125":[72,65],"126":[73,61],"127":[73,63],"128":[75,59],"129":[47,64],"130":[102,84],"131":[68,72],"132":[47,32],"133":[46,47],"134":[50,59],"135":[47,49],"136":[66,60],"137":[57,53],"142":[94,82],"143":[74,75],"144":[73,81],"145":[96,71],"146":[128,97],"147":[44,51],"148":[64,73],"149":[80,82],"150":[90,69],"151":[77,53],"152":[41,56],"153":[52,80],"154":[59,82],"155":[44,37],"156":[63,53],"157":[59,72],"158":[43,58],"159":[45,59],"160":[82,72],"161":[50,68],"162":[55,58],"163":[51,60],"164":[44,67],"165":[44,51],"166":[55,65],"167":[43,28],"168":[64,51],"169":[105,73],"170":[66,52],"171":[74,58],"172":[44,49],"173":[36,34],"174":[55,51],"175":[40,38],"176":[34,70],"177":[37,41],"178":[45,60],"179":[50,41],"180":[40,51],"181":[61,68],"182":[42,56],"183":[53,37],"184":[73,61],"185":[65,58],"186":[51,79],"187":[64,66],"188":[52,42],"189":[66,59],"190":[35,56],"191":[26,40],"192":[40,51],"193":[87,57],"194":[43,33],"195":[67,58],"196":[63,58],"197":[43,51],"198":[43,45],"199":[46,69],"200":[50,57],"201":[25,45],"202":[53,58],"203":[59,77],"204":[36,58],"205":[63,57],"206":[41,45],"207":[93,60],"208":[94,88],"209":[42,41],"210":[49,62],"211":[49,56],"212":[75,73],"213":[54,46],"214":[61,70],"215":[58,52],"216":[30,36],"217":[71,81],"218":[39,40],"219":[54,59],"220":[35,25],"221":[55,56],"222":[51,43],"223":[47,44],"224":[67,49],"225":[49,52],"226":[82,77],"227":[69,70],"228":[45,44],"229":[77,72],"230":[54,91],"231":[46,34],"232":[83,55],"233":[49,48],"234":[57,78],"235":[58,49],"236":[36,45],"237":[82,63],"238":[31,48],"239":[53,43],"240":[34,56],"241":[58,53],"242":[61,58],"243":[84,69],"244":[76,69],"245":[81,72],"246":[37,52],"247":[54,51],"248":[88,76],"249":[153,94],"250":[107,101],"251":[36,63]};
-const animImg=(c,base)=>`<img class="spr anim" src="anim/${c.dex}.gif" alt="" style="width:${((ANIM_SIZE[c.dex]||[96])[0]/96*base).toFixed(1)}%">`;
+/* 나중에 넣은 1세대 35종: 그림 파일 수 제한 때문에 한 파일(json)로 묶어 둠. 정지 그림은 바로, 움직이는 그림은 필요할 때 받는다 */
+Object.assign(ANIM_SIZE,{"13":[37,44],"14":[31,40],"15":[72,69],"21":[33,40],"22":[82,105],"27":[35,39],"28":[57,54],"29":[35,34],"30":[52,47],"31":[77,70],"36":[54,52],"40":[48,82],"48":[42,53],"49":[101,74],"62":[81,57],"70":[68,50],"71":[65,71],"72":[57,69],"73":[83,85],"80":[62,60],"83":[45,49],"84":[60,53],"85":[70,76],"96":[52,58],"97":[67,62],"98":[55,40],"99":[82,59],"102":[54,43],"108":[68,52],"118":[75,57],"119":[72,65],"138":[43,45],"139":[62,58],"140":[39,41],"141":[64,61]});
+const EXTRA_DEX=new Set([13,14,15,21,22,27,28,29,30,31,36,40,48,49,62,70,71,72,73,80,83,84,85,96,97,98,99,102,108,118,119,138,139,140,141]),SPRX={},ANMX={};let anmLoad=null;
+const spr=d=>SPRX[d]||`sprites/${d}.png`;
+const needAnim=()=>anmLoad||(anmLoad=fetch('anim/extra.json').then(r=>r.json()).then(j=>{Object.assign(ANMX,j);fixImgs();}).catch(()=>{}));
+const anm=d=>{if(ANMX[d])return ANMX[d];if(EXTRA_DEX.has(+d))needAnim();return `anim/${d}.gif`;};
+function fixImgs(){document.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src')||'';let m=s.match(/^sprites\/(\d+)\.png$/);if(m&&SPRX[m[1]]){i.src=SPRX[m[1]];return;}m=s.match(/^anim\/(\d+)\.gif$/);if(m&&EXTRA_DEX.has(+m[1])){if(ANMX[m[1]])i.src=ANMX[m[1]];else needAnim();}});}
+fetch('sprites/extra.json').then(r=>r.json()).then(j=>{Object.assign(SPRX,j);fixImgs();}).catch(()=>{});
+const animImg=(c,base)=>`<img class="spr anim" src="${anm(c.dex)}" alt="" style="width:${((ANIM_SIZE[c.dex]||[96])[0]/96*base).toFixed(1)}%">`;
 function finBurst(el,f){if(!el||!f)return;SND.sparkle();const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,F=finOf(f);
   const cols=f==='gold'?['#ffd86b','#fff3b0','#e8a52a']:['#ff7ab8','#ffe36b','#6bffb8','#6bc8ff','#c47bff'];
   cols.forEach((c,k)=>particles(x,y,c,8,90+k*12));ring(x,y,cols[0],170);floatText(x,r.top-6,`${F.i} ${F.n}!`,'info rare',150,22);}
@@ -1032,7 +1040,7 @@ function refreshWonder(){
    ============================================================ */
 function artHTML(c,fin){
   if(fin==='anim'&&c.kind==='pokemon')return animImg(c,88);
-  if(c.kind==='pokemon')return `<img class="spr" src="sprites/${c.dex}.png" alt="">`;
+  if(c.kind==='pokemon')return `<img class="spr" src="${spr(c.dex)}" alt="">`;
   if(c.art.startsWith('tr:'))return `<img class="spr trn" src="trainers/${c.art.slice(3)}.png" alt="">`;
   if(/^[a-z-]+$/.test(c.art))return `<img class="spr item" src="items/${c.art}.png" alt="">`;
   return `<span class="ic">${c.art}</span>`;
@@ -1350,7 +1358,7 @@ function unitHTML(u,side){
     ${eff}<span class="tchip" style="background:${TYPE_COLOR[c.type]}">${c.type}</span>
     ${u.tool?`<span class="tool">${artHTML(CARDS[u.tool]).replace('spr item','')}</span>`:''}
     ${u.sick&&side===G.turn&&!u.tool?'<span class="zz">zZ</span>':''}${u.frozen||u.iced?'<span class="ice">❄</span>':''}
-    ${side==='me'&&shownFin(c.id)==='anim'?animImg(c,118):`<img class="spr" src="sprites/${c.dex}.png" alt="">`}
+    ${side==='me'&&shownFin(c.id)==='anim'?animImg(c,118):`<img class="spr" src="${spr(c.dex)}" alt="">`}
     <span class="kws">${kws.map(([k,x])=>`<span class="kw ${x}">${k}</span>`).join('')}</span>
     <span class="stat a${atkOf(u)>c.atk?' up':''}">${atkOf(u)}</span><span class="stat h${u.dmg>0?' hurt':''}${maxHpOf(u)>c.hp&&!u.dmg?' up':''}">${hp}</span>
   </button>`;
@@ -1365,7 +1373,7 @@ function render(){
   if(!G.ui){ // 대전마다 한 번: 초상화와 필드 색
     const lead=deckLead(SAVE.decks[SAVE.active]);
     $('#avaAi').innerHTML=leaderImg(G.gym,'tr');
-    $('#avaMe').innerHTML=lead?`<img class="spr" src="sprites/${lead.dex}.png" alt="">`:'';
+    $('#avaMe').innerHTML=lead?`<img class="spr" src="${spr(lead.dex)}" alt="">`:'';
     $('#avaAi').style.setProperty('--c',conceptColor(G.gym.concept));$('#avaMe').style.setProperty('--c',conceptColor(deckConcept(SAVE.decks[SAVE.active])));
     $('#boardAi').style.setProperty('--tint',conceptColor(G.gym.concept));$('#boardMe').style.setProperty('--tint',conceptColor(deckConcept(SAVE.decks[SAVE.active])));
     G.ui=true;
@@ -1498,7 +1506,7 @@ function showResult(){
   const RL=G.run&&LG(G.run.league),runLast=G.run&&G.run.stage===RL.length-1,title=win?(G.run?(runLast?(G.run.league==='johto'?'성도 리그 제패!':'포켓몬 리그 제패!'):`${G.run.stage+1}승째!`):'승리!'):G.surrendered?'포기':G.over==='draw'?'무승부':'패배…';
   const LD=LEADER[gym.id],line=`${gym.name}: "${LD?(win?LD[3]:LD[4]):(win?'좋은 승부였어!':'다시 도전해 봐!')}"`;
   const newBadge=win&&G.newBadge,badgeHTML=newBadge?`<div class="badgeaward" style="--c:${conceptColor(gym.concept)}"><span class="hex">${G.run?'🏆':CONCEPTS.find(c=>c.id===gym.concept).icon}</span><b>${G.run?(G.run.league==='johto'?'성도 챔피언 등극!':'챔피언 등극!'):(LD?LD[1]:'배지')+' 획득!'}</b></div>`:'';
-  const L=openLayer(`<div class="sheet"><div class="big">${title}</div>${badgeHTML}<div class="rlead">${leaderImg(gym,'rl')}<img class="spr ra" src="sprites/${CARDS[gym.ace].dex}.png" alt=""></div><p class="rline">${line}</p>
+  const L=openLayer(`<div class="sheet"><div class="big">${title}</div>${badgeHTML}<div class="rlead">${leaderImg(gym,'rl')}<img class="spr ra" src="${spr(CARDS[gym.ace].dex)}" alt=""></div><p class="rline">${line}</p>
     ${G.rewardCard?`<div class="rcard">${cardFace(CARDS[G.rewardCard.id],{fin:G.rewardCard.fin})}${G.rewardCard.isNew?'<i class="nw">NEW</i>':''}</div>`:''}
     <div class="reward">${(G.rewardText||[]).map(r=>`<span>${r}</span>`).join('')}</div>
     <div class="btns" style="width:100%">${G.run?`<button type="button" class="btn" id="rHome">홈으로</button>${win&&!runLast?`<button type="button" class="btn go" id="rLeague">다음: ${RL[G.run.stage+1].name} ›</button>`:`<button type="button" class="btn go" id="rLeagueAgain">${win?'리그 다시':'처음부터 다시'}</button>`}`:`<button type="button" class="btn" id="rHome">홈으로</button><button type="button" class="btn${win&&lv<4?'':' go'}" id="rAgain">다시 하기</button>${win&&lv<4?`<button type="button" class="btn go" id="rNext">★${lv+1} 도전</button>`:''}`}</div></div>`,'result center lock');
@@ -1684,17 +1692,17 @@ function regionMap(region,next){
   return `<div class="kanto ${region}" role="group" aria-label="${region==='kanto'?'관동':'성도'} 지도">
     ${towns.map(([n,x,y])=>`<span class="town" style="left:${x}%;top:${y}%">${n}</span>`).join('')}
     ${nodes.map(g=>{const [nm,x,y]=CITY[g.id],ok=openNode(g),n=clOf(g),cur=next&&next.g===g;
-      const pic=!ok?'🔒':g.league?'<span class="trophy">🏆</span>':`<img class="spr" src="sprites/${CARDS[g.ace].dex}.png" alt="">`;
+      const pic=!ok?'🔒':g.league?'<span class="trophy">🏆</span>':`<img class="spr" src="${spr(CARDS[g.ace].dex)}" alt="">`;
       return `<button type="button" class="city${ok?'':' locked'}${cur?' now':''}${n?' clear':''}${g.league?' leaguec':''}" data-node="${g.id}" style="left:${x}%;top:${y}%;--c:${conceptColor(g.concept)}" aria-label="${nm} ${g.name}">
         <span class="cn">${pic}</span><b>${nm}</b><span class="cs">${n?'★'.repeat(n):''}</span></button>`;}).join('')}
   </div>`;
 }
 /* 파트너 포켓몬: 움직이는 그림 */
-const partnerImg=c=>`<img class="spr anim" src="anim/${c.dex}.gif" alt="" style="width:${Math.round((ANIM_SIZE[c.dex]||[96])[0]/96*92)}px">`;
+const partnerImg=c=>`<img class="spr anim" src="${anm(c.dex)}" alt="" style="width:${Math.round((ANIM_SIZE[c.dex]||[96])[0]/96*92)}px">`;
 function partnerSheet(){
   const mons=COLLECTIBLE.filter(c=>c.kind==='pokemon'&&owned(c.id)).sort((a,b)=>a.dex-b.dex);
   const L=openLayer(`<div class="sheet"><h3>파트너 포켓몬</h3><p class="muted">트레이너 카드에 함께 다닐 포켓몬을 골라요. (가진 포켓몬 ${mons.length}종)</p>
-    <div class="pgrid"><button type="button" data-pt="" class="${SAVE.partner?'':'on'}"><span style="font-size:22px">🗂</span><small>덱 대표</small></button>${mons.map(c=>`<button type="button" data-pt="${c.id}" class="${SAVE.partner===c.id?'on':''}"><img class="spr" src="sprites/${c.dex}.png" alt="" loading="lazy"><small>${c.name}</small></button>`).join('')}</div>
+    <div class="pgrid"><button type="button" data-pt="" class="${SAVE.partner?'':'on'}"><span style="font-size:22px">🗂</span><small>덱 대표</small></button>${mons.map(c=>`<button type="button" data-pt="${c.id}" class="${SAVE.partner===c.id?'on':''}"><img class="spr" src="${spr(c.dex)}" alt="" loading="lazy"><small>${c.name}</small></button>`).join('')}</div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{SAVE.partner=b.dataset.pt||null;save();closeLayer();showHome('battle');});
 }
@@ -1739,7 +1747,7 @@ function viewBattle(){
       <div class="eb">다음 도전 · ${next.g.title}</div><h2>${next.g.name}</h2>
       <div class="meta">★${next.lv} ${PA.LEVELS[next.lv-1].n} · ${next.g.league?'🏆 5연전':`${nc.icon} ${nc.name}`}<br>${cl(next.g)<next.lv?(next.g.league?`처음 제패하면 🎫 팩 ${next.lv*2}개${next.lv>=3?' + 🌟전설 카드':''}`:`처음 깨면 🎫 팩 ${next.lv}개 + 🪙${ECON.clearCoin*next.lv}`):''}</div>
       <button type="button" class="go" id="hNext">도전하기 ›</button>
-      <img class="spr ace" src="sprites/${CARDS[next.g.ace].dex}.png" alt="">${leaderImg(next.g,'nlead')}
+      <img class="spr ace" src="${spr(CARDS[next.g.ace].dex)}" alt="">${leaderImg(next.g,'nlead')}
     </section>`:`<section class="next" style="--c:#c88a00"><div class="eb">관동 리그 정복</div><h2>모든 별 획득!</h2><div class="meta">관장 ${GYMS.length}명을 ★4로 모두 이겼어요. 덱을 바꿔 다시 도전해 보세요.</div></section>`}
     <div class="panel"><h2 class="sec">오늘의 미션 ${claimedN}/3</h2><div style="display:flex;flex-direction:column;gap:6px">${mrows}</div>
       <p class="hint" style="margin:8px 0 0">${D.bonus?'✓ 오늘 보너스를 받았어요.':`3개를 모두 받으면 보너스 ${rewardText(DAILY_BONUS)}`} · 자정에 새 미션 · 바꾸기는 하루 1번</p></div>
@@ -1749,7 +1757,7 @@ function viewBattle(){
     <div class="rowbtns"><button type="button" class="ghost" id="hRules">규칙 보기</button></div>`;
   V.querySelector('#hDeck').onclick=()=>{
     const L=openLayer(`<div class="sheet"><h3>대전에 쓸 덱</h3><div style="display:flex;flex-direction:column;gap:8px">${SAVE.decks.map((d,i)=>{const ok=deckCheck(d.list).ok,l=deckLead(d);
-      return `<button type="button" class="lv" data-pick="${i}" ${ok?'':'disabled'} style="${i===SAVE.active?'box-shadow:inset 0 0 0 2px var(--gold)':''}${ok?'':';opacity:.5'}">${l?`<img class="spr" src="sprites/${l.dex}.png" alt="" style="width:48px;height:48px">`:''}<span class="li"><strong>${esc(d.name)}</strong><br>${ok?'30장 완성':'미완성 — 덱 탭에서 채워 주세요'}</span></button>`;}).join('')}</div>
+      return `<button type="button" class="lv" data-pick="${i}" ${ok?'':'disabled'} style="${i===SAVE.active?'box-shadow:inset 0 0 0 2px var(--gold)':''}${ok?'':';opacity:.5'}">${l?`<img class="spr" src="${spr(l.dex)}" alt="" style="width:48px;height:48px">`:''}<span class="li"><strong>${esc(d.name)}</strong><br>${ok?'30장 완성':'미완성 — 덱 탭에서 채워 주세요'}</span></button>`;}).join('')}</div>
       <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
     L.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(b.disabled)return;SAVE.active=+b.dataset.pick;save();closeLayer();showHome();});
   };
@@ -1786,7 +1794,7 @@ function levelSheet(g){
   const cl=SAVE.clears[g.id]||0,c=CONCEPTS.find(x=>x.id===g.concept);
   const rows=PA.LEVELS.map((L,k)=>{const lv=k+1,lock=lv>cl+1,done=lv<=cl;
     return `<button type="button" class="lv${lock?' lock':''}" data-lv="${lv}" ${lock?'disabled':''}><b>★${lv}</b><span class="li"><strong>${L.n}</strong><br>${L.desc}<br>${done?`<span class="done">✓ 깼어요 · 다시 이기면 🪙${ECON.win*lv}</span>`:lock?`★${lv-1}을 먼저 깨야 해요`:`처음 깨면 🎫카드팩 ${lv}개 + 🪙${ECON.clearCoin*lv}`}</span></button>`;}).join('');
-  const L=openLayer(`<div class="sheet"><div style="display:flex;gap:12px;align-items:center"><img class="spr" src="sprites/${CARDS[g.ace].dex}.png" alt="" style="width:72px;height:72px"><div><h3>${g.name}</h3><p class="muted">${g.title} · ${c.icon} ${c.name} — ${c.desc}</p></div></div>
+  const L=openLayer(`<div class="sheet"><div style="display:flex;gap:12px;align-items:center"><img class="spr" src="${spr(CARDS[g.ace].dex)}" alt="" style="width:72px;height:72px"><div><h3>${g.name}</h3><p class="muted">${g.title} · ${c.icon} ${c.name} — ${c.desc}</p></div></div>
     <div style="display:flex;flex-direction:column;gap:8px">${rows}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(b.disabled)return;startBattle(g,+b.dataset.lv);});
 }
@@ -1800,9 +1808,9 @@ function viewPacks(){
   const pk=packOf(SAVE.pack);
   const left=()=>{const ms=Math.max(0,ECON.freeEvery-(Date.now()-SAVE.freeClock));const h=Math.floor(ms/3600000),m=Math.ceil(ms%3600000/60000);return `${h}시간 ${m}분`;};
   V.innerHTML=`
-    <div class="packgroup"><span>지방 팩</span><div class="packsel two">${PACKS.filter(p=>p.region).map(p=>`<button type="button" data-pk="${p.id}" class="${p.id===pk.id?'on':''}">${p.isNew?'<i class="pnew">NEW</i>':''}<img class="spr" src="sprites/${p.dex[0]}.png" alt="">${p.name}<small>${PA.REGIONS[p.region]} ${p.region}세대 · ${COLLECTIBLE.filter(c=>PA.genOf(c)===p.region).length}종</small></button>`).join('')}</div></div>
-    <div class="packgroup"><span>타입 팩 · 1·2세대</span><div class="packsel">${PACKS.filter(p=>!p.region).map(p=>`<button type="button" data-pk="${p.id}" class="${p.id===pk.id?'on':''}"><img class="spr" src="sprites/${p.dex[0]}.png" alt="">${p.name}</button>`).join('')}</div></div>
-    <div class="pack" id="packArt" style="background:${pk.bg};box-shadow:0 8px 0 ${pk.sh},0 14px 30px #0006"><div class="pm">${pk.dex.map(n=>`<img class="spr" src="sprites/${n}.png" alt="">`).join('')}</div><div class="pt" style="text-shadow:0 2px 0 ${pk.sh}">${pk.name}</div><div class="ps">${pk.region?`${PA.REGIONS[pk.region]} 지방 · ${pk.region}세대 카드만`:pk.concepts.map(id=>CONCEPTS.find(x=>x.id===id).icon).join(' ')}</div><div class="ps">카드 5장 · 마지막 장은 희귀 이상</div></div>
+    <div class="packgroup"><span>지방 팩</span><div class="packsel two">${PACKS.filter(p=>p.region).map(p=>`<button type="button" data-pk="${p.id}" class="${p.id===pk.id?'on':''}">${p.isNew?'<i class="pnew">NEW</i>':''}<img class="spr" src="${spr(p.dex[0])}" alt="">${p.name}<small>${PA.REGIONS[p.region]} ${p.region}세대 · ${COLLECTIBLE.filter(c=>PA.genOf(c)===p.region).length}종</small></button>`).join('')}</div></div>
+    <div class="packgroup"><span>타입 팩 · 1·2세대</span><div class="packsel">${PACKS.filter(p=>!p.region).map(p=>`<button type="button" data-pk="${p.id}" class="${p.id===pk.id?'on':''}"><img class="spr" src="${spr(p.dex[0])}" alt="">${p.name}</button>`).join('')}</div></div>
+    <div class="pack" id="packArt" style="background:${pk.bg};box-shadow:0 8px 0 ${pk.sh},0 14px 30px #0006"><div class="pm">${pk.dex.map(n=>`<img class="spr" src="${spr(n)}" alt="">`).join('')}</div><div class="pt" style="text-shadow:0 2px 0 ${pk.sh}">${pk.name}</div><div class="ps">${pk.region?`${PA.REGIONS[pk.region]} 지방 · ${pk.region}세대 카드만`:pk.concepts.map(id=>CONCEPTS.find(x=>x.id===id).icon).join(' ')}</div><div class="ps">카드 5장 · 마지막 장은 희귀 이상</div></div>
     <div class="pk-concepts">${pk.region?`<span>${pk.region===2?'🆕 치코리타·브케인·리아코부터 루기아·칠색조까지, 2세대 카드만 나와요':'🗾 피카츄부터 뮤까지, 1세대 카드만 나와요'} (${COLLECTIBLE.filter(c=>PA.genOf(c)===pk.region).length}종)</span>`:pk.concepts.map(id=>(c=>`<span>${c.icon} ${c.name}</span>`)(CONCEPTS.find(x=>x.id===id))).join('')}</div>
     <p class="timer" id="freeTimer">${SAVE.freeReady>0?`무료 팩 ${SAVE.freeReady}개 준비됨`:`다음 무료 팩까지 ${left()}`}</p>
     <div style="display:flex;flex-direction:column;gap:8px">
@@ -1925,7 +1933,7 @@ async function flipCard(el,c,isNew){
   revealEffect(el,c,isNew);
   delete el.dataset.busy;
 }
-const packArtHTML=pk=>`<div class="pack big" style="background:${pk.bg};box-shadow:0 8px 0 ${pk.sh},0 14px 30px #0006"><div class="pm">${pk.dex.map(n=>`<img class="spr" src="sprites/${n}.png" alt="">`).join('')}</div><div class="pt" style="text-shadow:0 2px 0 ${pk.sh}">${pk.name}</div><div class="ps">눌러서 뜯기</div></div>`;
+const packArtHTML=pk=>`<div class="pack big" style="background:${pk.bg};box-shadow:0 8px 0 ${pk.sh},0 14px 30px #0006"><div class="pm">${pk.dex.map(n=>`<img class="spr" src="${spr(n)}" alt="">`).join('')}</div><div class="pt" style="text-shadow:0 2px 0 ${pk.sh}">${pk.name}</div><div class="ps">눌러서 뜯기</div></div>`;
 /* 여러 팩 한번에: 희귀 이상 · 포일 · 새 핵심 카드만 한 장씩 뒤집고, 나머지는 앞면으로 모아 보여 준다 */
 function revealMany(res,pid,n){
   const L=$('#layer'),pk=packOf(pid||SAVE.pack);
@@ -2071,7 +2079,7 @@ function viewCards(){
   V.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>{const g=+b.dataset.gen;DEX.gen=DEX.gen===g?null:g;showHome();});
   const dd=V.querySelector('#dexDeck');if(dd)dd.onclick=()=>{
     const L=openLayer(`<div class="sheet"><h3>덱별 보기</h3><p class="muted">고른 덱에 들어 있는 카드만 보여 줘요.</p><div style="display:flex;flex-direction:column;gap:8px">
-      ${SAVE.decks.map((d,i)=>{const l=deckLead(d);return `<button type="button" class="lv" data-dk="${i}" style="${DEX.deck===i?'box-shadow:inset 0 0 0 2px var(--gold)':''}">${l?`<img class="spr" src="sprites/${l.dex}.png" alt="" style="width:44px;height:44px">`:''}<span class="li"><strong>${esc(d.name)}</strong><br>${d.list.length}장</span></button>`;}).join('')}
+      ${SAVE.decks.map((d,i)=>{const l=deckLead(d);return `<button type="button" class="lv" data-dk="${i}" style="${DEX.deck===i?'box-shadow:inset 0 0 0 2px var(--gold)':''}">${l?`<img class="spr" src="${spr(l.dex)}" alt="" style="width:44px;height:44px">`:''}<span class="li"><strong>${esc(d.name)}</strong><br>${d.list.length}장</span></button>`;}).join('')}
       <button type="button" class="lv" data-dk="-1"><span class="li"><strong>모든 카드 보기</strong></span></button></div>
       <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
     L.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dk;DEX.deck=i<0?null:i;closeLayer();showHome();});
@@ -2146,7 +2154,7 @@ function viewDecks(){
   const V=$('#view');
   V.innerHTML=`<p class="lead">덱은 30장, 같은 카드는 2장까지(전설은 1장) 넣을 수 있어요.</p>
     <div class="decklist">${SAVE.decks.map((d,i)=>{const chk=deckCheck(d.list);const lead=d.list.map(id=>CARDS[id]).filter(c=>c.kind==='pokemon').sort((a,b)=>RORDER.indexOf(b.r)-RORDER.indexOf(a.r)||b.cost-a.cost)[0];
-      return `<div class="deckrow${i===SAVE.active?' on':''}">${lead?`<img class="spr" src="sprites/${lead.dex}.png" alt="">`:'<span style="width:52px;text-align:center;font-size:28px">🗂️</span>'}<div class="di"><b>${esc(d.name)}</b><small class="${chk.ok?'ok':'no'}">${chk.ok?'✓ ':''}${esc(chk.msg)}</small>${i===SAVE.active?'<small> · 대전에 사용 중</small>':''}</div>
+      return `<div class="deckrow${i===SAVE.active?' on':''}">${lead?`<img class="spr" src="${spr(lead.dex)}" alt="">`:'<span style="width:52px;text-align:center;font-size:28px">🗂️</span>'}<div class="di"><b>${esc(d.name)}</b><small class="${chk.ok?'ok':'no'}">${chk.ok?'✓ ':''}${esc(chk.msg)}</small>${i===SAVE.active?'<small> · 대전에 사용 중</small>':''}</div>
         ${i!==SAVE.active?`<button type="button" class="smallbtn2" data-use="${i}">사용</button>`:''}<button type="button" class="smallbtn2" data-edit="${i}">편집</button></div>`;}).join('')}</div>
     ${SAVE.decks.length<6?'<button type="button" class="wide" id="dNew">＋ 새 덱 만들기</button>':''}`;
   V.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{SAVE.active=+b.dataset.use;save();showHome();});
@@ -2200,7 +2208,7 @@ function renderEditor(){
   const rowsOf=f=>ids.filter(id=>f(CARDS[id])).map(id=>{const c=CARDS[id],bad=(c.from&&!cnt[c.from])||cnt[id]>owned(id);
     return `<button type="button" class="drow${bad?' bad':''}" data-rm="${id}" style="--rc:var(--r-${c.r});--tc:${c.kind==='pokemon'?TYPE_COLOR[c.type]:KIND_COLOR[c.kind]}">
       <span class="dcost">${c.cost}</span><span class="dname">${c.core?'⭐ ':''}${c.name}${c.from?`<small>← ${CARDS[c.from].name}</small>`:''}</span>
-      <span class="dart">${c.kind==='pokemon'?`<img class="spr" src="sprites/${c.dex}.png" alt="">`:c.art.startsWith('tr:')?`<img class="spr" src="trainers/${c.art.slice(3)}.png" alt="" style="width:40px;height:40px">`:/^[a-z-]+$/.test(c.art)?`<img class="spr" src="items/${c.art}.png" alt="" style="width:26px;height:26px;margin:7px">`:`<span>${c.art}</span>`}</span>
+      <span class="dart">${c.kind==='pokemon'?`<img class="spr" src="${spr(c.dex)}" alt="">`:c.art.startsWith('tr:')?`<img class="spr" src="trainers/${c.art.slice(3)}.png" alt="" style="width:40px;height:40px">`:/^[a-z-]+$/.test(c.art)?`<img class="spr" src="items/${c.art}.png" alt="" style="width:26px;height:26px;margin:7px">`:`<span>${c.art}</span>`}</span>
       <span class="dn">${cnt[id]>1?'×'+cnt[id]:''}</span></button>`;}).join('');
   const pkN=list.filter(id=>CARDS[id].kind==='pokemon').length;
   const listTab=list.length?`${issues.length?`<div class="issues">${issues.map(t=>`<div>⚠️ ${t}</div>`).join('')}</div>`:''}
@@ -2281,7 +2289,7 @@ function firstRun(){
   V.innerHTML=`<div class="welcome"><div class="mons"><img class="spr" src="sprites/4.png" alt=""><img class="spr" src="sprites/7.png" alt=""><img class="spr" src="sprites/1.png" alt=""></div>
       <h1>포켓 아레나</h1><p>포켓몬 카드로 관동의 관장 9명에게 도전해요. 첫 덱을 고른 덱으로 시작하고, 스타터 덱 3종 · 기본 카드 세트 · 🪙${ECON.start} · 무료 카드팩 ${ECON.freeMax}개를 모두 받아요.</p></div>
     <div style="display:flex;flex-direction:column;gap:10px">${Object.entries(STARTERS).map(([k,d])=>{const c=CONCEPTS.find(x=>x.id===d.concept);
-      return `<button type="button" class="starter" data-st="${k}" style="--c:${conceptColor(d.concept)}"><img class="spr" src="sprites/${CARDS[d.lead].dex}.png" alt=""><span class="sti"><b>${d.name}</b><small>${c.icon} ${c.name} — ${c.desc}</small></span><span class="pick">고르기</span></button>`;}).join('')}</div>
+      return `<button type="button" class="starter" data-st="${k}" style="--c:${conceptColor(d.concept)}"><img class="spr" src="${spr(CARDS[d.lead].dex)}" alt=""><span class="sti"><b>${d.name}</b><small>${c.icon} ${c.name} — ${c.desc}</small></span><span class="pick">고르기</span></button>`;}).join('')}</div>
     <p class="hint" style="text-align:center">원작처럼 첫 관장 웅(바위)은 불꽃 덱에게 조금 어려워요.</p>`;
   V.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.st,d=STARTERS[k];

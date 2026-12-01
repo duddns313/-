@@ -316,6 +316,50 @@ const POKEMON=[
   // 철벽 보강: 규리의 포켓몬
   P('jasmine_steelix','규리의 강철톤',208,'강철',4,4,8,{from:'onix',r:'E',core:true,kw:['taunt','tough'],tr:[{on:'turnEnd',fx:[{k:'armor',n:1}]}]}),
   P('jasmine_magneton','규리의 레어코일',82,'전기',3,2,5,{r:'R',kw:['tough'],bc:[{k:'buffType',types:['강철'],a:1,h:1}]}),
+  // 비어 있던 1세대 35종 (타입 컨셉에 맞춰)
+  // 물량(벌레)
+  P('weedle','뿔충이',13,'벌레',1,1,2,{kw:['poison'],tr:[{on:'allySummon',type:'벌레',fx:[{k:'buffSelf',a:1,h:0}]}]}),
+  P('kakuna','딱충이',14,'벌레',1,0,5,{from:'weedle',kw:['taunt'],bc:[{k:'summon',id:'weedle',n:1}]}),
+  P('beedrill','독침붕',15,'벌레',2,5,5,{from:'kakuna',r:'R',kw:['windfury'],tr:[{on:'allySummon',type:'벌레',fx:[{k:'buffSelf',a:1,h:0}]}]}),
+  P('venonat','콘팡',48,'벌레',1,1,3,{tr:[{on:'allySummon',type:'벌레',fx:[{k:'buffSelf',a:0,h:1}]}]}),
+  P('venomoth','도나리',49,'벌레',2,3,4,{from:'venonat',r:'U',kw:['poison']}),
+  // 맹독(독)
+  P('nidoranf','니드런♀',29,'독',1,1,2,{tr:[{on:'allySummon',type:'독',fx:[{k:'buffSelf',a:0,h:1}]}]}),
+  P('nidorina','니드리나',30,'독',2,3,6,{from:'nidoranf',kw:['taunt']}),
+  P('nidoqueen','니드퀸',31,'독',3,6,9,{from:'nidorina',r:'E',kw:['taunt'],bc:[{k:'buffType',types:['독'],a:1,h:1}]}),
+  P('tentacool','왕눈해',72,'독',2,1,4,{kw:['poison']}),
+  P('tentacruel','독파리',73,'독',2,4,6,{from:'tentacool',r:'R',kw:['poison'],tr:[{on:'turnEnd',fx:[{k:'debuffRand',n:1}]}]}),
+  // 성장(풀)
+  P('weepinbell','우츠동',70,'풀',2,4,4,{from:'bellsprout'}),
+  P('victreebel','우츠보트',71,'풀',3,7,6,{from:'weepinbell',r:'R',bc:[{k:'dmgRand',n:2}]}),
+  P('exeggcute','아라리',102,'풀',1,1,3,{tr:[{on:'skill',fx:[{k:'buffSelf',a:1,h:0}]}]}),
+  // 방어막(바위·땅)
+  P('sandshrew','모래두지',27,'땅',1,1,3,{bc:[{k:'armor',n:1}]}),
+  P('sandslash','고지',28,'땅',2,4,6,{from:'sandshrew',bc:[{k:'armor',n:2}]}),
+  P('omanyte','암나이트',138,'바위',1,1,4),
+  P('omastar','암스타',139,'바위',3,5,8,{from:'omanyte',r:'R',kw:['taunt'],bc:[{k:'armor',n:2}]}),
+  P('kabuto','투구',140,'바위',2,2,4,{bc:[{k:'armor',n:1}]}),
+  P('kabutops','투구푸스',141,'바위',3,7,5,{from:'kabuto',r:'R',kw:['charge'],tr:[{on:'selfAttack',fx:[{k:'armor',n:1}]}]}),
+  // 근성(격투)
+  P('poliwrath','강챙이',62,'격투',3,8,8,{from:'poliwhirl',r:'R',kw:['rage'],bc:[{k:'buffType',types:['격투'],a:1,h:0}]}),
+  // 예지(에스퍼)
+  P('slowbro','야도란',80,'에스퍼',2,4,7,{from:'slowpoke',r:'R',kw:['taunt'],bc:[{k:'draw',n:1}]}),
+  P('drowzee','슬리프',96,'에스퍼',2,1,4,{bc:[{k:'freezeRand',n:1}]}),
+  P('hypno','슬리퍼',97,'에스퍼',2,4,5,{from:'drowzee',r:'R',tr:[{on:'skill',fx:[{k:'freezeRand',n:1}]}]}),
+  // 빙결·회복(물)
+  P('krabby','크랩',98,'물',1,2,2),
+  P('kingler','킹크랩',99,'물',2,6,4,{from:'krabby',r:'U'}),
+  P('goldeen','콘치',118,'물',1,2,1),
+  P('seaking','왕콘치',119,'물',2,4,5,{from:'goldeen'}),
+  // 중립(노말·비행·페어리)
+  P('spearow','깨비참',21,'비행',1,2,1),
+  P('fearow','깨비드릴조',22,'비행',2,5,3,{from:'spearow',kw:['charge']}),
+  P('doduo','두두',84,'비행',2,2,2,{kw:['charge']}),
+  P('dodrio','두트리오',85,'비행',2,3,4,{from:'doduo',r:'U',kw:['windfury']}),
+  P('farfetchd','파오리',83,'비행',2,3,3,{r:'U',kw:['charge']}),
+  P('clefable','픽시',36,'페어리',3,4,7,{from:'clefairy',r:'R',kw:['taunt'],bc:[{k:'healFace',n:4}]}),
+  P('wigglytuff','푸크린',40,'페어리',2,4,6,{from:'jigglypuff',r:'U',kw:['shield','taunt']}),
+  P('lickitung','내루미',108,'노말',3,2,7,{r:'U',kw:['taunt']}),
 ];
 /* 포켓몬 외 카드: kind — move 기술 · item 아이템 · supporter 서포터(한 턴 1장) · tool 포켓몬의 도구 · stadium 경기장
    target — enemy-any(상대 포켓몬·트레이너) · enemy-unit(상대 포켓몬) · ally-any(내 포켓몬·트레이너) · ally-unit(내 포켓몬) */
@@ -668,6 +712,7 @@ function buildDeck(concept,avail,base=[]){
   const kindCount=k=>list.filter(id=>CARDS[id].kind===k).length;
   const add=id=>{list.push(id);cnt[id]=(cnt[id]||0)+1;used[Math.min(7,effCost(CARDS[id]))]++;};
   const fits=c=>cardConcept(c)===concept||cardConcept(c)==='neutral';
+  const leads=c=>cardConcept(c)===concept||POKEMON.some(x=>x.from===c.id&&avail(x.id)>0&&leads(x));
   const stadiumOk=c=>c.kind!=='stadium'||(cardConcept(c)===concept&&kindCount('stadium')<1);
   const limitOk=c=>stadiumOk(c)&&(c.kind!=='supporter'||kindCount('supporter')<4)&&(c.kind!=='tool'||kindCount('tool')<2)&&(c.id!=='coin');
   // 컨셉 카드를 먼저 채우고, 중립 카드는 빈자리를 메울 때만 (희귀도보다 컨셉이 우선)
@@ -676,12 +721,12 @@ function buildDeck(concept,avail,base=[]){
   const pTarget=POKEMON_TARGET[concept]||POKEMON_TARGET.default;
   // 1) 진화 라인째로 포켓몬 채우기
   const lineOf=root=>{const out=[root];let cur=[root];while(cur.length){const nxt=POKEMON.filter(x=>cur.some(c=>x.from===c.id));out.push(...nxt);cur=nxt;}return out;};
-  const lineScore=root=>{const l=lineOf(root).filter(c=>avail(c.id)>0&&(c===root||fits(c)));return Math.max(...l.map(score))+l.length;};
+  const lineScore=root=>{const l=lineOf(root).filter(c=>avail(c.id)>0&&(c===root||fits(c)||leads(c)));const off=l.filter(c=>!fits(c)).length;return Math.max(...l.map(score))+l.length-off*3;};
   const lineFits=r=>lineOf(r).some(c=>c!==r&&cardConcept(c)===concept&&avail(c.id)>0);
   const roots=COLLECTIBLE.filter(c=>c.kind==='pokemon'&&!c.from&&(fits(c)||lineFits(c))&&room(c.id)>0).sort((a,b)=>lineScore(b)-lineScore(a));
   for(const r of roots){
     if(kindCount('pokemon')>=pTarget||list.length>=30)break;
-    const line=lineOf(r).filter(c=>c===r||fits(c));
+    const line=lineOf(r).filter(c=>c===r||fits(c)||leads(c));
     const hasEvo=line.some(c=>c.from&&avail(c.id)>0);
     if(!curveOk(r,hasEvo?2:0)&&!hasEvo)continue;
     while(room(r.id)>0&&list.length<30&&(cnt[r.id]||0)<2)add(r.id);

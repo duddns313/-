@@ -38,7 +38,7 @@ function typeMod(a,d){const c=CHART[a];return c&&c[0].includes(d)?1:0;}
 /* ---------- 타입별 컨셉 (하스스톤의 직업처럼) ---------- */
 const CONCEPTS=[
   {id:'fire',types:['불꽃'],name:'속공',icon:'🔥',desc:'싸고 빠른 포켓몬과 신속으로 밀어붙여요. 화상: 불꽃 포켓몬이 상대 트레이너를 공격하면 피해 +1. 대신 체력이 낮아요.',like:'흑마법사·사냥꾼의 초반 러시'},
-  {id:'water',types:['물'],name:'회복',icon:'💧',desc:'높은 체력과 회복으로 오래 버티고, 회복할 때마다 강해져요.',like:'사제의 회복'},
+  {id:'water',types:['물'],name:'회복',icon:'💧',desc:'트레이너나 포켓몬이 회복될 때마다 물 포켓몬의 능력이 발동해요(공격 +1, 드로우, 무작위 피해 등). 오래 버티며 이득을 쌓아요.',like:'사제의 회복'},
   {id:'ice',types:['얼음'],name:'빙결',icon:'❄️',desc:'상대 포켓몬을 얼려 공격을 막고, 얼어붙은 적을 노려 부숴요.',like:'마법사의 빙결'},
   {id:'grass',types:['풀'],name:'성장',icon:'🌱',desc:'최대 마나를 늘려 남보다 먼저 큰 포켓몬을 내요. 회복도 잘해요.',like:'드루이드의 마나 성장'},
   {id:'elec',types:['전기'],name:'번개 연쇄',icon:'⚡',desc:'무작위 피해와 쓰러질 때 터지는 폭발로 상대 필드를 정리해요. 신속도 많아요.',like:'주술사의 과부하'},
@@ -108,15 +108,15 @@ const POKEMON=[
   P('slugma','마그마그',218,'불꽃',1,1,3,{kw:['taunt']}),
   P('magcargo','마그카르고',219,'불꽃',2,3,6,{from:'slugma',kw:['taunt'],tr:[{on:'selfDamaged',fx:[{k:'face',n:1}]}]}),
   // 물 · 얼음 — 빙결 · 회복
-  P('squirtle','꼬부기',7,'물',1,1,3,{tr:[{on:'enemyFrozen',fx:[{k:'healFace',n:1}]}]}),
-  P('wartortle','어니부기',8,'물',2,4,7,{from:'squirtle',kw:['taunt']}),
-  P('blastoise','거북왕',9,'물',3,7,9,{from:'wartortle',r:'E',kw:['taunt'],bc:[{k:'freezeRand',n:2}]}),
+  P('squirtle','꼬부기',7,'물',1,1,3,{tr:[{on:'healed',fx:[{k:'buffSelf',a:0,h:1}]}]}),
+  P('wartortle','어니부기',8,'물',2,4,7,{from:'squirtle',kw:['taunt'],tr:[{on:'turnEnd',fx:[{k:'healFace',n:1}]}]}),
+  P('blastoise','거북왕',9,'물',3,7,9,{from:'wartortle',r:'E',kw:['taunt'],bc:[{k:'healAll',n:2}],tr:[{on:'healed',fx:[{k:'debuffRand',n:1}]}]}),
   P('golduck','골덕',55,'물',2,2,4,{from:'psyduck',r:'R',core:true,tr:[{on:'healed',fx:[{k:'buffSelf',a:1,h:0}]}]}),
-  P('starmie_b','이슬의 아쿠스타',121,'물',2,3,4,{from:'staryu',r:'E',core:true,kw:['chill'],tr:[{on:'enemyFrozen',fx:[{k:'draw',n:1}]}]}),
+  P('starmie_b','이슬의 아쿠스타',121,'물',2,3,4,{from:'staryu',r:'E',core:true,tr:[{on:'healed',fx:[{k:'draw',n:1}]}]}),
   P('psyduck','고라파덕',54,'물',2,1,2,{bc:[{k:'draw',n:1}]}),
   P('magikarp','잉어킹',129,'물',1,0,3),
   P('gyarados','갸라도스',130,'물',3,8,6,{from:'magikarp',r:'R'}),
-  P('staryu','별가사리',120,'물',2,2,4),
+  P('staryu','별가사리',120,'물',2,2,4,{tr:[{on:'turnEnd',fx:[{k:'healFace',n:1}]}]}),
   P('starmie','아쿠스타',121,'물',2,5,5,{from:'staryu',kw:['chill']}),
   P('seel','쥬쥬',86,'물',2,2,4,{kw:['chill'],tr:[{on:'enemyFrozen',fx:[{k:'buffSelf',a:1,h:0}]}]}),
   P('dewgong','쥬레곤',87,'얼음',3,4,6,{from:'seel',kw:['chill','taunt']}),
@@ -124,10 +124,10 @@ const POKEMON=[
   P('cloyster','파르셀',91,'얼음',2,2,6,{from:'shellder',kw:['taunt','shield']}),
   P('lapras','라프라스',131,'얼음',5,3,6,{r:'E',kw:['chill'],bc:[{k:'healFace',n:4,need:['물','얼음'],ally:true}]}),
   P('jynx','루주라',124,'얼음',3,2,4,{r:'U',bc:[{k:'freezeRand',n:1}]}),
-  P('vaporeon','샤미드',134,'물',3,4,8,{from:'eevee',r:'R',kw:['taunt'],bc:[{k:'healFace',n:4}]}),
+  P('vaporeon','샤미드',134,'물',3,4,8,{from:'eevee',r:'R',kw:['taunt'],bc:[{k:'healFace',n:4}],tr:[{on:'healed',fx:[{k:'dmgRand',n:2}]}]}),
   P('totodile','리아코',158,'물',1,2,2),
   P('croconaw','엘리게이',159,'물',2,5,4,{from:'totodile'}),
-  P('feraligatr','장크로다일',160,'물',3,7,6,{from:'croconaw',r:'E',bc:[{k:'shatterFrozen'}]}),
+  P('feraligatr','장크로다일',160,'물',3,7,6,{from:'croconaw',r:'E',tr:[{on:'healed',fx:[{k:'face',n:2}]}]}),
   P('marill','마릴',183,'물',1,1,3),
   P('azumarill','마릴리',184,'물',2,3,7,{from:'marill',kw:['taunt'],dr:[{k:'healFace',n:4}]}),
   P('swinub','꾸꾸리',220,'얼음',1,1,2),
@@ -138,7 +138,7 @@ const POKEMON=[
   P('articuno','프리져',144,'얼음',7,5,8,{r:'L',kw:['taunt','chill'],bc:[{k:'freezeAll'}]}),
   P('poliwag','발챙이',60,'물',1,1,2),
   P('poliwhirl','슈륙챙이',61,'물',2,3,5,{from:'poliwag'}),
-  P('politoed','왕구리',186,'물',3,6,7,{from:'poliwhirl',r:'E',bc:[{k:'buffType',types:['물','얼음'],a:1,h:1}]}),
+  P('politoed','왕구리',186,'물',3,6,7,{from:'poliwhirl',r:'E',bc:[{k:'healAll',n:3},{k:'healFace',n:3}]}),
   P('remoraid','총어',223,'물',2,2,2,{bc:[{k:'dmgRand',n:1}]}),
   P('octillery','대포무노',224,'물',2,5,5,{from:'remoraid',r:'R',tr:[{on:'selfAttack',fx:[{k:'freezeRand',n:1}]}]}),
   P('delibird','딜리버드',225,'얼음',2,2,2,{bc:[{k:'randomCard',kind:'item'}]}),
@@ -388,6 +388,7 @@ const TRAINERS=[
   T('move','fireblast','불대문자','☄️',5,'R',{type:'불꽃',target:'enemy-any',fx:[{k:'dmg',n:6},{k:'face',n:2,need:['불꽃']}]}),
   T('move','watergun','물대포','💧',2,'C',{type:'물',target:'enemy-any',fx:[{k:'dmg',n:2},{k:'freeze'},{k:'healFace',n:2,need:['물','얼음']}]}),
   T('move','icebeam','냉동빔','🧊',3,'U',{type:'얼음',target:'enemy-any',fx:[{k:'dmg',n:3},{k:'freeze'},{k:'draw',n:1,need:['물','얼음']}]}),
+  T('move','raindance','비바라기','🌧️',2,'U',{type:'물',fx:[{k:'healAll',n:2},{k:'healFace',n:2},{k:'draw',n:1,need:['물']}]}),
   T('move','surf','파도타기','🏄',4,'R',{type:'물',fx:[{k:'aoe',n:2},{k:'healFace',n:3}]}),
   T('move','powdersnow','눈싸라기','❄️',1,'C',{type:'얼음',fx:[{k:'freezeRand',n:1},{k:'draw',n:1,need:['얼음']}]}),
   T('move','aurorabeam','오로라빔','🌈',2,'U',{type:'얼음',target:'enemy-unit',fx:[{k:'dmg',n:2},{k:'weaken',n:2,need:['얼음']}]}),
@@ -502,7 +503,7 @@ const stageOf=c=>c.from?stageOf(CARDS[c.from])+1:0;
 POKEMON.forEach(c=>{if(!c.r)c.r=['C','U','R'][stageOf(c)];c.stage=stageOf(c);});
 const COLLECTIBLE=[...POKEMON,...TRAINERS].filter(c=>!c.token);
 /* 세대: 1 관동 · 2 성도 (포켓몬은 도감 번호로, 트레이너 카드는 2세대에 추가된 것만 표시) */
-const GEN2_TRAINERS=['powdersnow','pryce','nevermeltice','icepath','magnet','destinybond','pursuit','dynamicpunch','spikes','lance','chuck','bugsy','dragonsden','lighthouse','nationalpark','cleansetag','dragonbreath','twister','dragondance','steelwing','irontail','metalpowder','dragonscale','thief','metalclaw','nightshade','outrage','jasmine','karen','morty','clair','metalcoat','blackglasses'];
+const GEN2_TRAINERS=['raindance','powdersnow','pryce','nevermeltice','icepath','magnet','destinybond','pursuit','dynamicpunch','spikes','lance','chuck','bugsy','dragonsden','lighthouse','nationalpark','cleansetag','dragonbreath','twister','dragondance','steelwing','irontail','metalpowder','dragonscale','thief','metalclaw','nightshade','outrage','jasmine','karen','morty','clair','metalcoat','blackglasses'];
 const genOf=c=>c.kind==='pokemon'?(c.dex>151?2:1):(GEN2_TRAINERS.includes(c.id)?2:1);
 const REGIONS={1:'관동',2:'성도'};
 const KIND_NAME={pokemon:'포켓몬',move:'기술',item:'아이템',supporter:'서포터',tool:'포켓몬의 도구',stadium:'경기장'};
@@ -585,7 +586,7 @@ function effText(e,type){
 }
 const TR_TEXT={allySummon:t=>`내 ${t.type?t.type+' ':''}포켓몬을 낼 때마다`,playTrainer:()=>'내가 기술 카드를 쓸 때마다',enemyFrozen:()=>'상대 포켓몬이 얼 때마다',
   ramp:()=>'내 최대 마나가 늘어날 때마다',enemyDeath:()=>'상대 포켓몬이 쓰러질 때마다',allyDeath:t=>`내 다른 ${t.type?t.type+' ':''}포켓몬이 쓰러질 때마다`,allyDamaged:t=>`내 ${t.type?t.type+' ':''}포켓몬이 피해를 받을 때마다`,skill:()=>'내가 트레이너 기술을 쓸 때마다',
-  selfDamaged:()=>'피해를 받고 살아남을 때마다',faceDamaged:()=>'내 트레이너가 피해를 받을 때마다',draw:()=>'내가 카드를 뽑을 때마다',healed:()=>'내 쪽이 체력을 회복할 때마다',
+  selfDamaged:()=>'피해를 받고 살아남을 때마다',faceDamaged:()=>'내 트레이너가 피해를 받을 때마다',draw:()=>'내가 카드를 뽑을 때마다',healed:()=>'내 트레이너나 포켓몬이 회복 효과를 받을 때 (턴마다 1번, 체력이 가득해도)',
   turnEnd:t=>`내 턴이 끝날 때${t.handMax?` 손패가 ${t.handMax}장 이하면`:''}`,turnStart:()=>'내 턴이 시작될 때',selfAttack:()=>'공격할 때마다'};
 /* 효과 목록 글: 같은 시너지 조건이 이어지면 조건을 한 번만 쓴다 */
 const needKey=e=>e.need?(e.ally?'+':'')+e.need.join('·'):'';
@@ -812,7 +813,7 @@ function gymDeck(gym,level){return LEVELS[level-1].hard?gym.hard:gym.list;}
 /* 관장별 보정 (시뮬레이션으로 맞춘 값). ★1·★2는 물 타입 관장(이슬·칸나·류옹)만 스타터 덱 기준으로 낮춤.
    ★3·★4: 카드를 꽤 모은 덱(전설 제외)으로 ★3 약 40%, ★4 약 20% 이기도록.
    포켓몬 리그는 5연전이라 판마다 ★3 약 55%, ★4 약 45%. hp: 상대 체력 더하기, mana: 시작 최대 마나 더하기 */
-const DIFF={"brock":{"3":{"hp":12,"mana":2},"4":{"hp":0,"mana":3}},"misty":{"3":{"hp":-6,"mana":1},"4":{"hp":8,"mana":2},"1":{"hp":-8,"mana":0},"2":{"hp":-12,"mana":0}},"surge":{"3":{"hp":12,"mana":1},"4":{"hp":12,"mana":1}},"erika":{"3":{"hp":12,"mana":1},"4":{"hp":8,"mana":2}},"koga":{"3":{"hp":12,"mana":1},"4":{"hp":8,"mana":2}},"sabrina":{"3":{"hp":12,"mana":1},"4":{"hp":8,"mana":2}},"blaine":{"3":{"hp":12,"mana":1},"4":{"hp":4,"mana":2}},"giovanni":{"3":{"hp":4,"mana":2},"4":{"hp":8,"mana":2}},"lorelei":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"bruno":{"3":{"hp":12,"mana":0},"4":{"hp":-9,"mana":0}},"agatha":{"3":{"hp":0,"mana":0},"4":{"hp":-9,"mana":0}},"lance":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"blue":{"3":{"hp":-12,"mana":0},"4":{"hp":-6,"mana":0}},"falkner":{"3":{"hp":0,"mana":3},"4":{"hp":0,"mana":3}},"bugsy":{"3":{"hp":12,"mana":1},"4":{"hp":0,"mana":2}},"whitney":{"3":{"hp":0,"mana":3},"4":{"hp":0,"mana":3}},"morty":{"3":{"hp":12,"mana":1},"4":{"hp":12,"mana":2}},"chuck":{"3":{"hp":0,"mana":2},"4":{"hp":4,"mana":2}},"jasmine":{"3":{"hp":12,"mana":1},"4":{"hp":8,"mana":2}},"pryce":{"3":{"hp":-6,"mana":1},"4":{"hp":8,"mana":2},"1":{"hp":-8,"mana":0},"2":{"hp":-10,"mana":0}},"clair":{"3":{"hp":12,"mana":1},"4":{"hp":4,"mana":2}},"will":{"3":{"hp":-6,"mana":0},"4":{"hp":-6,"mana":0}},"koga2":{"3":{"hp":-6,"mana":0},"4":{"hp":12,"mana":0}},"bruno2":{"3":{"hp":0,"mana":0},"4":{"hp":12,"mana":0}},"karen":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"lance2":{"3":{"hp":0,"mana":0},"4":{"hp":0,"mana":0}}};
+const DIFF={"brock":{"3":{"hp":12,"mana":2},"4":{"hp":0,"mana":3}},"misty":{"3":{"hp":-6,"mana":1},"4":{"hp":-4,"mana":2},"1":{"hp":-8,"mana":0},"2":{"hp":-12,"mana":0}},"surge":{"3":{"hp":12,"mana":1},"4":{"hp":12,"mana":1}},"erika":{"3":{"hp":12,"mana":1},"4":{"hp":8,"mana":2}},"koga":{"3":{"hp":12,"mana":1},"4":{"hp":8,"mana":2}},"sabrina":{"3":{"hp":12,"mana":1},"4":{"hp":8,"mana":2}},"blaine":{"3":{"hp":12,"mana":1},"4":{"hp":4,"mana":2}},"giovanni":{"3":{"hp":4,"mana":2},"4":{"hp":8,"mana":2}},"lorelei":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"bruno":{"3":{"hp":12,"mana":0},"4":{"hp":-9,"mana":0}},"agatha":{"3":{"hp":0,"mana":0},"4":{"hp":-9,"mana":0}},"lance":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"blue":{"3":{"hp":-12,"mana":0},"4":{"hp":-6,"mana":0}},"falkner":{"3":{"hp":0,"mana":3},"4":{"hp":0,"mana":3}},"bugsy":{"3":{"hp":12,"mana":1},"4":{"hp":0,"mana":2}},"whitney":{"3":{"hp":0,"mana":3},"4":{"hp":0,"mana":3}},"morty":{"3":{"hp":12,"mana":1},"4":{"hp":12,"mana":2}},"chuck":{"3":{"hp":0,"mana":2},"4":{"hp":4,"mana":2}},"jasmine":{"3":{"hp":12,"mana":1},"4":{"hp":8,"mana":2}},"pryce":{"3":{"hp":-6,"mana":1},"4":{"hp":8,"mana":2},"1":{"hp":-8,"mana":0},"2":{"hp":-10,"mana":0}},"clair":{"3":{"hp":12,"mana":1},"4":{"hp":4,"mana":2}},"will":{"3":{"hp":-6,"mana":0},"4":{"hp":-6,"mana":0}},"koga2":{"3":{"hp":-6,"mana":0},"4":{"hp":12,"mana":0}},"bruno2":{"3":{"hp":0,"mana":0},"4":{"hp":12,"mana":0}},"karen":{"3":{"hp":-12,"mana":0},"4":{"hp":-9,"mana":0}},"lance2":{"3":{"hp":0,"mana":0},"4":{"hp":0,"mana":0}}};
 function gymBonus(gym,level){const b=Object.assign({},LEVELS[level-1].bonus||{}),x=(DIFF[gym.id]||{})[level];if(x){b.hp=(b.hp||0)+(x.hp||0);b.mana=(b.mana||0)+(x.mana||0);}return b;}
 
 /* ============================================================
@@ -867,6 +868,7 @@ function emit(side,ev,subject){
         if(t.kinds&&!(subject&&t.kinds.includes(subject.kind)))continue;
         if(t.type&&subject&&subject.uid&&typeOf(subject)!==t.type)continue;
         if(t.handMax!=null&&G[side].hand.length>t.handMax)continue;
+        if(ev==='healed'){if(u.healT===G.turnNo)continue;u.healT=G.turnNo;}
         fx('u:'+u.uid,c.name.replace(/^.+의 /,'')+'!','info');
         runEffects(t.fx,side,null,u,c.type);
       }
@@ -967,8 +969,9 @@ function hurtFace(side,n){
   if(G.turn===foe(side))G[foe(side)].stats.faceDmg+=n;
   if(n-a>0)emit(side,'faceDamaged');
 }
-function healFace(side,n){const p=G[side],b=p.hp;p.hp=Math.min(START_HP,p.hp+n);if(p.hp>b){fx('face:'+side,'+'+(p.hp-b),'heal');emit(side,'healed');}}
-function healUnit(u,n){const b=u.dmg;u.dmg=Math.max(0,u.dmg-n);if(b>u.dmg){fx('u:'+u.uid,'+'+(b-u.dmg),'heal');const own=sideOf(u);if(own)emit(own,'healed',u);}}
+/* 회복: 체력이 가득해도 회복 효과를 쓰면 '회복될 때' 능력이 발동한다 (물 컨셉) */
+function healFace(side,n){const p=G[side],b=p.hp;p.hp=Math.min(START_HP,p.hp+n);if(p.hp>b)fx('face:'+side,'+'+(p.hp-b),'heal');if(n>0)emit(side,'healed');}
+function healUnit(u,n){const b=u.dmg;u.dmg=Math.max(0,u.dmg-n);if(b>u.dmg)fx('u:'+u.uid,'+'+(b-u.dmg),'heal');const own=sideOf(u);if(own&&n>0&&hpOf(u)>0)emit(own,'healed',u);}
 function tutor(side,n){
   const p=G[side];
   for(let k=0;k<n;k++){

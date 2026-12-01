@@ -590,9 +590,35 @@ const GYMS=[
     list:D('growlithe',2,'arcanine',2,'ponyta',2,'rapidash',2,'vulpix',2,'ninetales',1,'magmar',2,'flareon',1,'eevee',1,'charmander',2,'charmeleon',1,'moltres',1,'blaine',2,'ember',2,'flamethrower',2,'fireblast',1,'xattack',2,'choiceband',1,'research',1)},
   {id:'giovanni',name:'비주기',title:'상록시티 관장',type:'땅',concept:'fight',ace:'nidoking',smart:2,
     list:D('nidoranm',2,'nidorino',2,'nidoking',1,'machop',2,'machoke',2,'machamp',1,'hitmonlee',1,'hitmonchan',1,'rhyhorn',2,'cubone',2,'marowak',1,'diglett',2,'dugtrio',1,'giovanni',2,'bulkup',2,'crosschop',2,'earthquake',1,'irondefense',1,'rarecandy',1,'xattack',1)},
-  {id:'blue',name:'그린',title:'라이벌 · 챔피언',type:'드래곤',concept:'dragon',ace:'dragonite',smart:2,
+  // 포켓몬 리그 (석영고원): 사천왕 4연전 → 챔피언 그린
+  {id:'lorelei',name:'칸나',title:'사천왕',region:'kanto',role:'e4',type:'얼음',concept:'water',ace:'lapras',smart:2,
+    list:D('seel',2,'dewgong',2,'shellder',2,'cloyster',2,'jynx',2,'lapras',1,'slowpoke',2,'psyduck',1,'smoochum',2,'swinub',2,'piloswine',1,'icebeam',2,'blizzard',1,'watergun',2,'potion',2,'pokeball',2,'superpotion',1,'research',1)},
+  {id:'bruno',name:'시바',title:'사천왕',region:'kanto',role:'e4',type:'격투',concept:'fight',ace:'machamp',smart:2,
+    list:D('onix',2,'machop',2,'machoke',2,'machamp',1,'hitmonlee',1,'hitmonchan',1,'hitmontop',1,'mankey',2,'tyrogue',2,'geodude',2,'graveler',1,'rhyhorn',2,'crosschop',2,'bulkup',2,'xattack',2,'potion',2,'pokeball',2,'muscleband',1)},
+  {id:'agatha',name:'국화',title:'사천왕',region:'kanto',role:'e4',type:'고스트',concept:'ghost',ace:'gengar',smart:2,
+    list:D('gastly',2,'haunter',2,'gengar',1,'gengar_b',1,'misdreavus',2,'zubat',2,'golbat',2,'crobat',1,'ekans',2,'arbok',1,'koffing',2,'shadowball',2,'curse',2,'nightshade',2,'spelltag',1,'potion',2,'pokeball',2,'tower',1)},
+  {id:'lance',name:'목호',title:'사천왕',region:'kanto',role:'e4',type:'드래곤',concept:'dragon',ace:'dragonite',smart:2,
+    list:D('dratini',2,'dragonair',2,'dragonite',2,'horsea',2,'seadra',2,'kingdra',1,'magikarp',2,'gyarados',2,'aerodactyl',1,'charmander',2,'charmeleon',1,'charizard',1,'outrage',2,'hyperbeam',1,'dragonfang',1,'clair',1,'pokeball',2,'potion',2,'research',1)},
+  {id:'blue',name:'그린',title:'챔피언',region:'kanto',role:'champ',type:'드래곤',concept:'dragon',ace:'dragonite',smart:2,
     hard:D('dratini',2,'dragonair',2,'dragonite',1,'gastly',2,'haunter',2,'gengar_b',1,'gengar',1,'abra',2,'kadabra',1,'alakazam_b',1,'pidgey',2,'pidgeotto',1,'pidgeot',1,'mewtwo',1,'snorlax',1,'aerodactyl',1,'ditto',1,'research',1,'dragonfang',2,'rarecandy',1,'focussash',1,'shadowball',1,'hyperbeam',1),
     list:D('dratini',2,'dragonair',2,'dragonite',1,'gastly',2,'haunter',2,'gengar',1,'abra',2,'kadabra',1,'alakazam',1,'pidgey',2,'pidgeotto',1,'pidgeot',1,'mewtwo',1,'snorlax',1,'aerodactyl',1,'research',1,'rocket',1,'rarecandy',2,'focussash',1,'shadowball',1,'hyperbeam',1,'curse',1,'tower',1)},
+  // 성도 지방 체육관 (포켓몬 리그를 제패하면 열림)
+  {id:'falkner',name:'비상',title:'도라지시티 관장',region:'johto',role:'gym',type:'비행',concept:'neutral',ace:'pidgeot',smart:1,
+    list:D('pidgey',2,'pidgeotto',2,'pidgeot',1,'hoothoot',2,'noctowl',2,'natu',2,'xatu',1,'murkrow',1,'aerodactyl',1,'zubat',2,'golbat',1,'quickattack',2,'pokeball',2,'potion',2,'xattack',2,'research',1,'choiceband',1,'rattata',2,'raticate',1)},
+  {id:'bugsy',name:'호일',title:'고동마을 관장',region:'johto',role:'gym',type:'벌레',concept:'bug',ace:'scizor',smart:1,
+    list:D('caterpie',2,'metapod',2,'butterfree',1,'ledyba',2,'ledian',1,'spinarak',2,'ariados',1,'pineco',2,'forretress',1,'scyther',2,'scizor',1,'yanma',1,'paras',2,'parasect',1,'heracross',1,'pokeball',2,'potion',2,'xattack',2,'quickattack',2)},
+  {id:'whitney',name:'꼭두',title:'금빛시티 관장',region:'johto',role:'gym',type:'노말',concept:'neutral',ace:'miltank',smart:1,
+    list:D('miltank',2,'clefairy',2,'jigglypuff',2,'snubbull',2,'granbull',1,'teddiursa',2,'ursaring',1,'sentret',2,'furret',1,'aipom',2,'dunsparce',2,'girafarig',1,'stantler',1,'quickattack',2,'pokeball',2,'potion',2,'superpotion',1,'research',1,'rarecandy',1)},
+  {id:'morty',name:'유빈',title:'인주시티 관장',region:'johto',role:'gym',type:'고스트',concept:'ghost',ace:'gengar',smart:2,
+    list:D('gastly',2,'haunter',2,'gengar',1,'misdreavus',2,'unown',2,'murkrow',2,'houndour',2,'sneasel',2,'eevee',1,'umbreon',1,'shadowball',2,'nightshade',2,'curse',1,'morty',2,'tower',1,'spelltag',1,'potion',2,'pokeball',2)},
+  {id:'chuck',name:'사도',title:'진청시티 관장',region:'johto',role:'gym',type:'격투',concept:'fight',ace:'machamp',smart:2,
+    list:D('machop',2,'machoke',2,'machamp',1,'mankey',2,'primeape_b',1,'poliwag',2,'poliwhirl',2,'tyrogue',2,'hitmontop',1,'hitmonlee',1,'hitmonchan',1,'teddiursa',2,'ursaring',1,'crosschop',2,'bulkup',2,'potion',2,'pokeball',2,'xattack',2)},
+  {id:'jasmine',name:'규리',title:'담청시티 관장',region:'johto',role:'gym',type:'강철',concept:'steel',ace:'steelix',smart:2,
+    list:D('magnemite',2,'magneton_b',1,'onix',2,'steelix',2,'pineco',2,'forretress',2,'scyther',1,'scizor',1,'skarmory',2,'geodude',2,'graveler',1,'metalclaw',2,'irondefense',2,'jasmine',1,'metalcoat',1,'potion',2,'pokeball',2,'superpotion',1,'research',1)},
+  {id:'pryce',name:'류옹',title:'황토마을 관장',region:'johto',role:'gym',type:'얼음',concept:'water',ace:'piloswine',smart:2,
+    list:D('swinub',2,'piloswine',2,'seel',2,'dewgong',2,'shellder',2,'cloyster',1,'smoochum',2,'jynx',1,'delibird',2,'lapras',1,'sneasel',2,'icebeam',2,'blizzard',1,'watergun',2,'potion',2,'pokeball',2,'superpotion',1,'research',1)},
+  {id:'clair',name:'이향',title:'검은먹시티 관장',region:'johto',role:'gym',type:'드래곤',concept:'dragon',ace:'kingdra',smart:2,
+    list:D('dratini',2,'dragonair',2,'dragonite',1,'horsea',2,'seadra',2,'kingdra',1,'magikarp',2,'gyarados',1,'charmander',2,'charmeleon',1,'ponyta',2,'rapidash',1,'outrage',2,'clair',2,'dragonfang',1,'potion',2,'pokeball',2,'research',2)},
 ];
 
 /* ---------- 컨셉별 자동 덱 짜기 ----------
@@ -653,6 +679,9 @@ const LEVELS=[
   {n:'마스터',smart:2,hard:true,bonus:{armor:5,cards:1},desc:'어려움 + 관장이 방어막 5와 카드 1장을 더 갖고 시작해요.'},
 ];
 // ★3 이상 관장 덱: 그 관장 컨셉으로 모든 카드를 써서 자동으로 짠다 (그린은 직접 짠 덱)
+GYMS.forEach(g=>{g.region=g.region||'kanto';g.role=g.role||'gym';});
+/* 포켓몬 리그 연전 순서 */
+const LEAGUE=['lorelei','bruno','agatha','lance','blue'].map(id=>GYMS.find(g=>g.id===id));
 GYMS.forEach(g=>{if(!g.hard)g.hard=buildDeck(g.concept,id=>CARDS[id].token?0:maxCopies(id));});
 function gymDeck(gym,level){return LEVELS[level-1].hard?gym.hard:gym.list;}
 
@@ -1130,7 +1159,7 @@ function simGame(listA,listB,o={}){
   return{winner:G.over==='win'?'A':G.over==='lose'?'B':'draw',turns:G.turnNo,first:G.first==='me'?'A':'B',playedA:G.me.played,playedB:G.ai.played,hpA:G.me.hp,hpB:G.ai.hp};
 }
 
-root.PA={mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
+root.PA={LEAGUE,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
   MAX_HAND,MAX_BOARD,MAX_MANA,START_HP,get G(){return G;},foe,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,
   newGame,draw,startTurn,playCheck,playCard,exchangeCheck,exchange,EXCHANGE_COST,attackTargets,attack,previewMod,aiChoosePlay,aiChooseAttack,aiNextAction,doAction,simGame};
 })(typeof window!=='undefined'?window:globalThis);

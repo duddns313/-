@@ -683,7 +683,11 @@ const canAttack=u=>u.attacks>0&&!u.sick&&!u.iced&&atkOf(u)>0&&hpOf(u)>0;
 const findUnit=uid=>{for(const s of ['me','ai']){const u=G[s].board.find(x=>x.uid===uid);if(u)return{u,side:s};}return null;};
 const parseT=t=>{const [k,v]=t.split(':');return k==='face'?{face:v}:{uid:+v};};
 const who=s=>s==='me'?'나':G[s].name;
-function log(text,w){if(G.quiet)return;G.log.push({text,who:w});if(G.log.length>100)G.log.shift();}
+function log(text,w){if(G.quiet)return;G.log.push({text,who:w});if(G.log.length>100)G.log.shift();G.full.push(text);if(G.full.length>900)G.full.shift();}
+/* 분석용 기록: 턴마다 양쪽 상태를 한 줄로 남긴다 (화면 기록에는 안 보임) */
+function snapLog(){if(G.quiet)return;
+  const side=s=>{const p=G[s];return `${s==='me'?'나':'적'} HP${p.hp}${p.armor?'+'+p.armor:''} 마나${p.maxMana} 손${p.hand.length} 덱${p.deck.length} [${p.board.map(u=>`${CARDS[u.id].name}${atkOf(u)}/${hpOf(u)}${u.frozen?'❄':''}`).join(', ')}]`;};
+  G.full.push(`#${G.turnNo} ${G.turn==='me'?'내 턴':'적 턴'} | ${side('me')} | ${side('ai')}`);}
 function fx(target,text,cls='',data=null){if(!G.quiet)G.fx.push({target,text,cls,data});}
 
 /* ---------- 트리거: "~할 때마다" 능력 ----------
@@ -715,7 +719,7 @@ function newGame(myList,gym,o={}){
   UID=0;
   const mk=(name,list)=>({name,hp:START_HP,armor:0,mana:0,maxMana:0,deck:shuffle([...list]),hand:[],board:[],grave:[],fatigue:0,supporterUsed:false,played:[],stats:{evolve:0,kills:0,faceDmg:0}});
   G={me:mk('나',myList),ai:mk(gym.name,gym.list),gym,smart:{me:o.meSmart??2,ai:gym.smart??1},quiet:!!o.quiet,
-    turn:null,turnNo:0,over:null,log:[],fx:[],sel:null,pending:null,busy:false,stadium:null,rewarded:false};
+    turn:null,turnNo:0,over:null,log:[],full:[],fx:[],sel:null,pending:null,busy:false,stadium:null,rewarded:false};
   const first=o.first||(Math.random()<.5?'me':'ai'),second=foe(first);
   G.first=first;
   // 첫 손패에 기본 포켓몬이 최소 1장 들어오도록 (포켓몬 카드게임 규칙)
@@ -746,7 +750,7 @@ function startTurn(side){
   const p=G[side];G.turn=side;G.turnNo++;G.sel=null;G.pending=null;
   for(const s of ['me','ai'])for(const u of G[s].board)u.tmp=0;
   p.maxMana=Math.min(MAX_MANA,p.maxMana+1);p.mana=p.maxMana;if(p.lock){p.mana=Math.max(0,p.mana-p.lock);p.lock=0;}p.supporterUsed=false;p.exchanged=false;
-  log(side==='me'?'── 내 턴 ──':`── ${p.name} 관장의 턴 ──`,'turn');
+  log(side==='me'?'── 내 턴 ──':`── ${p.name} 관장의 턴 ──`,'turn');snapLog();
   for(const u of p.board){
     u.sick=false;u.attacks=has(u,'windfury')?2:1;
     u.iced=u.frozen;u.frozen=false; // 얼어 있으면 이번 턴은 공격 불가, 다음 턴엔 풀림

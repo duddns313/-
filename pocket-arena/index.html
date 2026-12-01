@@ -636,7 +636,7 @@ async function cloudInit(){
     const uid=await within(user.id());if(!uid)return;
     const ref=db.doc('data/users/'+uid+'/save');
     const snap=await within(ref.get());if(!snap)return;
-    CLOUD.ref=ref;
+    CLOUD.ref=ref;CLOUD.db=db;CLOUD.uid=uid;
     let cloud=null;if(snap.exists){try{cloud=JSON.parse(snap.data().json);}catch(e){}}
     if(cloud&&(!cloud.collection||cloud.fresh))cloud=null;
     /* 진행이 확실히 더 많은 쪽(클리어·카드 수)을 먼저 보고, 비슷하면 더 최근 저장을 쓴다 */
@@ -886,6 +886,19 @@ function holdable(el,onLong,onTap){let t=null,sx=0,sy=0;
   el.onclick=e=>{if(t==='long'){t=null;return;}onTap&&onTap(e);};
 }
 
+/* ---------- 전투 기록: 끝난 대전을 내 계정의 개인 칸에 남긴다 (최근 200판, 분석용) ---------- */
+function recordBattle(win){
+  if(!CLOUD.db||!CLOUD.uid||!G)return;
+  const gym=G.gymRef||G.gym,n=SAVE.logN=(SAVE.logN||0)+1;
+  const deck={};(G.myList||[]).forEach(id=>deck[id]=(deck[id]||0)+1);
+  const rec={v:1,ts:Date.now(),n,gym:gym.id,level:G.level||1,deckName:G.deckName||'',deckConcept:deckConcept({list:G.myList||[]}),
+    result:win?'win':G.surrendered?'surrender':'lose',turns:G.turnNo,first:G.first,
+    hp:{me:G.me.hp,ai:G.ai.hp},armor:{me:G.me.armor,ai:G.ai.armor},
+    deck,played:{me:G.me.played,ai:G.ai.played},stats:{me:G.me.stats,ai:G.ai.stats},
+    log:(G.full||[]).join('\n').slice(-60000)};
+  CLOUD.db.doc('data/users/'+CLOUD.uid+'/battle-'+String(n%200).padStart(3,'0')).set(rec).catch(()=>{});
+}
+
 /* ---------- 겹창 ---------- */
 function openLayer(html,cls=''){
   const L=$('#layer');L.innerHTML=`<div class="veil ${cls}">${html}</div>`;
@@ -1121,6 +1134,7 @@ function showResult(){
     }else if(win){SAVE.coins+=ECON.win*lv;rw.push(`🪙 +${ECON.win*lv}`);}
     else if(G.surrendered)rw.push('🏳 포기');
     else{SAVE.coins+=ECON.lose;rw.push(`🪙 +${ECON.lose}`);}
+    recordBattle(win);
     const done=missionBattle({win,level:lv,played:G.me.played,stats:G.me.stats});
     done.forEach(t=>rw.push(`📋 미션 완료: ${t}`));
     save();G.rewardText=rw;
@@ -1181,7 +1195,7 @@ function startBattle(gym,level=1){
   closeLayer();$('#home').hidden=true;$('#editor').hidden=true;$('#game').hidden=false;
   const L=PA.LEVELS[level-1];
   const first=newGame(d.list,{...gym,list:PA.gymDeck(gym,level),smart:L.smart},{meSmart:2,aiBonus:L.bonus});
-  G=PA.G;G.deckName=d.name;G.level=level;G.gymRef=gym;
+  G=PA.G;G.deckName=d.name;G.level=level;G.gymRef=gym;G.myList=[...d.list];
   if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}
 }
 

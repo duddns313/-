@@ -1,0 +1,94 @@
+// 퍼즐 연구실: 퍼즐 하나의 "어려움"을 숫자로 잰다.
+//  - 풀이(전략) 수: 행동 순서만 다른 것은 같은 전략으로 본다
+//  - 무작위 플레이 성공률: 아무렇게나 둘 때 우연히 풀릴 확률 (낮을수록 어려움)
+//  - AI 성공 여부: 게임의 어려움 AI가 내 자리에서 두면 풀리는가 (풀리면 "뻔한" 퍼즐)
+//  - 의외의 수: 정답의 각 단계에서 AI가 고르는 수와 다른 횟수 (많을수록 직관에 반함)
+//  - 순서 민감도: 정답 행동들을 다른 순서로 두면 실패하는 비율
+//  - 남는 자원: 정답 후 남는 마나 · 쓰지 않은 카드 (0이면 빠듯함)
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const ENGINE=path.join(__dirname,'..','engine.js');
+function load(){const ctx={console,Math,JSON};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(ENGINE,'utf8'),ctx);return ctx.PA;}
+const PA=load();
+const clone=()=>JSON.parse(JSON.stringify(PA.G));
+function key(){const G=PA.G,u=x=>[x.id,PA.atkOf(x),PA.hpOf(x),x.attacks,x.sick?1:0,x.frozen?1:0,x.iced?1:0,x.shield?1:0,x.kwX.join('')].join(',');
+  return JSON.stringify([G.me.hp,G.me.mana,G.me.hand.map(h=>h.id).sort(),G.me.board.map(u),G.me.deck,G.ai.hp,G.ai.armor,G.ai.board.map(u)]);}
+function acts(){const G=PA.G,out=[];
+  G.me.hand.forEach((h,i)=>{const c=PA.playCheck('me',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>out.push({type:'play',i,t}));else out.push({type:'play',i,t:null});});
+  G.me.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('me',u.uid))out.push({type:'attack',uid:u.uid,t});});return out;}
+function label(a){const G=PA.G,tn=t=>{if(!t)return '';if(t==='face:ai')return '상대';if(t==='face:me')return '나';const f=PA.findUnit(+t.slice(2));return f?(f.side==='me'?'내':'적')+PA.CARDS[f.u.id].name:t;};
+  if(a.type==='play')return PA.CARDS[G.me.hand[a.i].id].name+(a.t?'→'+tn(a.t):'');return PA.CARDS[PA.findUnit(a.uid).u.id].name+'⚔'+tn(a.t);}
+function foeTurn(seed){PA.seedRng(seed);PA.endTurn('me');if(!PA.G.over){PA.startTurn('ai');for(let k=0;k<40&&!PA.G.over;k++){const a=PA.aiNextAction('ai');if(!a)break;if(!PA.doAction('ai',a))break;}if(!PA.G.over)PA.endTurn('ai');}
+  return PA.puzzleStatus(PA.G.over==='lose'?'act':'foe');}
+function endStatus(spec){if(spec.goal.type!=='survive')return 'fail';const s=clone();const st=foeTurn(spec.seed||1);PA.G=s;return st;}
+// 모든 풀이 (패배 상태는 기억해서 다시 안 봄)
+function solve(spec,{maxSols=3000,maxNodes=300000}={}){
+  PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const dead=new Set(),sols=[];let nodes=0;
+  const dfs=(path)=>{nodes++;const st=PA.puzzleStatus('act');if(st==='win'){sols.push(path.slice());return true;}if(st==='fail')return false;
+    const k=key();if(dead.has(k))return false;let ok=false;
+    if(endStatus(spec)==='win'){sols.push([...path,'[턴 종료]']);ok=true;}
+    if(nodes>maxNodes||sols.length>maxSols)return ok;
+    for(const a of acts()){const s=clone(),nm=label(a);PA.seedRng(spec.seed||1);if(PA.doAction('me',a)&&dfs([...path,nm]))ok=true;PA.G=s;}
+    if(!ok)dead.add(k);return ok;};
+  dfs([]);const strat=new Map();for(const p of sols){const s=p.filter(x=>x!=='[턴 종료]').slice().sort().join(' + ');if(!strat.has(s))strat.set(s,p);}
+  return {nodes,sols,strategies:[...strat.entries()].map(([k,p])=>({set:k,path:p}))};}
+// 아무렇게나 두기: 매 순간 가능한 행동 + "턴 끝내기" 중 하나를 무작위로
+function randomRate(spec,n=2000){let w=0;for(let r=0;r<n;r++){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));let st=null;
+  for(let k=0;k<20;k++){st=PA.puzzleStatus('act');if(st)break;const A=acts();if(!A.length||Math.random()<1/(A.length+1)){st=spec.goal.type==='survive'?foeTurn(spec.seed||1):'fail';break;}PA.seedRng(spec.seed||1);PA.doAction('me',A[Math.floor(Math.random()*A.length)]);}
+  if((st||PA.puzzleStatus('act'))==='win')w++;}return w/n;}
+// 게임 AI(어려움)가 내 자리에서 둔다
+function aiSolves(spec){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));PA.G.smart.me=2;for(let k=0;k<30;k++){const st=PA.puzzleStatus('act');if(st)return st==='win';const a=PA.aiNextAction('me');if(!a)break;PA.seedRng(spec.seed||1);if(!PA.doAction('me',a))break;}
+  const st=PA.puzzleStatus('act');if(st)return st==='win';return spec.goal.type==='survive'&&foeTurn(spec.seed||1)==='win';}
+// 정답 경로에서 AI가 다른 수를 두려는 횟수
+function surprise(spec,pathLabels){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));PA.G.smart.me=2;let n=0;
+  for(const lb of pathLabels){if(lb==='[턴 종료]')break;const A=acts(),a=A.find(x=>label(x)===lb);if(!a)break;const ai=PA.aiNextAction('me');if(!ai||label(ai)!==lb)n++;PA.seedRng(spec.seed||1);PA.doAction('me',a);}return n;}
+// 정답 행동을 무작위 순서로 다시 두면 성공하는 비율
+function orderRate(spec,pathLabels,n=300){const base=pathLabels.filter(x=>x!=='[턴 종료]');let w=0,tried=0;
+  for(let r=0;r<n;r++){const perm=base.slice().sort(()=>Math.random()-.5);PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));let ok=true;
+    for(const lb of perm){const a=acts().find(x=>label(x)===lb);if(!a){ok=false;break;}PA.seedRng(spec.seed||1);PA.doAction('me',a);}
+    tried++;if(ok){let st=PA.puzzleStatus('act');if(!st&&spec.goal.type==='survive')st=foeTurn(spec.seed||1);if(st==='win')w++;}}return w/tried;}
+function analyze(spec,opt={}){const r=solve(spec,opt);if(!r.strategies.length)return {ok:false,nodes:r.nodes,strategies:0};
+  const best=r.strategies.map(s=>s.path).sort((a,b)=>a.length-b.length)[0];
+  const handN=spec.me.hand.length+(spec.me.deck||[]).length;
+  const m={ok:true,nodes:r.nodes,strategies:r.strategies.length,steps:best.filter(x=>x!=='[턴 종료]').length,random:randomRate(spec,opt.rn||1500),ai:aiSolves(spec),surprise:surprise(spec,best),order:orderRate(spec,best),path:best,all:r.strategies.map(s=>s.set)};
+  // 어려움 점수: 높을수록 어려움
+  m.score=+(m.surprise*2+m.steps*0.6+(1-m.order)*3+Math.min(4,-Math.log10(Math.max(m.random,1e-4)))*1.5-(m.ai?4:0)-(m.strategies-1)*1.5).toFixed(2);
+  return m;}
+module.exports={PA,solve,analyze,randomRate,aiSolves};
+if(require.main===module){const spec=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));const m=analyze(spec);console.log(JSON.stringify(m,null,1));}
+// ---------- 사람처럼 두는 플레이어들 ----------
+// 사람은 무작위로 두지 않는다. "보이는 대로" 두는 몇 가지 습관을 흉내 내서, 그 습관으로 풀리면 쉬운 퍼즐이다.
+function evalState(spec){const G=PA.G,z=spec.goal,sum=(b,f)=>b.filter(u=>PA.hpOf(u)>0).reduce((s,u)=>s+f(u),0);
+  if(PA.puzzleStatus('act')==='win')return 1e6;if(PA.puzzleStatus('act')==='fail')return -1e6;
+  let e=0;const keepAlive=(z.keep||[]).every(id=>G.me.board.some(u=>u.id===id&&PA.hpOf(u)>0));if(!keepAlive)return -1e6;
+  if(z.type==='lethal')e=-G.ai.hp*3-G.ai.armor*3-sum(G.ai.board,u=>PA.has(u,'taunt')?6:0);
+  else if(z.type==='clear')e=-G.ai.board.filter(u=>PA.hpOf(u)>0).length*10-sum(G.ai.board,u=>PA.hpOf(u));
+  else e=-sum(G.ai.board,u=>(u.frozen||u.iced)?0:PA.atkOf(u)*3)-G.ai.board.filter(u=>PA.hpOf(u)>0).length*4+sum(G.me.board,u=>(u.shield?4:0)+PA.hpOf(u));
+  return e+sum(G.me.board,u=>PA.atkOf(u)+PA.hpOf(u))*0.2+G.me.mana*0.1;}
+function playPolicy(spec,pick){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));
+  for(let k=0;k<20;k++){const st=PA.puzzleStatus('act');if(st)return st==='win';const A=acts();if(!A.length)break;const a=pick(A);if(!a)break;PA.seedRng(spec.seed||1);PA.doAction('me',a);}
+  const st=PA.puzzleStatus('act');if(st)return st==='win';return spec.goal.type==='survive'&&foeTurn(spec.seed||1)==='win';}
+const noise=()=>Math.random()*0.5;
+function greedy1(spec){return playPolicy(spec,A=>{const base=evalState(spec);let best=null,bs=base+0.01;for(const a of A){const s=clone();PA.seedRng(spec.seed||1);PA.doAction('me',a);const v=evalState(spec)+noise();PA.G=s;if(v>bs){bs=v;best=a;}}return best;});}
+function greedy2(spec){return playPolicy(spec,A=>{const base=evalState(spec);let best=null,bs=base+0.01;for(const a of A){const s=clone();PA.seedRng(spec.seed||1);PA.doAction('me',a);let v=evalState(spec);
+    if(v<1e6){for(const b of acts()){const s2=clone();PA.seedRng(spec.seed||1);PA.doAction('me',b);v=Math.max(v,evalState(spec));PA.G=s2;}}v+=noise();PA.G=s;if(v>bs){bs=v;best=a;}}return best;});}
+function faceRush(spec){return playPolicy(spec,A=>{const G=PA.G,dmgFace=a=>{const s=clone();const h=G.ai.hp;PA.seedRng(spec.seed||1);PA.doAction('me',a);const d=h-PA.G.ai.hp,ok=evalState(spec)>-1e6;PA.G=s;return ok?d:-1;};
+  const face=A.filter(a=>a.t==='face:ai').map(a=>[a,dmgFace(a)+noise()]).sort((x,y)=>y[1]-x[1]);if(face.length&&face[0][1]>0)return face[0][0];
+  const taunts=G.ai.board.filter(u=>PA.has(u,'taunt')&&PA.hpOf(u)>0).map(u=>'u:'+u.uid);const ta=A.filter(a=>taunts.includes(a.t));if(ta.length)return ta[Math.floor(Math.random()*ta.length)];
+  const any=A.filter(a=>a.t&&a.t.startsWith('u:')&&PA.findUnit(+a.t.slice(2)).side==='ai');return any.length&&Math.random()<.5?any[Math.floor(Math.random()*any.length)]:null;});}
+function trader(spec){return playPolicy(spec,A=>{const G=PA.G;const threats=G.ai.board.filter(u=>PA.hpOf(u)>0).sort((a,b)=>PA.atkOf(b)-PA.atkOf(a)+noise()-0.25);
+  for(const t of threats){const hits=A.filter(a=>a.t==='u:'+t.uid);if(hits.length)return hits[Math.floor(Math.random()*hits.length)];}
+  const own=A.filter(a=>a.type==='play'&&(!a.t||a.t.startsWith('u:')&&PA.findUnit(+a.t.slice(2)).side==='me'));return own.length?own[Math.floor(Math.random()*own.length)]:null;});}
+function humanRates(spec,n=150){const r={};for(const [k,f] of Object.entries({greedy1,greedy2,faceRush,trader})){let w=0;for(let i=0;i<n;i++)if(f(spec))w++;r[k]=w/n;}return r;}
+const _analyze=analyze;
+function analyze2(spec,opt={}){const m=_analyze(spec,opt);if(!m.ok)return m;m.human=humanRates(spec,opt.hn||120);m.humanMax=Math.max(...Object.values(m.human));
+  m.score=+(m.score+(1-m.humanMax)*5-(m.humanMax>0.2?4:0)).toFixed(2);return m;}
+module.exports.analyze=analyze2;module.exports.humanRates=humanRates;
+// 함정 수: 끝까지 둔 결과가 "아깝게 실패"인 서로 다른 전략 수 (상대 체력 1~2 남김, 1마리 남김, 지킬 포켓몬만 쓰러짐 등)
+function traps(spec,{maxNodes=60000}={}){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const seen=new Set(),near=new Set();let nodes=0;
+  const z=spec.goal;
+  const nearMiss=()=>{const G=PA.G;if(z.type==='lethal')return G.ai.hp>0&&G.ai.hp<=2;if(z.type==='clear')return G.ai.board.filter(u=>PA.hpOf(u)>0).length===1;return false;};
+  const dfs=(path)=>{nodes++;if(nodes>maxNodes)return;const st=PA.puzzleStatus('act');if(st)return;const k=key();if(seen.has(k))return;seen.add(k);
+    const A=acts();if(!A.length||true){if(nearMiss())near.add(path.slice().sort().join('+'));}
+    for(const a of A){const s=clone(),nm=label(a);PA.seedRng(spec.seed||1);PA.doAction('me',a);dfs([...path,nm]);PA.G=s;}};
+  dfs([]);return near.size;}
+module.exports.traps=traps;

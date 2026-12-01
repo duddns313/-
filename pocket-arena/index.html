@@ -763,7 +763,7 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .advlist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .advst{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border-radius:14px;border:2px solid #0001;background:#fffaf0;color:#2b2b2b;font:inherit;cursor:pointer}
 .advst .ai{font-size:22px;width:34px;text-align:center}.advst .at{flex:1;display:flex;flex-direction:column}.advst small{color:#8a8070;font-size:12px}.advst .ok{color:#3a9a4a;font-weight:700}
-.advst.done{background:#eef8e8}.advst:disabled{opacity:.5;cursor:default}
+.advst.done{background:#eef8e8}.newp{font-style:normal;font-size:11px;color:#c0392b;font-weight:normal}.advst:disabled{opacity:.5;cursor:default}
 .scene{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0000 40%,#0009),var(--advbg) center/cover no-repeat;image-rendering:pixelated;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;animation:fadein .4s}
 .sc-stage{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
 .sc-por{image-rendering:pixelated;filter:drop-shadow(0 6px 0 #0004);animation:porin .35s ease-out}.sc-por.tr{width:min(56vw,240px)}.sc-por.mon{width:min(44vw,190px)}
@@ -1666,6 +1666,9 @@ function setField(gym){
 const ADV=PA.ADVENTURE;ADV.forEach(c=>FIELDS['adv_'+c.id]=c.field);
 const advSave=()=>SAVE.adv||(SAVE.adv={});
 const stDone=(ch,s)=>!!(advSave()[ch.id]||{})[s.id];
+/* 퍼즐을 고치면 ver를 올린다: 예전 판만 깬 사람에겐 🆕 표시, 새 판을 처음 깨면 보상을 다시 준다 */
+const stVer=(ch,s)=>{const v=(advSave()[ch.id]||{})[s.id];return !v?0:typeof v==='object'?v.v||1:1;};
+const stNew=(ch,s)=>stDone(ch,s)&&stVer(ch,s)<(s.ver||1);
 const stOpen=(ch,i)=>i===0||stDone(ch,ch.stages[i-1]);
 const advRw=r=>[r.dust?`✨가루 ${r.dust}`:'',r.tickets?`🎫 팩 ${r.tickets}개`:'',r.card?`🌟 ${CARDS[r.card].name}`:''].filter(Boolean).join(' + ');
 function advEntryHTML(){const ch=ADV[0],n=ch.stages.filter(s=>stDone(ch,s)).length;
@@ -1673,7 +1676,7 @@ function advEntryHTML(){const ch=ADV[0],n=ch.stages.filter(s=>stDone(ch,s)).leng
     <div class="ae-prog">${ch.stages.map(s=>`<i class="${stDone(ch,s)?'on':''}">${s.icon}</i>`).join('')}<span>${n}/${ch.stages.length}</span></div></div></section>`;}
 function advSheet(id){const ch=ADV.find(c=>c.id===id);
   const rows=ch.stages.map((s,i)=>{const done=stDone(ch,s),open=stOpen(ch,i);
-    return `<button type="button" class="advst${done?' done':''}" data-st="${i}" ${open?'':'disabled'}><span class="ai">${open?s.icon:'🔒'}</span><span class="at"><b>${i+1}. ${s.name}</b><small>${s.kind==='puzzle'?'퍼즐':'보스전 · 내 덱으로'} · ${done?'✓ 클리어':advRw(s.reward||{})}</small></span>${done?'<span class="ok">✓</span>':''}</button>`;}).join('');
+    return `<button type="button" class="advst${done?' done':''}" data-st="${i}" ${open?'':'disabled'}><span class="ai">${open?s.icon:'🔒'}</span><span class="at"><b>${i+1}. ${s.name}${stNew(ch,s)?' <i class="newp">🆕 새 퍼즐</i>':''}</b><small>${s.kind==='puzzle'?'퍼즐':'보스전 · 내 덱으로'} · ${stNew(ch,s)?`새 퍼즐 보상 ${advRw(s.reward||{})}`:done?'✓ 클리어':advRw(s.reward||{})}</small></span>${done&&!stNew(ch,s)?'<span class="ok">✓</span>':''}</button>`;}).join('');
   const L=openLayer(`<div class="sheet advsheet"><div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>📖 모험 · ${ch.num}장</small><h3>${ch.icon} ${ch.name}</h3></div>
     <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
     <div class="btns"><button type="button" class="btn" id="advIntro">📜 처음 이야기</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
@@ -1748,11 +1751,11 @@ function advResult(){const ch=ADV.find(c=>c.id===G.adv.ch),i=G.adv.i,s=ch.stages
     L.querySelector('#arRetry').onclick=()=>{closeLayer();startStage(ch,i);};
     L.querySelector('#arQuit').onclick=()=>advExit(ch.id);
     const hb=L.querySelector('#arHint');if(hb)hb.onclick=()=>{closeLayer();startStage(ch,i);setTimeout(showHint,350);};return;}
-  const first=!stDone(ch,s),rw=[],r=s.reward||{};let card=null;
-  if(first){(advSave()[ch.id]=advSave()[ch.id]||{})[s.id]=Date.now();
+  const first=!stDone(ch,s)||stNew(ch,s),rw=[],r=s.reward||{};let card=null;
+  if(first){(advSave()[ch.id]=advSave()[ch.id]||{})[s.id]={v:s.ver||1,t:Date.now()};
     if(r.dust){SAVE.dust+=r.dust;rw.push(`✨가루 +${r.dust}`);}
     if(r.tickets){SAVE.tickets+=r.tickets;rw.push(`🎫 카드팩 ${r.tickets}개`);}
-    if(r.card){card=r.card;if(owned(card)<maxCopies(card))SAVE.collection[card]=owned(card)+1;rw.push(`🌟 ${CARDS[card].name} (모험 전용 카드)`);}
+    if(r.card&&owned(r.card)<1){card=r.card;if(owned(card)<maxCopies(card))SAVE.collection[card]=owned(card)+1;rw.push(`🌟 ${CARDS[card].name} (모험 전용 카드)`);}
     save();}
   const last=i===ch.stages.length-1,all=ch.stages.every(x=>stDone(ch,x));
   const h=$('#advHud');if(h)h.hidden=true;

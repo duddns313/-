@@ -60,6 +60,22 @@ function partnerSheet(){
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{SAVE.partner=b.dataset.pt||null;save();closeLayer();showHome('battle');});
 }
+/* 모드 타일 2×2: 모험 · 배틀연구소 · 포켓몬 로드 · 오늘의 미션 (큰 배너를 줄여 메인을 정리, v1.5) */
+function modesHTML(claimedN,D){const ch=ADV[0],an=ch.stages.filter(s=>stDone(ch,s)).length,ln=LAB.stages.filter(s=>stDone(LAB,s)&&!stNew(LAB,s)).length,r=RGS();
+  const claimable=D.list.some(m=>mDone(m)&&!m.claimed);
+  const tile=(attr,bg,icon,title,sub,dot)=>`<button type="button" class="mtile" ${attr} style="--bg:url(bg/${bg}.png)"><span class="mt-icon">${icon}</span><b>${title}</b><small>${sub}</small>${dot?'<i class="mt-dot"></i>':''}</button>`;
+  return `<section class="modes">${tile(`data-adv="${ch.id}"`,ch.bg,ch.icon,`모험 · ${ch.name}`,`${an}/${ch.stages.length}${ch.stages.some(s=>stNew(ch,s))?' · 🆕':''}`)}
+    ${LAB.stages.length?tile('data-adv="lab"','city','🔬','배틀연구소',`${ln}/${LAB.stages.length}`):''}
+    ${tile('data-rogue','forest','🐾','포켓몬 로드',r.run?`${r.run.name} · ${r.run.floor}층`:`최고 ${r.stats.best}층`)}
+    ${tile('data-missions','meadow','📋','오늘의 미션',`${claimedN}/3${D.bonus?' ✓':''}`,claimable)}</section>`;}
+function missionsSheet(){ensureDaily();const D=SAVE.daily;
+  const rows=D.list.map((m,i)=>{const d=MISSIONS[m.k],done=mDone(m);
+    return `<div class="mrow${done?' done':''}${m.claimed?' claimed':''}"><div class="mi">${d.text(m)}<small>${m.claimed?'받았어요':`보상 ${rewardText(d.reward)}`} · ${m.prog}/${d.goal}</small><div class="mbar"><i style="width:${m.prog/d.goal*100}%"></i></div></div>
+      ${done&&!m.claimed?`<button type="button" class="mbtn" data-claim="${i}">받기</button>`:!m.claimed&&!D.rerolled?`<button type="button" class="mbtn ghostb" data-reroll="${i}">↻</button>`:''}</div>`;}).join('');
+  const L=openLayer(`<div class="sheet"><h3>📋 오늘의 미션 ${D.list.filter(m=>m.claimed).length}/3</h3><div style="display:flex;flex-direction:column;gap:6px">${rows}</div>
+    <p class="hint" style="margin:8px 0 0">${D.bonus?'✓ 보너스 받음':`3개 모두: ${rewardText(DAILY_BONUS)}`}</p><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  L.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();missionsSheet();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>보너스 ${rewardText(DAILY_BONUS)}`:''}`);});
+  L.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();missionsSheet();});}
 function viewBattle(){
   const V=$('#view');
   const cl=clOf;
@@ -97,19 +113,16 @@ function viewBattle(){
       <div class="badgecase">${KANTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE)?' on':''}" title="챔피언">🏆</span></div>
       ${johtoOpen?`<div class="badgecase johto">${JOHTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE_J)?' on':''}" title="성도 챔피언">🏆</span></div>`:''}
     </section>
-    ${advEntryHTML()}${labEntryHTML()}${rogueEntryHTML()}
     ${next?`<section class="next" style="--c:${conceptColor(next.g.concept)}">
       <div class="eb">다음 도전 · ${next.g.title}</div><h2>${next.g.name}</h2>
       <div class="meta">★${next.lv} ${PA.LEVELS[next.lv-1].n} · ${next.g.league?'🏆 5연전':`${nc.icon} ${nc.name}`}<br>${cl(next.g)<next.lv?(next.g.league?`처음 제패하면 🎫 팩 ${LEAGUE_TIX(next.lv)}개${next.lv>=3?' + 🌟전설 카드':''}`:`처음 깨면 🎫 팩 ${GYM_TIX(next.lv)}개 + 🪙${GYM_COIN(next.lv)}`):''}</div>
       <button type="button" class="go" id="hNext">도전하기 ›</button>
       <img class="spr ace" src="${spr(CARDS[next.g.ace].dex)}" alt="">${leaderImg(next.g,'nlead')}
     </section>`:`<section class="next" style="--c:#c88a00"><div class="eb">관동 리그 정복</div><h2>모든 별 획득!</h2><div class="meta">관장 ${GYMS.length}명을 ★4로 모두 이겼어요. 덱을 바꿔 다시 도전해 보세요.</div></section>`}
-    <div class="panel"><h2 class="sec">오늘의 미션 ${claimedN}/3</h2><div style="display:flex;flex-direction:column;gap:6px">${mrows}</div>
-      <p class="hint" style="margin:8px 0 0">${D.bonus?'✓ 오늘 보너스를 받았어요.':`3개를 모두 받으면 보너스 ${rewardText(DAILY_BONUS)}`} · 자정에 새 미션 · 바꾸기는 하루 1번</p></div>
+    ${modesHTML(claimedN,D)}
     <div><div class="mapsec"><h2 class="sec">${SAVE.mapRegion==='johto'?'성도':'관동'} 지도</h2><div class="seg mini regseg"><button type="button" data-reg="kanto" class="${SAVE.mapRegion==='kanto'?'on':''}">🗾 관동</button><button type="button" data-reg="johto" class="${SAVE.mapRegion==='johto'?'on':''}">${johtoOpen?'🆕':'🔒'} 성도</button></div></div>
-      <p class="hint" style="margin:-4px 0 10px;line-height:1.5">${SAVE.mapRegion==='johto'?'성도의 관장 8명. 도라지시티부터 차례로 도전해요.':'관장 8명을 이기면 석영고원의 🏆포켓몬 리그(사천왕 4연전 → 챔피언)가 열리고, 리그를 제패하면 성도 지방으로 갈 수 있어요.'}</p>
       <div class="mapwrap">${regionMap(SAVE.mapRegion,next)}<button type="button" class="mapzoom" id="mapZoom" aria-label="지도 크게 보기">🔍 크게</button></div></div>
-    <div class="rowbtns"><button type="button" class="ghost" id="hRules">규칙 보기</button></div>`;
+    <div class="rowbtns"><button type="button" class="rulesbtn" id="hRules">📖 규칙</button></div>`;
   V.querySelector('#hDeck').onclick=()=>{
     const L=openLayer(`<div class="sheet"><h3>대전에 쓸 덱</h3><div style="display:flex;flex-direction:column;gap:8px">${SAVE.decks.map((d,i)=>{const ok=deckCheck(d.list).ok,l=deckLead(d);
       return `<button type="button" class="lv" data-pick="${i}" ${ok?'':'disabled'} style="${i===SAVE.active?'box-shadow:inset 0 0 0 2px var(--gold)':''}${ok?'':';opacity:.5'}">${l?`<img class="spr" src="${spr(l.dex)}" alt="" style="width:48px;height:48px">`:''}<span class="li"><strong>${esc(d.name)}</strong><br>${ok?'30장 완성':'미완성 — 덱 탭에서 채워 주세요'}</span></button>`;}).join('')}</div>
@@ -123,6 +136,7 @@ function viewBattle(){
   V.querySelector('#hPartner').onclick=partnerSheet;
   V.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>advSheet(b.dataset.adv));
   V.querySelectorAll('[data-rogue]').forEach(b=>b.onclick=rogueHome);
+  V.querySelectorAll('[data-missions]').forEach(b=>b.onclick=missionsSheet);
   const gymClick=b=>b.onclick=()=>{const g=nodeById(b.dataset.node);if(!openNode(g)){const prev=ROUTE[ROUTE.indexOf(g)-1];toast(prev.league?'먼저 🏆포켓몬 리그를 제패해야 해요.':`먼저 ${prev.name} 관장을 ★1 이상으로 이겨야 도전할 수 있어요.`);return;}if(g.league)leagueSheet(g.league);else levelSheet(g);};
   V.querySelectorAll('[data-node]').forEach(gymClick);
   V.querySelector('#mapZoom').onclick=()=>{

@@ -100,3 +100,11 @@ function greedyK(spec,K){return playPolicy(spec,A=>{const base=evalState(spec);l
 module.exports.greedyK=greedyK;module.exports.depthToSolve=(spec,maxK=5,n=10)=>{for(let K=1;K<=maxK;K++){let w=0;for(let i=0;i<n;i++)if(greedyK(spec,K))w++;if(w/n>0.3)return K;}return maxK+1;};
 module.exports.acts=acts;module.exports.clone=clone;module.exports.key=key;
 module.exports.foeTurn=foeTurn;
+// 정답을 "다시 둘 수 있는 행동 목록"으로: 손패 번호 + 대상(필드 자리 번호). 브라우저 테스트가 그대로 따라 둔다.
+function solutionActions(spec){const r=solve(spec);if(!r.strategies.length)return null;const path=r.strategies[0].path;PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));
+  const ref=t=>{if(!t||t.startsWith('face:'))return t;const f=PA.findUnit(+t.slice(2));return {side:f.side,idx:PA.G[f.side].board.indexOf(f.u)};};
+  const out=[];const rec=i=>{if(i>=path.length)return PA.puzzleStatus('act')==='win';if(path[i]==='[턴 종료]'){const s=clone();const st=foeTurn(spec.seed||1);PA.G=s;if(st!=='win')return false;out.push({end:true});return true;}
+    for(const a of acts()){if(label(a)!==path[i])continue;const s=clone();const step=a.type==='play'?{type:'play',i:a.i,t:ref(a.t)}:{type:'attack',from:PA.G.me.board.findIndex(u=>u.uid===a.uid),t:ref(a.t)};
+      PA.seedRng(spec.seed||1);PA.doAction('me',a);out.push(step);if(rec(i+1))return true;out.pop();PA.G=s;}return false;};
+  rec(0);return {path,steps:out};}
+module.exports.solutionActions=solutionActions;

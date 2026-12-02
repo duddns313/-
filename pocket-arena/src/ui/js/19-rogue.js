@@ -3,7 +3,7 @@
    규칙은 rogue.js(RG). 한 판은 SAVE.rogue.run 에 노드마다 저장(전투 중에 나가면 그 전투를 처음부터)
    ============================================================ */
 const RGS=()=>SAVE.rogue||(SAVE.rogue={run:null,stats:{runs:0,clears:0,best:0}});
-const RG_ST={combo:['불꽃 연무','🌫️'],heatKeep:['불씨 보관','🏺'],magmaArmor:['마그마 갑옷','🪨'],counter:['카운터','↩️'],keepBlock:['거북이 요새','🏯'],rainDish:['젖은접시','🍽️'],ripple:['물결','〰️'],powderHell:['가루 지옥','😵'],chloro:['엽록소','🍃'],solarPower:['솔라파워','🔆'],multiHit:['덩굴 뻗기','🌿'],rain:['비','🌧️'],switchEnergy:['파도의 기세','⚡'],ingrain:['뿌리박기','🌾'],autoSeed:['그래스필드','🌿'],switchBlock:['자세 바꿀 때 막기','🔄'],switchDmg:['자세 바꿀 때 피해','💥'],atk:['공격↑','⚔️'],def:['방어↑','🛡️'],weak:['공격↓','🔻'],vuln:['방어↓','💔'],poison:['독','☠️'],burn:['화상','🔥'],seed:['씨뿌리기','🌱'],sleep:['잠듦','💤'],regen:['아쿠아링','💧'],sun:['쾌청','☀️'],blaze:['맹화','🔆']};
+const RG_ST={frail:['손상','🩹'],tempAtk:['이번 턴 공격↑','💪'],combo:['불꽃 연무','🌫️'],heatKeep:['불씨 보관','🏺'],magmaArmor:['마그마 갑옷','🪨'],counter:['카운터','↩️'],keepBlock:['거북이 요새','🏯'],rainDish:['젖은접시','🍽️'],ripple:['물결','〰️'],powderHell:['가루 지옥','😵'],chloro:['엽록소','🍃'],solarPower:['솔라파워','🔆'],multiHit:['덩굴 뻗기','🌿'],rain:['비','🌧️'],switchEnergy:['파도의 기세','⚡'],ingrain:['뿌리박기','🌾'],autoSeed:['그래스필드','🌿'],switchBlock:['자세 바꿀 때 막기','🔄'],switchDmg:['자세 바꿀 때 피해','💥'],atk:['공격↑','⚔️'],def:['방어↑','🛡️'],weak:['약화','🔻'],vuln:['취약','💔'],poison:['독','☠️'],burn:['화상','🔥'],seed:['씨뿌리기','🌱'],sleep:['잠듦','💤'],regen:['아쿠아링','💧'],sun:['쾌청','☀️'],blaze:['맹화','🔆']};
 let RGmapSel=null;
 const RG_NODE_INFO={weak:'야생 포켓몬과 싸워요. 이기면 코인과 새 기술을 골라요.',strong:'더 강한 야생 포켓몬 무리와 싸워요. 그만큼 보상도 좋아요.',elite:'아주 강한 포켓몬과 싸워요. 이기면 지닌 물건도 하나 얻어요.',event:'무슨 일이 생길지 몰라요. 대부분 이벤트지만 가끔 전투·상점·보물이 나와요.',shop:'코인으로 기술과 지닌 물건을 사거나, 필요 없는 기술을 지울 수 있어요.',rest:'푹 쉬어서 체력을 회복하거나, 기술 하나를 강화해요.',treasure:'지닌 물건 하나를 얻어요.',boss:'1막의 마지막 상대예요. 이기면 진화해요!'};
 const RG_NODE={weak:['🐾','야생'],strong:['⚔️','강한 야생'],elite:['😈','강적'],event:['❓','이벤트'],shop:['🛒','상점'],rest:['🏥','포켓몬센터'],treasure:['🎁','보물'],boss:['👑','보스']};
@@ -29,12 +29,12 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 function rgShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.scrollTop=0;return R;}
 function rgExit(){const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
 /* 카드 글자 */
-/* 카드 글자: live면 지금 상태(공격↑·공격↓·지닌 물건·방어↑)가 반영된 숫자를 굵게, 기본보다 크면 초록·작으면 빨강 */
+/* 카드 글자: live면 지금 상태(공격↑·약화·손상·지닌 물건·방어↑)가 반영된 숫자를 굵게, 기본보다 크면 초록·작으면 빨강 */
 const RG_DUMMY={type:'',st:{vuln:0},fly:0};
 function rgNum(v,base){return `<em class="${v>base?'up':v<base?'down':''}">${v}</em>`;}
 function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&&C.hero;for(const e of c.fx){switch(e.k){
   case 'dmg':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`${c.target==='all'?'모두 ':''}피해 ${rgNum(v,e.n)}${e.hits>1?`×${e.hits}`:''}`);break;}
-  case 'block':{const v=C?e.n+h.st.def:e.n;out.push(`막기 ${rgNum(v,e.n)}`);break;}case 'draw':out.push(`${e.n}장 뽑기`);break;
+  case 'block':{const v=C?Math.floor((e.n+h.st.def)*(h.st.frail>0?0.75:1)):e.n;out.push(`막기 ${rgNum(v,e.n)}`);break;}case 'draw':out.push(`${e.n}장 뽑기`);break;
   case 'heal':out.push(`체력 ${e.n} 회복`);break;case 'blockToDmg':out.push(C?`피해 ${rgNum(h.block,h.block)} · 막기만큼`:'막기만큼 피해');break;case 'poisonX':out.push(`상대 독 ×${e.n}`);break;case 'lifesteal':out.push('준 피해의 ⅓ 회복');break;
   case 'heat':out.push(`🔥 열기 +${e.n}`);break;
   case 'heatBlast':out.push(C?`피해 ${rgNum(RG.dmgToFoe(c,e.n+h.heat*e.per,RG_DUMMY),e.n)} · 열기 소모`:`피해 ${e.n}+열기×${e.per} · 열기 소모`);break;
@@ -78,7 +78,7 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'recoil':out.push(`나도 ${e.n} 피해`);break;case 'tired':out.push('다음 턴 기력 -2');break;case 'energyNext':out.push(`다음 턴 기력 +${e.n}`);break;case 'cleanse':out.push('내 나쁜 상태 지움');break;
   case 'foe':case 'self':for(const [k,v] of Object.entries(e))if(e.k==='self'&&RG_SELFTXT[k])out.push(RG_SELFTXT[k](v));else if(k==='rain')out.push(`물 기술 피해 +${v}`);else if(k==='switchEnergy')out.push(`자세를 바꾸면 기력 +${v} (턴마다 한 번)`);else if(k==='ingrain')out.push(`매 턴 시작에 막기 ${v}`);else if(k!=='k'&&RG_ST[k])out.push(`${e.k==='self'?'내 ':c.target==='all'?'모두 ':''}${RG_ST[k][0]} ${v>0&&e.k==='self'?'+':''}${v}`);break;}}
   if(c.sunFree)out.push('☀️햇빛이면 기력 0');if(c.exhaust&&c.kind!=='power')out.push('<small>소멸</small>');return out.join('<br>');}
-const RG_SELFTXT={rain:v=>`🌧️ 비 +${v}`,combo:v=>`특성: 한 턴의 세 번째 기술부터 불꽃 피해 +${v}`,heatKeep:()=>'특성: 열기가 식지 않음',magmaArmor:v=>`특성: 열기 8 이상이면 받는 피해 -${v}`,counter:v=>`이번 적 턴에 나를 때린 적에게 피해 ${v}`,keepBlock:()=>'특성: 막기가 다음 턴까지 남음',rainDish:()=>'특성: 턴 끝마다 비만큼 막기',ripple:v=>`특성: 카드를 버릴 때마다 막기 ${v}`,powderHell:()=>'특성: 나쁜 상태 걸린 적에게 씨앗 효과 ×2',chloro:v=>`특성: ☀️햇빛이면 매 턴 ${v}장 더 뽑기`,solarPower:v=>`특성: ☀️햇빛이면 공격 피해 +${v}`,multiHit:v=>`특성: 여러 번 때리는 기술은 한 번마다 피해 +${v}`,sun:()=>RGS().run&&RGS().run.starter==='charmander'?'☀️ 햇빛: 불꽃 기술마다 열기 +1 더':'☀️ 햇빛'};
+const RG_SELFTXT={weak:v=>`대가: 내가 약화 ${v}턴`,frail:v=>`대가: 내가 손상 ${v}턴`,vuln:v=>`대가: 내가 취약 ${v}턴`,tempAtk:v=>`이번 턴 공격↑ ${v}`,rain:v=>`🌧️ 비 +${v}`,combo:v=>`특성: 한 턴의 세 번째 기술부터 불꽃 피해 +${v}`,heatKeep:()=>'특성: 열기가 식지 않음',magmaArmor:v=>`특성: 열기 8 이상이면 받는 피해 -${v}`,counter:v=>`이번 적 턴에 나를 때린 적에게 피해 ${v}`,keepBlock:()=>'특성: 막기가 다음 턴까지 남음',rainDish:()=>'특성: 턴 끝마다 비만큼 막기',ripple:v=>`특성: 카드를 버릴 때마다 막기 ${v}`,powderHell:()=>'특성: 나쁜 상태 걸린 적에게 씨앗 효과 ×2',chloro:v=>`특성: ☀️햇빛이면 매 턴 ${v}장 더 뽑기`,solarPower:v=>`특성: ☀️햇빛이면 공격 피해 +${v}`,multiHit:v=>`특성: 여러 번 때리는 기술은 한 번마다 피해 +${v}`,sun:()=>RGS().run&&RGS().run.starter==='charmander'?'☀️ 햇빛: 불꽃 기술마다 열기 +1 더':'☀️ 햇빛'};
 const RG_KIND={atk:['⚔️','공격'],def:['🛡️','방어'],skill:['✨','변화'],power:['🌟','특성'],status:['🚫','방해']};
 function rgCardHTML(raw,i,opts={}){const c=RG.cardOf(raw),col=TYPE_COLOR[c.type]||'#888',k=RG_KIND[c.kind]||['',''];
   const txt=rgFxText(c,opts.hand),live=!opts.hand||RGsel===i;const rar={C:'일반',U:'고급',R:'희귀'}[c.r];
@@ -86,7 +86,7 @@ function rgCardHTML(raw,i,opts={}){const c=RG.cardOf(raw),col=TYPE_COLOR[c.type]
     <span class="rgc-head"><span class="rgc-cost">${c.unplayable?'—':c.cost}</span><b class="rgc-name">${c.name}</b>${rar?`<i class="gem g-${c.r}" title="${rar}">◆</i>`:''}</span>
     <span class="rgc-kind">${k[0]} ${c.type} · ${k[1]}</span><span class="rgc-text">${live?rgLink(txt):txt}</span>${rgAxChip(c.id,opts.sid)}</button>`;}
 function rgAxChip(id,sid){sid=sid||(RGS().run&&RGS().run.starter);const a=sid&&RG.axOf(id,sid),d=a&&RG.AXES[sid][a];return d?`<span class="rgc-ax">${d[0]} ${d[1]}</span>`:'';}
-/* 고른 카드가 각 상대에게 줄 피해 미리 보기 (방어↓·비행·여러 번 반영) */
+/* 고른 카드가 각 상대에게 줄 피해 미리 보기 (취약·비행·여러 번 반영) */
 function rgPreview(f){const C=RG.C;if(RGsel==null||!C.hand[RGsel]||f.hp<=0||f.fled)return '';const c=RG.cardOf(C.hand[RGsel]);let tot=0,any=false;
   for(const e of c.fx)if(e.k==='dmg'){any=true;let per=RG.dmgToFoe(c,e.n,f);let fly=f.fly;for(let k=0;k<(e.hits||1);k++){tot+=fly>0?Math.floor(per/2):per;if(fly>0)fly--;}}else if(e.k==='blockToDmg'){any=true;tot+=RG.dmgToFoe(c,C.hero.block,f);}
   if(!any||(c.target!=='foe'&&c.target!=='all'))return '';const eff=1;
@@ -105,7 +105,7 @@ function rgGimmick(h){
   if(h.gimmick==='stance')return `<div class="rggim"><span>자세</span><b class="stance s-${h.stance}" data-kw="${h.stance==='surge'?'surge':h.stance==='shell'?'shell':'switch'}">${h.stance==='shell'?'🐢 껍질':h.stance==='surge'?'🌊 물살':'기본'}</b></div>`;
   if(h.gimmick==='garden')return `<div class="rggim"><span data-kw="garden">🌱 화분</span>${Array.from({length:h.slots},(_,i)=>`<i class="pot">${h.seeds[i]?RG.SEED[h.seeds[i]].icon:''}</i>`).join('')}</div>`;
   return '';}
-const RG_STKW={combo:'combo',heatKeep:'heatkeep',magmaArmor:'magmaarmor',counter:'counter',keepBlock:'keepblock',rainDish:'raindish',ripple:'discard',powderHell:'powderhell',chloro:'chloro',solarPower:'solarpower',multiHit:'multihit',rain:'rain',switchEnergy:'switch',ingrain:'ingrain',atk:'atk',def:'def',weak:'weak',vuln:'vuln',poison:'poison',burn:'burn',seed:'leech',sleep:'sleep',regen:'regen',sun:'sun',switchBlock:'switch',switchDmg:'switch',autoSeed:'garden'};
+const RG_STKW={frail:'frail',tempAtk:'tempatk',combo:'combo',heatKeep:'heatkeep',magmaArmor:'magmaarmor',counter:'counter',keepBlock:'keepblock',rainDish:'raindish',ripple:'discard',powderHell:'powderhell',chloro:'chloro',solarPower:'solarpower',multiHit:'multihit',rain:'rain',switchEnergy:'switch',ingrain:'ingrain',atk:'atk',def:'def',weak:'weak',vuln:'vuln',poison:'poison',burn:'burn',seed:'leech',sleep:'sleep',regen:'regen',sun:'sun',switchBlock:'switch',switchDmg:'switch',autoSeed:'garden'};
 function rgStatus(t){return Object.entries(t.st).filter(([k,v])=>v&&RG_ST[k]).map(([k,v])=>`<i class="rgst${(k==='atk'||k==='def')&&v<0?' neg':''}" ${RG_STKW[k]?`data-kw="${RG_STKW[k]}"`:''}>${RG_ST[k][1]}${v}</i>`).join('');}
 function rgBar(hp,max,block){return `<div class="rgbar"><i style="width:${Math.max(0,hp/max*100)}%"></i><span>${Math.max(0,hp)}/${max}${block?` · 🛡️${block}`:''}</span></div>`;}
 function rgTop(run){return `<div class="rgtop">${rgMonImg(run)}<b>${run.name}</b><span>❤️ ${run.hp}/${run.maxHp}</span><span>🪙 ${run.coins}</span><span>${run.relics.map(r=>RG.RELICS[r].icon).join('')}</span><button type="button" class="rgbook">📖</button><button type="button" class="rgdeck">🃏 ${run.deck.length}</button><button type="button" class="rgquit">✕</button></div>`;}

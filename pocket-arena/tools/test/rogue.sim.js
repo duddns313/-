@@ -42,7 +42,7 @@ function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
       if(e.k==='dmgPerStatus'&&tgt)v+=hit(e.n+['weak','vuln','poison','sleep','seed','burn'].filter(x=>tgt.st[x]>0).length*e.per);
       if(e.k==='dmgIfPoison'&&tgt)v+=hit(tgt.st.poison>0?e.n*2:e.n);if(e.k==='hitsSlots')v+=hit(e.n,TS,H.slots);
       if(e.k==='growth')v+=(C.turn<=3?5:2)*((e.atk||0)+(e.def||0))*(H.st.sun>0?2:1);if(e.k==='healSun')v+=Math.min(e.n*(H.st.sun>0?2:1),H.maxHp-H.hp)*0.8;
-      if(e.k==='self'){const early=C.turn<=3;v+=(early?1:0.3)*((e.combo||0)*3+(e.heatKeep||0)*8+(e.magmaArmor||0)*3+(e.keepBlock||0)*10+(e.rainDish||0)*8+(e.ripple||0)*2+(e.powderHell||0)*10+(e.chloro||0)*7+(e.solarPower||0)*3+(e.multiHit||0)*5)+(e.counter||0)*(inc>0?1:0)+(e.sun&&!(H.st.sun>0)?5:0);}}
+      if(e.k==='self'){const early=C.turn<=3;v+=(early?1:0.3)*((e.combo||0)*3+(e.heatKeep||0)*8+(e.magmaArmor||0)*3+(e.keepBlock||0)*10+(e.rainDish||0)*8+(e.ripple||0)*2+(e.powderHell||0)*10+(e.chloro||0)*7+(e.solarPower||0)*3+(e.multiHit||0)*5)+(e.counter||0)*(inc>0?1:0)+(e.sun&&!(H.st.sun>0)?5:0)-(e.weak||0)*3-(e.frail||0)*2+(e.tempAtk||0)*Math.max(0,atkInHand-1)*1.5;}}
     v=v/(c.cost||0.6);if(v>bv){bv=v;best=[i,C.foes.indexOf(tgt)];}});
   if(!best)break;RG.playCard(best[0],best[1]);}
   if(!C.over)RG.endTurn();}

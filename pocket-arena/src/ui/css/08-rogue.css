@@ -73,3 +73,17 @@
 .rggim .stance{font-size:11px;padding:2px 6px;border-radius:6px;background:#ffffff1a}.rggim .s-shell{background:#2f5f8a}.rggim .s-surge{background:#1f7fa8}
 .rggim .pot{font-style:normal;width:22px;height:22px;border-radius:6px;background:#5a3a1f;border:1px solid #8a6a3f;display:grid;place-items:center;font-size:13px}
 .rgstarter small.gim{color:#3a5a2a;line-height:1.4}
+/* 희귀도 · 용어 사전 (v1.5) */
+.gem{font-style:normal;font-size:12px;margin-left:auto;text-shadow:0 0 2px #000}.gem.g-C{color:#c9ccd1}.gem.g-U{color:#5ab4ff}.gem.g-R{color:#ffcf3d;text-shadow:0 0 6px #ffcf3d}
+.rgcard.r-U{box-shadow:0 3px 0 #0005,0 0 0 1px #5ab4ff}.rgcard.r-R{box-shadow:0 3px 0 #0005,0 0 0 2px #ffcf3d,0 0 12px #ffcf3d66}
+.rgcard.r-R .rgc-head{background:linear-gradient(90deg,var(--tc),#d9a520)}
+.rgrel{background:#ffffff10;border-radius:10px;padding:6px 8px;margin:4px 0;border-left:4px solid #c9ccd1}.rgrel.r-U,.rgoffer.r-U{border-left:4px solid #5ab4ff}.rgrel.r-R,.rgoffer.r-R{border-left:4px solid #ffcf3d}
+.rgrel .gem,.rgoffer .gem{font-size:10.5px;margin-left:6px}
+u.kw{text-decoration:underline dotted;text-underline-offset:2px;text-decoration-color:currentColor;cursor:pointer}
+.rgcard u.kw{text-decoration-color:#b8860b}
+.rggloss h3 small{font-size:11px;opacity:.6;margin-left:6px}.rgglt{line-height:1.7;font-size:14.5px}.rggloss u.kw{color:#2b6cb0;font-weight:bold}
+.rgglist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.kwbtn{border:1px solid #c9b98f;background:#fffaf0;border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px}
+.rgtop .rgbook{margin-left:auto}.rgtop .rgbook+.rgdeck{margin-left:0}
+[data-kw]{cursor:pointer}
+.rgtop{gap:6px;font-size:12.5px}.rgtop b{white-space:nowrap;font-size:13px;max-width:72px;overflow:hidden;text-overflow:ellipsis}.rgtop span{white-space:nowrap}
+.rgtop span:nth-of-type(3){overflow:hidden;max-width:56px}.rgtop button{padding:4px 9px}

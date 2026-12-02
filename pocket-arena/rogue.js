@@ -84,6 +84,15 @@ const RG_CARDS=[
   {id:'bulletseed',name:'씨기관총',type:'풀',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:3,hits:4}],up:{fx:[{k:'dmg',n:3,hits:5}]}},
   {id:'leafstorm',name:'리프스톰',type:'풀',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:18},{k:'self',weak:2}],up:{fx:[{k:'dmg',n:23},{k:'self',weak:1}]}},
   {id:'grassyterrain',name:'그래스필드',type:'풀',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',autoSeed:1}],up:{cost:1}},
+  // ---- v2.2 카드 종류 시너지 (슬더슬 참고): 공격·방어·변화·특성·소멸에 반응
+  {id:'finalflame',name:'마지막 불꽃',type:'불꽃',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgPerAtk',n:5,per:4}],up:{fx:[{k:'dmgPerAtk',n:7,per:5}]}},
+  {id:'rage',name:'분노',type:'노말',cost:0,kind:'skill',r:'U',target:'self',fx:[{k:'self',rageBlock:3}],up:{fx:[{k:'self',rageBlock:4}]}},
+  {id:'guardshot',name:'반격 물대포',type:'물',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmgIfDef',n:7}],up:{fx:[{k:'dmgIfDef',n:9}]}},
+  {id:'shelltraining',name:'껍질 단련',type:'물',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',guardAtk:1}],up:{fx:[{k:'self',guardAtk:2}]}},
+  {id:'splashguard',name:'물막',type:'물',cost:0,kind:'def',r:'C',target:'self',fx:[{k:'block',n:4}],up:{fx:[{k:'block',n:6}]}},
+  {id:'seedspray',name:'씨앗 난사',type:'풀',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'hitsSkillHand',n:4}],up:{fx:[{k:'hitsSkillHand',n:5}]}},
+  {id:'pollenrush',name:'꽃가루 폭주',type:'풀',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',corruption:1}],up:{cost:1}},
+  {id:'leafarmor',name:'낙엽 갑옷',type:'풀',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',leafArmor:3}],up:{fx:[{k:'self',leafArmor:4}]}},
   // ---- v2.0 해금 축 (포켓몬마다 새 축 3개 · 단계마다 축별로 하나씩 — RG_UNLOCKS)
   // 파이리 ✨불티 연타: 싼 불꽃 기술을 한 턴에 여러 장 → 앞서 쓴 기술 수만큼 강해짐
   {id:'spark',name:'불티',type:'불꽃',cost:0,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:4}],up:{fx:[{k:'dmg',n:6}]}},
@@ -158,18 +167,18 @@ const RG_CARDS=[
 const RG_CARD=Object.fromEntries(RG_CARDS.map(c=>[c.id,c]));
 /* 시작 포켓몬: 체력 · 시작 덱 · 배울 수 있는 기술(보상 후보) — 자기 타입 기술 + 노말 기술 */
 const RG_STARTERS=[
-  {id:'charmander',dex:4,name:'파이리',type:'불꽃',hp:70,gimmick:'heat',deck:['scratch','scratch','scratch','scratch','curl','curl','curl','curl','ember','flarecharge'],
+  {id:'charmander',dex:4,name:'파이리',type:'불꽃',hp:66,gimmick:'heat',deck:['scratch','scratch','scratch','scratch','curl','curl','curl','curl','ember','flarecharge'],
    gimText:'🔥 열기: 불꽃 기술을 쓸 때마다 +1(최대 10), 5 이상이면 불꽃 피해 +3, 턴이 끝나면 1 식어요. 꼬리불 특성 맹화: 체력이 ⅓ 이하면 불꽃 기술 ×1.5.',
    paths:['화상 퍼뜨리기 — 도깨비불·회오리불꽃·불꽃엄니·연옥','열기 폭발 — 불씨 모으기·쾌청·오버히트','맹화 — 플레어드라이브·맹화 각성(체력을 내주고 강해짐)'],
-   evo:[{dex:5,name:'리자드',hp:12},{dex:6,name:'리자몽',hp:15}],learn:['flamewheel','willowisp','firespin','firefang','flamethrower','heatwave','sunnyday','overheat','inferno','blazeup','flareblitz','smokescreen','nitrocharge','blastburn','incinerate','doubleedge','swordsdance']},
-  {id:'squirtle',dex:7,name:'꼬부기',type:'물',hp:80,gimmick:'stance',deck:['tackle','tackle','tackle','tackle','curl','curl','curl','withdraw','watergun','surgestance'],
+   evo:[{dex:5,name:'리자드',hp:12},{dex:6,name:'리자몽',hp:15}],learn:['flamewheel','willowisp','firespin','firefang','flamethrower','heatwave','sunnyday','overheat','inferno','blazeup','flareblitz','smokescreen','nitrocharge','blastburn','incinerate','doubleedge','swordsdance','finalflame','rage']},
+  {id:'squirtle',dex:7,name:'꼬부기',type:'물',hp:86,gimmick:'stance',deck:['tackle','tackle','tackle','tackle','curl','curl','curl','withdraw','watergun','surgestance'],
    gimText:'🐢 껍질 자세: 받는 피해 ×0.5 · 주는 피해 ×0.6 · 막기가 다음 턴까지 남아요. 🌊 물살 자세: 주는 피해 ×1.5 · 받는 피해 ×1.25. 상대의 다음 행동을 보고 바꿔요.',
    paths:['철벽 껍질 — 껍질에숨기·철벽·소용돌이(껍질이면 막기)','자세 전환 — 껍질 달인·웨이브태클(바꿀 때마다 막기/피해)','물살 연타 — 물살 가르기·물수리검·아쿠아제트·껍질깨기'],
-   evo:[{dex:8,name:'어니부기',hp:12},{dex:9,name:'거북왕',hp:15}],learn:['bubble','aquajet','watershuriken','riptide','rapidspin','aquaring','shellmaster','surf','irondefense','wavecrash','hydropump','shellsmash','aquatail','razorshell','waterpulse','protect','shelter']},
+   evo:[{dex:8,name:'어니부기',hp:12},{dex:9,name:'거북왕',hp:15}],learn:['bubble','aquajet','watershuriken','riptide','rapidspin','aquaring','shellmaster','surf','irondefense','wavecrash','hydropump','shellsmash','aquatail','razorshell','waterpulse','protect','shelter','guardshot','shelltraining','splashguard']},
   {id:'bulbasaur',dex:1,name:'이상해씨',type:'풀',hp:84,gimmick:'garden',deck:['vineswing','vineswing','vineswing','vineswing','curl','curl','curl','vinewhip','plantpoison','plantthorn'],
    gimText:'🌱 씨앗 정원(화분 3칸): 씨앗을 심으면 내 턴이 끝날 때마다 효과. 칸이 다 찼는데 또 심으면 가장 오래된 씨앗이 개화(큰 효과). ☠️독씨앗 · 💚생명씨앗 · 🌵가시씨앗.',
    paths:['독 정원 — 독씨앗·독가루·맹독','생명 정원 — 생명씨앗·광합성·메가드레인','가시·개화 — 가시씨앗·개화·화분 늘리기·씨폭탄'],
-   evo:[{dex:2,name:'이상해풀',hp:12},{dex:3,name:'이상해꽃',hp:15}],learn:['plantlife','leechseed','razorleaf','poisonpowder','megadrain','bloom','pot','sleeppowder','toxic','synthesis','seedbomb','solarbeam','growth','bulletseed','leafstorm','grassyterrain','ingrain','gigadrain']},
+   evo:[{dex:2,name:'이상해풀',hp:12},{dex:3,name:'이상해꽃',hp:15}],learn:['plantlife','leechseed','razorleaf','poisonpowder','megadrain','bloom','pot','sleeppowder','toxic','synthesis','seedbomb','solarbeam','growth','bulletseed','leafstorm','grassyterrain','ingrain','gigadrain','seedspray','pollenrush','leafarmor']},
 ];
 /* 노말(무색): 어느 덱에서나 늘 이득인 유틸만. 보상 화면엔 안 나오고 상점·이벤트에서만 */
 const RG_NORMAL=['workup','endure','metronome','quickatk','growl','leer','focus','recover'];
@@ -284,7 +293,7 @@ const RG_ACT1={name:'상록숲',bg:'forest',
   strong:[['metapod','weedle'],['kakuna','pidgey'],['rattata','rattata'],['ekans','caterpie'],['rmeowth','rattata'],['zubat','zubat'],['metapod','ekans']],
   elite:[['beedrill'],['pidgeotto'],['arbok','rmeowth']],boss:['butterfree']};
 /* 만남 종류별 세기 배율 (rogue.sim.js로 맞춤) */
-const RG_SCALE={weak:{hp:1.8,dmg:1.5},strong:{hp:1.43,dmg:1.38},elite:{hp:1.25,dmg:1.27},boss:{hp:1.23,dmg:1.22}}; // 1장 클리어 약 20% (자동 플레이어, v1.9 상성 제거 후 재조정)
+const RG_SCALE={weak:{hp:1.73,dmg:1.5},strong:{hp:1.38,dmg:1.38},elite:{hp:1.2,dmg:1.27},boss:{hp:1.19,dmg:1.22}}; // 1장 클리어 약 20% (자동 플레이어, v1.9 상성 제거 후 재조정)
 /* 해금 게이지(v2.0): 판이 끝나면 탐험 점수(오른 층×5 + 강적 ×15 + 보스 50)가 그 포켓몬의 게이지에 쌓인다.
    포켓몬마다 새 축 3개, 1~8단계는 축마다 하나씩(기반 → 보상 → 물건 → 연결 → 보상 → 희귀 → 희귀 물건),
    9단계는 축을 잇는 희귀, 10단계는 이로치(색다른 모습)와 시작 축복 하나 추가 */
@@ -311,11 +320,11 @@ const RG_AXES={
 const RG_CARD_AX={
   charmander:{ember:'burn',willowisp:'burn',firespin:'burn',firefang:'burn',inferno:'burn',incinerate:'burn',smokescreen:'burn',
     flarecharge:'heat',sunnyday:'heat',overheat:'heat',nitrocharge:'heat',blastburn:'heat',flamethrower:'heat',heatwave:'burn',
-    flareblitz:'blaze',blazeup:'blaze',doubleedge:'blaze',swordsdance:'blaze',flamewheel:'blaze',
+    flareblitz:'blaze',blazeup:'blaze',finalflame:'spark',rage:'blaze',doubleedge:'blaze',swordsdance:'blaze',flamewheel:'blaze',
     spark:'spark',fierydance:'spark',flamehaze:'spark',flurry:'spark',blazetempo:'spark',blazerush:'spark',sparkt:'spark',
     heatguard:'volcano',stoke:'volcano',heatkeep:'volcano',eruption:'volcano',magmaarmor:'volcano',heatburst:'volcano',fireblast:'volcano',
     dragonrage:'dragon',dragonbreath:'dragon',dragondance:'dragon',dragonclaw:'dragon',outrage:'dragon',dracometeor:'dragon'},
-  squirtle:{withdraw:'shell',irondefense:'shell',riptide:'shell',protect:'shell',shelter:'shell',razorshell:'shell',
+  squirtle:{withdraw:'shell',irondefense:'shell',riptide:'shell',protect:'shell',shelter:'shell',splashguard:'shell',shelltraining:'shell',guardshot:'fort',razorshell:'shell',
     surgestance:'switch',shellmaster:'switch',wavecrash:'switch',aquatail:'switch',
     watershuriken:'surge',aquajet:'surge',shellsmash:'surge',hydropump:'surge',bubble:'surge',surf:'surge',
     sturdyshell:'fort',counterstance:'fort',bodyslam:'fort',aquabreak:'fort',retaliate:'fort',fortress:'fort',
@@ -324,7 +333,7 @@ const RG_CARD_AX={
   bulbasaur:{plantpoison:'poison',poisonpowder:'poison',toxic:'poison',
     plantlife:'life',synthesis:'life',megadrain:'life',leechseed:'life',gigadrain:'life',ingrain:'life',
     plantthorn:'bloom',bloom:'bloom',pot:'bloom',seedbomb:'bloom',grassyterrain:'bloom',
-    stunspore:'powder',sweetscent:'powder',weakspot:'powder',toxicseed:'powder',venoshock:'powder',powderhell:'powder',sleeppowder:'powder',
+    stunspore:'powder',seedspray:'powder',pollenrush:'powder',leafarmor:'life',sweetscent:'powder',weakspot:'powder',toxicseed:'powder',venoshock:'powder',powderhell:'powder',sleeppowder:'powder',
     sunbask:'sun',sunnyday:'sun',chlorophyll:'sun',solarblade:'sun',morningsun:'sun',solarpower:'sun',growth:'sun',solarbeam:'sun',sunvine:'sun',
     vinewhip:'vine',vinebind:'vine',petaldance:'vine',vinegrow:'vine',powerwhip:'vine',razorwind:'vine',frenzyplant:'vine',bulletseed:'vine',razorleaf:'vine',leafstorm:'vine'},
 };
@@ -359,6 +368,12 @@ const RG_RELICS={
   magmarizer:{r:'U',name:'마그마부스터',icon:'🌋',for:'heat',text:'화상 걸린 적에게 주는 피해 +2'},
   grassyseed:{r:'U',name:'그래스시드',icon:'🍀',for:'garden',text:'씨앗이 개화할 때마다 막기 4'},
   blacksludge:{r:'U',name:'검은진흙',icon:'🟣',for:'garden',text:'독씨앗 효과 +2'},
+  // v2.2 카드 종류 시너지 물건
+  flameemblem:{r:'U',name:'불꽃 문장',icon:'🏵️',for:'heat',text:'특성을 쓸 때마다 열기 +2'},
+  hardback:{r:'U',name:'단단한 등껍질',icon:'🐢',for:'stance',text:'턴마다 처음 쓰는 방어 기술의 막기 +4'},
+  humus:{r:'U',name:'부엽토',icon:'🍂',for:'garden',text:'카드가 소멸할 때마다 무작위 씨앗 1개 심기'},
+  studynote:{r:'U',name:'학습 노트',icon:'📓',text:'특성을 쓸 때마다 카드 1장 뽑기'},
+  triplecharm:{r:'U',name:'삼연 부적',icon:'🧿',text:'한 턴에 공격 기술을 세 번째로 쓰면 기력 +1'},
   // v2.0 해금 물건 (축별)
   phoenixfeather:{r:'U',name:'불꽃깃털',icon:'🪶',for:'heat',text:'한 턴에 다섯 번째 기술을 쓰면 기력 +1'},
   sparkcrown:{r:'R',name:'불꽃 왕관',icon:'👑',for:'heat',text:'턴을 시작할 때마다 손에 「불티」 1장 (쓰거나 턴이 끝나면 사라짐)'},
@@ -401,7 +416,7 @@ const RG_GLOSSARY={
   energy:{cat:'기본',icon:'⚡',name:'기력',text:'카드를 쓰는 데 드는 힘. 매 턴 3으로 다시 차요. 카드 왼쪽 위 숫자가 필요한 기력이에요.'},
   block:{cat:'기본',icon:'🛡️',name:'막기',text:'받는 피해를 먼저 막아 주는 수치. 내 턴이 시작되면 사라져요([[껍질 자세]]면 유지).'},
   exhaust:{cat:'기본',icon:'🔥',name:'소멸',text:'한 번 쓰면 이번 전투에서는 덱에서 빠지는 카드. 다음 전투에는 다시 있어요. 특성 카드도 쓰면 소멸해요.'},
-  power:{cat:'기본',icon:'🌟',name:'특성',text:'포켓몬의 특성처럼, 쓰면 이번 전투 내내 효과가 이어지는 카드. 한 번 쓰면 덱으로 돌아오지 않아요([[소멸]]). 같은 특성은 겹치지 않아요 — 이미 켜져 있으면 그 카드는 0기력으로 1장 뽑기가 돼요.'},
+  power:{cat:'기본',icon:'🌟',name:'특성',text:'포켓몬의 특성처럼, 쓰면 이번 전투 내내 효과가 이어지는 카드. 한 번 쓰면 덱으로 돌아오지 않아요([[소멸]]). 같은 특성은 겹치지 않아요 — 하나를 쓰면 덱에 있는 같은 카드는 이번 전투에서 다시 나오지 않아요.'},
   intent:{cat:'기본',icon:'❗',name:'다음 행동',text:'적의 머리 위에 보이는 다음 행동. ⚔️ 공격(숫자는 실제로 받을 피해) · 🛡️ 막기 · ⬆️ 자기 강화 · 🔻 나를 약하게 · 💤 기 모으기(다음에 큰 공격) · 💰 훔치기 · 🏃 도망 · 📣 동료 부르기 · 🃏 [[방해 카드]] 섞기.'},
   atk:{cat:'상태',icon:'⚔️',name:'공격↑',text:'공격 피해 +수치. 전투가 끝날 때까지 남는 큰 효과라 주로 특성 기술(칼춤·용의춤 등)로만 얻어요.'},
   tempatk:{cat:'상태',icon:'💪',name:'이번 턴 공격↑',text:'이번 턴에만 공격 피해 +수치. 턴이 끝나면 사라져요.'},
@@ -429,6 +444,11 @@ const RG_GLOSSARY={
   solarpower:{cat:'이상해씨',icon:'🔆',name:'솔라파워',text:'특성. [[햇빛]]이 있으면 공격 기술 피해가 수치만큼 늘어요.'},
   multihit:{cat:'이상해씨',icon:'🌿',name:'여러 번 때리기',aka:['덩굴 뻗기'],text:'「덩굴 휘감기」처럼 한 번에 여러 번 때리는 기술. 「덩굴 뻗기」는 한 번마다 피해 +, 「넝쿨 장갑」은 한 번 더, 「가시덩굴」은 때릴 때마다 독 1.'},
   shiny:{cat:'기본',icon:'✨',name:'이로치',text:'색이 다른 포켓몬. [[해금]] 10단계에서 열리고, 해금 목록에서 켜고 끌 수 있어요.'},
+  kinds:{cat:'기본',icon:'🃏',name:'카드 종류',aka:['공격 기술','방어 기술','변화 기술'],text:'⚔️공격 · 🛡️방어 · ✨변화 · 🌟[[특성]]. 종류에 반응하는 카드가 있어요 — 마지막 불꽃(앞서 쓴 공격 수), 반격 물대포(방어를 쓴 턴), 씨앗 난사(손의 변화 기술 수).'},
+  rage:{cat:'파이리',icon:'😤',name:'분노',text:'이번 턴 동안 공격 기술을 쓸 때마다 [[막기]]를 수치만큼 얻어요. 턴이 끝나면 사라져요.'},
+  guardatk:{cat:'꼬부기',icon:'🐚',name:'껍질 단련',text:'특성. 방어 기술을 쓸 때마다 [[이번 턴 공격↑]]을 수치만큼 얻어요.'},
+  corruption:{cat:'이상해씨',icon:'🌼',name:'꽃가루 폭주',text:'특성. 변화 기술의 기력이 0이 되는 대신, 쓰면 [[소멸]]해요. 「낙엽 갑옷」·「부엽토」와 함께 쓰면 좋아요.'},
+  leafarmor:{cat:'이상해씨',icon:'🍂',name:'낙엽 갑옷',text:'특성. 카드가 [[소멸]]할 때마다 [[막기]]를 수치만큼 얻어요.'},
   unlock:{cat:'기본',icon:'🔓',name:'해금',aka:['해금 게이지','탐험 점수'],text:'판이 끝나면 오른 층×5 · 강적 ×15 · 보스 50점이 그 포켓몬의 해금 게이지에 쌓여요. 포켓몬마다 10단계: 1~8단계는 새 [[덱 방향]] 세 개에서 하나씩, 9단계는 두 방향을 잇는 희귀, 10단계는 이로치와 시작 축복.'},
   regen:{cat:'상태',icon:'💧',name:'아쿠아링',text:'내 턴이 끝날 때마다 체력을 수치만큼 회복.'},
   fly:{cat:'적 특성',icon:'🪶',name:'비행',text:'받는 피해 절반. 맞을 때마다 1씩 줄고, 0이 되면 떨어져서 한 턴 쉬었다가 다시 날아올라요. 여러 번 때리는 기술이 좋아요.'},
@@ -461,13 +481,13 @@ function seedRG(s){let a=s>>>0;rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>1
 const ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const typeEff=()=>1; // v1.9: 포켓몬 로드에는 타입 상성·자속 없음 (타입은 기술 분류·색만)
-const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0,sun:0,blaze:0,switchBlock:0,switchDmg:0,rain:0,switchEnergy:0,ingrain:0,frail:0,tempAtk:0,combo:0,heatKeep:0,magmaArmor:0,counter:0,keepBlock:0,rainDish:0,ripple:0,powderHell:0,chloro:0,solarPower:0,multiHit:0});
+const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0,sun:0,blaze:0,switchBlock:0,switchDmg:0,rain:0,switchEnergy:0,ingrain:0,frail:0,tempAtk:0,rageBlock:0,guardAtk:0,corruption:0,leafArmor:0,combo:0,heatKeep:0,magmaArmor:0,counter:0,keepBlock:0,rainDish:0,ripple:0,powderHell:0,chloro:0,solarPower:0,multiHit:0});
 
 /* ---------- 카드 ---------- */
 // 덱의 카드 한 장: {id, up}  → 실제 값(강화 반영)
 function cardOf(c){const b=RG_CARD[c.id];let o;if(!c.up||!b.up)o={...b,up:!!c.up};else{o={...b,...b.up,up:true,name:b.up.name||b.name+'+'};if(b.up.text===null)delete o.text;}
   if(o.sunFree&&C&&!C.over&&C.hero&&C.hero.st.sun>0)o.cost=0;
-  if(o.kind==='power'&&C&&!C.over&&C.powers&&C.powers.has(o.id)){o.cost=0;o.dupe=true;} // 같은 특성은 겹치지 않음: 이미 켜져 있으면 0기력 · 1장 뽑기
+  if(o.kind==='skill'&&C&&!C.over&&C.hero&&C.hero.st.corruption){o.cost=0;o.exhaust=true;}
   return o;}
 
 /* ---------- 도전(런) ---------- */
@@ -514,7 +534,7 @@ const log=t=>{C.log.push(t);if(C.log.length>60)C.log.shift();};
 const fx=(target,text,cls,extra)=>C.fx.push({target,text,cls,...(extra||{})}); // 화면 연출 큐: kind = hit·faint·hurt·blocked·block·heal·stance·plant·bloom·heat·lunge·debuff·fbuff
 function drawN(n){for(let i=0;i<n;i++){if(!C.draw.length){if(!C.discard.length)break;C.draw=shuffle(C.discard);C.discard=[];}if(C.hand.length>=10)break;C.hand.push(C.draw.pop());}}
 function startTurn(){C.turn++;const h=C.hero;if(!(C.turn===1&&has('brightpowder'))&&h.stance!=='shell'&&!h.st.keepBlock)h.block=0; // 껍질 자세면 막기가 다음 턴까지 남는다
-  C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;C.swE=false;C.played=0;C.atkUsed=false;h.st.counter=0;C.blockedLast=C.blockedNow||0;C.blockedNow=0;
+  C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;C.swE=false;C.played=0;C.kinds={};C.hbUsed=false;h.st.rageBlock=0;C.atkUsed=false;h.st.counter=0;C.blockedLast=C.blockedNow||0;C.blockedNow=0;
   if(has('waterorb')&&(h.st.rain||0)>=5)C.energy+=1;
   if(h.st.ingrain)h.block+=h.st.ingrain;if(has('firestone')&&h.heat>=7)C.energy+=1;
   if(h.st.poison>0){hurtHero(h.st.poison,true);h.st.poison--;}
@@ -569,18 +589,21 @@ function discardRand(n){for(let k=0;k<n&&C.hand.length;k++){const raw=C.hand.spl
 /* 여러 번 때리기(덩굴): 덩굴 뻗기는 한 번마다 +, 넝쿨 장갑은 한 번 더, 가시덩굴은 때릴 때마다 독 */
 function multiHits(c,base,hits,targets){const h=C.hero;let dealt=0;const multi=hits>1;if(multi&&has('vineglove'))hits++;const b=base+(multi?h.st.multiHit||0:0);
   for(let k=0;k<hits;k++)for(const f of targets.filter(x=>x.hp>0)){const d=hitFoe(c,b,f);dealt+=d;if(has('shellbell')&&d>0)h.hp=Math.min(h.maxHp,h.hp+1);if(multi&&has('thornyvine')&&f.hp>0)f.st.poison+=1;}return dealt;}
+/* 소멸: 낙엽 갑옷(막기) · 부엽토(씨앗) */
+function exhaustCard(raw){C.exhaust.push(raw);const h=C.hero;if(h.st.leafArmor){h.block+=h.st.leafArmor;fx('hero','+'+h.st.leafArmor,'block',{kind:'block'});}if(has('humus')&&h.gimmick==='garden')plant(pick(['poison','life','thorn']));}
 /* 카드 내기 */
 function canPlay(i){const c=cardOf(C.hand[i]);return !C.over&&!c.unplayable&&c.cost<=C.energy;}
 function needsTarget(i){const c=cardOf(C.hand[i]);return c.target==='foe'&&alive().length>1;}
 function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf(raw),h=C.hero;
   const tgt=c.target==='foe'?(C.foes[ti]&&C.foes[ti].hp>0?C.foes[ti]:alive()[0]):null;
   C.energy-=c.cost;C.hand.splice(i,1);log(`${h.name}의 ${c.name}!`);let dealt=0;
-  const fxList=c.dupe?[{k:'draw',n:1}]:c.fx;if(c.kind==='power')(C.powers||(C.powers=new Set())).add(c.id);
-  for(const e of fxList){const targets=c.target==='all'?alive():tgt?[tgt]:[];
+  // 같은 특성은 겹치지 않음: 쓰는 순간 같은 카드는 이번 전투에서 모두 빠짐(다시 안 나옴)
+  if(c.kind==='power'){const same=x=>x.id===raw.id;for(const pile of ['draw','discard','hand']){const rest=C[pile].filter(x=>!same(x));C.exhaust.push(...C[pile].filter(same));C[pile]=rest;}}
+  for(const e of c.fx){const targets=c.target==='all'?alive():tgt?[tgt]:[];
     switch(e.k){
       case 'dmg':dealt+=multiHits(c,e.n,e.hits||1,targets);
         if(h.st.blaze&&c.type==='불꽃')h.st.atk+=1;break;
-      case 'block':{const b=Math.floor((e.n+h.st.def)*(h.st.frail>0?0.75:1));h.block+=b;fx('hero','+'+b,'block',{kind:'block'});break;}
+      case 'block':{let b=Math.floor((e.n+h.st.def)*(h.st.frail>0?0.75:1));if(c.kind==='def'&&has('hardback')&&!C.hbUsed){C.hbUsed=true;b+=4;}h.block+=b;fx('hero','+'+b,'block',{kind:'block'});break;}
       case 'draw':drawN(e.n);break;
       case 'heal':h.hp=Math.min(h.maxHp,h.hp+e.n);fx('hero','+'+e.n,'heal',{kind:'heal'});break;
       case 'foe':for(const f of targets){const st=Object.fromEntries(Object.entries(e).filter(([k])=>k!=='k'));if(st.burn&&has('charcoal'))st.burn+=1;if(st.poison&&has('poisonbarb'))st.poison+=1;applySt(f,st);}if(has('powderpouch')&&targets.length){h.block+=2;}break;
@@ -631,19 +654,28 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
       case 'dmgIfPoison':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,f.st.poison>0?e.n*2:e.n,f);break;
       case 'growth':{const m=h.st.sun>0?2:1;h.st.atk+=(e.atk||0)*m;h.st.def+=(e.def||0)*m;break;}
       case 'healSun':{const n=e.n*(h.st.sun>0?2:1);h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});break;}
+      case 'dmgPerAtk':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+e.per*((C.kinds||{}).atk||0),f);break;
+      case 'dmgIfDef':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,(C.kinds||{}).def?e.n*2:e.n,f);break;
+      case 'hitsSkillHand':{const k=C.hand.filter(x=>cardOf(x).kind==='skill').length;if(k)dealt+=multiHits(c,e.n,k,targets);break;}
       case 'metronome':{const s0=RG_STARTERS.find(x=>x.id===C.run.starter);const pool=[...new Set([...learnOf(s0),...RG_NORMAL])].filter(id=>id!=='metronome'&&['U','R'].includes(RG_CARD[id].r));const id=pick(pool);
         if(C.hand.length<10){C.hand.push({id,up:false,free:true});const j=C.hand.length-1;const save=C.energy;C.energy=99;log(`손가락흔들기 → ${RG_CARD[id].name}!`);playCard(j,ti);C.energy=save;}break;}
     }}
-  C.played=(C.played||0)+1;if(c.kind==='atk')C.atkUsed=true;if(has('phoenixfeather')&&C.played===5){C.energy+=1;fx('hero','⚡+1','info');}
+  C.played=(C.played||0)+1;{const K=C.kinds||(C.kinds={});K[c.kind]=(K[c.kind]||0)+1;
+    if(c.kind==='atk'&&h.st.rageBlock){h.block+=h.st.rageBlock;fx('hero','+'+h.st.rageBlock,'block',{kind:'block'});}
+    if(c.kind==='def'&&h.st.guardAtk)h.st.tempAtk=(h.st.tempAtk||0)+h.st.guardAtk;
+    if(c.kind==='power'&&has('flameemblem')){h.heat=Math.min(h.heatMax||10,h.heat+2);fx('hero','','info',{kind:'heat'});}
+    if(c.kind==='power'&&has('studynote'))drawN(1);
+    if(c.kind==='atk'&&K.atk===3&&has('triplecharm')){C.energy+=1;fx('hero','⚡+1','info');}}
+  if(c.kind==='atk')C.atkUsed=true;if(has('phoenixfeather')&&C.played===5){C.energy+=1;fx('hero','⚡+1','info');}
   if(c.type==='불꽃'&&has('magmaheart')&&h.heat>=(h.heatMax||10)){const f=randFoe();if(f)hurtFoe(f,5);}
   if(c.kind==='atk'&&has('lifeorb'))hurtHero(1,true);if(c.kind==='atk'&&h.stance==='surge'&&has('wavebell'))h.block+=3;
   if(h.gimmick==='heat'&&c.type==='불꽃'&&!c.fx.some(e=>e.k==='heatBlast'))h.heat=Math.min(h.heatMax||10,h.heat+1+(h.st.sun?1:0));fx('hero','','info',{kind:'heat'});
-  if(c.kind==='power'||c.exhaust||c.kind==='status'||raw.temp)C.exhaust.push(raw);else C.discard.push(raw);
+  if(c.kind==='power'||c.exhaust||c.kind==='status'||raw.temp)exhaustCard(raw);else C.discard.push(raw);
   checkOver();return true;}
 /* 턴 끝: 내 턴 끝 효과 → 적 행동 → 지속 시간 감소 → 새 턴 */
 function endTurn(){if(C.over)return;const h=C.hero;C.pearl=has('pearl')&&h.stance==='shell';
   // 방해 카드: 손에 남은 독침은 턴 끝에 피해, 혼란·졸음(덧없음)은 그대로 사라짐
-  for(const raw of C.hand){const c=cardOf(raw);if(c.endDmg)hurtHero(c.endDmg);if(c.ethereal||raw.temp)C.exhaust.push(raw);else C.discard.push(raw);}C.hand=[];
+  for(const raw of C.hand){const c=cardOf(raw);if(c.endDmg)hurtHero(c.endDmg);if(c.ethereal||raw.temp)exhaustCard(raw);else C.discard.push(raw);}C.hand=[];
   if(h.st.burn>0){hurtHero(4,true);h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
   for(const sd of h.seeds)seedTick(sd,false);if(h.gimmick==='heat'&&h.heat>0&&!h.st.heatKeep)h.heat--;if(h.st.rainDish&&h.st.rain>0){h.block+=h.st.rain;fx('hero','+'+h.st.rain,'block',{kind:'block'});}
   for(const f of alive())if(f.st.seed>0){const d=Math.min(f.hp,f.st.seed);f.hp-=d;f.st.seed--;h.hp=Math.min(h.maxHp,h.hp+Math.ceil(d/2));fx('f'+C.foes.indexOf(f),'씨 -'+d,'dmg');if(f.hp<=0)log(`${f.name} 쓰러짐!`);}

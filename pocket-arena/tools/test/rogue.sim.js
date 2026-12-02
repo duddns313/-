@@ -12,7 +12,7 @@ function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
   const live=C.foes.filter(f=>f.hp>0&&!f.fled);const prio=f=>{const m=f.intent||{};return (m.dmg?RG.dmgToHero(f,m.dmg)*(m.hits||1):0)+(f.stolen?8+f.stolen*0.4:0)+(m.escape?20:0)+(m.intent==='charge'?10:0)+(m.allyBlock?5:0)-(f.hp+f.block)*0.15;};
   const tgtBest=live.sort((a,b)=>prio(b)-prio(a))[0];
   C.hand.forEach((raw,i)=>{if(!RG.canPlay(i))return;const c=RG.cardOf(raw);let v=0;const tgt=tgtBest;
-    for(const e of (c.dupe?[{k:'draw',n:1}]:c.fx)){if(e.k==='dmg'){const fs=c.target==='all'?live:[tgt];for(const f of fs){if(!f)continue;let per=RG.dmgToFoe(c,e.n,f);if(f.fly>0)per=Math.floor(per/2);const d=Math.min(f.hp+f.block,per*(e.hits||1));v+=d;if(d>=f.hp+f.block)v+=6+prio(f)*0.5;if(f.tr&&f.tr.rage)v-=(e.hits||1)*1.5;if(f.fly>0)v+=Math.min(f.fly,e.hits||1)*2;}}
+    for(const e of c.fx){if(e.k==='dmg'){const fs=c.target==='all'?live:[tgt];for(const f of fs){if(!f)continue;let per=RG.dmgToFoe(c,e.n,f);if(f.fly>0)per=Math.floor(per/2);const d=Math.min(f.hp+f.block,per*(e.hits||1));v+=d;if(d>=f.hp+f.block)v+=6+prio(f)*0.5;if(f.tr&&f.tr.rage)v-=(e.hits||1)*1.5;if(f.fly>0)v+=Math.min(f.fly,e.hits||1)*2;}}
       if(e.k==='block')v+=Math.min(need,e.n+C.hero.st.def)*1.2+0.5;if(e.k==='draw')v+=e.n*1.5;if(e.k==='heal')v+=Math.min(e.n,C.hero.maxHp-C.hero.hp)*0.8;
       if(e.k==='foe'){const k=c.target==='all'?C.foes.filter(f=>f.hp>0).length:1;v+=((e.weak||0)*2+(e.vuln||0)*2.5+(e.poison||0)*1.2+(e.burn||0)*2.5+(e.seed||0)*2+(e.sleep||0)*6)*k;}
       if(e.k==='self')v+=C.turn<=3?((e.atk||0)*5+(e.def||0)*4+(e.regen||0)*4+(e.sun||0)*6+(e.blaze||0)*6):((e.atk||0)*2+(e.def||0)*1.5);
@@ -33,7 +33,7 @@ function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
       if(e.k==='self')v+=C.turn<=3?((e.rain||0)*4+(e.switchEnergy||0)*6+(e.ingrain||0)*4):((e.rain||0)+(e.ingrain||0));
       // v2.0 축
       const T1=tgt?[tgt]:[],TS=c.target==='all'?live:T1,hit=(b,fs=TS,n=1)=>fs.reduce((t,f)=>t+Math.min(f.hp+f.block,RG.dmgToFoe(c,b,f)*n),0);
-      if(e.k==='dmgPerPlayed')v+=hit(e.n+e.per*(C.played||0));if(e.k==='comboBonus'&&(C.played||0)>=e.min)v+=6;
+      if(e.k==='dmgPerPlayed')v+=hit(e.n+e.per*(C.played||0));if(e.k==='dmgPerAtk')v+=hit(e.n+e.per*((C.kinds||{}).atk||0));if(e.k==='dmgIfDef')v+=hit((C.kinds||{}).def?e.n*2:e.n);if(e.k==='hitsSkillHand')v+=hit(e.n,TS,C.hand.filter(x=>RG.cardOf(x).kind==='skill').length);if(e.k==='comboBonus'&&(C.played||0)>=e.min)v+=6;
       if(e.k==='dmgHeat')v+=hit(e.n+H.heat*e.per);if(e.k==='pierce')v+=hit(e.n)+3;if(e.k==='dmgIfAtk')v+=hit(e.n,TS,H.st.atk>0?2:1);
       if(e.k==='rampage')v+=hit(e.n+((C.rampage||{})[c.id]||0)*e.inc);if(e.k==='blockIfShell'&&H.stance==='shell')v+=Math.min(need,e.n)*1.2;
       if(e.k==='blockToDmgAll')v+=hit(H.block)-Math.min(need,H.block)*1.2;if(e.k==='dmgBlocked')v+=hit(e.n+(C.blockedLast||0));
@@ -42,7 +42,7 @@ function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
       if(e.k==='dmgPerStatus'&&tgt)v+=hit(e.n+['weak','vuln','poison','sleep','seed','burn'].filter(x=>tgt.st[x]>0).length*e.per);
       if(e.k==='dmgIfPoison'&&tgt)v+=hit(tgt.st.poison>0?e.n*2:e.n);if(e.k==='hitsSlots')v+=hit(e.n,TS,H.slots);
       if(e.k==='growth')v+=(C.turn<=3?5:2)*((e.atk||0)+(e.def||0))*(H.st.sun>0?2:1);if(e.k==='healSun')v+=Math.min(e.n*(H.st.sun>0?2:1),H.maxHp-H.hp)*0.8;
-      if(e.k==='self'){const early=C.turn<=3;v+=(early?1:0.3)*((e.combo||0)*3+(e.heatKeep||0)*8+(e.magmaArmor||0)*3+(e.keepBlock||0)*10+(e.rainDish||0)*8+(e.ripple||0)*2+(e.powderHell||0)*10+(e.chloro||0)*7+(e.solarPower||0)*3+(e.multiHit||0)*5)+(e.counter||0)*(inc>0?1:0)+(e.sun&&!(H.st.sun>0)?5:0)-(e.weak||0)*3-(e.frail||0)*2+(e.tempAtk||0)*Math.max(0,atkInHand-1)*1.5;}}
+      if(e.k==='self'){const early=C.turn<=3;v+=(early?1:0.3)*((e.combo||0)*3+(e.heatKeep||0)*8+(e.magmaArmor||0)*3+(e.keepBlock||0)*10+(e.rainDish||0)*8+(e.ripple||0)*2+(e.powderHell||0)*10+(e.chloro||0)*7+(e.solarPower||0)*3+(e.multiHit||0)*5)+(e.rageBlock||0)*Math.max(0,atkInHand-1)*0.8+(early?1:0.3)*((e.guardAtk||0)*5+(e.corruption||0)*12+(e.leafArmor||0)*3)+(e.counter||0)*(inc>0?1:0)+(e.sun&&!(H.st.sun>0)?5:0)-(e.weak||0)*3-(e.frail||0)*2+(e.tempAtk||0)*Math.max(0,atkInHand-1)*1.5;}}
     v=v/(c.cost||0.6);if(v>bv){bv=v;best=[i,C.foes.indexOf(tgt)];}});
   if(!best)break;RG.playCard(best[0],best[1]);}
   if(!C.over)RG.endTurn();}

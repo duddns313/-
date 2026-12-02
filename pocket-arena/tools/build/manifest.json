@@ -53,5 +53,13 @@
     "src/ui/js/18-first-run.js"
    ]
   }
+ },
+ "rogue": {
+  "out": "rogue.js",
+  "endNewline": true,
+  "parts": [
+   "src/rogue/data.js",
+   "src/rogue/engine.js"
+  ]
  }
 }

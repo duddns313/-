@@ -12,7 +12,7 @@ function simGame(listA,listB,o={}){
   return{winner:G.over==='win'?'A':G.over==='lose'?'B':'draw',turns:G.turnNo,first:G.first==='me'?'A':'B',playedA:G.me.played,playedB:G.ai.played,hpA:G.me.hp,hpB:G.ai.hp};
 }
 
-root.PA={gymBonus,SKILLS,SKILL_COST,skillCheck,useSkill,aiSkill,listConcept,LEAGUE,LEAGUES,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
+root.PA={gymBonus,SKILLS,SKILL_COST,skillCheck,useSkill,aiSkill,listConcept,LEAGUE,LEAGUES,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,typeEff,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
   MAX_HAND,MAX_BOARD,MAX_MANA,START_HP,get G(){return G;},set G(v){G=v;},setupPuzzle,puzzleStatus,ADVENTURE,LAB,seedRng,unseedRng,makeUnit,startTurn,playCheck,attackTargets,doAction,foe,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,
   newGame,draw,startTurn,playCheck,playCard,exchangeCheck,exchange,EXCHANGE_COST,attackTargets,attack,previewMod,aiChoosePlay,aiChooseAttack,aiNextAction,doAction,simGame};
 })(typeof window!=='undefined'?window:globalThis);

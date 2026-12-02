@@ -39,6 +39,8 @@ const CHART={ // 공격 타입: [효과 굉장, 효과 별로/없음]
 };
 // 공격하는 쪽의 타입이 효과가 굉장하면 피해 +1 (반격과 '효과 별로'는 계산하지 않아 단순하게)
 function typeMod(a,d){const c=CHART[a];return c&&c[0].includes(d)?1:0;}
+// 로그라이크용 배율: 효과 굉장 ×1.5 · 효과 별로 ×0.5 · 그 외 ×1
+function typeEff(a,d){const c=CHART[a];if(!c)return 1;return c[0].includes(d)?1.5:c[1].includes(d)?0.5:1;}
 
 /* ---------- 타입별 컨셉 (하스스톤의 직업처럼) ---------- */
 const CONCEPTS=[
@@ -1589,7 +1591,7 @@ function simGame(listA,listB,o={}){
   return{winner:G.over==='win'?'A':G.over==='lose'?'B':'draw',turns:G.turnNo,first:G.first==='me'?'A':'B',playedA:G.me.played,playedB:G.ai.played,hpA:G.me.hp,hpB:G.ai.hp};
 }
 
-root.PA={gymBonus,SKILLS,SKILL_COST,skillCheck,useSkill,aiSkill,listConcept,LEAGUE,LEAGUES,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
+root.PA={gymBonus,SKILLS,SKILL_COST,skillCheck,useSkill,aiSkill,listConcept,LEAGUE,LEAGUES,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,typeEff,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
   MAX_HAND,MAX_BOARD,MAX_MANA,START_HP,get G(){return G;},set G(v){G=v;},setupPuzzle,puzzleStatus,ADVENTURE,LAB,seedRng,unseedRng,makeUnit,startTurn,playCheck,attackTargets,doAction,foe,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,
   newGame,draw,startTurn,playCheck,playCard,exchangeCheck,exchange,EXCHANGE_COST,attackTargets,attack,previewMod,aiChoosePlay,aiChooseAttack,aiNextAction,doAction,simGame};
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,0 +1,38 @@
+// 로그라이크 밸런스 시뮬레이터: node tools/test/rogue.sim.js [판수]
+//  1) 시작 덱으로 각 만남(적 묶음)과 싸웠을 때 승률·잃는 체력
+//  2) 1장 전체(일반 6 · 강한 만남 4 · 강적 2 · 쉼터 2 · 보스)를 보상 고르기까지 자동으로 — 보스까지 깨는 비율
+const fs=require('fs'),vm=require('vm'),path=require('path');const ctx={console,Math,JSON,Date};ctx.globalThis=ctx;vm.createContext(ctx);
+for(const f of ['engine.js','rogue.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..',f),'utf8'),ctx);
+const RG=ctx.RG,N=+process.argv[2]||40;if(process.argv[3])Object.assign(RG.SCALE,JSON.parse(process.argv[3]));
+// 사람 대신 두는 간단한 플레이어: 들어올 피해만큼 막고, 남는 기력으로 가장 아픈 곳을 친다
+function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
+  const inc=C.foes.filter(f=>f.hp>0&&f.intent&&f.intent.dmg).reduce((t,f)=>t+RG.dmgToHero(f,f.intent.dmg)*(f.intent.hits||1),0);
+  const need=Math.max(0,inc-C.hero.block);let best=null,bv=0.5;
+  C.hand.forEach((raw,i)=>{if(!RG.canPlay(i))return;const c=RG.cardOf(raw);let v=0;const tgt=C.foes.filter(f=>f.hp>0).sort((a,b)=>a.hp-b.hp)[0];
+    for(const e of c.fx){if(e.k==='dmg'){const fs=c.target==='all'?C.foes.filter(f=>f.hp>0):[tgt];for(const f of fs){const d=Math.min(f.hp+f.block,RG.dmgToFoe(c,e.n,f)*(e.hits||1));v+=d;if(d>=f.hp+f.block)v+=6;}}
+      if(e.k==='block')v+=Math.min(need,e.n+C.hero.st.def)*1.2+0.5;if(e.k==='draw')v+=e.n*1.5;if(e.k==='heal')v+=Math.min(e.n,C.hero.maxHp-C.hero.hp)*0.8;
+      if(e.k==='foe'){const k=c.target==='all'?C.foes.filter(f=>f.hp>0).length:1;v+=((e.weak||0)*2+(e.vuln||0)*2.5+(e.poison||0)*1.2+(e.burn||0)*2.5+(e.seed||0)*2+(e.sleep||0)*6)*k;}
+      if(e.k==='self')v+=C.turn<=3?((e.atk||0)*5+(e.def||0)*4+(e.regen||0)*4+(e.sun||0)*6+(e.blaze||0)*6):((e.atk||0)*2+(e.def||0)*1.5);
+      if(e.k==='blockToDmg')v+=C.hero.block;if(e.k==='poisonX')v+=(tgt?tgt.st.poison:0)*1.2;if(e.k==='energyNext')v+=3;if(e.k==='lifesteal')v+=2;if(e.k==='recoil')v-=e.n;if(e.k==='tired')v-=4;if(e.k==='cleanse')v+=C.hero.st.weak+C.hero.st.vuln+C.hero.st.poison;}
+    v=v/(c.cost||0.6);if(v>bv){bv=v;best=[i,C.foes.indexOf(tgt)];}});
+  if(!best)break;RG.playCard(best[0],best[1]);}
+  if(!C.over)RG.endTurn();}
+function fight(run,foes,kind){RG.startCombat(run,foes,kind);for(let t=0;t<40&&!RG.C.over;t++)autoTurn();const r=RG.endCombat();return r;}
+// 1) 만남별
+console.log('== 시작 덱으로 만남별 (승률 · 평균 잃는 체력)');
+for(const s of RG.STARTERS){const row=[];for(const [kind,list] of [['약',RG.ACT1.weak],['강',RG.ACT1.strong],['강적',RG.ACT1.elite.map(x=>x)],['보스',[RG.ACT1.boss]]]){let w=0,lost=0,n=0;
+  for(const foes of list)for(let i=0;i<Math.ceil(N/list.length);i++){const run=RG.newRun(s.id,1000+i*7+n);const hp0=run.hp;const r=fight(run,foes,{약:'weak',강:'strong',강적:'elite',보스:'boss'}[kind]);n++;if(r==='win'){w++;lost+=hp0-run.hp;}}
+  row.push(`${kind} ${Math.round(w/n*100)}%·-${w?Math.round(lost/w):'-'}`);}console.log(`${s.name}: ${row.join(' | ')}`);}
+// 2) 1장 전체
+console.log('== 1장 전체 (보상: 카드 3장 중 1장, 강적은 도구, 쉼터 2번은 체력이 반 미만이면 30% 회복, 아니면 카드 강화)');
+const pickCard=(run,ch)=>{const score=id=>{const c=RG.CARD[id];return {C:1,U:2,R:3}[c.r]+(c.kind==='atk'?1:0)+(c.type===run.type?1:0);};const b=ch.sort((a,b)=>score(b)-score(a))[0];if(b&&run.deck.length<22)run.deck.push({id:b,up:false});};
+for(const s of RG.STARTERS){let clear=0,reach=0,hpAtBoss=0;
+  for(let i=0;i<N;i++){const run=RG.newRun(s.id,5000+i);let alive=true;
+    const plan=['w','w','w','s','rest','w','s','e','w','s','rest','w','s','e','boss'];
+    for(const step of plan){if(step==='rest'){if(run.hp<run.maxHp*0.5)run.hp=Math.min(run.maxHp,run.hp+Math.round(run.maxHp*0.3));else{const c=run.deck.find(c=>!c.up&&RG.CARD[c.id].up);if(c)c.up=true;}continue;}
+      if(step==='boss'){reach++;hpAtBoss+=run.hp;}
+      const foes=step==='w'?RG.ACT1.weak[Math.floor(RG.rnd()*RG.ACT1.weak.length)]:step==='s'?RG.ACT1.strong[Math.floor(RG.rnd()*RG.ACT1.strong.length)]:step==='e'?RG.ACT1.elite[Math.floor(RG.rnd()*RG.ACT1.elite.length)]:[RG.ACT1.boss[0]];
+      const r=fight(run,foes,{w:'weak',s:'strong',e:'elite',boss:'boss'}[step]);if(r!=='win'){alive=false;break;}
+      pickCard(run,RG.cardChoices(run,step==='e'?'elite':step==='boss'?'boss':'normal'));if(step==='e'){const rl=RG.relicChoice(run);if(rl)run.relics.push(rl);}}
+    if(alive)clear++;}
+  console.log(`${s.name}: 보스까지 ${Math.round(reach/N*100)}% (도착 체력 ${reach?Math.round(hpAtBoss/reach):'-'}) · 1장 클리어 ${Math.round(clear/N*100)}%`);}

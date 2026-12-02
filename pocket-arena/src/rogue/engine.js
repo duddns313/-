@@ -1,0 +1,121 @@
+/* ============================================================
+   포켓몬 로드 (로그라이크) 전투 엔진 — window.RG
+   주인공 포켓몬 1마리 vs 적 1~3마리. 매 턴 기력 3 · 카드 5장. 적은 다음 행동(의도)을 미리 보여 준다.
+   화면(DOM)을 쓰지 않는다: 브라우저에서는 window.RG, Node 시뮬레이터에서는 globalThis.RG
+   ============================================================ */
+(function(root){
+'use strict';
+const PA=root.PA;
+let rnd=Math.random;
+function seedRG(s){let a=s>>>0;rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const typeEff=(a,d)=>PA&&PA.typeEff?PA.typeEff(a,d):1;
+const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0,sun:0,blaze:0});
+
+/* ---------- 카드 ---------- */
+// 덱의 카드 한 장: {id, up}  → 실제 값(강화 반영)
+function cardOf(c){const b=RG_CARD[c.id];if(!c.up||!b.up)return {...b,up:!!c.up};return {...b,...b.up,up:true,name:b.name+'+'};}
+
+/* ---------- 도전(런) ---------- */
+function newRun(starterId,seed){seedRG(seed||Date.now());const s=RG_STARTERS.find(x=>x.id===starterId);
+  return {v:1,seed:seed||0,starter:s.id,dex:s.dex,name:s.name,type:s.type,hp:s.hp,maxHp:s.hp,evo:0,deck:s.deck.map(id=>({id,up:false})),relics:[],coins:99,act:1,floor:0,log:[]};}
+
+/* ---------- 전투 ---------- */
+let C=null;
+// 만남 종류(약·강·강적·보스)마다 체력·피해 배율(RG_SCALE)로 세기를 맞춘다 — tools/test/rogue.sim.js로 조정
+function makeFoe(id,kind){const f=RG_FOES[id],sc=(RG_SCALE[kind]||{hp:1,dmg:1});const hp=Math.round((f.hp[0]+ri(f.hp[1]-f.hp[0]+1))*sc.hp);
+  return {id,dex:f.dex,name:f.name,type:f.type,hp,maxHp:hp,block:0,st:ST0(),intent:null,last:[],elite:!!f.elite,boss:!!f.boss,pi:0,dm:sc.dmg};}
+function nextIntent(f){const def=RG_FOES[f.id],P=def.pattern;let key;
+  if(P.cycle){key=P.cycle[f.pi%P.cycle.length];f.pi++;}
+  else if(!f.last.length&&P.first)key=P.first;
+  else{const nr=P.noRepeat||99;let opts=P.pick.filter(([k])=>!(f.last.length>=nr-1&&f.last.slice(-(nr-1)).every(x=>x===k)));if(!opts.length)opts=P.pick;
+    const tot=opts.reduce((t,[,w])=>t+w,0);let r=rnd()*tot;for(const [k,w] of opts){r-=w;if(r<0){key=k;break;}}key=key||opts[0][0];}
+  f.last.push(key);if(f.last.length>4)f.last.shift();f.intent={key,...def.moves[key]};}
+function startCombat(run,foeIds,kind){
+  const hero={dex:run.dex,name:run.name,type:run.type,hp:run.hp,maxHp:run.maxHp,block:0,st:ST0()};
+  C={run,hero,foes:foeIds.map(id=>makeFoe(id,kind||'weak')),draw:shuffle(run.deck.map(c=>({...c}))),hand:[],discard:[],exhaust:[],energy:0,maxEnergy:3,turn:0,over:null,log:[],fx:[],
+     energyNext:0,tired:0,banded:false};
+  if(has('brightpowder'))hero.block=6;
+  C.foes.forEach(nextIntent);startTurn();return C;}
+const has=r=>C&&C.run.relics.includes(r);
+const alive=()=>C.foes.filter(f=>f.hp>0);
+const log=t=>{C.log.push(t);if(C.log.length>60)C.log.shift();};
+const fx=(target,text,cls)=>C.fx.push({target,text,cls});
+function drawN(n){for(let i=0;i<n;i++){if(!C.draw.length){if(!C.discard.length)break;C.draw=shuffle(C.discard);C.discard=[];}if(C.hand.length>=10)break;C.hand.push(C.draw.pop());}}
+function startTurn(){C.turn++;const h=C.hero;h.block=C.turn===1&&has('brightpowder')?h.block:0;
+  C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;
+  if(h.st.poison>0){hurtHero(h.st.poison,true);h.st.poison--;}
+  drawN(5+(C.turn===1&&has('quickclaw')?2:0));checkOver();}
+/* 피해 계산 */
+function dmgToFoe(card,base,f){const h=C.hero;let n=base+h.st.atk;
+  if(card.type==='불꽃'){if(h.st.sun)n+=3;if(has('charcoal'))n+=2;}if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='풀'&&has('miracleseed'))n+=2;
+  n=n*(card.type===h.type?1.25:1)*typeEff(card.type,f.type);if(h.st.weak>0)n*=0.75;if(f.st.vuln>0)n*=1.5;return Math.max(0,Math.floor(n));}
+function dmgToHero(f,base){let n=Math.round(base*(f.dm||1))+f.st.atk;const e=typeEff(f.type,C.hero.type);n*=e>1?1.25:e<1?0.8:1;if(f.st.weak>0)n*=0.75;if(C.hero.st.vuln>0)n*=1.5;return Math.max(0,Math.floor(n));}
+function hurtFoe(f,n){const b=Math.min(f.block,n);f.block-=b;n-=b;f.hp-=n;fx('f'+C.foes.indexOf(f),'-'+n,'dmg');if(f.hp<=0){f.hp=0;log(`${f.name} 쓰러짐!`);}return n;}
+function hurtHero(n,pierce){const h=C.hero;if(!pierce){const b=Math.min(h.block,n);h.block-=b;n-=b;}h.hp-=n;fx('hero','-'+n,'dmg');
+  if(h.hp<=0&&has('focusband')&&!C.banded){C.banded=true;h.hp=1;log('기합의머리띠로 버텼다!');}return n;}
+// 씨뿌리기는 쌓이지 않음(더 큰 값으로 덮어씀) — 쌓이면 회복이 끝없이 커짐(시뮬레이션에서 확인)
+function applySt(t,st){for(const [k,v] of Object.entries(st)){if(k==='seed')t.st.seed=Math.max(t.st.seed||0,v);else t.st[k]=Math.max(0,(t.st[k]||0)+v);}}
+function checkOver(){if(C.over)return;if(C.hero.hp<=0){C.over='lose';return;}if(!alive().length){C.over='win';}}
+/* 카드 내기 */
+function canPlay(i){const c=cardOf(C.hand[i]);return !C.over&&c.cost<=C.energy;}
+function needsTarget(i){const c=cardOf(C.hand[i]);return c.target==='foe'&&alive().length>1;}
+function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf(raw),h=C.hero;
+  const tgt=c.target==='foe'?(C.foes[ti]&&C.foes[ti].hp>0?C.foes[ti]:alive()[0]):null;
+  C.energy-=c.cost;C.hand.splice(i,1);log(`${h.name}의 ${c.name}!`);let dealt=0;
+  for(const e of c.fx){const targets=c.target==='all'?alive():tgt?[tgt]:[];
+    switch(e.k){
+      case 'dmg':for(let k=0;k<(e.hits||1);k++)for(const f of targets.filter(x=>x.hp>0)){const d=hurtFoe(f,dmgToFoe(c,e.n,f));dealt+=d;if(has('shellbell')&&d>0)h.hp=Math.min(h.maxHp,h.hp+1);}
+        if(h.st.blaze&&c.type==='불꽃')h.st.atk+=1;break;
+      case 'block':h.block+=e.n+h.st.def;break;
+      case 'draw':drawN(e.n);break;
+      case 'heal':h.hp=Math.min(h.maxHp,h.hp+e.n);fx('hero','+'+e.n,'heal');break;
+      case 'foe':for(const f of targets)applySt(f,Object.fromEntries(Object.entries(e).filter(([k])=>k!=='k')));break;
+      case 'self':for(const [k,v] of Object.entries(e))if(k!=='k')h.st[k]=(h.st[k]||0)+v;break; // 공격↑·방어↑는 음수도 가능(오버히트·껍질깨기)
+      case 'blockToDmg':for(const f of targets)dealt+=hurtFoe(f,dmgToFoe(c,h.block,f));break;
+      case 'poisonX':for(const f of targets)f.st.poison*=e.n;break;
+      case 'lifesteal':h.hp=Math.min(h.maxHp,h.hp+dealt);break;
+      case 'recoil':hurtHero(e.n,true);break;
+      case 'tired':C.tired+=2;break;
+      case 'energyNext':C.energyNext+=e.n;break;
+      case 'cleanse':h.st.weak=0;h.st.vuln=0;h.st.poison=0;h.st.burn=0;break;
+    }}
+  if(c.kind==='power'||c.exhaust)C.exhaust.push(raw);else C.discard.push(raw);
+  checkOver();return true;}
+/* 턴 끝: 내 턴 끝 효과 → 적 행동 → 지속 시간 감소 → 새 턴 */
+function endTurn(){if(C.over)return;const h=C.hero;C.discard.push(...C.hand);C.hand=[];
+  if(h.st.burn>0){hurtHero(3,true);h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
+  for(const f of alive())if(f.st.seed>0){const d=Math.min(f.hp,f.st.seed);f.hp-=d;h.hp=Math.min(h.maxHp,h.hp+d);fx('f'+C.foes.indexOf(f),'씨 -'+d,'dmg');if(f.hp<=0)log(`${f.name} 쓰러짐!`);}
+  checkOver();if(C.over)return;
+  for(const f of alive()){f.block=0;
+    if(f.st.poison>0){hurtFoe(f,f.st.poison);f.st.poison--;if(f.hp<=0)continue;}
+    if(f.st.sleep>0){f.st.sleep--;log(`${f.name}은(는) 잠들어 있다.`);}
+    else foeAct(f);
+    if(f.hp>0&&f.st.burn>0){hurtFoe(f,3);f.st.burn--;}
+    checkOver();if(C.over)return;}
+  for(const t of [h,...C.foes]){if(t.st.weak>0)t.st.weak--;if(t.st.vuln>0)t.st.vuln--;}
+  for(const f of alive())nextIntent(f);
+  startTurn();}
+function foeAct(f){const m=f.intent,h=C.hero;log(`${f.name}의 ${m.name}!`);
+  if(m.dmg)for(let k=0;k<(m.hits||1);k++){const d=hurtHero(dmgToHero(f,m.dmg));if(m.drain&&d>0)f.hp=Math.min(f.maxHp,f.hp+d);if(h.hp<=0)break;}
+  if(m.block)f.block+=Math.round(m.block*(f.dm||1));
+  if(m.st)applySt(h,m.st);
+  if(m.selfst)applySt(f,m.selfst);}
+/* 의도 글자: 화면과 시뮬레이터가 같이 씀 */
+function intentText(f){const m=f.intent;if(!m)return '';const parts=[];
+  if(m.dmg)parts.push(`⚔️${dmgToHero(f,m.dmg)}${m.hits>1?'×'+m.hits:''}`);if(m.block)parts.push(`🛡️${m.block}`);if(m.selfst)parts.push('⬆️');if(m.st)parts.push('⬇️');return parts.join(' ');}
+
+/* ---------- 보상 ---------- */
+function cardChoices(run,kind){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set([...s.learn,...RG_NORMAL])].map(id=>RG_CARD[id]).filter(c=>c.r!=='S');
+  const W=kind==='elite'?{C:50,U:40,R:10}:kind==='boss'?{C:0,U:40,R:60}:{C:65,U:30,R:5};const out=[];
+  for(let t=0;t<40&&out.length<3;t++){let r=rnd()*100,rar=r<W.C?'C':r<W.C+W.U?'U':'R';const cand=pool.filter(c=>c.r===rar&&!out.includes(c.id));if(cand.length)out.push(pick(cand).id);}
+  return out;}
+function relicChoice(run){const own=new Set(run.relics);const s=RG_STARTERS.find(x=>x.id===run.starter);
+  const typeRelic={불꽃:'charcoal',물:'mysticwater',풀:'miracleseed'};
+  const pool=Object.keys(RG_RELICS).filter(k=>!own.has(k)&&(!Object.values(typeRelic).includes(k)||typeRelic[s.type]===k));return pool.length?pick(pool):null;}
+function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);if(C.over==='win'&&run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);return C.over;}
+
+root.RG={seedRG,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe,dmgToHero,
+  get C(){return C;},set C(v){C=v;},get SCALE(){return RG_SCALE;},CARDS:RG_CARDS,CARD:RG_CARD,STARTERS:RG_STARTERS,FOES:RG_FOES,ACT1:RG_ACT1,RELICS:RG_RELICS,NORMAL:RG_NORMAL};
+})(typeof window!=='undefined'?window:globalThis);

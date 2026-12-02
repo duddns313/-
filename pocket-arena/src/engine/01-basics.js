@@ -27,6 +27,8 @@ const CHART={ // 공격 타입: [효과 굉장, 효과 별로/없음]
 };
 // 공격하는 쪽의 타입이 효과가 굉장하면 피해 +1 (반격과 '효과 별로'는 계산하지 않아 단순하게)
 function typeMod(a,d){const c=CHART[a];return c&&c[0].includes(d)?1:0;}
+// 로그라이크용 배율: 효과 굉장 ×1.5 · 효과 별로 ×0.5 · 그 외 ×1
+function typeEff(a,d){const c=CHART[a];if(!c)return 1;return c[0].includes(d)?1.5:c[1].includes(d)?0.5:1;}
 
 /* ---------- 타입별 컨셉 (하스스톤의 직업처럼) ---------- */
 const CONCEPTS=[

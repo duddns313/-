@@ -6,8 +6,8 @@ const TIERS={ // 단계 수 · 몇 수 앞(depth) · 사람 습관 최대 · 함
   T1:{catch:0,odd:0,steps:4,depth:2,human:.25,tries:0,tricks:1,quiet:false},
   T2:{catch:0,odd:0,steps:5,depth:3,human:.10,tries:1,tricks:1,quiet:false},
   T3:{catch:1,odd:0,steps:6,depth:4,human:.05,tries:2,tricks:2,quiet:false},
-  T4:{catch:1,odd:1,steps:8,depth:5,human:.02,tries:2,tricks:2,quiet:true},
-  T5:{catch:1,odd:2,steps:10,depth:6,human:0,tries:3,tricks:3,quiet:true}};
+  T4:{catch:1,odd:1,steps:6,depth:5,human:.02,tries:2,tricks:2,quiet:true},
+  T5:{catch:1,odd:2,steps:8,depth:6,human:0,tries:3,tricks:3,quiet:true}};
 // 정답 경로를 다시 두면서 어떤 "기술"이 쓰였는지 분류
 function tricksOf(spec,path){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const tags=new Set();
   const acts=()=>{const G=PA.G,out=[];G.me.hand.forEach((h,i)=>{const c=PA.playCheck('me',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>out.push({type:'play',i,t}));else out.push({type:'play',i,t:null});});G.me.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('me',u.uid))out.push({type:'attack',uid:u.uid,t});});return out;};
@@ -15,7 +15,13 @@ function tricksOf(spec,path){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));co
     const G=PA.G;if(a.type==='play'){const c=PA.CARDS[G.me.hand[a.i].id];
       if(c.kind==='pokemon'&&c.from)tags.add('진화 타이밍');
       for(const e of c.fx||[]){if(e.k==='bounce')tags.add(a.t&&PA.findUnit(+a.t.slice(2)).side==='me'?'되돌려 다시 내기':'상대 되돌리기');if(e.k==='copyUnit')tags.add('복사');if(e.k==='swapStats')tags.add('공체 맞바꾸기');if(e.k==='explode')tags.add('희생(대폭발)');if(e.k==='refresh')tags.add('마나 조작');if(e.k==='shieldUp')tags.add('튼튼함');if(e.k==='freeze')tags.add('얼림');if(e.k==='draw')tags.add('뽑기 순서');}
-      if(a.t&&a.t.startsWith('u:')){const f=PA.findUnit(+a.t.slice(2));if(f&&f.side==='ai'&&(c.fx||[]).some(e=>e.k==='buff'))tags.add('상대 강화하기');if(f&&f.side==='me'&&(c.fx||[]).some(e=>['dmg'].includes(e.k)))tags.add('내 포켓몬 치기');}}
+      if(a.t&&a.t.startsWith('u:')){const f=PA.findUnit(+a.t.slice(2));if(f&&f.side==='ai'&&(c.fx||[]).some(e=>e.k==='buff'))tags.add('상대 강화하기');if(f&&f.side==='me'&&(c.fx||[]).some(e=>['dmg'].includes(e.k)))tags.add('내 포켓몬 치기');
+        // v29 기술 카드
+        const gk=(c.fx||[]).find(e=>e.k==='giveKw');if(gk&&f){const mine=f.side==='me';
+          if(gk.kw==='counter')tags.add(mine?'카운터':'상대에게 카운터');if(gk.kw==='dbond')tags.add(mine?'동귀어진':'상대에게 동귀어진');
+          if(gk.kw==='rage')tags.add(mine?'분노':'상대 강화하기');if(gk.kw==='taunt')tags.add(mine?'도발 세우기':'상대에게 도발 붙이기');}
+        if((c.fx||[]).some(e=>e.k==='atkFromLost'))tags.add(f&&f.side==='me'?'기사회생':'상대 강화하기');
+        if(c.id==='mv_substitute')tags.add('대타출동');}}
     const before=[...G.ai.board,...G.me.board].filter(u=>PA.CARDS[u.id].dr).map(u=>u.uid);PA.seedRng(spec.seed||1);PA.doAction('me',a);
     const after=new Set([...PA.G.ai.board,...PA.G.me.board].map(u=>u.uid));if(before.some(id=>!after.has(id)))tags.add('쓰러질 때 효과');}
   return [...tags];}

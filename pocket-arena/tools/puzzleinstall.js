@@ -9,7 +9,7 @@ const prev=(()=>{const m=fs.readFileSync('engine.js','utf8').match(/\/\*LAB_STAG
   for(const line of m[1].split('\n')){const t=line.trim().replace(/,$/,'');if(!t)continue;try{const o=JSON.parse(t.replace(/^\{id:'(L\d+)',ver:(\d+),/,'{"id":"$1","ver":$2,'));v[o.id]={ver:o.ver,spec:JSON.stringify(o.spec)};}catch(e){}}return v;})();
 const out=drafts.map(d=>{const sp=d.spec,first=sp.ai.board[0],nm=names[d.id]||{};const key=d.odd[0]||'';const card=key.split('→')[0];
   const steps=d.catch.line?d.catch.line.split(' · ').slice(0,4).join(' → '):'';
-  const hints=nm.hints||[`당연하게 두면 ${d.catch.short} 모자라요. 모든 카드를 "늘 쓰던 쪽"에만 쓰고 있지 않나요? 상대에게 쓰거나, 내 포켓몬을 일부러 치는 것도 수예요.`,
+  const hints=nm.hints||d.hints||[`당연하게 두면 ${d.catch.short} 모자라요. 모든 카드를 "늘 쓰던 쪽"에만 쓰고 있지 않나요? 상대에게 쓰거나, 내 포켓몬을 일부러 치는 것도 수예요.`,
     steps?`당연한 수만으로는 대개 이렇게 가요: ${steps} … → ${d.catch.why}. 여기서 무엇이 모자란지 세어 보세요.`:'정답은 모든 카드를 써요.',
     `열쇠: ${d.odd.join(', ')}.`];
   const ver=prev[d.id]&&prev[d.id].spec!==JSON.stringify({...sp,foe:'연구원'})?prev[d.id].ver+1:(prev[d.id]?prev[d.id].ver:1);

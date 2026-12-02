@@ -40,15 +40,20 @@ async function stage(st,ch){const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'pset
   if(best[0]){log(`[${st.id}] ${st.tier} 미달 — 가장 나은 판을 초안으로`);return draft(st,best[0]);}
   log(`[${st.id}] 후보 없음`);return {id:st.id,tier:st.tier,none:true};}
 function draft(st,o){const tr=T.triesByKey(o.spec,o.path.filter(x=>x!=='[턴 종료]')).filter(t=>t.short>=1&&t.short<=2);
-  const hints=[`당연하게 두면 ${o.catch.short}만큼 모자라요(${o.catch.why}). 늘 쓰던 방식으로만 쓰고 있는 카드가 있지 않나요?`,
-    tr[0]?`예를 들어 "${tr[0].line.split(' · ').slice(0,4).join(' → ')} …"로 가면 ${tr[0].why}. 무엇이 모자란지 세어 보세요.`:'',
-    `열쇠: ${o.odd.join(', ')||o.path[0]}.`];
+  const keyCard=(o.odd[0]||'').split('→')[0],keyTo=(o.odd[0]||'').split('→')[1]||'';
+  const hints=[
+    `당연하게 두면 ${o.catch.short>2?'한참':o.catch.short+'만큼'} 모자라요. 모든 카드를 "늘 쓰던 쪽"에만 쓰고 있지 않나요? 상대에게 쓰거나, 내 포켓몬을 일부러 치는 것도 수예요.`,
+    keyCard?`"${keyCard}"를 다시 보세요. 꼭 ${keyTo.startsWith('적')||keyTo==='상대'?'내 포켓몬에게':'상대에게'} 써야 할까요?${tr[0]?` (흔한 실수: ${tr[0].without}을(를) 빼먹으면 ${tr[0].why})`:''}`:'정답은 모든 카드를 써요.',
+    `열쇠: ${o.odd.join(', ')}. 정답 순서: ${o.path.filter(x=>x!=='[턴 종료]').join(' → ')}`];
   return {id:st.id,tier:st.tier,ok:!!(o.rep&&o.rep.ok),gates:o.rep&&o.rep.gates,spec:o.spec,path:o.path,odd:o.odd,catch:o.catch,near:o.near,steps:o.steps,tries:tr.map(t=>`${t.without} 없이 → ${t.why}`),hints};}
 function serialize(R){return '{'+Object.entries(R).filter(([k,v])=>v!==undefined).map(([k,v])=>JSON.stringify(k)+':'+(typeof v==='function'?v.toString():JSON.stringify(v))).join(',')+'}';}
-(async()=>{const R=require(path.resolve(process.argv[2])),t0=Date.now(),out=[];
-  for(const st of R.stages)out.push(await stage(st,R.chapter));
-  fs.mkdirSync('drafts',{recursive:true});fs.writeFileSync(`drafts/${R.chapter}.json`,JSON.stringify(out,null,1));
-  const md=[`# ${R.chapter} 초안 (${((Date.now()-t0)/60000).toFixed(1)}분)`];
-  for(const d of out){if(d.none){md.push(`## ${d.id} — 후보 없음`);continue;}
-    md.push(`## ${d.id} ${d.tier} ${d.ok?'✅':'⚠️ 미달'} · 막힘 ${d.catch.short} · 뜻밖 ${d.odd.length} · 함정 ${d.near} · 단계 ${d.steps}`,'```json',JSON.stringify(d.spec),'```',`정답: ${d.path.join(' · ')}`,`당연한 수만으로: ${d.catch.why} — ${d.catch.line}`,...d.tries.map(t=>`- 함정: ${t}`),...d.hints.map((h,i)=>`- 힌트${i+1}: ${h}`));}
-  fs.writeFileSync(`drafts/${R.chapter}.md`,md.join('\n'));log('끝',((Date.now()-t0)/60000).toFixed(1)+'분');process.exit(0);})();
+// 퍼즐 하나가 끝날 때마다 drafts에 바로 저장(중간에 멈춰도 그때까지 결과가 남음). --only L3,L5 로 일부만 다시 만들기(나머지는 이전 초안 유지)
+(async()=>{const R=require(path.resolve(process.argv[2])),t0=Date.now();const oi=process.argv.indexOf('--only'),only=oi>0?process.argv[oi+1].split(','):null;
+  fs.mkdirSync('drafts',{recursive:true});const jf=`drafts/${R.chapter}.json`;let out=fs.existsSync(jf)&&only?JSON.parse(fs.readFileSync(jf,'utf8')):[];
+  const put=d=>{const i=out.findIndex(x=>x.id===d.id);if(i>=0)out[i]=d;else out.push(d);out.sort((a,b)=>R.stages.findIndex(s=>s.id===a.id)-R.stages.findIndex(s=>s.id===b.id));fs.writeFileSync(jf,JSON.stringify(out,null,1));writeMd();};
+  const writeMd=()=>{const md=[`# ${R.chapter} 초안 (${((Date.now()-t0)/60000).toFixed(1)}분)`];
+    for(const d of out){if(d.none){md.push(`## ${d.id} — 후보 없음`);continue;}
+      md.push(`## ${d.id} ${d.tier} ${d.ok?'✅':'⚠️ 미달'} · 막힘 ${d.catch.short} · 뜻밖 ${d.odd.length} · 함정 ${d.near} · 단계 ${d.steps}`,'```json',JSON.stringify(d.spec),'```',`정답: ${d.path.join(' · ')}`,`당연한 수만으로: ${d.catch.why} — ${d.catch.line}`,...d.tries.map(t=>`- 함정: ${t}`),...d.hints.map((h,i)=>`- 힌트${i+1}: ${h}`));}
+    fs.writeFileSync(`drafts/${R.chapter}.md`,md.join('\n'));};
+  for(const st of R.stages){if(only&&!only.includes(st.id))continue;put(await stage(st,R.chapter));}
+  log('끝',((Date.now()-t0)/60000).toFixed(1)+'분');process.exit(0);})();

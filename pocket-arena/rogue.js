@@ -133,22 +133,61 @@ const RG_FOES={
 };
 // ? 칸 이벤트용 상대
 RG_FOES.snorlax={dex:143,name:'잠만보',type:'노말',hp:[70,74],elite:true,traits:{curl:12},moves:{rest:{name:'잠자기',intent:'buff',selfst:{atk:2},block:10},slam:{name:'누르기',intent:'atk',dmg:16},yawn:{name:'하품',intent:'debuff',addCards:{id:'drowsy',n:2,to:'draw'}}},pattern:{cycle:['rest','yawn','slam','rest','slam']}};
-/* ? 칸 이벤트: 선택지마다 효과(run 단위). hp·maxHp·coins·card(희귀도)·remove·upgrade(n)·relic·fight(종류)·chance([확률, 성공 효과, 실패 효과]) */
+/* 저주(덱에 계속 남는 카드)와 이벤트 전용 카드 */
+RG_CARDS.push(
+  {id:'curse_dizzy',name:'헤롱헤롱',type:'노말',cost:0,kind:'curse',r:'X',target:'self',unplayable:true,fx:[],text:'저주 · 쓸 수 없음'},
+  {id:'curse_nightmare',name:'악몽',type:'고스트',cost:0,kind:'curse',r:'X',target:'self',unplayable:true,endDmg:1,fx:[],text:'저주 · 손에 남으면 턴 끝에 피해 1'},
+  {id:'curse_debt',name:'빚 문서',type:'악',cost:0,kind:'curse',r:'X',target:'self',unplayable:true,fx:[],text:'저주 · 쓸 수 없음 · 상점에서 지우면 공짜'},
+  {id:'splash',name:'튀어오르기',type:'노말',cost:0,kind:'skill',r:'X',target:'self',exhaust:true,fx:[],text:'아무 일도 일어나지 않는다… 강화하면?',up:{name:'갸라도스의 분노',text:null,fx:[{k:'dmg',n:30}],target:'foe',kind:'atk',type:'물',cost:1,exhaust:false}});
+for(const c of RG_CARDS.slice(-4))RG_CARD[c.id]=c;
+/* ? 칸 이벤트 (v1.4) — 슬레이 더 스파이어식 구성
+   pool: 'act1'(이 장에서) · 'shrine'(드물게, 한 판에 한 번) · cond: 조건(코인·캐릭터 기믹)이 맞을 때만 나오는 선택지
+   단계(stages): 선택지가 다음 단계로 이어질 수 있음(next)
+   fx: hp · hpPct · maxHp · coins · card(희귀도) · cardId · remove · upgrade(n) · upgradePick · duplicate · transform(n) · relic · relicId · curse · fight · after · chance[p,성공,실패]
+   특수: esc(시도할수록 확률·피해가 오르는 도박) · search(뒤질수록 강적이 깨어날 확률이 오르는 수색) */
 const RG_EVENTS=[
-  {id:'berry',title:'나무열매 나무',img:'item:leftovers',text:'길가에 열매가 주렁주렁 달린 나무가 있다. 하나는 낯선 색이다.',choices:[
-    {label:'오랭열매를 딴다',desc:'체력 12 회복',fx:{hp:12}},{label:'낯선 열매를 먹는다',desc:'최대 체력 +5, 체력 6 잃음',fx:{maxHp:5,hp:-6}}]},
-  {id:'tutor',title:'기술 가르쳐 주는 할아버지',img:'tr:oak',text:'"젊은 포켓몬이구나. 기술을 다듬어 줄까, 아니면 새 기술을 가르쳐 줄까?"',choices:[
-    {label:'기술 다듬기',desc:'무작위 기술 2개 강화',fx:{upgrade:2}},{label:'새 기술 배우기',desc:'체력 8을 써서 희귀 기술 3장 중 1장',fx:{hp:-8,card:'R'}}]},
-  {id:'ball',title:'버려진 몬스터볼',img:'item:poke-ball',text:'풀숲에 몬스터볼 하나가 굴러다닌다. 안에서 무언가 꿈틀거린다…',choices:[
-    {label:'그대로 팔아 버린다',desc:'코인 +40',fx:{coins:40}},{label:'열어 본다',desc:'60%: 지닌 물건 · 40%: 야생 포켓몬과 싸움',fx:{chance:[0.6,{relic:1},{fight:'strong'}]}},{label:'그냥 지나간다',desc:'아무 일도 없음',fx:{}}]},
-  {id:'youngster',title:'반바지 꼬마의 도전',img:'tr:bugcatcher',text:'"눈이 마주쳤으니 배틀이다!" 꼬마가 포켓몬을 꺼낸다.',choices:[
-    {label:'배틀!',desc:'강한 야생과 싸움 → 이기면 코인 +30과 고급 기술',fx:{fight:'strong',after:{coins:30,card:'U'}}},{label:'사양한다',desc:'아무 일도 없음',fx:{}}]},
-  {id:'snorlax',title:'길을 막은 잠만보',img:'mon:143',text:'거대한 잠만보가 길 한가운데서 코를 골고 있다. 깨우면 화를 낼 것 같다.',choices:[
-    {label:'깨워서 싸운다',desc:'강적 잠만보 → 이기면 지닌 물건',fx:{fight:'snorlax',after:{relic:1}}},{label:'멀리 돌아간다',desc:'체력 7 잃음',fx:{hp:-7}}]},
-  {id:'tmbox',title:'기술머신 상자',img:'item:great-ball',text:'낡은 상자 안에 기술머신 몇 개가 들어 있다.',choices:[
-    {label:'기술 하나 지우기',desc:'덱에서 기술 1장 제거',fx:{remove:1}},{label:'기술머신 쓰기',desc:'기술 3장 중 1장',fx:{card:'C'}}]},
-  {id:'nurse',title:'떠돌이 간호사',img:'tr:nurse',text:'"다쳤구나! 치료해 줄게. 약값은 조금 받을게."',choices:[
-    {label:'치료 받기',desc:'코인 35 → 체력 40% 회복',fx:{coins:-35,hpPct:0.4}},{label:'사양한다',desc:'아무 일도 없음',fx:{}}]},
+  {id:'shiny',pool:'act1',title:'덤불 속 반짝이는 것',img:'item:rare-candy',stages:{start:{text:'가시덤불 깊숙한 곳에서 무언가 반짝인다. 손을 넣으면 따끔할 것 같다.',choices:[
+    {label:'손을 넣는다',esc:{base:0.25,step:0.2,hp:3,hpStep:1,win:{relic:1}}},{label:'포기한다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'bag',pool:'act1',title:'쓰러진 트레이너의 가방',img:'item:great-ball',stages:{start:{text:'풀숲에 커다란 가방이 떨어져 있다. 근처에서 날갯소리가… 독침붕 둥지가 가까운 모양이다.',choices:[
+    {label:'가방을 뒤진다',search:{chance:[0.2,0.45,0.7],rewards:[{coins:45},{card:'U'},{relic:1}],fight:['beedrill']}},{label:'조용히 떠난다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'ditto',pool:'act1',title:'메타몽의 장난',img:'mon:132',stages:{start:{text:'풀숲의 돌멩이가 갑자기 출렁이더니 내 모습을 흉내 낸다. 메타몽이다! 놀아 줄까?',choices:[
+    {label:'흉내 놀이',desc:'기술 1장을 골라 복제',fx:{duplicate:1}},{label:'변신 놀이',desc:'무작위 기술 2장이 다른 기술로 바뀜',fx:{transform:2}},{label:'모른 척한다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'mushroom',pool:'act1',title:'파라스의 버섯밭',img:'mon:46',stages:{start:{text:'커다란 버섯들이 빛을 내며 자라 있다. 버섯 아래 파라스들이 이쪽을 노려본다.',choices:[
+    {label:'버섯을 먹는다',desc:'체력 25% 회복 · 저주 「헤롱헤롱」',fx:{hpPct:0.25,curse:'curse_dizzy'}},{label:'버섯을 캐 간다',desc:'파라스 무리와 싸움 → 이기면 코인 +50, 지닌 물건',fx:{fight:['caterpie','weedle','zubat'],after:{coins:50,relic:1}}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'rocket',pool:'act1',title:'로켓단의 통행료',img:'tr:teamrocket',stages:{start:{text:'"거기 서라! 이 길을 지나려면 통행료를 내야 한다!" 나옹이 계산기를 두드린다.',choices:[
+    {label:'통행료를 낸다',desc:'코인 -45',cond:{coins:45},fx:{coins:-45}},{label:'맞서 싸운다',desc:'강적 로켓단 → 이기면 코인 +60, 지닌 물건',fx:{fight:['arbok','rmeowth'],after:{coins:60,relic:1}}},{label:'빚을 진다',desc:'저주 「빚 문서」',fx:{curse:'curse_debt'}}]}}},
+  {id:'shrine_old',pool:'act1',title:'숲속의 옛 사당',img:'item:revive',stages:{start:{text:'이끼 낀 작은 사당. 오래된 기술서가 놓여 있고, 손을 모으면 마음이 차분해진다.',choices:[
+    {label:'기술서를 읽는다',desc:'기술 1장을 골라 강화 · 체력 -5',fx:{upgradePick:1,hp:-5}},{label:'기도한다',desc:'최대 체력 +4',fx:{maxHp:4}}]}}},
+  {id:'pikachu',pool:'act1',title:'다친 피카츄',img:'mon:25',stages:{start:{text:'길가에 피카츄 한 마리가 웅크리고 떨고 있다. 다리를 다친 것 같다.',choices:[
+    {label:'상처약을 나눠 준다',desc:'코인 -30',cond:{coins:30},fx:{coins:-30},next:'thanks'},{label:'안아서 옮겨 준다',desc:'체력 -8',fx:{hp:-8},next:'thanks'},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]},
+    thanks:{text:'피카츄가 기운을 차리고 볼에서 찌릿찌릿 불꽃을 튀긴다. "피카피!" 무언가를 건네준다.',choices:[{label:'고마워!',desc:'최대 체력 +6 · 고급 기술 1장',fx:{maxHp:6,card:'U'}}]}}},
+  {id:'magikarp',pool:'act1',title:'수상한 아저씨',img:'mon:129',stages:{start:{text:'"자네, 잉어킹 안 살 텐가? 지금은 이래도 나중엔 아주 대단해진다니까!"',choices:[
+    {label:'산다',desc:'코인 -40 · 「튀어오르기」 카드',cond:{coins:40},fx:{coins:-40,cardId:'splash'}},{label:'흥정한다',desc:'50%: 코인 -15로 산다 · 50%: 쫓겨남',fx:{chance:[0.5,{coins:-15,cardId:'splash'},{}]}},{label:'됐어요',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'jigglypuff',pool:'act1',title:'푸린의 노래',img:'mon:39',stages:{start:{text:'어디선가 푸린의 노랫소리가 들린다. 듣다 보면 스르르 잠이 올 것 같다…',choices:[
+    {label:'끝까지 듣는다',desc:'체력 18 회복 · 자는 동안 코인을 잃을지도',fx:{hp:18,chance:[0.5,{coins:-30},{}]}},{label:'귀를 막고 지나간다',desc:'체력 -3',fx:{hp:-3}}]}}},
+  {id:'campfire',pool:'act1',title:'꺼져 가는 모닥불',img:'item:fire-stone',stages:{start:{text:'누군가 쓰다 남긴 모닥불이 희미하게 남아 있다.',choices:[
+    {label:'불을 쬔다',desc:'체력 10 회복',fx:{hp:10}},{label:'꼬리불을 옮겨 붙인다',desc:'「뜨거운바위」',cond:{gimmick:'heat'},fx:{relicId:'heatrock'}},{label:'잿더미를 뒤진다',desc:'기술 1장 지우기',fx:{remove:1}}]}}},
+  {id:'lake',pool:'act1',title:'고요한 호수',img:'item:water-stone',stages:{start:{text:'숲 한가운데 맑은 호수. 물속에 무언가 가라앉아 있다.',choices:[
+    {label:'물을 마신다',desc:'체력 8 회복',fx:{hp:8}},{label:'잠수해서 연습한다',desc:'무작위 기술 2장 강화',cond:{gimmick:'stance'},fx:{upgrade:2}},{label:'건져 올린다',desc:'체력 -6 · 50%: 지닌 물건',fx:{hp:-6,chance:[0.5,{relic:1},{coins:20}]}}]}}},
+  {id:'flowers',pool:'act1',title:'이상해꽃의 꽃밭',img:'mon:3',stages:{start:{text:'거대한 이상해꽃이 꽃밭 한가운데서 햇볕을 쬐고 있다. 달콤한 향기가 퍼진다.',choices:[
+    {label:'향기를 맡는다',desc:'체력 12 회복',fx:{hp:12}},{label:'씨앗을 나눠 받는다',desc:'「큰뿌리」',cond:{gimmick:'garden'},fx:{relicId:'bigroot'}},{label:'꿀을 모은다',desc:'코인 +30 · 저주 「악몽」',fx:{coins:30,curse:'curse_nightmare'}}]}}},
+  // 사당: 드물게, 한 판에 한 번
+  {id:'s_upgrade',pool:'shrine',title:'기술 연습장',img:'tr:oak',stages:{start:{text:'"어서 오렴. 하나쯤은 제대로 가르쳐 주마."',choices:[{label:'배운다',desc:'기술 1장을 골라 강화',fx:{upgradePick:1}},{label:'사양한다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'s_purify',pool:'shrine',title:'정화의 샘',img:'item:super-potion',stages:{start:{text:'맑은 샘물이 솟는다. 마음속 잡념이 씻겨 내려가는 것 같다.',choices:[{label:'몸을 씻는다',desc:'기술(저주 포함) 1장 지우기',fx:{remove:1}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'s_coin',pool:'shrine',title:'고양이돈받기 동전',img:'mon:52',stages:{start:{text:'반짝이는 동전이 놓인 제단. 앞면이면 두 배, 뒷면이면 절반이라고 적혀 있다.',choices:[{label:'던진다',desc:'50%: 코인 ×2 · 50%: 코인 절반',fx:{chance:[0.5,{coinsMul:2},{coinsMul:0.5}]}},{label:'안 던진다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'s_wheel',pool:'shrine',title:'운명의 룰렛',img:'item:x-attack',stages:{start:{text:'커다란 룰렛이 돌아가길 기다린다.',choices:[{label:'돌린다',desc:'코인 · 회복 · 지닌 물건 · 저주 · 피해 중 하나',fx:{wheel:1}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'s_transform',pool:'shrine',title:'변신의 제단',img:'mon:132',stages:{start:{text:'제단 위에 오르면 몸이 일렁인다. 무엇이든 될 수 있을 것 같다.',choices:[{label:'오른다',desc:'기술 1장을 골라 다른 기술로 변신',fx:{transformPick:1}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+];
+/* 판을 시작할 때: 뮤의 축복 (3개 중 1개) — 2편의 '고대의 존재'처럼 판의 방향을 잡아 준다 */
+const RG_BLESS=[
+  {id:'b_hp',label:'튼튼한 몸',desc:'최대 체력 +8',fx:{maxHp:8}},
+  {id:'b_remove',label:'가벼운 덱',desc:'기술 1장 지우기',fx:{remove:1}},
+  {id:'b_rare',label:'희귀 기술',desc:'희귀 기술 3장 중 1장',fx:{card:'R'}},
+  {id:'b_relic',label:'선물',desc:'무작위 지닌 물건 1개',fx:{relic:1}},
+  {id:'b_coins',label:'용돈',desc:'코인 +100',fx:{coins:100}},
+  {id:'b_upgrade',label:'단련',desc:'무작위 기술 2장 강화',fx:{upgrade:2}},
+  {id:'b_greed',label:'욕심',desc:'지닌 물건 2개 · 저주 「악몽」',fx:{relic:2,curse:'curse_nightmare'}},
+  {id:'b_easy',label:'수호',desc:'처음 세 번의 전투에서 적 체력 -40%',fx:{easyFights:3}},
 ];
 /* 1장 상록숲: 만남은 역할을 섞어 "누구부터 칠까"를 고민하게 짠다 */
 const RG_ACT1={name:'상록숲',bg:'forest',
@@ -191,7 +230,7 @@ const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0
 
 /* ---------- 카드 ---------- */
 // 덱의 카드 한 장: {id, up}  → 실제 값(강화 반영)
-function cardOf(c){const b=RG_CARD[c.id];if(!c.up||!b.up)return {...b,up:!!c.up};return {...b,...b.up,up:true,name:b.name+'+'};}
+function cardOf(c){const b=RG_CARD[c.id];if(!c.up||!b.up)return {...b,up:!!c.up};const o={...b,...b.up,up:true,name:b.up.name||b.name+'+'};if(b.up.text===null)delete o.text;return o;}
 
 /* ---------- 도전(런) ---------- */
 function newRun(starterId,seed){seedRG(seed||Date.now());const s=RG_STARTERS.find(x=>x.id===starterId);
@@ -218,6 +257,7 @@ function startCombat(run,foeIds,kind){
   C={run,hero,foes:foeIds.map((id,i)=>makeFoe(id,kind||'weak',foeIds.slice(0,i).filter(x=>x===id).length)),draw:shuffle(run.deck.map(c=>({...c}))),hand:[],discard:[],exhaust:[],energy:0,maxEnergy:3,turn:0,over:null,log:[],fx:[],
      energyNext:0,tired:0,banded:false};
   if(has('brightpowder'))hero.block=6;if(has('hardshell'))hero.stance='shell';if(has('bigroot'))hero.seeds.push('life');
+  if(run.easyFights>0){run.easyFights--;C.foes.forEach(f=>{f.hp=Math.max(1,Math.round(f.hp*0.6));f.maxHp=f.hp;});}
   C.foes.forEach(nextIntent);startTurn();return C;}
 const has=r=>C&&C.run.relics.includes(r);
 const has2=(run,r)=>run.relics.includes(r);
@@ -369,9 +409,18 @@ function shopOffers(run){const s=RG_STARTERS.find(x=>x.id===run.starter);const o
   const take=(pool,n)=>{for(let t=0;t<30&&n>0;t++){const c=pick(pool);if(seen.has(c.id))continue;seen.add(c.id);const p=PRICE[c.r]||PRICE.C;out.push({id:c.id,price:p[0]+ri(p[1]-p[0]+1),sold:false});n--;}};
   take(own,3);take(norm,2);const relics=[];const own2=new Set(run.relics);for(let t=0;t<20&&relics.length<2;t++){const r=relicChoice(run);if(r&&!relics.some(x=>x.id===r)&&!own2.has(r))relics.push({id:r,price:130+ri(51),sold:false});}
   return {cards:out,relics,removePrice:75+25*(run.removed||0),removeUsed:false};}
-function pickEvent(run){const seen=run.events||(run.events=[]);let pool=RG_EVENTS.filter(e=>!seen.includes(e.id));if(!pool.length)pool=RG_EVENTS;const e=pick(pool);seen.push(e.id);return e;}
+/* ? 칸: 대부분 이벤트, 가끔 싸움(10%)·상점(3%)·보물(2%). 안 나올수록 그 확률이 처음 값만큼 오르고, 나오면 처음 값으로 */
+function resolveUnknown(run){const q=run.q||(run.q={m:0.1,s:0.03,t:0.02});const r=rnd();let type='event';
+  if(r<q.m)type='fight';else if(r<q.m+q.s)type='shop';else if(r<q.m+q.s+q.t)type='treasure';
+  q.m=type==='fight'?0.1:q.m+0.1;q.s=type==='shop'?0.03:q.s+0.03;q.t=type==='treasure'?0.02:q.t+0.02;
+  return type==='event'?{type,ev:pickEvent(run)}:{type};}
+function pickEvent(run){const seen=run.events||(run.events=[]);const ok=e=>!seen.includes(e.id);
+  let pool=rnd()<0.25?RG_EVENTS.filter(e=>e.pool==='shrine'&&ok(e)):[];if(!pool.length)pool=RG_EVENTS.filter(e=>e.pool==='act1'&&ok(e));if(!pool.length)pool=RG_EVENTS.filter(e=>e.pool==='act1');
+  const e=pick(pool);seen.push(e.id);return e;}
+function transformCard(run,idx){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set([...s.learn,...RG_NORMAL])].filter(id=>RG_CARD[id].r!=='S'&&id!==run.deck[idx].id);const n=pick(pool);run.deck[idx]={id:n,up:false};return n;}
+function blessings(){return shuffle(RG_BLESS.slice()).slice(0,3);}
 
-function cardChoices(run,kind){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set([...s.learn,...RG_NORMAL])].map(id=>RG_CARD[id]).filter(c=>c.r!=='S'&&c.kind!=='status');
+function cardChoices(run,kind){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set([...s.learn,...RG_NORMAL])].map(id=>RG_CARD[id]).filter(c=>c.r!=='S'&&c.r!=='X'&&c.kind!=='status');
   const W=kind==='elite'?{C:50,U:40,R:10}:kind==='boss'?{C:0,U:40,R:60}:{C:65,U:30,R:5};const out=[];
   for(let t=0;t<40&&out.length<3;t++){let r=rnd()*100,rar=r<W.C?'C':r<W.C+W.U?'U':'R';const cand=pool.filter(c=>c.r===rar&&!out.includes(c.id));if(cand.length)out.push(pick(cand).id);}
   return out;}
@@ -379,6 +428,6 @@ function relicChoice(run){const own=new Set(run.relics);const g=(RG_STARTERS.fin
   const pool=Object.keys(RG_RELICS).filter(k=>!own.has(k)&&(!RG_RELICS[k].for||RG_RELICS[k].for===g));return pool.length?pick(pool):null;}
 function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);if(C.over==='win'&&run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);return C.over;}
 
-root.RG={SEED,shopOffers,pickEvent,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe,dmgToHero,
+root.RG={SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe,dmgToHero,
   get C(){return C;},set C(v){C=v;},get SCALE(){return RG_SCALE;},CARDS:RG_CARDS,CARD:RG_CARD,STARTERS:RG_STARTERS,FOES:RG_FOES,ACT1:RG_ACT1,RELICS:RG_RELICS,NORMAL:RG_NORMAL};
 })(typeof window!=='undefined'?window:globalThis);

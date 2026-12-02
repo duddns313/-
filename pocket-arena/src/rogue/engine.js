@@ -15,7 +15,7 @@ const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0
 
 /* ---------- 카드 ---------- */
 // 덱의 카드 한 장: {id, up}  → 실제 값(강화 반영)
-function cardOf(c){const b=RG_CARD[c.id];if(!c.up||!b.up)return {...b,up:!!c.up};return {...b,...b.up,up:true,name:b.name+'+'};}
+function cardOf(c){const b=RG_CARD[c.id];if(!c.up||!b.up)return {...b,up:!!c.up};const o={...b,...b.up,up:true,name:b.up.name||b.name+'+'};if(b.up.text===null)delete o.text;return o;}
 
 /* ---------- 도전(런) ---------- */
 function newRun(starterId,seed){seedRG(seed||Date.now());const s=RG_STARTERS.find(x=>x.id===starterId);
@@ -42,6 +42,7 @@ function startCombat(run,foeIds,kind){
   C={run,hero,foes:foeIds.map((id,i)=>makeFoe(id,kind||'weak',foeIds.slice(0,i).filter(x=>x===id).length)),draw:shuffle(run.deck.map(c=>({...c}))),hand:[],discard:[],exhaust:[],energy:0,maxEnergy:3,turn:0,over:null,log:[],fx:[],
      energyNext:0,tired:0,banded:false};
   if(has('brightpowder'))hero.block=6;if(has('hardshell'))hero.stance='shell';if(has('bigroot'))hero.seeds.push('life');
+  if(run.easyFights>0){run.easyFights--;C.foes.forEach(f=>{f.hp=Math.max(1,Math.round(f.hp*0.6));f.maxHp=f.hp;});}
   C.foes.forEach(nextIntent);startTurn();return C;}
 const has=r=>C&&C.run.relics.includes(r);
 const has2=(run,r)=>run.relics.includes(r);
@@ -193,9 +194,18 @@ function shopOffers(run){const s=RG_STARTERS.find(x=>x.id===run.starter);const o
   const take=(pool,n)=>{for(let t=0;t<30&&n>0;t++){const c=pick(pool);if(seen.has(c.id))continue;seen.add(c.id);const p=PRICE[c.r]||PRICE.C;out.push({id:c.id,price:p[0]+ri(p[1]-p[0]+1),sold:false});n--;}};
   take(own,3);take(norm,2);const relics=[];const own2=new Set(run.relics);for(let t=0;t<20&&relics.length<2;t++){const r=relicChoice(run);if(r&&!relics.some(x=>x.id===r)&&!own2.has(r))relics.push({id:r,price:130+ri(51),sold:false});}
   return {cards:out,relics,removePrice:75+25*(run.removed||0),removeUsed:false};}
-function pickEvent(run){const seen=run.events||(run.events=[]);let pool=RG_EVENTS.filter(e=>!seen.includes(e.id));if(!pool.length)pool=RG_EVENTS;const e=pick(pool);seen.push(e.id);return e;}
+/* ? 칸: 대부분 이벤트, 가끔 싸움(10%)·상점(3%)·보물(2%). 안 나올수록 그 확률이 처음 값만큼 오르고, 나오면 처음 값으로 */
+function resolveUnknown(run){const q=run.q||(run.q={m:0.1,s:0.03,t:0.02});const r=rnd();let type='event';
+  if(r<q.m)type='fight';else if(r<q.m+q.s)type='shop';else if(r<q.m+q.s+q.t)type='treasure';
+  q.m=type==='fight'?0.1:q.m+0.1;q.s=type==='shop'?0.03:q.s+0.03;q.t=type==='treasure'?0.02:q.t+0.02;
+  return type==='event'?{type,ev:pickEvent(run)}:{type};}
+function pickEvent(run){const seen=run.events||(run.events=[]);const ok=e=>!seen.includes(e.id);
+  let pool=rnd()<0.25?RG_EVENTS.filter(e=>e.pool==='shrine'&&ok(e)):[];if(!pool.length)pool=RG_EVENTS.filter(e=>e.pool==='act1'&&ok(e));if(!pool.length)pool=RG_EVENTS.filter(e=>e.pool==='act1');
+  const e=pick(pool);seen.push(e.id);return e;}
+function transformCard(run,idx){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set([...s.learn,...RG_NORMAL])].filter(id=>RG_CARD[id].r!=='S'&&id!==run.deck[idx].id);const n=pick(pool);run.deck[idx]={id:n,up:false};return n;}
+function blessings(){return shuffle(RG_BLESS.slice()).slice(0,3);}
 
-function cardChoices(run,kind){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set([...s.learn,...RG_NORMAL])].map(id=>RG_CARD[id]).filter(c=>c.r!=='S'&&c.kind!=='status');
+function cardChoices(run,kind){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set([...s.learn,...RG_NORMAL])].map(id=>RG_CARD[id]).filter(c=>c.r!=='S'&&c.r!=='X'&&c.kind!=='status');
   const W=kind==='elite'?{C:50,U:40,R:10}:kind==='boss'?{C:0,U:40,R:60}:{C:65,U:30,R:5};const out=[];
   for(let t=0;t<40&&out.length<3;t++){let r=rnd()*100,rar=r<W.C?'C':r<W.C+W.U?'U':'R';const cand=pool.filter(c=>c.r===rar&&!out.includes(c.id));if(cand.length)out.push(pick(cand).id);}
   return out;}
@@ -203,6 +213,6 @@ function relicChoice(run){const own=new Set(run.relics);const g=(RG_STARTERS.fin
   const pool=Object.keys(RG_RELICS).filter(k=>!own.has(k)&&(!RG_RELICS[k].for||RG_RELICS[k].for===g));return pool.length?pick(pool):null;}
 function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);if(C.over==='win'&&run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);return C.over;}
 
-root.RG={SEED,shopOffers,pickEvent,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe,dmgToHero,
+root.RG={SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe,dmgToHero,
   get C(){return C;},set C(v){C=v;},get SCALE(){return RG_SCALE;},CARDS:RG_CARDS,CARD:RG_CARD,STARTERS:RG_STARTERS,FOES:RG_FOES,ACT1:RG_ACT1,RELICS:RG_RELICS,NORMAL:RG_NORMAL};
 })(typeof window!=='undefined'?window:globalThis);

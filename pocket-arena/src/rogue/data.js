@@ -15,8 +15,8 @@ const RG_CARDS=[
   {id:'leer',name:'째려보기',type:'노말',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',vuln:2},{k:'draw',n:1}],up:{fx:[{k:'foe',vuln:3},{k:'draw',n:1}]}},
   {id:'doubleedge',name:'이판사판태클',type:'노말',cost:2,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:16},{k:'recoil',n:3}],up:{fx:[{k:'dmg',n:21},{k:'recoil',n:3}]}},
   {id:'protect',name:'방어',type:'노말',cost:2,kind:'def',r:'U',target:'self',fx:[{k:'block',n:14}],up:{fx:[{k:'block',n:19}]}},
-  {id:'swordsdance',name:'칼춤',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',atk:2}],up:{fx:[{k:'self',atk:3}]}},
-  {id:'harden',name:'단단해지기',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',def:2}],up:{fx:[{k:'self',def:3}]}},
+  {id:'swordsdance',name:'칼춤',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',atk:2}],up:{fx:[{k:'self',atk:3}]}},
+  {id:'harden',name:'단단해지기',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',def:2}],up:{fx:[{k:'self',def:3}]}},
   {id:'bodyslam',name:'누르기',type:'노말',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'blockToDmg'}],up:{cost:0}},
   {id:'recover',name:'HP회복',type:'노말',cost:2,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'heal',n:12}],up:{fx:[{k:'heal',n:18}]}},
   {id:'hyperbeam',name:'파괴광선',type:'노말',cost:3,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:30},{k:'tired'}],up:{fx:[{k:'dmg',n:38},{k:'tired'}]}},
@@ -35,7 +35,7 @@ const RG_CARDS=[
   {id:'sunnyday',name:'쾌청',type:'불꽃',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',sun:1}],up:{cost:0}},
   {id:'overheat',name:'오버히트',type:'불꽃',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'heatBlast',n:8,per:3}],up:{fx:[{k:'heatBlast',n:11,per:4}]}},
   {id:'inferno',name:'연옥',type:'불꽃',cost:2,kind:'skill',r:'R',target:'all',exhaust:true,fx:[{k:'burnX',n:2}],up:{cost:1}},
-  {id:'blazeup',name:'맹화 각성',type:'불꽃',cost:1,kind:'power',r:'R',target:'self',fx:[{k:'blazeUp'},{k:'self',atk:1}],up:{fx:[{k:'blazeUp'},{k:'self',atk:2}]}},
+  {id:'blazeup',name:'맹화 각성',type:'불꽃',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'blazeUp'},{k:'self',atk:1}],up:{cost:1}},
   {id:'flareblitz',name:'플레어드라이브',type:'불꽃',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:25},{k:'recoil',n:5}],up:{fx:[{k:'dmg',n:34},{k:'recoil',n:5}]}},
   // ---- 물 (꼬부기 · 자세): 철벽 껍질 / 자세 전환 / 물살 연타
   {id:'watergun',name:'물대포',type:'물',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmg',n:7}],up:{fx:[{k:'dmg',n:10}]}},
@@ -52,7 +52,7 @@ const RG_CARDS=[
   {id:'irondefense',name:'철벽',type:'강철',cost:2,kind:'def',r:'U',target:'self',fx:[{k:'block',n:12},{k:'stance',s:'shell'}],up:{fx:[{k:'block',n:16},{k:'stance',s:'shell'}]}},
   {id:'wavecrash',name:'웨이브태클',type:'물',cost:1,kind:'power',r:'R',target:'self',fx:[{k:'self',switchDmg:8}],up:{fx:[{k:'self',switchDmg:11}]}},
   {id:'hydropump',name:'하이드로펌프',type:'물',cost:3,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:26}],up:{fx:[{k:'dmg',n:34}]}},
-  {id:'shellsmash',name:'껍질깨기',type:'노말',cost:1,kind:'power',r:'R',target:'self',fx:[{k:'self',atk:2,frail:2},{k:'stance',s:'surge'}],up:{fx:[{k:'self',atk:3,frail:2},{k:'stance',s:'surge'}]}},
+  {id:'shellsmash',name:'껍질깨기',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',atk:2,frail:2},{k:'stance',s:'surge'}],up:{fx:[{k:'self',atk:3,frail:2},{k:'stance',s:'surge'}]}},
   // ---- 풀 (이상해씨 · 씨앗 정원): 독 정원 / 생명 정원 / 가시·개화
   {id:'vinewhip',name:'덩굴채찍',type:'풀',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmg',n:3,hits:2}],up:{fx:[{k:'dmg',n:4,hits:2}]}},
   {id:'plantpoison',name:'독씨앗 심기',type:'독',cost:1,kind:'skill',r:'S',target:'self',fx:[{k:'plant',s:'poison'},{k:'block',n:3}],up:{fx:[{k:'plant',s:'poison'},{k:'block',n:6}]}},
@@ -69,7 +69,7 @@ const RG_CARDS=[
   {id:'synthesis',name:'광합성',type:'풀',cost:2,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'plant',s:'life'},{k:'plant',s:'life'}],up:{cost:1}},
   {id:'seedbomb',name:'씨폭탄',type:'풀',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmgPerSeed',n:7}],up:{fx:[{k:'dmgPerSeed',n:9}]}},
   {id:'solarbeam',name:'솔라빔',type:'풀',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:20}],up:{fx:[{k:'dmg',n:27}]}},
-  {id:'growth',name:'성장',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'growth',atk:1,def:1}],up:{fx:[{k:'growth',atk:2,def:1}]}},
+  {id:'growth',name:'성장',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'growth',atk:1,def:1}],up:{cost:1}},
   // ---- v1.5 희귀도별 추가 (희귀일수록 판을 바꾸는 효과)
   {id:'workup',name:'분발',type:'노말',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'self',tempAtk:2},{k:'draw',n:1}],up:{fx:[{k:'self',tempAtk:3},{k:'draw',n:1}]}},
   {id:'endure',name:'버티기',type:'노말',cost:1,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'endure'},{k:'block',n:4}],up:{fx:[{k:'endure'},{k:'block',n:8}]}},
@@ -100,7 +100,7 @@ const RG_CARDS=[
   // 파이리 🐉용의 기운: 막기를 무시하는 피해 · 용의춤으로 공격↑ · 역린은 쓸수록 강해짐
   {id:'dragonrage',name:'용의분노',type:'드래곤',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'pierce',n:11}],up:{fx:[{k:'pierce',n:14}]}},
   {id:'dragonbreath',name:'용의숨결',type:'드래곤',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:8},{k:'foe',weak:1}],up:{fx:[{k:'dmg',n:11},{k:'foe',weak:2}]}},
-  {id:'dragondance',name:'용의춤',type:'드래곤',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',atk:1},{k:'energyNext',n:1}],up:{fx:[{k:'self',atk:2},{k:'energyNext',n:1}]}},
+  {id:'dragondance',name:'용의춤',type:'드래곤',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',atk:1},{k:'energyNext',n:1}],up:{fx:[{k:'self',atk:2},{k:'energyNext',n:1}]}},
   {id:'dragonclaw',name:'드래곤클로',type:'드래곤',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgIfAtk',n:8}],up:{fx:[{k:'dmgIfAtk',n:10}]}},
   {id:'outrage',name:'역린',type:'드래곤',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'rampage',n:14,inc:5}],up:{fx:[{k:'rampage',n:18,inc:6}]}},
   {id:'dracometeor',name:'용성군',type:'드래곤',cost:2,kind:'atk',r:'R',target:'all',fx:[{k:'pierce',n:16},{k:'self',weak:2}],up:{fx:[{k:'pierce',n:21},{k:'self',weak:1}]}},

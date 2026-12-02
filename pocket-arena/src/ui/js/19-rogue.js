@@ -4,6 +4,8 @@
    ============================================================ */
 const RGS=()=>SAVE.rogue||(SAVE.rogue={run:null,stats:{runs:0,clears:0,best:0}});
 const RG_ST={autoSeed:['그래스필드','🌿'],switchBlock:['자세 바꿀 때 막기','🔄'],switchDmg:['자세 바꿀 때 피해','💥'],atk:['공격↑','⚔️'],def:['방어↑','🛡️'],weak:['공격↓','🔻'],vuln:['방어↓','💔'],poison:['독','☠️'],burn:['화상','🔥'],seed:['씨뿌리기','🌱'],sleep:['잠듦','💤'],regen:['아쿠아링','💧'],sun:['쾌청','☀️'],blaze:['맹화','🔆']};
+let RGmapSel=null;
+const RG_NODE_INFO={weak:'야생 포켓몬과 싸워요. 이기면 코인과 새 기술을 골라요.',strong:'더 강한 야생 포켓몬 무리와 싸워요. 그만큼 보상도 좋아요.',elite:'아주 강한 포켓몬과 싸워요. 이기면 지닌 물건도 하나 얻어요.',event:'무슨 일이 생길지 몰라요. 대부분 이벤트지만 가끔 전투·상점·보물이 나와요.',shop:'코인으로 기술과 지닌 물건을 사거나, 필요 없는 기술을 지울 수 있어요.',rest:'푹 쉬어서 체력을 회복하거나, 기술 하나를 강화해요.',treasure:'지닌 물건 하나를 얻어요.',boss:'1막의 마지막 상대예요. 이기면 진화해요!'};
 const RG_NODE={weak:['🐾','야생'],strong:['⚔️','강한 야생'],elite:['😈','강적'],event:['❓','이벤트'],shop:['🛒','상점'],rest:['🏥','포켓몬센터'],treasure:['🎁','보물'],boss:['👑','보스']};
 let RGsel=null,RGbusy=false;
 /* ---------- 용어 사전: 글 속 용어를 누르면 설명 팝업, 팝업 안에서도 타고 들어감(← 뒤로) ---------- */
@@ -111,11 +113,19 @@ function rgMap(){const run=RGS().run,m=run.map,reach=new Set(RG.reachable(run)),
   const X=c=>12+c*19,Y=f=>(15-f)*64+40,H=Y(-1)+10;
   const lines=m.edges.map(([a,b])=>{const A=m.nodes[a],B=m.nodes[b];const on=vis.has(a)&&(vis.has(b)||reach.has(b)&&run.pos===a);return `<line x1="${X(A.c)}%" y1="${Y(A.f)}" x2="${X(B.c)}%" y2="${Y(B.f)}" class="${on?'on':''}"/>`;}).join('');
   const bossDex=RG.FOES[RG.ACT1.boss[0]].dex;
-  const nodes=m.nodes.map(n=>n.type==='boss'?`<button type="button" class="rgnode t-boss${reach.has(n.id)?' can':''}" data-n="${n.id}" style="left:${X(n.c)}%;top:${Y(n.f)}px"><img src="${spr(bossDex)}" alt=""><small>${RG.FOES[RG.ACT1.boss[0]].name}</small></button>`:`<button type="button" class="rgnode t-${n.type}${reach.has(n.id)?' can':''}${vis.has(n.id)?' done':''}${run.pos===n.id?' here':''}" data-n="${n.id}" style="left:${X(n.c)}%;top:${Y(n.f)}px" title="${RG_NODE[n.type][1]}">${RG_NODE[n.type][0]}</button>`).join('');
-  const R=rgShow(`${rgTop(run)}<div class="rgmap" style="height:${H}px"><svg width="100%" height="${H}">${lines}</svg>${nodes}</div>`);
-  rgBindTop(R);const here=R.querySelector('.rgnode.can');if(here)setTimeout(()=>here.scrollIntoView({block:'center'}),50);
-  R.querySelectorAll('.rgnode.can').forEach(b=>b.onclick=()=>rgEnter(m.nodes[+b.dataset.n]));}
-function rgEnter(n){const run=RGS().run;run.pos=n.id;run.visited.push(n.id);run.floor=n.f+1;RGS().stats.best=Math.max(RGS().stats.best,run.floor);save();
+  const nodes=m.nodes.map(n=>{const st=`left:${X(n.c)}%;top:${Y(n.f)}px`,cls=`rgnode t-${n.type}${reach.has(n.id)?' can':''}${vis.has(n.id)?' done':''}${run.pos===n.id?' here':''}${RGmapSel===n.id?' pick':''}`;
+    return n.type==='boss'?`<button type="button" class="${cls}" data-n="${n.id}" style="${st}"><img src="${spr(bossDex)}" alt=""><small>${RG.FOES[RG.ACT1.boss[0]].name}</small></button>`:`<button type="button" class="${cls}" data-n="${n.id}" style="${st}" aria-label="${RG_NODE[n.type][1]}">${RG_NODE[n.type][0]}</button>`;}).join('');
+  const R=rgShow(`${rgTop(run)}<div class="rgmap" style="height:${H}px"><svg width="100%" height="${H}">${lines}</svg>${nodes}</div><div class="rgmapinfo" hidden></div>`);
+  rgBindTop(R);const here=R.querySelector(RGmapSel!=null?'.rgnode.pick':'.rgnode.can');if(here)setTimeout(()=>here.scrollIntoView({block:'center'}),50);
+  const info=R.querySelector('.rgmapinfo');
+  const pick=id=>{RGmapSel=id;R.querySelectorAll('.rgnode.pick').forEach(b=>b.classList.remove('pick'));const b=R.querySelector(`.rgnode[data-n="${id}"]`);if(b)b.classList.add('pick');
+    const n=m.nodes[id],can=reach.has(id),[ic,nm]=RG_NODE[n.type];const boss=n.type==='boss'?RG.FOES[RG.ACT1.boss[0]]:null;
+    const state=can?`<button type="button" class="btn rgmapgo">들어가기 ▶</button>`:`<span class="rgmapst">${run.pos===id?'📍 지금 있는 곳':vis.has(id)?'✓ 지나온 곳':'아직 갈 수 없어요'}</span>`;
+    info.innerHTML=`<div class="rgmi-ic t-${n.type}">${boss?`<img src="${spr(boss.dex)}" alt="">`:ic}</div><div class="rgmi-tx"><b>${boss?`${nm} · ${boss.name}`:nm} <small>${n.type==='boss'?'마지막':`${n.f+1}층`}</small></b><p>${rgLink(RG_NODE_INFO[n.type])}</p>${can?'<small class="rgmi-tip">한 번 더 누르면 들어가요</small>':''}</div>${state}`;
+    info.hidden=false;fixImgs(info);const go=info.querySelector('.rgmapgo');if(go)go.onclick=()=>{RGmapSel=null;rgEnter(n);};};
+  R.querySelectorAll('.rgnode').forEach(b=>b.onclick=()=>{const id=+b.dataset.n;if(RGmapSel===id&&reach.has(id)){RGmapSel=null;rgEnter(m.nodes[id]);return;}SND.click&&SND.click();pick(id);});
+  if(RGmapSel!=null&&m.nodes[RGmapSel])pick(RGmapSel);}
+function rgEnter(n){RGmapSel=null;const run=RGS().run;run.pos=n.id;run.visited.push(n.id);run.floor=n.f+1;RGS().stats.best=Math.max(RGS().stats.best,run.floor);save();
   if(n.type==='rest')return rgRest();if(n.type==='treasure')return rgTreasure();if(n.type==='shop')return rgShop();if(n.type==='event'){const q=RG.resolveUnknown(run);save();if(q.type==='shop')return rgShop();if(q.type==='treasure')return rgTreasure();if(q.type==='fight')return rgFight({...n,type:n.f<5?'weak':'strong'});return rgEvent(q.ev);}rgFight(n);}
 /* ---------- 전투 ---------- */
 function rgFight(n,forced){const run=RGS().run;run.inCombat=n.id;if(!run.curEnc||run.curEnc.node!==n.id)run.curEnc={node:n.id,foes:forced||RG.encounterFor(run,n.type),kind:forced?(forced.some(id=>RG.FOES[id].elite)?'elite':'strong'):n.type,after:run.pendingAfter||null};run.pendingAfter=null;save();

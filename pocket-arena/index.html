@@ -755,6 +755,7 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .craftpick button[data-cf="rainbow"]:not(:disabled){background:linear-gradient(135deg,#ffe3f1,#fff7d6,#dcffef,#dcefff)}.craftpick button[data-cf="gold"]:not(:disabled){background:linear-gradient(135deg,#fff3b0,#ffd86b);border-color:#e8a52a}
 .finlink{background:none;border:0;padding:0;font:inherit;color:#ffd86b;text-decoration:underline;cursor:pointer}
 /* 모험 */
+.dustshop{margin:10px 0;background:linear-gradient(135deg,#3b2f6b,#5b3f8f);color:#fff}.dustshop .ds-top{display:flex;justify-content:space-between;align-items:baseline}.dustshop .hint{color:#e6dcff;margin:6px 0}.ds-btns{display:flex;flex-wrap:wrap;gap:6px}.dustshop .chipbtn{background:#ffffff22;color:#fff;border-color:#ffffff44}.dustshop .chipbtn[disabled]{opacity:.45}.dslist{display:flex;flex-direction:column;gap:6px}.dslist .lv{display:flex;align-items:center;gap:10px;text-align:left}.dslist .li{display:flex;flex-direction:column;align-items:flex-start}
 .advent{position:relative;margin:12px 0;border-radius:18px;overflow:hidden;cursor:pointer;background:var(--advbg) center/cover no-repeat;image-rendering:pixelated;box-shadow:0 0 0 3px #fbf5e6,0 0 0 6px #2b2b2b,0 8px 18px #0006}
 .advent .ae-in{background:linear-gradient(180deg,#0000 0%,#0008 35%,#000c);padding:46px 14px 12px;color:#fff}
 .ae-eb{font-size:12px;color:#ffd86b;letter-spacing:.5px}.advent h2{margin:2px 0 4px;font-size:20px}.advent p{margin:0 0 8px;font-size:12.5px;line-height:1.45;opacity:.9}.advent.lab .ae-eb{color:#9fe3ff}.advent.lab{box-shadow:0 0 0 3px #d9ecff,0 0 0 6px #2b5d8a}
@@ -2223,7 +2224,7 @@ function dexFiltered(){
     (!DEX.type||c.type===DEX.type)&&
     (!DEX.rarity||c.r===DEX.rarity)&&
     (DEX.kind==='all'||(DEX.kind==='core'?c.core:c.kind===DEX.kind))&&
-    (DEX.own==='all'||(DEX.own==='fin'?((SAVE.fins||{})[c.id]||[]).length>0:DEX.own==='have'?owned(c.id):!owned(c.id)))&&
+    (DEX.own==='all'||(DEX.own==='fin'?((SAVE.fins||{})[c.id]||[]).length>0:DEX.own==='craft'?(!owned(c.id)&&!c.story&&SAVE.dust>=CRAFT[c.r]):DEX.own==='have'?owned(c.id):!owned(c.id)))&&
     (!DEX.gen||PA.genOf(c)===DEX.gen)&&
     (!DEX.cost||costOk(c,DEX.cost))&&
     cardMatch(c,q)
@@ -2233,6 +2234,24 @@ function dexCard({c,deckN}){
   const n=owned(c.id);
   return `<button type="button" class="dexitem" data-card="${c.id}" aria-label="${c.name}">${cardFace(c,{count:DEX.deck!=null?deckN:(n||null),cls:n?'':'unowned'})}<span class="dexno">${dexNo(c)}${DEX.deck!=null?' · 덱 '+deckN+'장':''}</span></button>`;
 }
+/* 가루 공방: 쌓인 가루를 쓰는 곳을 눈에 띄게 (기록상 가루 1,265가 안 쓰이고 있었음) */
+const DUST_PACK=200;
+const craftableNow=()=>COLLECTIBLE.filter(c=>!owned(c.id)&&!c.story&&SAVE.dust>=CRAFT[c.r]);
+function craftPicks(){const d=SAVE.decks[SAVE.active],cc=d?deckConcept(d):null;
+  // 추천: 내 덱 컨셉의 없는 카드 중 ⭐핵심 → 희귀도 높은 순, 지금 가루로 만들 수 있는 것
+  return craftableNow().filter(c=>!cc||PA.cardConcept(c)===cc).sort((a,b)=>(b.core?1:0)-(a.core?1:0)||CRAFT[b.r]-CRAFT[a.r]).slice(0,6);}
+function dustShopHTML(){const n=craftableNow().length;if(SAVE.dust<CRAFT.C&&SAVE.dust<DUST_PACK)return '';
+  return `<div class="panel dustshop"><div class="ds-top"><b>✨ 가루 공방</b><span>가루 <b>${SAVE.dust}</b></span></div>
+    <p class="hint">${n?`없는 카드 중 <b>${n}</b>장을 지금 바로 만들 수 있어요.`:'지금 가루로 만들 수 있는 새 카드는 없어요.'}</p>
+    <div class="ds-btns">${n?'<button type="button" class="chipbtn" id="dsCraft">🔨 만들 수 있는 카드 보기</button><button type="button" class="chipbtn" id="dsPick">⭐ 내 덱에 추천</button>':''}<button type="button" class="chipbtn" id="dsPack" ${SAVE.dust<DUST_PACK?'disabled':''}>🎫 가루 ${DUST_PACK} → 카드팩 1개</button></div></div>`;}
+function bindDustShop(V){const q=s=>V.querySelector(s);
+  if(q('#dsCraft'))q('#dsCraft').onclick=()=>{DEX.own='craft';showHome();};
+  if(q('#dsPick'))q('#dsPick').onclick=()=>{const picks=craftPicks(),d=SAVE.decks[SAVE.active];
+    const L=openLayer(`<div class="sheet"><h3>⭐ 내 덱에 추천</h3><p class="muted">${d?`${esc(d.name)}의 컨셉에서 `:''}아직 없는 카드 중 지금 만들 수 있는 것 (핵심 카드 먼저)</p>
+      ${picks.length?`<div class="dslist">${picks.map(c=>`<button type="button" class="lv" data-cid="${c.id}"><img class="spr" src="${c.dex?spr(c.dex):''}" alt="" style="width:40px;height:40px;${c.dex?'':'display:none'}"><span class="li"><strong>${c.core?'⭐ ':''}${c.name}</strong><small>${RARITY[c.r].n} · 가루 ${CRAFT[c.r]}</small></span></button>`).join('')}</div>`:'<p>추천할 카드가 없어요. "만들 수 있는 카드 보기"에서 골라 보세요.</p>'}
+      <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+    L.querySelectorAll('[data-cid]').forEach(b=>b.onclick=()=>{closeLayer();collectionDetail(b.dataset.cid,()=>showHome());});};
+  if(q('#dsPack'))q('#dsPack').onclick=()=>{if(SAVE.dust<DUST_PACK)return;SAVE.dust-=DUST_PACK;SAVE.tickets=(SAVE.tickets||0)+1;save();toast(`🎫 카드팩 1개를 얻었어요 (가루 -${DUST_PACK})`);showHome();};}
 function viewCards(){
   const V=$('#view');
   const have=COLLECTIBLE.filter(c=>owned(c.id)).length,cores=COLLECTIBLE.filter(c=>c.core),coreHave=cores.filter(c=>owned(c.id)).length;
@@ -2243,13 +2262,14 @@ function viewCards(){
   if(DEX.type)active.push(['type',`${DEX.type} 타입`]);
   if(DEX.rarity)active.push(['rarity',`${RARITY[DEX.rarity].m} ${RARITY[DEX.rarity].n}`]);
   if(DEX.kind!=='all')active.push(['kind',KIND_FILTERS.find(k=>k[0]===DEX.kind)[1]]);
-  if(DEX.own!=='all')active.push(['own',DEX.own==='fin'?'✨포일 있는 카드':DEX.own==='have'?'가진 카드':'없는 카드']);
+  if(DEX.own!=='all')active.push(['own',DEX.own==='fin'?'✨포일 있는 카드':DEX.own==='craft'?'✨지금 만들 수 있는 카드':DEX.own==='have'?'가진 카드':'없는 카드']);
   if(DEX.gen)active.push(['gen',`${PA.REGIONS[DEX.gen]} ${DEX.gen}세대`]);
   if(DEX.cost)active.push(['cost',`코스트 ${COST_OPTS.find(o=>o[0]===DEX.cost)[1]}`]);
   V.innerHTML=`
     <div class="panel dexhead"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="sec" style="margin:0">카드 도감</h2><span class="hint">⭐핵심 ${coreHave}/${cores.length}${Object.keys(SAVE.fins||{}).length?` · <button type="button" class="finlink" id="dFin">✨포일 ${Object.keys(SAVE.fins).length}종 ›</button>`:''}</span></div>
       <div class="dexbig">${have}<small>/${COLLECTIBLE.length}종</small></div><div class="prog"><i style="width:${have/COLLECTIBLE.length*100}%"></i></div>
       <div class="genrow">${[1,2].map(g=>{const all=COLLECTIBLE.filter(c=>PA.genOf(c)===g),h=all.filter(c=>owned(c.id)).length;return `<button type="button" class="genbtn${DEX.gen===g?' on':''}" data-gen="${g}">${g===1?'🗾':'🆕'} ${PA.REGIONS[g]} ${h}/${all.length}</button>`;}).join('')}</div></div>
+    ${dustShopHTML()}
     <div><h2 class="sec">컨셉별 도감</h2><div class="concepts">${CONCEPTS.map(c=>{const [h,t]=prog(c.id);
       return `<button type="button" class="cbtn${DEX.concept===c.id?' on':''}" data-cc="${c.id}" style="--c:${conceptColor(c.id)}"><span class="ci">${c.icon}</span>${c.name}<small>${h}/${t}</small><span class="cbar"><i style="width:${h/t*100}%"></i></span></button>`;}).join('')}</div>
       ${DEX.concept?(c=>`<div class="cdesc" style="margin-top:8px"><b>${c.icon} ${c.types.join('·')} — ${c.name}</b><br>${c.desc}<br><span class="hint">하스스톤으로 치면: ${c.like}</span></div>`)(CONCEPTS.find(c=>c.id===DEX.concept)):''}</div>
@@ -2258,7 +2278,7 @@ function viewCards(){
     <div class="chips">${SAVE.decks.length?`<button type="button" class="chipbtn${DEX.deck!=null?' on':''}" id="dexDeck">🗂 덱별 보기${DEX.deck!=null?': '+esc(SAVE.decks[DEX.deck]?.name||''):''}</button>`:''}${KIND_FILTERS.slice(0,3).map(([k,n])=>`<button type="button" class="chipbtn${DEX.kind===k?' on':''}" data-k="${k}">${n}</button>`).join('')}</div>
     ${active.length?`<div class="chips">${active.map(([k,t])=>`<button type="button" class="achip" data-clear="${k}">${t} ✕</button>`).join('')}<button type="button" class="achip all" data-clear="all">모두 지우기</button></div>`:''}
     <div id="dexList"></div>`;
-  renderDexList();
+  renderDexList();bindDustShop(V);
   {const df=V.querySelector('#dFin');if(df)df.onclick=()=>{DEX.own='fin';showHome();};}
   V.querySelector('#dexQ').oninput=e=>{DEX.q=e.target.value;renderDexList();};
   V.querySelector('#dexF').onclick=dexFilterSheet;

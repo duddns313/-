@@ -19,5 +19,5 @@ function firstRun(){
 // 정지 그림 묶음을 받은 뒤 첫 화면을 그린다(깨진 그림이 잠깐 보이지 않게). 늦으면 1.5초 뒤 그냥 시작
 Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toast(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
-window.__arena={get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
+window.__arena={get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();

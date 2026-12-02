@@ -81,6 +81,22 @@ const RG_CARDS=[
   {id:'bulletseed',name:'씨기관총',type:'풀',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:2,hits:5}],up:{fx:[{k:'dmg',n:3,hits:5}]}},
   {id:'leafstorm',name:'리프스톰',type:'풀',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:20},{k:'self',atk:-2}],up:{fx:[{k:'dmg',n:26},{k:'self',atk:-2}]}},
   {id:'grassyterrain',name:'그래스필드',type:'풀',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',autoSeed:1}],up:{cost:1}},
+  // ---- v1.8 해금 기술 (포켓몬별 해금 게이지로 열림 — RG_UNLOCKS)
+  {id:'incinerate',name:'불태우기',type:'불꽃',cost:1,kind:'atk',r:'C',target:'all',fx:[{k:'dmgBurn',n:3,bonus:3}],up:{fx:[{k:'dmgBurn',n:5,bonus:3}]}},
+  {id:'fierydance',name:'불꽃춤',type:'불꽃',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:6},{k:'heatEnergy',min:5,n:1}],up:{fx:[{k:'dmg',n:8},{k:'heatEnergy',min:5,n:1}]}},
+  {id:'heatguard',name:'열기 갑옷',type:'불꽃',cost:1,kind:'def',r:'U',target:'self',fx:[{k:'blockPerHeat',n:2}],up:{fx:[{k:'blockPerHeat',n:3}]}},
+  {id:'eruption',name:'분화',type:'불꽃',cost:2,kind:'atk',r:'R',target:'all',fx:[{k:'dmgHp',n:5,max:14}],up:{fx:[{k:'dmgHp',n:7,max:18}]}},
+  {id:'fireblast',name:'불대문자',type:'불꽃',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:12},{k:'foe',burn:3},{k:'heat',n:2}],up:{fx:[{k:'dmg',n:16},{k:'foe',burn:4},{k:'heat',n:2}]}},
+  {id:'waterpulse',name:'물의파동',type:'물',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:7},{k:'foe',weak:1}],up:{fx:[{k:'dmg',n:10},{k:'foe',weak:2}]}},
+  {id:'flipturn',name:'퀵턴',type:'물',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:6},{k:'stanceSwap'},{k:'draw',n:1}],up:{fx:[{k:'dmg',n:9},{k:'stanceSwap'},{k:'draw',n:1}]}},
+  {id:'brine',name:'소금물',type:'물',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgLow',n:8}],up:{fx:[{k:'dmgLow',n:11}]}},
+  {id:'raindance',name:'비바라기',type:'물',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',rain:3}],up:{fx:[{k:'self',rain:4}]}},
+  {id:'surfrider',name:'파도의 기세',type:'물',cost:1,kind:'power',r:'R',target:'self',fx:[{k:'self',switchEnergy:1}],up:{cost:0}},
+  {id:'stunspore',name:'저리가루',type:'풀',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',weak:2},{k:'plant',s:'poison'}],up:{fx:[{k:'foe',weak:3},{k:'plant',s:'poison'}]}},
+  {id:'ingrain',name:'뿌리박기',type:'풀',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',ingrain:3}],up:{fx:[{k:'self',ingrain:4}]}},
+  {id:'petaldance',name:'꽃잎댄스',type:'풀',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'hitsPerSeed',n:4}],up:{fx:[{k:'hitsPerSeed',n:5}]}},
+  {id:'gigadrain',name:'기가드레인',type:'풀',cost:2,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:11},{k:'lifesteal'}],up:{fx:[{k:'dmg',n:15},{k:'lifesteal'}]}},
+  {id:'frenzyplant',name:'하드플랜트',type:'풀',cost:3,kind:'atk',r:'R',target:'all',fx:[{k:'bloom'},{k:'dmg',n:16},{k:'tired'}],up:{fx:[{k:'bloom'},{k:'dmg',n:22},{k:'tired'}]}},
 ];
 const RG_CARD=Object.fromEntries(RG_CARDS.map(c=>[c.id,c]));
 /* 시작 포켓몬: 체력 · 시작 덱 · 배울 수 있는 기술(보상 후보) — 자기 타입 기술 + 노말 기술 */
@@ -88,15 +104,15 @@ const RG_STARTERS=[
   {id:'charmander',dex:4,name:'파이리',type:'불꽃',hp:75,gimmick:'heat',deck:['tackle','tackle','tackle','tackle','curl','curl','curl','curl','ember','flarecharge'],
    gimText:'🔥 열기: 불꽃 기술을 쓸 때마다 +1(최대 10), 5 이상이면 불꽃 피해 +2, 턴이 끝나면 1 식어요. 꼬리불 특성 맹화: 체력이 ⅓ 이하면 불꽃 기술 ×1.5.',
    paths:['화상 퍼뜨리기 — 도깨비불·회오리불꽃·불꽃엄니·연옥','열기 폭발 — 불씨 모으기·쾌청·오버히트','맹화 — 플레어드라이브·맹화 각성(체력을 내주고 강해짐)'],
-   evo:[{dex:5,name:'리자드',hp:12},{dex:6,name:'리자몽',hp:15}],learn:['flamewheel','willowisp','firespin','firefang','flamethrower','heatwave','sunnyday','overheat','inferno','blazeup','flareblitz','smokescreen','nitrocharge','blastburn']},
+   evo:[{dex:5,name:'리자드',hp:12},{dex:6,name:'리자몽',hp:15}],learn:['flamewheel','willowisp','firespin','firefang','flamethrower','heatwave','sunnyday','overheat','inferno','blazeup','flareblitz','smokescreen','nitrocharge','blastburn','incinerate','fierydance','heatguard','eruption','fireblast']},
   {id:'squirtle',dex:7,name:'꼬부기',type:'물',hp:80,gimmick:'stance',deck:['tackle','tackle','tackle','tackle','curl','curl','curl','withdraw','watergun','surgestance'],
    gimText:'🐢 껍질 자세: 받는 피해 ×0.5 · 주는 피해 ×0.6 · 막기가 다음 턴까지 남아요. 🌊 물살 자세: 주는 피해 ×1.5 · 받는 피해 ×1.25. 상대의 다음 행동을 보고 바꿔요.',
    paths:['철벽 껍질 — 껍질에숨기·철벽·소용돌이(껍질이면 막기)','자세 전환 — 껍질 달인·웨이브태클(바꿀 때마다 막기/피해)','물살 연타 — 물살 가르기·물수리검·아쿠아제트·껍질깨기'],
-   evo:[{dex:8,name:'어니부기',hp:12},{dex:9,name:'거북왕',hp:15}],learn:['bubble','aquajet','watershuriken','riptide','rapidspin','aquaring','shellmaster','surf','irondefense','wavecrash','hydropump','shellsmash','aquatail','razorshell']},
+   evo:[{dex:8,name:'어니부기',hp:12},{dex:9,name:'거북왕',hp:15}],learn:['bubble','aquajet','watershuriken','riptide','rapidspin','aquaring','shellmaster','surf','irondefense','wavecrash','hydropump','shellsmash','aquatail','razorshell','waterpulse','flipturn','brine','raindance','surfrider']},
   {id:'bulbasaur',dex:1,name:'이상해씨',type:'풀',hp:80,gimmick:'garden',deck:['tackle','tackle','tackle','tackle','curl','curl','curl','vinewhip','plantpoison','plantthorn'],
    gimText:'🌱 씨앗 정원(화분 3칸): 씨앗을 심으면 내 턴이 끝날 때마다 효과. 칸이 다 찼는데 또 심으면 가장 오래된 씨앗이 개화(큰 효과). ☠️독씨앗 · 💚생명씨앗 · 🌵가시씨앗.',
    paths:['독 정원 — 독씨앗·독가루·맹독','생명 정원 — 생명씨앗·광합성·메가드레인','가시·개화 — 가시씨앗·개화·화분 늘리기·씨폭탄'],
-   evo:[{dex:2,name:'이상해풀',hp:12},{dex:3,name:'이상해꽃',hp:15}],learn:['plantlife','leechseed','razorleaf','poisonpowder','megadrain','bloom','pot','sleeppowder','toxic','synthesis','seedbomb','solarbeam','growth','bulletseed','leafstorm','grassyterrain']},
+   evo:[{dex:2,name:'이상해풀',hp:12},{dex:3,name:'이상해꽃',hp:15}],learn:['plantlife','leechseed','razorleaf','poisonpowder','megadrain','bloom','pot','sleeppowder','toxic','synthesis','seedbomb','solarbeam','growth','bulletseed','leafstorm','grassyterrain','stunspore','ingrain','petaldance','gigadrain','frenzyplant']},
 ];
 const RG_NORMAL=['workup','endure','metronome','quickatk','growl','leer','doubleedge','protect','swordsdance','harden','bodyslam','recover','hyperbeam','focus','swift'];
 /* 방해 카드: 적이 내 덱에 섞어 넣는다(전투 동안만). 손에서 쓸 수 없고 자리만 차지한다 */
@@ -207,6 +223,14 @@ const RG_ACT1={name:'상록숲',bg:'forest',
   elite:[['beedrill'],['pidgeotto'],['arbok','rmeowth']],boss:['butterfree']};
 /* 만남 종류별 세기 배율 (rogue.sim.js로 맞춤) */
 const RG_SCALE={weak:{hp:2.25,dmg:1.55},strong:{hp:1.78,dmg:1.42},elite:{hp:1.55,dmg:1.3},boss:{hp:1.68,dmg:1.25}}; // 1장 클리어 약 20% (자동 플레이어, v1.5 희귀도·새 카드 반영)
+/* 해금 게이지(v1.8): 판이 끝나면 탐험 점수가 그 포켓몬의 게이지에 쌓이고, 단계마다 새 기술·물건이 보상 후보에 섞여요.
+   점수 = 오른 층×5 + 강적 ×15 + 보스 50. 보통 판 40~70, 클리어 150 안팎 → 포켓몬당 5~7판이면 전부 열림 */
+const RG_UNLOCK_XP=[30,90,170,270,400];
+const RG_UNLOCKS={
+  charmander:[{cards:['incinerate','fierydance']},{relics:['firestone']},{cards:['heatguard','eruption']},{relics:['magmarizer']},{cards:['fireblast'],relics:['flamebody']}],
+  squirtle:[{cards:['waterpulse','flipturn']},{relics:['pearl']},{cards:['brine','raindance']},{relics:['wavebell']},{cards:['surfrider'],relics:['rockyhelmet']}],
+  bulbasaur:[{cards:['stunspore','ingrain']},{relics:['grassyseed']},{cards:['petaldance','gigadrain']},{relics:['blacksludge']},{cards:['frenzyplant'],relics:['seedpouch']}],
+};
 /* 지닌 물건(유물): 강적·보스 보상, 상점 */
 const RG_RELICS={
   // 일반
@@ -233,6 +257,16 @@ const RG_RELICS={
   flameorb:{r:'R',name:'불꽃구슬',icon:'🔥',for:'heat',text:'열기 최대 15 · 맹화가 체력 ½부터'},
   shellarmor:{r:'R',name:'조개갑옷',icon:'🐢',for:'stance',text:'자세를 바꿀 때마다 카드 1장 뽑기'},
   potset:{r:'R',name:'화분 세트',icon:'🪴',for:'garden',text:'화분 +1칸으로 시작'},
+  // v1.8 해금 물건
+  firestone:{r:'U',name:'불꽃의돌',icon:'🔶',for:'heat',text:'턴을 시작할 때 열기가 7 이상이면 기력 +1'},
+  magmarizer:{r:'U',name:'마그마부스터',icon:'🌋',for:'heat',text:'화상 걸린 적에게 주는 피해 +2'},
+  flamebody:{r:'R',name:'불꽃몸',icon:'♨️',for:'heat',text:'나를 공격한 적에게 화상 2'},
+  pearl:{r:'U',name:'진주',icon:'🦪',for:'stance',text:'껍질 자세로 턴을 마치면 다음 턴 카드 1장 더 뽑음'},
+  wavebell:{r:'U',name:'파도방울',icon:'🔔',for:'stance',text:'물살 자세에서 공격 기술을 쓰면 막기 3'},
+  rockyhelmet:{r:'R',name:'울퉁불퉁멧',icon:'⛑️',for:'stance',text:'껍질 자세일 때 나를 공격한 적에게 피해 5'},
+  grassyseed:{r:'U',name:'그래스시드',icon:'🍀',for:'garden',text:'씨앗이 개화할 때마다 막기 4'},
+  blacksludge:{r:'U',name:'검은진흙',icon:'🟣',for:'garden',text:'독씨앗 효과 +2'},
+  seedpouch:{r:'R',name:'씨앗 주머니',icon:'👝',for:'garden',text:'전투 시작 때 무작위 씨앗 2개를 심고 시작'},
 };
 
 
@@ -265,6 +299,9 @@ const RG_GLOSSARY={
   burn:{cat:'상태',icon:'🔥',name:'화상',text:'자기 턴이 끝날 때 피해 3을 받고 1 줄어요. 「연옥」은 화상을 두 배로, 「불꽃엄니」는 화상 걸린 적에게 추가 피해.'},
   leech:{cat:'상태',icon:'🌱',name:'씨뿌리기',text:'적에게 심는 기생 씨앗. 내 턴이 끝날 때마다 그 적의 체력을 수치만큼 빼앗아 내가 회복해요. 쌓이지 않고 더 큰 값으로 바뀌어요.'},
   sleep:{cat:'상태',icon:'💤',name:'잠듦',text:'다음 행동을 한 번 건너뛰어요.'},
+  rain:{cat:'꼬부기',icon:'🌧️',name:'비바라기',text:'특성. 물 기술 피해가 수치만큼 늘어요. 여러 번 쓰면 쌓여요.'},
+  ingrain:{cat:'이상해씨',icon:'🌾',name:'뿌리박기',text:'특성. 매 턴 시작할 때 수치만큼 [[막기]]를 얻어요.'},
+  unlock:{cat:'기본',icon:'🔓',name:'해금',aka:['해금 게이지','탐험 점수'],text:'판이 끝나면 오른 층×5 · 강적 ×15 · 보스 50점이 그 포켓몬의 해금 게이지에 쌓여요. 단계(Lv)가 오를 때마다 새 기술이나 [[지닌 물건]]이 보상·상점 후보에 섞여 나와요. 포켓몬마다 5단계.'},
   regen:{cat:'상태',icon:'💧',name:'아쿠아링',text:'내 턴이 끝날 때마다 체력을 수치만큼 회복.'},
   fly:{cat:'적 특성',icon:'🪶',name:'비행',text:'받는 피해 절반. 맞을 때마다 1씩 줄고, 0이 되면 떨어져서 한 턴 쉬었다가 다시 날아올라요. 여러 번 때리는 기술이 좋아요.'},
   curl:{cat:'적 특성',icon:'🐚',name:'웅크리기',aka:[],text:'처음 맞으면 막기를 얻어요(한 번만). 약한 공격으로 먼저 벗겨 내요.'},

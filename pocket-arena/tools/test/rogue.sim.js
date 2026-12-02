@@ -3,7 +3,7 @@
 //  2) 1장 전체(일반 6 · 강한 만남 4 · 강적 2 · 쉼터 2 · 보스)를 보상 고르기까지 자동으로 — 보스까지 깨는 비율
 const fs=require('fs'),vm=require('vm'),path=require('path');const ctx={console,Math,JSON,Date};ctx.globalThis=ctx;vm.createContext(ctx);
 for(const f of ['engine.js','rogue.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..',f),'utf8'),ctx);
-const RG=ctx.RG,N=+process.argv[2]||40;if(process.argv[3])Object.assign(RG.SCALE,JSON.parse(process.argv[3]));
+const RG=ctx.RG,N=+process.argv[2]||40;if(process.env.LOCKED)RG.setProgress(process.env.LOCKED.startsWith("{")?JSON.parse(process.env.LOCKED):{}); // LOCKED=1: 해금 전 상태로 if(process.argv[3])Object.assign(RG.SCALE,JSON.parse(process.argv[3]));
 // 사람 대신 두는 간단한 플레이어: 들어올 피해만큼 막고, 남는 기력으로 가장 아픈 곳을 친다
 function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
   const inc=C.foes.filter(f=>f.hp>0&&f.intent&&f.intent.dmg).reduce((t,f)=>t+RG.dmgToHero(f,f.intent.dmg)*(f.intent.hits||1),0);
@@ -23,7 +23,14 @@ function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
       if(e.k==='dmgBurn'&&tgt)v+=RG.dmgToFoe(c,e.n+(tgt.st.burn>0?e.bonus:0),tgt);if(e.k==='burnX')v+=live.reduce((t,f)=>t+f.st.burn,0)*2;
       if(e.k==='stance'){if(e.s==='shell'&&H.stance!=='shell')v+=inc*0.5+(H.st.switchBlock||0)*1.1+(H.st.switchDmg||0);if(e.s==='surge'&&H.stance!=='surge')v+=atkInHand*3-inc*0.3+(H.st.switchBlock||0)*0.5+(H.st.switchDmg||0);}
       if(e.k==='dmgStance'&&tgt)v+=RG.dmgToFoe(c,e.n,tgt)*(H.stance==='surge'?2:1)+(H.stance==='shell'?Math.min(need,e.shellBlock):0);
-      if(e.k==='plant')v+=5+(H.seeds.length>=H.slots?4:0);if(e.k==='bloom')v+=H.seeds.length*6;if(e.k==='slots')v+=C.turn<=3?6:2;if(e.k==='dmgPerSeed'&&tgt)v+=RG.dmgToFoe(c,e.n*H.seeds.length,tgt);if(e.k==='blazeUp')v+=4;if(c.kind==='status')v+=3;if(e.k==='poisonX')v+=(tgt?tgt.st.poison:0)*1.2;if(e.k==='energyNext')v+=3;if(e.k==='lifesteal')v+=2;if(e.k==='recoil')v-=e.n;if(e.k==='tired')v-=4;if(e.k==='cleanse')v+=C.hero.st.weak+C.hero.st.vuln+C.hero.st.poison;}
+      if(e.k==='plant')v+=5+(H.seeds.length>=H.slots?4:0);if(e.k==='bloom')v+=H.seeds.length*6;if(e.k==='slots')v+=C.turn<=3?6:2;if(e.k==='dmgPerSeed'&&tgt)v+=RG.dmgToFoe(c,e.n*H.seeds.length,tgt);if(e.k==='blazeUp')v+=4;if(c.kind==='status')v+=3;if(e.k==='poisonX')v+=(tgt?tgt.st.poison:0)*1.2;if(e.k==='energyNext')v+=3;if(e.k==='lifesteal')v+=2;if(e.k==='recoil')v-=e.n;if(e.k==='tired')v-=4;if(e.k==='cleanse')v+=C.hero.st.weak+C.hero.st.vuln+C.hero.st.poison;
+      // v1.8 해금 기술
+      if(e.k==='dmgLow'&&tgt)v+=Math.min(tgt.hp+tgt.block,RG.dmgToFoe(c,tgt.hp<=tgt.maxHp/2?e.n*2:e.n,tgt));
+      if(e.k==='hitsPerSeed'&&tgt)v+=Math.min(tgt.hp+tgt.block,RG.dmgToFoe(c,e.n,tgt)*(H.seeds.length+1));
+      if(e.k==='dmgHp')for(const f of live)v+=Math.min(f.hp+f.block,RG.dmgToFoe(c,e.n+Math.floor(e.max*H.hp/H.maxHp),f));
+      if(e.k==='blockPerHeat')v+=Math.min(need,H.heat*e.n+H.st.def)*1.2+0.5;if(e.k==='heatEnergy'&&H.heat>=e.min-1)v+=4;
+      if(e.k==='stanceSwap'){const to=H.stance==='surge'?'shell':'surge';v+=to==='shell'?inc*0.5:atkInHand*3-inc*0.3;v+=(H.st.switchBlock||0)+(H.st.switchDmg||0)+(H.st.switchEnergy?5:0);}
+      if(e.k==='self')v+=C.turn<=3?((e.rain||0)*4+(e.switchEnergy||0)*6+(e.ingrain||0)*4):((e.rain||0)+(e.ingrain||0));}
     v=v/(c.cost||0.6);if(v>bv){bv=v;best=[i,C.foes.indexOf(tgt)];}});
   if(!best)break;RG.playCard(best[0],best[1]);}
   if(!C.over)RG.endTurn();}
@@ -36,6 +43,7 @@ for(const s of RG.STARTERS){const row=[];for(const [kind,list] of [['약',RG.ACT
 // 2) 1장 전체
 console.log('== 1장 전체 (지도 평균 구성: 야생4·강한4·강적2·쉼터2·이벤트2·상점1·보물1·보스, 보상 자동)');
 const pickCard=(run,ch)=>{const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const score=id=>{const c=RG.CARD[id];return {C:1,U:2,R:3}[c.r]+(c.kind==='atk'?1:0)+(own.includes(id)?1.5:0);};const b=ch.sort((a,b)=>score(b)-score(a))[0];if(b&&run.deck.length<22)run.deck.push({id:b,up:false});};
+const byCard={}; // CARDS=1: 기술별로 덱에 있을 때의 클리어율
 for(const s of RG.STARTERS){let clear=0,reach=0,hpAtBoss=0;
   for(let i=0;i<N;i++){const run=RG.newRun(s.id,5000+i);let alive=true;
     // 뮤의 축복(3개 중 하나): 평균적으로 최대 체력 +8 정도의 가치로 본다
@@ -53,5 +61,7 @@ for(const s of RG.STARTERS){let clear=0,reach=0,hpAtBoss=0;
       const r=fight(run,foes,{w:'weak',s:'strong',e:'elite',boss:'boss'}[step]);if(r!=='win'){alive=false;break;}
       run.coins+={w:15,s:21,e:33,boss:0}[step];
       pickCard(run,RG.cardChoices(run,step==='e'?'elite':step==='boss'?'boss':'normal'));if(step==='e'){const rl=RG.relicChoice(run);if(rl)run.relics.push(rl);}}
-    if(alive)clear++;}
+    if(alive)clear++;
+    for(const id of new Set(run.deck.map(c=>c.id).concat(run.relics))){const b=byCard[id]||(byCard[id]={n:0,w:0,s:s.name});b.n++;if(alive)b.w++;}}
   console.log(`${s.name}: 보스까지 ${Math.round(reach/N*100)}% (도착 체력 ${reach?Math.round(hpAtBoss/reach):'-'}) · 1장 클리어 ${Math.round(clear/N*100)}%`);}
+if(process.env.CARDS)console.log(Object.entries(byCard).filter(([,b])=>b.n>=15).sort((a,b)=>a[1].w/a[1].n-b[1].w/b[1].n).map(([id,b])=>`${b.s} ${(RG.CARD[id]||RG.RELICS[id]).name} ${Math.round(b.w/b.n*100)}% (${b.n})`).join('\n'));

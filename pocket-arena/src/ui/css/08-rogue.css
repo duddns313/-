@@ -39,3 +39,26 @@
 .rgbig{width:120px;height:120px;image-rendering:pixelated}
 .rgst.tr{background:#2b4a6a}.rgnode.t-boss img{width:52px;height:52px;image-rendering:pixelated}.rgnode.t-boss small{position:absolute;top:100%;white-space:nowrap;font-size:11px;color:#ffd0c4}
 .rgcard[data-ci] .rgc-kind:empty{display:none}
+/* --- v1.3 손패 개선: 한 화면에 다 보이게(3열), 큰 글씨, 타입 색 머리띠, 지금 상태가 반영된 숫자 --- */
+.rgcombat{display:flex;flex-direction:column;min-height:100%}
+.rgcombat .rgfield{flex:1;padding:6px 8px 0}.rgcombat .rgfoes{min-height:0}
+.rgcombat .rgfoe img{width:76px;height:76px}.rgcombat .rgfoe img.elite{width:80px;height:80px}.rgcombat .rgfoe img.boss{width:96px;height:96px}
+.rgcombat .rgintent{font-size:14px;min-height:30px}.rgcombat .rghero{margin:6px 0 2px;padding:4px 10px}.rgcombat .rghero img{width:60px;height:60px}
+.rgpred{position:static;display:inline-block;margin-top:4px;white-space:nowrap;background:#ff7a5c;color:#fff;font-weight:bold;font-size:12px;border-radius:999px;padding:2px 8px;box-shadow:0 2px 6px #0007}
+.rgpred b{color:#fff59a;font-weight:bold}.rgpred i{font-style:normal;opacity:.85}
+.rgdock{position:sticky;bottom:0;background:linear-gradient(180deg,#0b1f17cc,#08170f 30%);padding:4px 0 10px;border-top:1px solid #ffffff1f;z-index:2}
+.rgctl{padding:4px 10px;gap:8px}.rgenergy{width:52px;height:52px;flex:0 0 52px}.rgenergy small{font-size:10px}
+.rgpile{flex:1;background:#ffffff12;border:1px solid #ffffff2a;color:#fff;border-radius:10px;padding:4px 6px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;opacity:1}.rgpile b{font-size:15px}
+.rgend{min-width:84px;flex:0 0 auto}
+.rghand{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible;padding:2px 8px 0;scroll-snap-type:none}
+.rgcard{flex:none;min-height:112px;padding:0;gap:0;overflow:hidden;border-width:2px;border-radius:12px;background:#fffaf0}
+.rgc-head{display:flex;align-items:center;gap:5px;background:var(--tc);color:#fff;padding:4px 6px;min-height:26px}
+.rgc-head .rgc-cost{position:static;flex:0 0 22px;width:22px;height:22px;background:#2a1f00;color:#ffd84d;font-size:14px;border:2px solid #ffd84d}
+.rgc-head .rgc-name{margin:0;font-size:13.5px;line-height:1.15;text-shadow:0 1px 2px #0006;word-break:keep-all}
+.rgcard .rgc-kind{display:block;padding:3px 7px 0;font-size:10.5px;color:#7a6a4a;font-weight:normal}.rgcard .rgc-kind b{color:#b8860b}
+.rgcard .rgc-text{display:block;padding:3px 7px 7px;font-size:12.5px;line-height:1.45;color:#2a2418}
+.rgc-text em{font-style:normal;font-weight:bold;font-size:15px;color:#2a2418}.rgc-text em.up{color:#1f9a3a}.rgc-text em.down{color:#d0402a}.rgc-text small{font-size:10.5px;color:#8a7a5a}
+.rgcard.sel{transform:translateY(-8px) scale(1.04);box-shadow:0 0 0 3px #ffd86b,0 8px 14px #000a;z-index:1}
+.rgcard.dim{filter:grayscale(.6) brightness(.85);opacity:.7}.rgcard.k-status{background:#e9e2d2}.rgcard.upg .rgc-name::after{content:'';}
+.rghint{margin:2px 10px 6px;min-height:16px}.rghint b{color:#ffd86b}
+.rggrid .rgcard{min-height:112px}

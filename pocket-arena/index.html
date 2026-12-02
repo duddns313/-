@@ -830,6 +830,29 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .rgbig{width:120px;height:120px;image-rendering:pixelated}
 .rgst.tr{background:#2b4a6a}.rgnode.t-boss img{width:52px;height:52px;image-rendering:pixelated}.rgnode.t-boss small{position:absolute;top:100%;white-space:nowrap;font-size:11px;color:#ffd0c4}
 .rgcard[data-ci] .rgc-kind:empty{display:none}
+/* --- v1.3 손패 개선: 한 화면에 다 보이게(3열), 큰 글씨, 타입 색 머리띠, 지금 상태가 반영된 숫자 --- */
+.rgcombat{display:flex;flex-direction:column;min-height:100%}
+.rgcombat .rgfield{flex:1;padding:6px 8px 0}.rgcombat .rgfoes{min-height:0}
+.rgcombat .rgfoe img{width:76px;height:76px}.rgcombat .rgfoe img.elite{width:80px;height:80px}.rgcombat .rgfoe img.boss{width:96px;height:96px}
+.rgcombat .rgintent{font-size:14px;min-height:30px}.rgcombat .rghero{margin:6px 0 2px;padding:4px 10px}.rgcombat .rghero img{width:60px;height:60px}
+.rgpred{position:static;display:inline-block;margin-top:4px;white-space:nowrap;background:#ff7a5c;color:#fff;font-weight:bold;font-size:12px;border-radius:999px;padding:2px 8px;box-shadow:0 2px 6px #0007}
+.rgpred b{color:#fff59a;font-weight:bold}.rgpred i{font-style:normal;opacity:.85}
+.rgdock{position:sticky;bottom:0;background:linear-gradient(180deg,#0b1f17cc,#08170f 30%);padding:4px 0 10px;border-top:1px solid #ffffff1f;z-index:2}
+.rgctl{padding:4px 10px;gap:8px}.rgenergy{width:52px;height:52px;flex:0 0 52px}.rgenergy small{font-size:10px}
+.rgpile{flex:1;background:#ffffff12;border:1px solid #ffffff2a;color:#fff;border-radius:10px;padding:4px 6px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;opacity:1}.rgpile b{font-size:15px}
+.rgend{min-width:84px;flex:0 0 auto}
+.rghand{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible;padding:2px 8px 0;scroll-snap-type:none}
+.rgcard{flex:none;min-height:112px;padding:0;gap:0;overflow:hidden;border-width:2px;border-radius:12px;background:#fffaf0}
+.rgc-head{display:flex;align-items:center;gap:5px;background:var(--tc);color:#fff;padding:4px 6px;min-height:26px}
+.rgc-head .rgc-cost{position:static;flex:0 0 22px;width:22px;height:22px;background:#2a1f00;color:#ffd84d;font-size:14px;border:2px solid #ffd84d}
+.rgc-head .rgc-name{margin:0;font-size:13.5px;line-height:1.15;text-shadow:0 1px 2px #0006;word-break:keep-all}
+.rgcard .rgc-kind{display:block;padding:3px 7px 0;font-size:10.5px;color:#7a6a4a;font-weight:normal}.rgcard .rgc-kind b{color:#b8860b}
+.rgcard .rgc-text{display:block;padding:3px 7px 7px;font-size:12.5px;line-height:1.45;color:#2a2418}
+.rgc-text em{font-style:normal;font-weight:bold;font-size:15px;color:#2a2418}.rgc-text em.up{color:#1f9a3a}.rgc-text em.down{color:#d0402a}.rgc-text small{font-size:10.5px;color:#8a7a5a}
+.rgcard.sel{transform:translateY(-8px) scale(1.04);box-shadow:0 0 0 3px #ffd86b,0 8px 14px #000a;z-index:1}
+.rgcard.dim{filter:grayscale(.6) brightness(.85);opacity:.7}.rgcard.k-status{background:#e9e2d2}.rgcard.upg .rgc-name::after{content:'';}
+.rghint{margin:2px 10px 6px;min-height:16px}.rghint b{color:#ffd86b}
+.rggrid .rgcard{min-height:112px}
 </style>
 
 <div id="home" hidden>
@@ -2572,14 +2595,26 @@ let RGsel=null,RGbusy=false;
 function rgShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.scrollTop=0;return R;}
 function rgExit(){const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
 /* 카드 글자 */
-function rgFxText(c){if(c.text)return c.text;const out=[];for(const e of c.fx){switch(e.k){
-  case 'dmg':out.push(`피해 ${e.n}${e.hits>1?`×${e.hits}`:''}${c.target==='all'?' (전체)':''}`);break;case 'block':out.push(`막기 ${e.n}`);break;case 'draw':out.push(`${e.n}장 뽑기`);break;
-  case 'heal':out.push(`체력 ${e.n} 회복`);break;case 'blockToDmg':out.push('지금 막기만큼 피해');break;case 'poisonX':out.push(`독 ×${e.n}`);break;case 'lifesteal':out.push('준 피해만큼 회복');break;
+/* 카드 글자: live면 지금 상태(공격↑·공격↓·자속·지닌 물건·방어↑)가 반영된 숫자를 굵게, 기본보다 크면 초록·작으면 빨강 */
+const RG_DUMMY={type:'',st:{vuln:0},fly:0};
+function rgNum(v,base){return `<em class="${v>base?'up':v<base?'down':''}">${v}</em>`;}
+function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&&C.hero;for(const e of c.fx){switch(e.k){
+  case 'dmg':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)}${e.hits>1?`×${e.hits}`:''}${c.target==='all'?' (모두)':''}`);break;}
+  case 'block':{const v=C?e.n+h.st.def:e.n;out.push(`막기 ${rgNum(v,e.n)}`);break;}case 'draw':out.push(`${e.n}장 뽑기`);break;
+  case 'heal':out.push(`체력 ${e.n} 회복`);break;case 'blockToDmg':out.push(`지금 막기만큼 피해${C?` (${h.block})`:''}`);break;case 'poisonX':out.push(`상대 독 ×${e.n}`);break;case 'lifesteal':out.push('준 피해만큼 회복');break;
   case 'recoil':out.push(`나도 ${e.n} 피해`);break;case 'tired':out.push('다음 턴 기력 -2');break;case 'energyNext':out.push(`다음 턴 기력 +${e.n}`);break;case 'cleanse':out.push('내 나쁜 상태 지움');break;
   case 'foe':case 'self':for(const [k,v] of Object.entries(e))if(k!=='k'&&RG_ST[k])out.push(`${e.k==='self'?'내 ':c.target==='all'?'모두 ':''}${RG_ST[k][0]} ${v>0&&e.k==='self'?'+':''}${v}`);break;}}
-  if(c.exhaust&&c.kind!=='power')out.push('한 번 쓰면 이번 전투에서 사라짐');if(c.kind==='power')out.push('특성: 전투 내내');return out.join(' · ');}
-function rgCardHTML(raw,i,opts={}){const c=RG.cardOf(raw),col=TYPE_COLOR[c.type]||'#888',k={atk:'공격',def:'방어',skill:'변화',power:'특성'}[c.kind];
-  return `<button type="button" class="rgcard${opts.dim?' dim':''}${RGsel===i&&opts.hand?' sel':''}" ${i!=null?`data-ci="${i}"`:''} style="--tc:${col}"><span class="rgc-cost">${c.cost}</span><b class="rgc-name">${c.name}</b><span class="rgc-kind">${c.type} · ${k}${c.r==='R'?' · 희귀':c.r==='U'?' · 고급':''}</span><span class="rgc-text">${rgFxText(c)}</span></button>`;}
+  if(c.exhaust&&c.kind!=='power')out.push('<small>한 번 쓰면 이번 전투에서 사라짐</small>');if(c.kind==='power')out.push('<small>특성: 전투 내내 지속</small>');return out.join('<br>');}
+const RG_KIND={atk:['⚔️','공격'],def:['🛡️','방어'],skill:['✨','변화'],power:['🌟','특성'],status:['🚫','방해']};
+function rgCardHTML(raw,i,opts={}){const c=RG.cardOf(raw),col=TYPE_COLOR[c.type]||'#888',k=RG_KIND[c.kind]||['',''];
+  return `<button type="button" class="rgcard k-${c.kind}${opts.dim?' dim':''}${RGsel===i&&opts.hand?' sel':''}${c.up?' upg':''}" ${i!=null?`data-ci="${i}"`:''} style="--tc:${col}">
+    <span class="rgc-head"><span class="rgc-cost">${c.unplayable?'—':c.cost}</span><b class="rgc-name">${c.name}</b></span>
+    <span class="rgc-kind">${k[0]} ${c.type} · ${k[1]}${c.r==='R'?' · <b>희귀</b>':c.r==='U'?' · 고급':''}</span><span class="rgc-text">${rgFxText(c,opts.hand)}</span></button>`;}
+/* 고른 카드가 각 상대에게 줄 피해 미리 보기 (타입 상성·방어↓·비행·여러 번 반영) */
+function rgPreview(f){const C=RG.C;if(RGsel==null||!C.hand[RGsel]||f.hp<=0||f.fled)return '';const c=RG.cardOf(C.hand[RGsel]);let tot=0,any=false;
+  for(const e of c.fx)if(e.k==='dmg'){any=true;let per=RG.dmgToFoe(c,e.n,f);let fly=f.fly;for(let k=0;k<(e.hits||1);k++){tot+=fly>0?Math.floor(per/2):per;if(fly>0)fly--;}}else if(e.k==='blockToDmg'){any=true;tot+=RG.dmgToFoe(c,C.hero.block,f);}
+  if(!any||(c.target!=='foe'&&c.target!=='all'))return '';const eff=PA.typeEff(c.type,f.type);
+  return `<div class="rgpred">예상 -${tot}${eff>1?' <b>효과 굉장!</b>':eff<1?' <i>효과 별로</i>':''}</div>`;}
 const RG_TRAIT={fly:['🪶','비행','받는 피해 절반. 맞을 때마다 1씩 줄고, 0이 되면 떨어져서 한 턴 쉬어요. 여러 번 때리는 기술이 좋아요.'],curl:['🐚','웅크리기','처음 맞으면 막기를 얻어요. 약한 공격으로 먼저 벗겨 내요.'],
   rage:['😡','분노','맞을 때마다 공격↑. 여러 번 나눠 때리면 손해, 한 방이 좋아요.'],poisonSkin:['🌵','독가시','때릴 때마다 나도 독 1. 적은 횟수로 크게 때려요.'],thorns:['🌵','가시','때릴 때마다 나도 피해.'],phase:['🔥','2단계','체력이 절반이 되면 패턴이 바뀌어요.']};
 function rgTraits(f){const t=f.tr||{},o=[];if(f.fly>0)o.push(`<i class="rgst tr">🪶${f.fly}</i>`);if(t.curl&&!f.curlUsed)o.push(`<i class="rgst tr">🐚${t.curl}</i>`);if(t.rage)o.push('<i class="rgst tr">😡</i>');if(t.poisonSkin)o.push('<i class="rgst tr">🌵</i>');
@@ -2628,20 +2663,25 @@ function rgEnter(n){const run=RGS().run;run.pos=n.id;run.visited.push(n.id);run.
 function rgFight(n){const run=RGS().run;run.inCombat=n.id;if(!run.curEnc||run.curEnc.node!==n.id)run.curEnc={node:n.id,foes:RG.encounterFor(run,n.type)};save();
   RG.startCombat(run,run.curEnc.foes,n.type);RGsel=null;RGbusy=false;rgCombat(true);if(n.type==='boss'){SND.bgm('gym');}}
 function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
-  const foes=C.foes.map((f,i)=>`<div class="rgfoe${f.hp<=0||f.fled?' dead':''}${RGsel!=null&&RG.needsTarget(RGsel)&&f.hp>0?' tgt':''}" data-fi="${i}"><div class="rgintent">${f.hp>0&&!f.fled?`${RG.intentText(f)}<small>${f.intent?f.intent.name:''}</small>`:''}</div>
-    <img src="${spr(f.dex)}" alt="" class="${f.elite?'elite':''}${f.boss?' boss':''}"><b>${f.name}<small style="color:${TYPE_COLOR[f.type]}"> ${f.type}</small></b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block)}<div class="rgsts">${rgTraits(f)}${rgStatus(f)}</div><span class="rgpop" data-pop="f${i}"></span></div>`).join('');
-  const R=rgShow(`${rgTop(run)}<div class="rgfield"><div class="rgfoes">${foes}</div>
+  const foes=C.foes.map((f,i)=>`<div class="rgfoe${f.hp<=0||f.fled?' dead':''}${RGsel!=null&&RG.cardOf(C.hand[RGsel]).target==='foe'&&f.hp>0&&!f.fled?' tgt':''}" data-fi="${i}"><div class="rgintent">${f.hp>0&&!f.fled?`${RG.intentText(f)}<small>${f.intent?f.intent.name:''}</small>`:''}</div>
+    <img src="${spr(f.dex)}" alt="" class="${f.elite?'elite':''}${f.boss?' boss':''}"><b>${f.name}<small style="color:${TYPE_COLOR[f.type]}"> ${f.type}</small></b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block)}<div class="rgsts">${rgTraits(f)}${rgStatus(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`).join('');
+  const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield"><div class="rgfoes">${foes}</div>
     <div class="rghero"><img src="${spr(run.dex)}" alt=""><div class="rgh-info"><b>${h.name} <small style="color:${TYPE_COLOR[h.type]}">${h.type}</small></b>${rgBar(h.hp,h.maxHp,h.block)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
-    <div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b>/${C.maxEnergy}</div><span class="rgpile">뽑을 ${C.draw.length} · 버린 ${C.discard.length}</span><button type="button" class="btn go rgend" ${RGbusy?'disabled':''}>턴 끝</button></div>
-    <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div>
-    <p class="rghint">${RGsel!=null?'공격할 상대를 누르세요 (다시 누르면 취소)':'카드를 누르면 바로 써요. 머리 위가 다음 행동 · 적을 누르면 특성 설명'}</p>`);
+    <div class="rgdock"><div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">뽑을 카드<b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">버린 카드<b>${C.discard.length}</b></button><button type="button" class="btn go rgend" ${RGbusy?'disabled':''}>턴 끝</button></div>
+    <p class="rghint">${rgSelHint()}</p>
+    <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div></div></div>`);
   rgBindTop(R);rgPops(R);
   R.querySelectorAll('.rghand [data-ci]').forEach(b=>b.onclick=()=>{if(RGbusy)return;const i=+b.dataset.ci;if(!RG.canPlay(i)){rgHint('기력이 모자라요');return;}
-    if(RGsel===i){RGsel=null;rgCombat();return;}if(RG.needsTarget(i)){RGsel=i;rgCombat();return;}rgPlay(i,0);});
+    // 한 번 누르면 선택(숫자·대상 미리 보기), 한 번 더 누르면 사용. 대상이 필요한 카드는 상대를 눌러 사용
+    if(RGsel===i){if(RG.needsTarget(i)){RGsel=null;rgCombat();return;}RGsel=null;rgPlay(i,0);return;}RGsel=i;rgCombat();});
+  R.querySelectorAll('[data-pile]').forEach(b=>b.onclick=()=>{const list=b.dataset.pile==='draw'?[...C.draw].sort((x,y)=>RG.CARD[x.id].cost-RG.CARD[y.id].cost):C.discard;
+    openLayer(`<div class="sheet rgsheet"><h3>${b.dataset.pile==='draw'?'뽑을 카드 (순서는 비밀)':'버린 카드'} ${list.length}장</h3><div class="rggrid">${list.map(c=>rgCardHTML(c,null)).join('')||'<p class="muted">없어요</p>'}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);});
   R.querySelectorAll('.rgfoe').forEach(b=>b.onclick=()=>{if(RGsel==null){const f=C.foes[+b.dataset.fi];if(f.hp>0&&!f.fled)rgFoeInfo(f);return;}if(RGbusy)return;const fi=+b.dataset.fi;if(C.foes[fi].hp<=0)return;const i=RGsel;RGsel=null;rgPlay(i,fi);});
   R.querySelector('.rgend').onclick=()=>{if(RGbusy||C.over)return;RGbusy=true;RGsel=null;rgCombat();banner('야생 포켓몬의 차례');
     setTimeout(()=>{RG.endTurn();RGbusy=false;if(C.over)return rgAfter();rgCombat();setTimeout(()=>banner(`${C.turn}턴`),250);},650);};
   if(first)banner(C.foes.some(f=>f.boss)?`👑 ${C.foes[0].name}!`:C.foes.some(f=>f.elite)?`😈 ${C.foes[0].name}!`:'야생 포켓몬이 나타났다!');}
+function rgSelHint(){const C=RG.C;if(RGsel==null||!C.hand[RGsel])return '카드를 누르면 고르고, 한 번 더 누르면 써요 · 적을 누르면 특성 설명';const c=RG.cardOf(C.hand[RGsel]);
+  return RG.needsTarget(RGsel)?`<b>${c.name}</b> — 칠 상대를 누르세요 (카드를 다시 누르면 취소)`:`<b>${c.name}</b> — 한 번 더 누르면 써요`;}
 function rgHint(t){const p=$('#rogue .rghint');if(p){p.textContent=t;p.classList.add('warn');}}
 function rgPlay(i,fi){const C=RG.C;const c=RG.cardOf(C.hand[i]);if(!RG.playCard(i,fi))return;if(C.over)return setTimeout(rgAfter,450);rgCombat();}
 function rgPops(R){const C=RG.C;if(!C.fx.length)return;const by={};for(const e of C.fx)(by[e.target]=by[e.target]||[]).push(e);C.fx=[];

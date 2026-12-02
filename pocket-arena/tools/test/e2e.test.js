@@ -23,7 +23,7 @@ let pw;try{pw=require('playwright');}catch(e){pw=require('/opt/node22/lib/node_m
   // 로그라이크: 시작 포켓몬 → 지도 → 전투(카드 쓰기·턴 끝) → 끝까지 오류 없이
   const rg=await p.evaluate(async()=>{const A=window.__arena,RG=window.RG,sl=ms=>new Promise(r=>setTimeout(r,ms));document.querySelectorAll('#layer>*').forEach(e=>e.remove());
     const st=A.RGS();st.run=RG.newRun('bulbasaur',77);A.rgMap();await sl(200);const can=document.querySelector('.rgnode.can');if(!can)return 'no-map';can.click();await sl(400);
-    for(let t=0;t<25&&RG.C&&!RG.C.over;t++){for(let k=0;k<6;k++){const i=RG.C.hand.findIndex((c,j)=>RG.canPlay(j));if(i<0||RG.C.over)break;document.querySelectorAll('.rghand [data-ci]')[i].click();await sl(50);const f=document.querySelector('.rgfoe.tgt');if(f){f.click();await sl(50);}}
+    for(let t=0;t<25&&RG.C&&!RG.C.over;t++){for(let k=0;k<6;k++){const i=RG.C.hand.findIndex((c,j)=>RG.canPlay(j));if(i<0||RG.C.over)break;document.querySelectorAll('.rghand [data-ci]')[i].click();await sl(50);const f=document.querySelector('.rgfoe.tgt');if(f){f.click();}else{document.querySelectorAll('.rghand [data-ci]')[i].click();}await sl(60);}
       if(RG.C.over)break;document.querySelector('.rgend').click();await sl(900);}
     await sl(600);const h=document.querySelector('#rogue h2');st.run=null;return h?h.textContent:'none';});
   ok(/승리|쓰러졌다/.test(rg),`로그라이크 첫 전투가 끝까지 진행됨 (${rg})`);

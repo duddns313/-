@@ -98,7 +98,7 @@ const RG_ACT1={name:'상록숲',bg:'forest',
   strong:[['metapod','weedle'],['kakuna','pidgey'],['rattata','zubat'],['ekans','caterpie'],['pidgey','pidgey','caterpie']],
   elite:[['beedrill'],['pidgeotto'],['arbok']],boss:['butterfree']};
 /* 만남 종류별 세기 배율 (rogue.sim.js로 맞춤) */
-const RG_SCALE={weak:{hp:2.0,dmg:1.4},strong:{hp:1.5,dmg:1.15},elite:{hp:1.3,dmg:1.1},boss:{hp:1.5,dmg:1.1}};
+const RG_SCALE={weak:{hp:2.0,dmg:1.4},strong:{hp:1.5,dmg:1.2},elite:{hp:1.35,dmg:1.12},boss:{hp:1.7,dmg:1.2}}; // 1장 클리어 약 20% (자동 플레이어)
 /* 지닌 물건(유물): 강적·보스 보상, 상점 */
 const RG_RELICS={
   leftovers:{name:'먹다남은음식',icon:'🍎',text:'전투가 끝나면 체력 6 회복'},

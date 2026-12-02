@@ -13,7 +13,7 @@ function best(spec,ban,maxNodes=400000){PA.setupPuzzle(JSON.parse(JSON.stringify
     return [-9,'크게 모자람'];};
   const dfs=p=>{if(++nodes>maxNodes)return;const st=PA.puzzleStatus('act');if(st==='fail')return;if(st==='win'){bestV=1e9;bestP=p;bestW='풀림';return;}
     const k=L.key();if(seen.has(k))return;seen.add(k);const [v,w]=score();if(v>=1e9){bestV=v;bestP=[...p,'[턴 종료]'];bestW=w;return;}if(v>bestV){bestV=v;bestP=p;bestW=w;}
-    for(const a of L.acts()){const nm=L.label(a);if(ban(nm))continue;const s=L.clone();PA.seedRng(spec.seed||1);if(PA.doAction('me',a))dfs([...p,nm]);PA.G=s;if(bestV>=1e9)return;}};
+    for(const a of L.acts()){const nm=L.label(a);if(ban(nm,a))continue;const s=L.clone();PA.seedRng(spec.seed||1);if(PA.doAction('me',a))dfs([...p,nm]);PA.G=s;if(bestV>=1e9)return;}};
   dfs([]);return {v:bestV,why:bestW,path:bestP};}
 function shortBy(spec,r){if(r.why==='풀림')return 0;if(spec.goal.type==='lethal')return -r.v;if(spec.goal.type==='clear')return Math.floor(-r.v/100);return -r.v;}
 function triesByKey(spec,path){const out=[],done=new Set();

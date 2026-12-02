@@ -3,11 +3,11 @@
 // 체스 프라블럼 작법 → 카드 퍼즐: 정답 첫 수(key)는 뻔하지 않게, 그럴듯한 수(try)는 각각 한 가지 이유로 막히게, 모든 요소는 쓰이게(economy), 다른 풀이(cook)는 없게.
 const L=require('./puzzlelab.js'),fs=require('fs');const PA=L.PA;
 const TIERS={ // 단계 수 · 몇 수 앞(depth) · 사람 습관 최대 · 함정 수(try) · 기술 수 · 조용한/손해 보는 첫 수
-  T1:{odd:0,steps:4,depth:2,human:.25,tries:0,tricks:1,quiet:false},
-  T2:{odd:0,steps:5,depth:3,human:.10,tries:1,tricks:1,quiet:false},
-  T3:{odd:0,steps:6,depth:4,human:.05,tries:2,tricks:2,quiet:false},
-  T4:{odd:1,steps:8,depth:5,human:.02,tries:2,tricks:2,quiet:true},
-  T5:{odd:2,steps:10,depth:6,human:0,tries:3,tricks:3,quiet:true}};
+  T1:{catch:0,odd:0,steps:4,depth:2,human:.25,tries:0,tricks:1,quiet:false},
+  T2:{catch:0,odd:0,steps:5,depth:3,human:.10,tries:1,tricks:1,quiet:false},
+  T3:{catch:1,odd:0,steps:6,depth:4,human:.05,tries:2,tricks:2,quiet:false},
+  T4:{catch:1,odd:1,steps:8,depth:5,human:.02,tries:2,tricks:2,quiet:true},
+  T5:{catch:1,odd:2,steps:10,depth:6,human:0,tries:3,tricks:3,quiet:true}};
 // 정답 경로를 다시 두면서 어떤 "기술"이 쓰였는지 분류
 function tricksOf(spec,path){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const tags=new Set();
   const acts=()=>{const G=PA.G,out=[];G.me.hand.forEach((h,i)=>{const c=PA.playCheck('me',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>out.push({type:'play',i,t}));else out.push({type:'play',i,t:null});});G.me.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('me',u.uid))out.push({type:'attack',uid:u.uid,t});});return out;};
@@ -39,9 +39,10 @@ function check(spec,tier='T3',opt={}){const g={...TIERS[tier]};// 버티기: 사
   const depth=opt.full?L.depthToSolve(spec,6,6):'-';const hr=L.humanRates(spec,40),hm=Math.max(...Object.values(hr));const tr=tries(spec,72);tr.keyNear=require('./puzzletries.js').nearCount(spec,path.filter(x=>x!=='[턴 종료]'));tr.near=Math.max(tr.near,tr.keyNear);const tk=tricksOf(spec,spec.intentPath||path);
   // 조용한 첫 수: 정답 첫 수가 "판을 당장 좋게 보이게" 하지 않음(평가값이 오르지 않음)
   PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const e0=L.evalState?L.evalState(spec):0;
-  const odd=r.strategies.map(s=>require('./puzzlerole.js').oddMoves(s.path)).sort((x,y)=>x.length-y.length)[0];
-  rep.info={odd,steps,depth,human:Math.round(hm*100)+'%',cooks:Math.max(0,cooks),unused,tricks:tk,tries:tr.all,path:path.join(' · '),strategies:r.strategies.length};
-  rep.gates={'다른 풀이 없음(cook)':cooks<=0,[`뜻밖의 수 ≥${g.odd} (당연한 쓰임새만으로는 안 풀림)`]:odd.length>=g.odd,'모든 카드 쓰임':unused.length===0,[`단계 ≥${g.steps}`]:steps>=g.steps,[`사람 습관 ≤${g.human*100}%`]:hm<=g.human,[`아까운 함정 ≥${g.tries}`]:tr.near>=g.tries,[`기술 ≥${g.tricks}`]:tk.length>=g.tricks};
+  const odd=r.strategies.map(s=>require('./puzzlerole.js').oddMoves(s.path,spec)).sort((x,y)=>x.length-y.length)[0];
+  const ct=require('./puzzlerole.js').catchOf(spec);
+  rep.info={catch:ct,odd,steps,depth,human:Math.round(hm*100)+'%',cooks:Math.max(0,cooks),unused,tricks:tk,tries:tr.all,path:path.join(' · '),strategies:r.strategies.length};
+  rep.gates={'다른 풀이 없음(cook)':cooks<=0,[`막힘: 당연한 수만으로는 안 풀림`]:ct.short>=g.catch,[`뜻밖의 수 ≥${g.odd}`]:odd.length>=g.odd,'모든 카드 쓰임':unused.length===0,[`단계 ≥${g.steps}`]:steps>=g.steps,[`사람 습관 ≤${g.human*100}%`]:hm<=g.human,[`아까운 함정 ≥${g.tries}`]:tr.near>=g.tries,[`기술 ≥${g.tricks}`]:tk.length>=g.tricks};
   rep.ok=Object.values(rep.gates).every(Boolean);return rep;}
 module.exports={check,TIERS,tricksOf};
 if(require.main===module){let spec;const a=process.argv[2];

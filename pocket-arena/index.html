@@ -902,6 +902,8 @@ u.kw{text-decoration:underline dotted;text-underline-offset:2px;text-decoration-
 .rgcard.upglow{animation:rgup .65s ease-out}@keyframes rgup{0%{transform:scale(1)}40%{transform:scale(1.12);box-shadow:0 0 0 3px #ffd84d,0 0 26px #ffd84d}100%{transform:scale(1.04);box-shadow:0 0 0 3px #ffd84d,0 0 14px #ffd84d}}
 @media (prefers-reduced-motion:reduce){.rgfoe img,.rghero img,.rgcard{animation:none!important}}
 .rgupcmp .rgcard:last-child em{color:#1f9a3a}.rgupcmp .rgcard:last-child .rgc-name{color:#fff59a}
+.rgbigcard{display:flex;justify-content:center;margin:8px 0}.rgbigcard .rgcard{width:62%;min-height:170px;transform:none}.rgbigcard .rgc-text{font-size:14px}.rgbigcard .rgc-name{font-size:15.5px}
+.rgupnote{font-size:12.5px;line-height:1.5;text-align:center}
 </style>
 
 <div id="home" hidden>
@@ -2693,6 +2695,9 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'bloom':out.push('🌸 모든 씨앗 개화');break;case 'slots':out.push(`화분 +${e.n}칸`);break;
   case 'dmgPerSeed':out.push(C?`피해 ${rgNum(RG.dmgToFoe(c,e.n*h.seeds.length,RG_DUMMY),e.n)} · 씨앗×${e.n}`:`피해 씨앗×${e.n}`);break;
   case 'blazeUp':out.push('맹화 문턱 ⅓ → ½');break;
+  case 'endure':out.push('이번 턴 체력이 1 아래로 안 떨어짐');break;
+  case 'metronome':out.push('무작위 고급·희귀 기술 하나를 공짜로 사용');break;
+  case 'dmgToBlock':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 준 피해만큼 막기 · 🐢껍질이면 ×2`);break;}
   case 'recoil':out.push(`나도 ${e.n} 피해`);break;case 'tired':out.push('다음 턴 기력 -2');break;case 'energyNext':out.push(`다음 턴 기력 +${e.n}`);break;case 'cleanse':out.push('내 나쁜 상태 지움');break;
   case 'foe':case 'self':for(const [k,v] of Object.entries(e))if(k!=='k'&&RG_ST[k])out.push(`${e.k==='self'?'내 ':c.target==='all'?'모두 ':''}${RG_ST[k][0]} ${v>0&&e.k==='self'?'+':''}${v}`);break;}}
   if(c.exhaust&&c.kind!=='power')out.push('<small>소멸</small>');return out.join('<br>');}
@@ -2836,7 +2841,8 @@ function rgReward(title,lines,choices,done){const run=RGS().run;
   const R=rgShow(`${rgTop(run)}<div class="rgreward"><h2>${title}</h2>${lines.map(l=>`<p class="rgrw">${rgLink(l)}</p>`).join('')}
     ${choices&&choices.length?`<h3>기술 하나를 배워요</h3><div class="rggrid">${choices.map((id,i)=>rgCardHTML({id,up:false},i)).join('')}</div>`:''}
     <div class="btns"><button type="button" class="btn" id="rgSkip">${choices&&choices.length?'배우지 않기':'계속'}</button></div></div>`);rgBindTop(R);
-  R.querySelectorAll('.rgreward [data-ci]').forEach(b=>b.onclick=()=>{if(b.dataset.taken)return;b.dataset.taken=1;run.deck.push({id:choices[+b.dataset.ci],up:false});save();const {x,y}=rgCenter(b);b.classList.add('upglow');particles(x,y,'#ffe066',16,100);ring(x,y,'#ffd84d',160);SND.card&&SND.card();setTimeout(done,450);});
+  R.querySelectorAll('.rgreward [data-ci]').forEach(b=>b.onclick=()=>{if(b.dataset.taken)return;const id=choices[+b.dataset.ci];
+    rgConfirmCard({id,up:false},'이 기술을 배울까요?','배우기',()=>{b.dataset.taken=1;run.deck.push({id,up:false});save();const {x,y}=rgCenter(b);b.classList.add('upglow');particles(x,y,'#ffe066',16,100);ring(x,y,'#ffd84d',160);SND.card&&SND.card();setTimeout(done,450);});});
   R.querySelector('#rgSkip').onclick=()=>{save();done();};}
 /* ---------- 상점 ---------- */
 function rgShop(){const run=RGS().run;if(!run.shop||run.shop.node!==run.pos){run.shop={node:run.pos,...RG.shopOffers(run)};save();}const S=run.shop;
@@ -2851,7 +2857,7 @@ function rgShop(){const run=RGS().run;if(!run.shop||run.shop.node!==run.pos){run
     if(k[0]==='c')run.deck.push({id:o.id,up:false});else run.relics.push(o.id);save();toast(k[0]==='c'?`${RG.CARD[o.id].name}을(를) 배웠어요`:`${RG.RELICS[o.id].name}을(를) 얻었어요`);rgShop();});
   R.querySelector('#rgLeave').onclick=()=>{run.shop=null;save();rgMap();};}
 function rgRemovePick(run,done){const L=openLayer(`<div class="sheet rgsheet"><h3>잊을 기술 고르기</h3><div class="rggrid">${run.deck.map((c,i)=>rgCardHTML(c,i)).join('')}</div><div class="btns"><button type="button" class="btn" data-close>취소</button></div></div>`);
-  L.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const c=run.deck.splice(+b.dataset.ci,1)[0];closeLayer();toast(`${RG.cardOf(c).name}을(를) 잊었어요`);done();});}
+  L.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;rgConfirmCard(run.deck[i],'이 기술을 잊을까요?','잊기',()=>{const c=run.deck.splice(i,1)[0];toast(`${RG.cardOf(c).name}을(를) 잊었어요`);done();},()=>rgRemovePick(run,done));});}
 /* ---------- ? 이벤트 ---------- */
 function rgEvImg(s){return s.startsWith('item:')?itm(s.slice(5)):advImg(s);}
 function rgCondOk(run,c){if(!c)return true;if(c.coins&&run.coins<c.coins)return false;if(c.gimmick&&(RG.STARTERS.find(x=>x.id===run.starter)||{}).gimmick!==c.gimmick)return false;return true;}
@@ -2879,9 +2885,16 @@ function rgDoEvent(fx,title){const run=RGS().run;
     if(fx.transformPick)return rgPickCard(run,'변신시킬 기술',(c,i)=>{const n=RG.transformCard(run,i);toast(`${RG.CARD[n].name}(으)로 변신!`);save();rgMap();});
     if(fx.upgradePick)return rgDeckView(run,c=>{c.up=true;save();toast(`${RG.cardOf(c).name}(으)로 강화`);rgMap();});rgMap();};
   if(fx.card)return rgReward(title||'❓ 결과',lines,RG.cardChoices(run,fx.card==='R'?'boss':fx.card==='U'?'elite':'normal'),next);
+  if(!lines.length&&(fx.remove||fx.duplicate||fx.transformPick||fx.upgradePick))return next(); // 바로 카드 고르기로
   rgReward(title||'❓ 결과',lines.length?lines:['아무 일도 일어나지 않았다.'],null,next);}
+/* 카드 고르기 확인: 한 번 누르면 크게 보여 주고(용어도 누를 수 있음) 확인 버튼으로 결정 */
+function rgConfirmCard(raw,title,okLabel,onOk,onCancel){const c=RG.cardOf(raw);
+  const L=openLayer(`<div class="sheet rgsheet rgconfirm"><h3>${title}</h3><div class="rgbigcard">${rgCardHTML(raw,null)}</div>
+    ${c.up===false&&RG.CARD[c.id].up&&!['status','curse'].includes(c.kind)?(u=>`<p class="muted rgupnote">강화하면 → ${u.cost!==c.cost?`기력 ${c.cost} → ${u.cost}<br>`:''}${rgLink(rgFxText(u))}</p>`)(RG.cardOf({id:c.id,up:true})):''}
+    <div class="btns"><button type="button" class="btn" id="cfNo">다른 카드</button><button type="button" class="btn go" id="cfOk">${okLabel}</button></div></div>`);
+  L.querySelector('#cfNo').onclick=()=>{closeLayer();onCancel&&onCancel();};L.querySelector('#cfOk').onclick=()=>{closeLayer();onOk();};}
 function rgPickCard(run,title,done){const L=openLayer(`<div class="sheet rgsheet"><h3>${title}</h3><div class="rggrid">${run.deck.map((c,i)=>rgCardHTML(c,i)).join('')}</div><div class="btns"><button type="button" class="btn" data-close>취소</button></div></div>`);
-  L.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;closeLayer();done(run.deck[i],i);});}
+  L.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;rgConfirmCard(run.deck[i],title,'이걸로',()=>done(run.deck[i],i),()=>rgPickCard(run,title,done));});}
 function rgApply(fx){const run=RGS().run,out=[];
   if(fx.hp){run.hp=Math.max(1,Math.min(run.maxHp,run.hp+fx.hp));out.push(fx.hp>0?`❤️ +${fx.hp}`:`💔 ${fx.hp}`);}
   if(fx.hpPct){const n=Math.round(run.maxHp*fx.hpPct);run.hp=Math.min(run.maxHp,run.hp+n);out.push(`❤️ +${n}`);}

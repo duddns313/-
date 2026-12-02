@@ -103,3 +103,5 @@ u.kw{text-decoration:underline dotted;text-underline-offset:2px;text-decoration-
 .rgcard.upglow{animation:rgup .65s ease-out}@keyframes rgup{0%{transform:scale(1)}40%{transform:scale(1.12);box-shadow:0 0 0 3px #ffd84d,0 0 26px #ffd84d}100%{transform:scale(1.04);box-shadow:0 0 0 3px #ffd84d,0 0 14px #ffd84d}}
 @media (prefers-reduced-motion:reduce){.rgfoe img,.rghero img,.rgcard{animation:none!important}}
 .rgupcmp .rgcard:last-child em{color:#1f9a3a}.rgupcmp .rgcard:last-child .rgc-name{color:#fff59a}
+.rgbigcard{display:flex;justify-content:center;margin:8px 0}.rgbigcard .rgcard{width:62%;min-height:170px;transform:none}.rgbigcard .rgc-text{font-size:14px}.rgbigcard .rgc-name{font-size:15.5px}
+.rgupnote{font-size:12.5px;line-height:1.5;text-align:center}

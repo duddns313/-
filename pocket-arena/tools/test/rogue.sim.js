@@ -89,24 +89,30 @@ const pickCard=(run,ch)=>{if(SMART)return smartPick(run,ch);const own=RG.STARTER
   const b=ch.sort((a,b)=>score(b)-score(a))[0];if(!b||run.deck.length>=22)return;run.deck.push({id:b,up:false});};
 const byCard={}; // CARDS=1: 기술별로 덱에 있을 때의 클리어율
 const CONF=[];for(const s of RG.STARTERS){CONF.push([s,null]);if(process.env.AXES)for(const a of Object.keys(RG.AXES[s.id]))CONF.push([s,a]);}
-for(const [s,axis] of CONF){AXIS=axis;let clear=0,reach=0,hpAtBoss=0;
+const NACT=+process.env.ACTS||3; // ACTS=1이면 1막만
+// START=2(또는 3): 그 앞 막은 거의 무조건 통과하게 약하게 해서(덱·물건은 그대로 자람) 그 막만 따로 잰다 → '그 막에 도착했을 때 깰 확률'
+const START=+process.env.START||1;const MUL0=JSON.parse(JSON.stringify(RG.ACT_MUL));
+for(const [s,axis] of CONF){AXIS=axis;let clear=0,reach=0,hpAtBoss=0;const actClear=[0,0,0,0],actReach=[0,0,0,0];const byMap={};
   for(let i=0;i<N;i++){const run=RG.newRun(s.id,5000+i);let alive=true;
     // 뮤의 축복(3개 중 하나): 평균적으로 최대 체력 +8 정도의 가치로 본다
     {const b=RG.blessings()[0].fx;if(b.maxHp){run.maxHp+=b.maxHp;run.hp+=b.maxHp;}else if(b.remove){const k=run.deck.findIndex(c=>['tackle','scratch','vineswing'].includes(c.id));if(k>=0)run.deck.splice(k,1);}else if(b.relic){for(let r=0;r<b.relic;r++){const rl=RG.relicChoice(run);if(rl)run.relics.push(rl);}}else if(b.coins)run.coins+=b.coins;else if(b.easyFights)run.easyFights=3;else if(b.upgrade){const c=run.deck.filter(c=>!c.up&&RG.CARD[c.id].up);for(let k=0;k<2&&c.length;k++)c.splice(0,1)[0].up=true;}else if(b.card){pickCard(run,RG.cardChoices(run,'boss'));}if(b.curse)run.deck.push({id:b.curse,up:false});}
     // 실제 지도의 평균 구성: 야생 4 · 강한 4 · 강적 2 · 쉼터 2 · 이벤트 2 · 상점 1 · 보물 1 · 보스
     const plan=['w','w','ev','w','s','rest','ev','s','shop','e','treasure','s','w','s','rest','e','boss'];
+    for(let act=1;act<=NACT&&alive;act++){for(const k of [1,2,3])RG.ACT_MUL[k]=k<START?{hp:0.25,dmg:0.2}:MUL0[k];run.mapId=RG.ACTS[act][Math.floor(RG.rnd()*4)];{const fm=(process.env.FORCE||'').split(',').find(id=>RG.MAPS[id]&&RG.MAPS[id].act===act);if(fm)run.mapId=fm;}const M=RG.MAPS[run.mapId];
     for(const step of plan){if(step==='rest'){if(run.hp<run.maxHp*0.5)run.hp=Math.min(run.maxHp,run.hp+Math.round(run.maxHp*0.3));else{const c=run.deck.find(c=>!c.up&&RG.CARD[c.id].up&&RG.CARD[c.id].r!=='S')||run.deck.find(c=>!c.up&&RG.CARD[c.id].up);if(c)c.up=true;}continue;}
       if(step==='treasure'){const rl=RG.relicChoice(run);if(rl)run.relics.push(rl);continue;}
-      if(step==='ev'&&RG.rnd()<0.12){const r=fight(run,RG.ACT1.weak[Math.floor(RG.rnd()*RG.ACT1.weak.length)],'weak');if(r!=='win'){alive=false;break;}pickCard(run,RG.cardChoices(run,'normal'));continue;}
+      if(step==='ev'&&RG.rnd()<0.12){const r=fight(run,M.weak[Math.floor(RG.rnd()*M.weak.length)],'weak');if(r!=='win'){alive=false;break;}pickCard(run,RG.cardChoices(run,'normal'));continue;}
       if(step==='ev'){const r=RG.rnd();if(r<0.1)run.deck.push({id:'curse_dizzy',up:false});if(r<0.3)run.hp=Math.min(run.maxHp,run.hp+12);else if(r<0.55){const c=run.deck.filter(c=>!c.up&&RG.CARD[c.id].up);for(let k=0;k<2&&c.length;k++)c.splice(Math.floor(RG.rnd()*c.length),1)[0].up=true;}else if(r<0.75)run.coins+=40;else{const b=run.deck.findIndex(c=>['tackle','scratch','vineswing'].includes(c.id)||c.id==='curl');if(b>=0)run.deck.splice(b,1);}continue;}
       if(step==='shop'){const sh=RG.shopOffers(run);if(run.coins>=sh.removePrice){const b=run.deck.findIndex(c=>['tackle','scratch','vineswing'].includes(c.id));if(b>=0){run.deck.splice(b,1);run.coins-=sh.removePrice;}}
         const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const buy=sh.cards.filter(o=>o.price<=run.coins).sort((a,b)=>({C:1,U:2,R:3}[RG.CARD[b.id].r]+(own.includes(b.id)?1:0))-({C:1,U:2,R:3}[RG.CARD[a.id].r]+(own.includes(a.id)?1:0)))[0];if(buy){run.deck.push({id:buy.id,up:false});run.coins-=buy.price;}continue;}
-      if(step==='boss'){reach++;hpAtBoss+=run.hp;}
-      const foes=step==='w'?RG.ACT1.weak[Math.floor(RG.rnd()*RG.ACT1.weak.length)]:step==='s'?RG.ACT1.strong[Math.floor(RG.rnd()*RG.ACT1.strong.length)]:step==='e'?RG.ACT1.elite[Math.floor(RG.rnd()*RG.ACT1.elite.length)]:[RG.ACT1.boss[0]];
+      if(step==='boss'){actReach[act]++;if(act===1){reach++;hpAtBoss+=run.hp;}}
+      const foes=step==='w'?M.weak[Math.floor(RG.rnd()*M.weak.length)]:step==='s'?M.strong[Math.floor(RG.rnd()*M.strong.length)]:step==='e'?M.elite[Math.floor(RG.rnd()*M.elite.length)]:[M.boss[0]];
       const r=fight(run,foes,{w:'weak',s:'strong',e:'elite',boss:'boss'}[step]);if(r!=='win'){alive=false;break;}
-      run.coins+={w:15,s:21,e:33,boss:0}[step];
+      run.coins+=Math.round({w:15,s:21,e:33,boss:0}[step]*(1+0.3*(act-1)));
       pickCard(run,RG.cardChoices(run,step==='e'?'elite':step==='boss'?'boss':'normal'));if(step==='e'){const rl=RG.relicChoice(run);if(rl)run.relics.push(rl);}}
+    {const bm=byMap[run.mapId]||(byMap[run.mapId]={n:0,w:0});bm.n++;if(alive)bm.w++;}if(alive){actClear[act]++;if(act<NACT){RG.evolve(run);const rl=RG.relicChoice(run,'R');if(rl)run.relics.push(rl);RG.nextAct(run);}}}
     if(alive)clear++;
     for(const id of new Set(run.deck.map(c=>c.id).concat(run.relics))){const b=byCard[id]||(byCard[id]={n:0,w:0,s:s.name});b.n++;if(alive)b.w++;}}
-  console.log(`${s.name}${axis?' '+RG.AXES[s.id][axis].join(''):''}: 보스까지 ${Math.round(reach/N*100)}% (도착 체력 ${reach?Math.round(hpAtBoss/reach):'-'}) · 1장 클리어 ${Math.round(clear/N*100)}%`);}
+  if(START>1){const rc=actReach.slice(START).length?actClear[START-1]:0;console.log(`${s.name}: ${START}막 도착 ${actClear[START-1]} → 보스까지 ${Math.round(actReach[START]/Math.max(1,actClear[START-1])*100)}% → ${START}막 돌파 ${Math.round(actClear[START]/Math.max(1,actClear[START-1])*100)}%`);continue;}
+  console.log(`${s.name}${axis?' '+RG.AXES[s.id][axis].join(''):''}: 보스까지 ${Math.round(reach/N*100)}% (도착 체력 ${reach?Math.round(hpAtBoss/reach):'-'}) · 1장 클리어 ${Math.round(actClear[1]/N*100)}%`+(NACT>1?` · 2막 ${Math.round(actClear[2]/N*100)}% · 3막(완주) ${Math.round(actClear[3]/N*100)}%`:''));if(process.env.MAPS)console.log('   지역별 돌파율: '+Object.entries(byMap).map(([k,v])=>`${RG.MAPS[k].name} ${Math.round(v.w/v.n*100)}%(${v.n})`).join(' · '));}
 if(process.env.CARDS)console.log(Object.entries(byCard).filter(([,b])=>b.n>=15).sort((a,b)=>a[1].w/a[1].n-b[1].w/b[1].n).map(([id,b])=>`${b.s} ${(RG.CARD[id]||RG.RELICS[id]).name} ${Math.round(b.w/b.n*100)}% (${b.n})`).join('\n'));

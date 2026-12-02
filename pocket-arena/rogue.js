@@ -167,7 +167,7 @@ const RG_CARDS=[
 const RG_CARD=Object.fromEntries(RG_CARDS.map(c=>[c.id,c]));
 /* 시작 포켓몬: 체력 · 시작 덱 · 배울 수 있는 기술(보상 후보) — 자기 타입 기술 + 노말 기술 */
 const RG_STARTERS=[
-  {id:'charmander',dex:4,name:'파이리',type:'불꽃',hp:74,gimmick:'heat',deck:['scratch','scratch','scratch','scratch','curl','curl','curl','curl','ember','flarecharge'],
+  {id:'charmander',dex:4,name:'파이리',type:'불꽃',hp:80,gimmick:'heat',deck:['scratch','scratch','scratch','scratch','curl','curl','curl','curl','ember','flarecharge'],
    gimText:'🔥 열기: 불꽃 기술을 쓸 때마다 +1(최대 10), 5 이상이면 불꽃 피해 +3, 턴이 끝나면 1 식어요. 꼬리불 특성 맹화: 체력이 ⅓ 이하면 불꽃 기술 ×1.5.',
    paths:['화상 퍼뜨리기 — 도깨비불·회오리불꽃·불꽃엄니·연옥','열기 폭발 — 불씨 모으기·쾌청·오버히트','맹화 — 플레어드라이브·맹화 각성(체력을 내주고 강해짐)'],
    evo:[{dex:5,name:'리자드',hp:12},{dex:6,name:'리자몽',hp:15}],learn:['flamewheel','willowisp','firespin','firefang','flamethrower','heatwave','sunnyday','overheat','inferno','blazeup','flareblitz','smokescreen','nitrocharge','blastburn','incinerate','doubleedge','swordsdance','finalflame','rage']},
@@ -175,7 +175,7 @@ const RG_STARTERS=[
    gimText:'🐢 껍질 자세: 받는 피해 ×0.7 · 주는 피해 ×0.75 · 막기의 절반이 다음 턴까지 남아요(껍질을 열면 절반이 사라짐). 🌊 물살 자세: 주는 피해 ×1.3 · 받는 피해 ×1.25. 상대의 다음 행동을 보고 바꿔요.',
    paths:['철벽 껍질 — 껍질에숨기·철벽·소용돌이(껍질이면 막기)','자세 전환 — 껍질 달인·웨이브태클(바꿀 때마다 막기/피해)','물살 연타 — 물살 가르기·물수리검·아쿠아제트·껍질깨기'],
    evo:[{dex:8,name:'어니부기',hp:12},{dex:9,name:'거북왕',hp:15}],learn:['bubble','aquajet','watershuriken','riptide','rapidspin','aquaring','shellmaster','surf','irondefense','wavecrash','hydropump','shellsmash','aquatail','razorshell','waterpulse','protect','shelter','guardshot','shelltraining','splashguard']},
-  {id:'bulbasaur',dex:1,name:'이상해씨',type:'풀',hp:84,gimmick:'garden',deck:['vineswing','vineswing','vineswing','vineswing','curl','curl','curl','vinewhip','plantpoison','plantthorn'],
+  {id:'bulbasaur',dex:1,name:'이상해씨',type:'풀',hp:88,gimmick:'garden',deck:['vineswing','vineswing','vineswing','vineswing','curl','curl','curl','vinewhip','plantpoison','plantthorn'],
    gimText:'🌱 씨앗 정원(화분 3칸): 씨앗을 심으면 내 턴이 끝날 때마다 효과. 칸이 다 찼는데 또 심으면 가장 오래된 씨앗이 개화(큰 효과). ☠️독씨앗 · 💚생명씨앗 · 🌵가시씨앗.',
    paths:['독 정원 — 독씨앗·독가루·맹독','생명 정원 — 생명씨앗·광합성·메가드레인','가시·개화 — 가시씨앗·개화·화분 늘리기·씨폭탄'],
    evo:[{dex:2,name:'이상해풀',hp:12},{dex:3,name:'이상해꽃',hp:15}],learn:['plantlife','leechseed','razorleaf','poisonpowder','megadrain','bloom','pot','sleeppowder','toxic','synthesis','seedbomb','solarbeam','growth','bulletseed','leafstorm','grassyterrain','ingrain','gigadrain','seedspray','pollenrush','leafarmor']},
@@ -218,7 +218,7 @@ const RG_FOES={
   arbok:{dex:24,name:'로켓단의 아보크',type:'독',hp:[44,48],elite:true,moves:{glare:{name:'뱀눈초리',intent:'debuff',st:{vuln:2,weak:1}},crunch:{name:'깨물어부수기',intent:'atk',dmg:12},acid:{name:'용해액',intent:'atkdebuff',dmg:6,st:{poison:4}}},
     pattern:{cycle:['glare','crunch','acid','crunch']}},
   // 보스: 체력 반에서 2단계
-  butterfree:{dex:12,name:'숲의 주인 버터플',type:'벌레',hp:[118,118],boss:true,
+  butterfree:{dex:12,gim:'veil',name:'숲의 주인 버터플',type:'벌레',hp:[118,118],boss:true,
     traits:{phase:{at:0.5,block:15,text:'버터플이 날개를 크게 펼쳤다! 숲의 가루가 휘몰아친다!',pattern:{cycle:['summon','storm','silver','gale']}}},
     moves:{sleep:{name:'수면가루',intent:'debuff',st:{weak:2},addCards:{id:'drowsy',n:2,to:'draw'}},poison:{name:'독가루',intent:'debuff',st:{poison:5}},
     gust:{name:'바람일으키기',intent:'atk',dmg:14},silver:{name:'은빛바람',intent:'atk',dmg:6,hits:2,selfst:{atk:1}},shield:{name:'방어',intent:'def',block:16},
@@ -288,10 +288,171 @@ const RG_BLESS=[
   {id:'b_bulbasaur',starter:'bulbasaur',label:'햇살 정원',desc:'지닌 물건 「태양의돌」 · 기술 「햇살 받기」',fx:{relicId:'sunstone',cardId:'sunbask'}},
 ];
 /* 1장 상록숲: 만남은 역할을 섞어 "누구부터 칠까"를 고민하게 짠다 */
-const RG_ACT1={name:'상록숲',bg:'forest',
-  weak:[['rattata'],['pidgey','pidgey'],['weedle'],['zubat'],['caterpie','caterpie']],
-  strong:[['metapod','weedle'],['kakuna','pidgey'],['rattata','rattata'],['ekans','caterpie'],['rmeowth','rattata'],['zubat','zubat'],['metapod','ekans']],
-  elite:[['beedrill'],['pidgeotto'],['arbok','rmeowth']],boss:['butterfree']};
+/* ---------- 3막 · 막마다 지역 4곳 (v3.0) ----------
+   적 수치는 1막 기준으로 쓰고, 막에 따라 RG_ACT_MUL(체력·공격 배율)을 곱한다 */
+Object.assign(RG_FOES,{
+  // 1막 · 1번도로 들판
+  spearow:{dex:21,name:'깨비참',type:'비행',hp:[15,18],traits:{fly:1},stagger:1,moves:{peck:{name:'쪼기',intent:'atk',dmg:7},fury:{name:'마구찌르기',intent:'atk',dmg:2,hits:3},leer:{name:'째려보기',intent:'debuff',st:{vuln:1}}},pattern:{cycle:['leer','peck','fury']}},
+  nidoranf:{dex:29,name:'니드런♀',type:'독',hp:[19,22],moves:{scratch:{name:'할퀴기',intent:'atk',dmg:8},growl:{name:'울음소리',intent:'debuff',st:{weak:1}},sting:{name:'독침',intent:'atkdebuff',dmg:3,st:{poison:3}}},pattern:{cycle:['growl','sting','scratch']}},
+  nidoranm:{dex:32,name:'니드런♂',type:'독',hp:[19,22],traits:{rage:1},moves:{horn:{name:'뿔찌르기',intent:'atk',dmg:8},focus:{name:'기합',intent:'buff',selfst:{atk:2}}},pattern:{cycle:['horn','focus','horn']}},
+  raticate:{dex:20,name:'레트라',type:'노말',hp:[54,58],elite:true,moves:{bite:{name:'물기',intent:'atk',dmg:9},charge:{name:'기 모으기',intent:'charge'},superfang:{name:'분노의앞니',intent:'atk',dmg:26},dig:{name:'구멍파기',intent:'def',block:12}},pattern:{cycle:['bite','dig','charge','superfang']}},
+  nidorino:{dex:33,name:'니드리노',type:'독',hp:[56,60],elite:true,traits:{poisonSkin:1},moves:{horn:{name:'뿔찌르기',intent:'atk',dmg:10},double:{name:'두번치기',intent:'atk',dmg:5,hits:2},jab:{name:'독찌르기',intent:'atkdebuff',dmg:6,st:{poison:4}},focus:{name:'기합',intent:'buff',selfst:{atk:2},block:6}},pattern:{cycle:['focus','horn','jab','double']}},
+  pidgeot:{dex:18,gim:'tailwind',name:'들판의 왕 피죤투',type:'비행',hp:[155,155],boss:true,traits:{fly:3,phase:{at:0.5,block:12,text:'피죤투가 하늘 높이 날아올랐다! 거센 바람이 몰아친다!',pattern:{cycle:['call','hurricane','whirl','qa','hurricane']}}},
+    moves:{sand:{name:'모래뿌리기',intent:'atkdebuff',dmg:8,st:{weak:2}},wing:{name:'날개치기',intent:'atk',dmg:19},qa:{name:'전광석화',intent:'atk',dmg:5,hits:3},roost:{name:'날개쉬기',intent:'def',block:14,selfst:{atk:2}},call:{name:'구구 부르기',intent:'summon',summon:'pidgey',block:8},whirl:{name:'날려버리기',intent:'debuff',block:10,addCards:{id:'confusion',n:2,to:'draw'},st:{vuln:1}},hurricane:{name:'폭풍',intent:'atk',dmg:28}},
+    pattern:{cycle:['sand','wing','whirl','qa','roost','wing']}},
+  // 1막 · 달맞이산
+  geodude:{dex:74,name:'꼬마돌',type:'바위',hp:[24,28],traits:{curl:5},moves:{tackle:{name:'몸통박치기',intent:'atk',dmg:7},defense:{name:'웅크리기',intent:'def',block:9},rock:{name:'돌떨구기',intent:'atk',dmg:12}},pattern:{cycle:['defense','tackle','rock']}},
+  paras:{dex:46,name:'파라스',type:'벌레',hp:[19,22],moves:{scratch:{name:'할퀴기',intent:'atk',dmg:7},spore:{name:'버섯포자',intent:'debuff',addCards:{id:'drowsy',n:2,to:'draw'}},absorb:{name:'흡수',intent:'atk',dmg:4,drain:true}},pattern:{cycle:['spore','scratch','absorb']}},
+  clefairy:{dex:35,name:'삐삐',type:'페어리',hp:[21,24],moves:{pound:{name:'막치기',intent:'atk',dmg:7},sing:{name:'노래하기',intent:'debuff',addCards:{id:'drowsy',n:1,to:'hand'}},guard:{name:'작아지기',intent:'def',allyBlock:8}},pattern:{cycle:['guard','pound','sing','pound']}},
+  sandshrew:{dex:27,name:'모래두지',type:'땅',hp:[21,24],traits:{curl:4},moves:{scratch:{name:'할퀴기',intent:'atk',dmg:6},sand:{name:'모래뿌리기',intent:'debuff',st:{weak:1}},swipe:{name:'마구할퀴기',intent:'atk',dmg:2,hits:3}},pattern:{cycle:['sand','scratch','swipe']}},
+  onix:{dex:95,name:'롱스톤',type:'바위',hp:[56,60],elite:true,traits:{curl:12},moves:{bind:{name:'조이기',intent:'atkdebuff',dmg:6,st:{weak:1}},harden:{name:'단단해지기',intent:'def',block:16},slam:{name:'바위떨구기',intent:'atk',dmg:19}},pattern:{cycle:['harden','bind','slam','bind']}},
+  golbat:{dex:42,name:'골뱃',type:'독',hp:[42,46],elite:true,traits:{fly:3},moves:{bite:{name:'흡혈',intent:'atk',dmg:8,drain:true},wing:{name:'날개치기',intent:'atk',dmg:4,hits:2},confuse:{name:'이상한빛',intent:'debuff',addCards:{id:'confusion',n:2,to:'draw'},block:6}},pattern:{cycle:['confuse','bite','wing','bite']}},
+  clefable:{dex:36,gim:'moon',name:'달의 픽시',type:'페어리',hp:[170,170],boss:true,traits:{phase:{at:0.5,block:10,text:'보름달이 떠올랐다! 픽시가 달빛을 모은다!',pattern:{cycle:['moonlight','call','meteor','pound']}}},
+    moves:{sing:{name:'노래하기',intent:'debuff',addCards:{id:'drowsy',n:2,to:'hand'}},pound:{name:'막치기',intent:'atk',dmg:15},minimize:{name:'작아지기',intent:'def',block:16},metro:{name:'손가락흔들기',intent:'atk',dmg:6,hits:3},
+      moonlight:{name:'달빛',intent:'buff',block:12,selfst:{atk:2}},call:{name:'삐삐 부르기',intent:'summon',summon:'clefairy',block:6},meteor:{name:'코스믹파워 · 메테오',intent:'atk',dmg:30}},
+    pattern:{cycle:['sing','pound','minimize','metro','pound']}},
+  // 1막 · 갈색 해안
+  tentacool:{dex:72,name:'왕눈해',type:'물',hp:[16,19],traits:{poisonSkin:1},moves:{sting:{name:'독침',intent:'atkdebuff',dmg:3,st:{poison:3}},wrap:{name:'김밥말이',intent:'atkdebuff',dmg:5,st:{weak:1}}},pattern:{cycle:['sting','wrap']}},
+  krabby:{dex:98,name:'크랩',type:'물',hp:[17,20],traits:{curl:4},moves:{vise:{name:'찝기',intent:'atk',dmg:7},harden:{name:'단단해지기',intent:'def',block:8,selfst:{atk:1}}},pattern:{cycle:['harden','vise','vise']}},
+  shellder:{dex:90,name:'셀러',type:'물',hp:[14,17],traits:{curl:4},moves:{clamp:{name:'껍질끼우기',intent:'atk',dmg:5},withdraw:{name:'껍질에숨기',intent:'def',allyBlock:6}},pattern:{cycle:['withdraw','clamp']}},
+  psyduck:{dex:54,name:'고라파덕',type:'물',hp:[19,22],moves:{scratch:{name:'할퀴기',intent:'atk',dmg:5},confuse:{name:'염동력',intent:'atkdebuff',dmg:4,addCards:{id:'confusion',n:1,to:'discard'}},headache:{name:'두통',intent:'charge'},blast:{name:'사이코키네시스',intent:'atk',dmg:15}},pattern:{cycle:['scratch','confuse','headache','blast']}},
+  horsea:{dex:116,name:'쏘드라',type:'물',hp:[13,16],moves:{bubble:{name:'거품',intent:'atkdebuff',dmg:3,st:{weak:1}},gun:{name:'물대포',intent:'atk',dmg:6}},pattern:{cycle:['bubble','gun']}},
+  tentacruel:{dex:73,name:'독파리',type:'물',hp:[50,54],elite:true,traits:{poisonSkin:1},moves:{acid:{name:'용해액',intent:'atkdebuff',dmg:5,st:{poison:4,vuln:1}},wrap:{name:'휘감기',intent:'atk',dmg:3,hits:4},barrier:{name:'배리어',intent:'def',block:14}},pattern:{cycle:['acid','wrap','barrier','acid']}},
+  golduck:{dex:55,name:'골덕',type:'물',hp:[50,54],elite:true,moves:{hydro:{name:'하이드로펌프',intent:'atk',dmg:18},confuse:{name:'염동력',intent:'atkdebuff',dmg:6,addCards:{id:'confusion',n:2,to:'draw'}},calm:{name:'명상',intent:'buff',selfst:{atk:3},block:8}},pattern:{cycle:['confuse','calm','hydro','confuse']}},
+  kingler:{dex:99,gim:'claw',name:'해안의 킹크랩',type:'물',hp:[128,128],boss:true,traits:{curl:6,phase:{at:0.5,block:20,text:'킹크랩이 거대한 집게를 치켜들었다!',pattern:{cycle:['charge','crab','guard','guillotine']}}},
+    moves:{vise:{name:'찝기',intent:'atk',dmg:12},harden:{name:'단단해지기',intent:'def',block:18,selfst:{atk:1}},bubble:{name:'거품광선',intent:'atkdebuff',dmg:6,hits:2,st:{weak:1}},call:{name:'크랩 부르기',intent:'summon',summon:'krabby',block:8},
+      charge:{name:'집게 들어올리기',intent:'charge'},crab:{name:'찝게햄머',intent:'atk',dmg:22},guard:{name:'철벽',intent:'def',block:20},guillotine:{name:'가위자르기',intent:'atk',dmg:7,hits:3}},
+    pattern:{cycle:['harden','vise','call','bubble','vise']}},
+  // 2막 · 무인발전소
+  voltorb:{dex:100,name:'찌리리공',type:'전기',hp:[16,19],moves:{spark:{name:'스파크',intent:'atk',dmg:7},charge:{name:'충전',intent:'charge'},boom:{name:'자폭',intent:'atk',dmg:16,selfKO:true}},pattern:{cycle:['spark','charge','boom']}},
+  magnemite:{dex:81,name:'코일',type:'전기',hp:[15,18],traits:{curl:5},moves:{shock:{name:'전기쇼크',intent:'atk',dmg:6},wave:{name:'전기자석파',intent:'debuff',st:{weak:2}},screech:{name:'초음파',intent:'debuff',st:{vuln:1}}},pattern:{cycle:['wave','shock','screech','shock']}},
+  pikachu:{dex:25,name:'피카츄',type:'전기',hp:[15,18],moves:{qa:{name:'전광석화',intent:'atk',dmg:3,hits:2},bolt:{name:'10만볼트',intent:'atk',dmg:9},wave:{name:'전기자석파',intent:'debuff',st:{weak:1}}},pattern:{cycle:['qa','wave','bolt']}},
+  electrode:{dex:101,name:'붐볼',type:'전기',hp:[44,48],elite:true,moves:{spark:{name:'스파크',intent:'atk',dmg:10},screen:{name:'빛의장막',intent:'def',block:12},charge:{name:'충전',intent:'charge'},boom:{name:'대폭발',intent:'atk',dmg:26,selfKO:true}},pattern:{cycle:['spark','screen','spark','charge','boom']}},
+  electabuzz:{dex:125,name:'에레브',type:'전기',hp:[52,56],elite:true,traits:{rage:1},moves:{punch:{name:'번개펀치',intent:'atk',dmg:13},thunder:{name:'번개',intent:'atk',dmg:5,hits:3},screech:{name:'싫은소리',intent:'debuff',st:{vuln:2}}},pattern:{cycle:['screech','punch','thunder','punch']}},
+  zapdos:{dex:145,gim:'static',name:'번개의 새 썬더',type:'전기',hp:[124,124],boss:true,traits:{fly:3,phase:{at:0.5,block:14,text:'하늘이 번쩍였다! 썬더가 번개 구름을 부른다!',pattern:{cycle:['charge','thunder','call','drill']}}},
+    moves:{wave:{name:'전기자석파',intent:'debuff',st:{weak:2,vuln:1}},peck:{name:'회전부리',intent:'atk',dmg:6,hits:2},bolt:{name:'10만볼트',intent:'atk',dmg:14},screen:{name:'빛의장막',intent:'def',block:14},
+      charge:{name:'충전',intent:'charge'},thunder:{name:'번개',intent:'atk',dmg:26},call:{name:'찌리리공 부르기',intent:'summon',summon:'voltorb',block:8},drill:{name:'회전부리',intent:'atk',dmg:7,hits:3}},
+    pattern:{cycle:['wave','bolt','peck','screen','bolt']}},
+  // 2막 · 포켓몬타워
+  gastly:{dex:92,name:'고오스',type:'고스트',hp:[13,16],traits:{fly:1},moves:{lick:{name:'핥기',intent:'atkdebuff',dmg:4,st:{weak:1}},curse:{name:'저주',intent:'debuff',addCards:{id:'curse_dizzy',n:1,to:'discard'}},night:{name:'나이트헤드',intent:'atk',dmg:8}},pattern:{cycle:['lick','night','curse']}},
+  haunter:{dex:93,name:'고우스트',type:'고스트',hp:[20,23],traits:{fly:2},moves:{hypnosis:{name:'최면술',intent:'debuff',addCards:{id:'drowsy',n:2,to:'draw'}},dream:{name:'꿈먹기',intent:'atk',dmg:9,drain:true},shadow:{name:'섀도볼',intent:'atk',dmg:11}},pattern:{cycle:['hypnosis','dream','shadow']}},
+  cubone:{dex:104,name:'탕구리',type:'땅',hp:[18,21],traits:{rage:1},moves:{bone:{name:'뼈다귀치기',intent:'atk',dmg:7},growl:{name:'울음소리',intent:'debuff',st:{weak:1}},boomerang:{name:'뼈다귀부메랑',intent:'atk',dmg:4,hits:2}},pattern:{cycle:['growl','bone','boomerang']}},
+  drowzee:{dex:96,name:'슬리프',type:'에스퍼',hp:[20,23],moves:{pound:{name:'막치기',intent:'atk',dmg:6},hypnosis:{name:'최면술',intent:'debuff',addCards:{id:'drowsy',n:1,to:'hand'}},psy:{name:'염동력',intent:'atk',dmg:9}},pattern:{cycle:['hypnosis','pound','psy']}},
+  gengar:{dex:94,name:'팬텀',type:'고스트',hp:[48,52],elite:true,traits:{fly:2},moves:{curse:{name:'저주',intent:'debuff',addCards:{id:'curse_nightmare',n:1,to:'discard'},st:{weak:1}},shadow:{name:'섀도볼',intent:'atk',dmg:15},lick:{name:'핥기',intent:'atk',dmg:5,hits:2},vanish:{name:'그림자 숨기',intent:'def',block:14}},pattern:{cycle:['curse','shadow','vanish','lick','shadow']}},
+  hypno:{dex:97,name:'슬리퍼',type:'에스퍼',hp:[52,56],elite:true,moves:{hypnosis:{name:'최면술',intent:'debuff',addCards:{id:'drowsy',n:2,to:'hand'}},psychic:{name:'사이코키네시스',intent:'atkdebuff',dmg:12,st:{vuln:1}},nightmare:{name:'악몽',intent:'atk',dmg:6,hits:2,drain:true}},pattern:{cycle:['hypnosis','psychic','nightmare','psychic']}},
+  marowak:{dex:105,gim:'grudge',name:'원한의 텅구리',type:'고스트',hp:[118,118],boss:true,traits:{rage:1,phase:{at:0.5,block:12,text:'텅구리의 원한이 깨어났다! 탑 전체가 울린다!',pattern:{cycle:['call','rush','curse','bonemerang']}}},
+    moves:{growl:{name:'울음소리',intent:'debuff',st:{weak:2}},bone:{name:'뼈다귀치기',intent:'atk',dmg:13},shield:{name:'뼈 방패',intent:'def',block:16},bonemerang:{name:'뼈다귀부메랑',intent:'atk',dmg:7,hits:2},
+      curse:{name:'원한',intent:'debuff',addCards:{id:'curse_nightmare',n:1,to:'draw'},st:{vuln:2}},call:{name:'고오스 부르기',intent:'summon',summon:'gastly',block:8},rush:{name:'뼈몽둥이',intent:'atk',dmg:24}},
+    pattern:{cycle:['growl','bone','shield','bonemerang','bone']}},
+  // 2막 · 로켓단 아지트
+  koffing:{dex:109,name:'또가스',type:'독',hp:[18,21],traits:{fly:1},moves:{smog:{name:'스모그',intent:'atkdebuff',dmg:3,st:{poison:4}},smoke:{name:'연막',intent:'def',allyBlock:8}},pattern:{cycle:['smog','smoke','smog']}},
+  grimer:{dex:88,name:'질퍽이',type:'독',hp:[22,25],traits:{poisonSkin:1},moves:{sludge:{name:'오물공격',intent:'atkdebuff',dmg:6,st:{poison:2}},harden:{name:'녹기',intent:'def',block:10},disable:{name:'사슬묶기',intent:'debuff',addCards:{id:'sticky',n:2,to:'draw'}}},pattern:{cycle:['disable','sludge','harden']}},
+  weezing:{dex:110,name:'또도가스',type:'독',hp:[50,54],elite:true,traits:{fly:2},moves:{smog:{name:'스모그',intent:'atkdebuff',dmg:5,st:{poison:5}},boom:{name:'대폭발 준비',intent:'charge'},blast:{name:'대폭발',intent:'atk',dmg:28},screen:{name:'연막',intent:'def',block:12}},pattern:{cycle:['smog','screen','boom','blast']}},
+  muk:{dex:89,name:'질뻐기',type:'독',hp:[56,60],elite:true,traits:{poisonSkin:2},moves:{sludge:{name:'오물폭탄',intent:'atkdebuff',dmg:10,st:{poison:3}},minimize:{name:'작아지기',intent:'def',block:16},body:{name:'누르기',intent:'atk',dmg:16}},pattern:{cycle:['sludge','minimize','body','sludge']}},
+  persian:{dex:53,gim:'coinarmor',name:'보스의 페르시온',type:'노말',hp:[116,116],boss:true,traits:{phase:{at:0.5,block:12,text:'"이 정도로 끝날 줄 알았나?" 페르시온이 날카롭게 눈을 빛낸다!',pattern:{cycle:['call','fury','pay','slash']}}},
+    moves:{fake:{name:'속이기',intent:'debuff',st:{weak:1,vuln:1}},slash:{name:'베어가르기',intent:'atk',dmg:15},pay:{name:'고양이돈받기',intent:'atk',dmg:6,steal:20},fury:{name:'마구할퀴기',intent:'atk',dmg:4,hits:4},
+      nasty:{name:'나쁜음모',intent:'buff',selfst:{atk:3},block:10},call:{name:'로켓단 부르기',intent:'summon',summon:'rmeowth',block:8}},
+    pattern:{cycle:['fake','slash','pay','nasty','fury']}},
+  // 2막 · 쌍둥이섬
+  seel:{dex:86,name:'쥬쥬',type:'물',hp:[23,26],moves:{headbutt:{name:'박치기',intent:'atk',dmg:7},aurora:{name:'오로라빔',intent:'atkdebuff',dmg:5,st:{weak:1}},rest:{name:'잠자기',intent:'def',block:10}},pattern:{cycle:['aurora','headbutt','rest']}},
+  slowpoke:{dex:79,name:'야돈',type:'물',hp:[27,31],moves:{yawn:{name:'하품',intent:'debuff',addCards:{id:'drowsy',n:1,to:'draw'}},confusion:{name:'염동력',intent:'atk',dmg:8},amnesia:{name:'망각술',intent:'buff',selfst:{atk:2},block:6}},pattern:{cycle:['yawn','amnesia','confusion']}},
+  jynx:{dex:124,name:'루주라',type:'얼음',hp:[21,24],moves:{kiss:{name:'악마의키스',intent:'debuff',addCards:{id:'drowsy',n:2,to:'hand'}},punch:{name:'냉동펀치',intent:'atkdebuff',dmg:7,st:{weak:1}}},pattern:{cycle:['kiss','punch','punch']}},
+  dewgong:{dex:87,name:'쥬레곤',type:'얼음',hp:[54,58],elite:true,moves:{aurora:{name:'오로라빔',intent:'atkdebuff',dmg:10,st:{weak:1}},beam:{name:'냉동빔',intent:'atk',dmg:16},rest:{name:'잠자기',intent:'def',block:16,selfst:{atk:1}}},pattern:{cycle:['aurora','beam','rest','beam']}},
+  cloyster:{dex:91,name:'파르셀',type:'얼음',hp:[42,46],elite:true,traits:{curl:16,thorns:2},moves:{spikes:{name:'고드름침',intent:'atk',dmg:3,hits:5},withdraw:{name:'껍질에숨기',intent:'def',block:18},clamp:{name:'껍질끼우기',intent:'atk',dmg:12}},pattern:{cycle:['withdraw','spikes','clamp','spikes']}},
+  articuno:{dex:144,gim:'chill',name:'얼음의 새 프리져',type:'얼음',hp:[148,148],boss:true,traits:{fly:2,phase:{at:0.5,block:16,text:'눈보라가 몰아친다! 프리져의 날개가 빛난다!',pattern:{cycle:['mist','blizzard','call','shard']}}},
+    moves:{mist:{name:'흰안개',intent:'def',block:16},beam:{name:'냉동빔',intent:'atkdebuff',dmg:12,st:{weak:1}},shard:{name:'얼음뭉치',intent:'atk',dmg:4,hits:4},frost:{name:'얼어붙기',intent:'debuff',addCards:{id:'sticky',n:2,to:'draw'},st:{vuln:1}},
+      blizzard:{name:'눈보라',intent:'atk',dmg:32},call:{name:'쥬쥬 부르기',intent:'summon',summon:'seel',block:8}},
+    pattern:{cycle:['frost','beam','shard','mist','beam']}},
+  // 3막 · 홍련섬 화산
+  ponyta:{dex:77,name:'포니타',type:'불꽃',hp:[19,22],moves:{stomp:{name:'짓밟기',intent:'atk',dmg:7},ember:{name:'불꽃세례',intent:'atkdebuff',dmg:4,st:{burn:2}},agility:{name:'고속이동',intent:'buff',selfst:{atk:2}}},pattern:{cycle:['ember','agility','stomp']}},
+  growlithe:{dex:58,name:'가디',type:'불꽃',hp:[20,23],traits:{rage:1},moves:{bite:{name:'물기',intent:'atk',dmg:7},roar:{name:'울부짖기',intent:'debuff',st:{weak:1}},fang:{name:'불꽃엄니',intent:'atkdebuff',dmg:6,st:{burn:2}}},pattern:{cycle:['roar','bite','fang']}},
+  magmar:{dex:126,name:'마그마',type:'불꽃',hp:[22,25],moves:{punch:{name:'불꽃펀치',intent:'atkdebuff',dmg:8,st:{burn:2}},smog:{name:'스모그',intent:'debuff',st:{poison:3}},flame:{name:'화염방사',intent:'atk',dmg:11}},pattern:{cycle:['smog','punch','flame']}},
+  vulpix:{dex:37,name:'식스테일',type:'불꽃',hp:[16,19],moves:{wisp:{name:'도깨비불',intent:'debuff',st:{burn:3}},quick:{name:'전광석화',intent:'atk',dmg:3,hits:2},confuse:{name:'괴상한빛',intent:'debuff',addCards:{id:'confusion',n:1,to:'draw'}}},pattern:{cycle:['wisp','quick','confuse','quick']}},
+  arcanine:{dex:59,name:'윈디',type:'불꽃',hp:[56,60],elite:true,traits:{rage:1},moves:{roar:{name:'울부짖기',intent:'debuff',st:{weak:2}},speed:{name:'신속',intent:'atk',dmg:6,hits:2},flare:{name:'플레어드라이브',intent:'atkdebuff',dmg:18,st:{burn:2}}},pattern:{cycle:['roar','speed','flare','speed']}},
+  rapidash:{dex:78,name:'날쌩마',type:'불꽃',hp:[50,54],elite:true,traits:{fly:2},moves:{stomp:{name:'짓밟기',intent:'atk',dmg:10},blitz:{name:'플레어드라이브',intent:'atk',dmg:6,hits:3},agility:{name:'고속이동',intent:'buff',selfst:{atk:3},block:8}},pattern:{cycle:['agility','stomp','blitz','stomp']}},
+  moltres:{dex:146,gim:'heatwave',name:'불꽃의 새 파이어',type:'불꽃',hp:[130,130],boss:true,traits:{fly:3,phase:{at:0.5,block:16,text:'화산이 분화했다! 파이어가 불꽃을 두른다!',pattern:{cycle:['charge','sky','call','heat']}}},
+    moves:{wisp:{name:'도깨비불',intent:'debuff',st:{burn:4,weak:1}},wing:{name:'날개치기',intent:'atk',dmg:14},heat:{name:'열풍',intent:'atkdebuff',dmg:6,hits:2,st:{burn:2}},roost:{name:'날개쉬기',intent:'def',block:16,selfst:{atk:1}},
+      charge:{name:'불꽃 모으기',intent:'charge'},sky:{name:'불새',intent:'atk',dmg:34},call:{name:'포니타 부르기',intent:'summon',summon:'ponyta',block:8}},
+    pattern:{cycle:['wisp','wing','heat','roost','wing']}},
+  // 3막 · 챔피언로드
+  graveler:{dex:75,name:'데구리',type:'바위',hp:[21,24],traits:{curl:5},moves:{rollout:{name:'구르기',intent:'atk',dmg:8},defense:{name:'웅크리기',intent:'def',block:10,selfst:{atk:1}},boulder:{name:'바위깨기',intent:'atk',dmg:12}},pattern:{cycle:['defense','rollout','boulder']}},
+  machoke:{dex:67,name:'근육몬',type:'격투',hp:[21,24],moves:{chop:{name:'태권당수',intent:'atk',dmg:8},leer:{name:'째려보기',intent:'debuff',st:{vuln:1}},bulk:{name:'벌크업',intent:'buff',selfst:{atk:2},block:6}},pattern:{cycle:['leer','chop','bulk','chop']}},
+  marowak2:{dex:105,name:'텅구리 무리',type:'땅',hp:[22,25],moves:{bone:{name:'뼈다귀치기',intent:'atk',dmg:8},boomer:{name:'뼈다귀부메랑',intent:'atk',dmg:5,hits:2}},pattern:{cycle:['bone','boomer']}},
+  machamp:{dex:68,name:'괴력몬',type:'격투',hp:[60,64],elite:true,traits:{rage:1},moves:{cross:{name:'크로스촙',intent:'atk',dmg:18},double:{name:'두번치기',intent:'atk',dmg:6,hits:4},bulk:{name:'벌크업',intent:'buff',selfst:{atk:3},block:12}},pattern:{cycle:['bulk','double','cross','double']}},
+  golem:{dex:76,name:'딱구리',type:'바위',hp:[64,68],elite:true,traits:{curl:18},moves:{harden:{name:'단단해지기',intent:'def',block:20},roll:{name:'구르기',intent:'atk',dmg:10,selfst:{atk:2}},quake:{name:'지진',intent:'atk',dmg:22}},pattern:{cycle:['harden','roll','roll','quake']}},
+  dragonite:{dex:149,gim:'enrage',name:'챔피언로드의 망나뇽',type:'드래곤',hp:[124,124],boss:true,traits:{phase:{at:0.5,block:18,text:'망나뇽이 역린에 사로잡혔다!',pattern:{cycle:['dance','outrage','outrage','meteor']}}},
+    moves:{wrap:{name:'김밥말이',intent:'atkdebuff',dmg:8,st:{weak:1}},rage:{name:'용의분노',intent:'atk',dmg:16},dance:{name:'용의춤',intent:'buff',selfst:{atk:3},block:12},slam:{name:'드래곤테일',intent:'atk',dmg:6,hits:3},
+      outrage:{name:'역린',intent:'atk',dmg:18},meteor:{name:'용성군',intent:'atk',dmg:36}},
+    pattern:{cycle:['wrap','rage','dance','slam','rage']}},
+  // 3막 · 사파리존
+  tauros:{dex:128,name:'켄타로스',type:'노말',hp:[24,27],traits:{rage:1},moves:{tackle:{name:'몸통박치기',intent:'atk',dmg:8},stomp:{name:'짓밟기',intent:'atk',dmg:5,hits:2},rage:{name:'분노',intent:'buff',selfst:{atk:2}}},pattern:{cycle:['rage','tackle','stomp']}},
+  rhyhorn:{dex:111,name:'뿔카노',type:'바위',hp:[26,29],traits:{curl:8},moves:{horn:{name:'뿔찌르기',intent:'atk',dmg:9},charge:{name:'돌진 준비',intent:'charge'},drill:{name:'뿔드릴',intent:'atk',dmg:18}},pattern:{cycle:['horn','charge','drill']}},
+  scyther:{dex:123,name:'스라크',type:'벌레',hp:[20,23],traits:{fly:1},moves:{slash:{name:'베어가르기',intent:'atk',dmg:8},dance:{name:'칼춤',intent:'buff',selfst:{atk:2}},fury:{name:'연속자르기',intent:'atk',dmg:3,hits:3}},pattern:{cycle:['dance','fury','slash']}},
+  exeggcute:{dex:102,name:'아라리',type:'풀',hp:[18,21],moves:{seed:{name:'씨뿌리기',intent:'debuff',st:{poison:3}},sleep:{name:'수면가루',intent:'debuff',addCards:{id:'drowsy',n:1,to:'hand'}},barrage:{name:'구슬던지기',intent:'atk',dmg:3,hits:3}},pattern:{cycle:['seed','barrage','sleep']}},
+  kangaskhan:{dex:115,name:'캥카',type:'노말',hp:[62,66],elite:true,moves:{comet:{name:'연속펀치',intent:'atk',dmg:5,hits:4},dizzy:{name:'잼잼펀치',intent:'atkdebuff',dmg:10,st:{weak:1}},guard:{name:'아이 감싸기',intent:'def',block:18,selfst:{atk:2}}},pattern:{cycle:['dizzy','comet','guard','comet']}},
+  pinsir:{dex:127,name:'쁘사이저',type:'벌레',hp:[56,60],elite:true,traits:{thorns:2},moves:{vise:{name:'찝기',intent:'atk',dmg:12},seismic:{name:'지구던지기',intent:'atk',dmg:20},harden:{name:'단단해지기',intent:'def',block:14,selfst:{atk:2}}},pattern:{cycle:['harden','vise','seismic','vise']}},
+  rhydon:{dex:112,gim:'armor',name:'사파리의 주인 코뿌리',type:'바위',hp:[120,120],boss:true,traits:{curl:10,phase:{at:0.5,block:20,text:'코뿌리가 땅을 박차고 돌진할 준비를 한다!',pattern:{cycle:['charge','megahorn','call','quake']}}},
+    moves:{horn:{name:'뿔찌르기',intent:'atk',dmg:14},stomp:{name:'짓밟기',intent:'atk',dmg:6,hits:3},scary:{name:'겁나는얼굴',intent:'debuff',st:{weak:2,vuln:1}},harden:{name:'단단해지기',intent:'def',block:20,selfst:{atk:1}},
+      charge:{name:'돌진 준비',intent:'charge'},megahorn:{name:'메가혼',intent:'atk',dmg:36},call:{name:'뿔카노 부르기',intent:'summon',summon:'rhyhorn',block:10},quake:{name:'지진',intent:'atk',dmg:20}},
+    pattern:{cycle:['scary','horn','stomp','harden','horn']}},
+  // 3막 · 무인동굴
+  kadabra:{dex:64,name:'윤겔라',type:'에스퍼',hp:[20,23],moves:{psy:{name:'염동력',intent:'atk',dmg:8},recover:{name:'HP회복',intent:'def',block:10},kinesis:{name:'숟가락휘기',intent:'debuff',st:{weak:2}}},pattern:{cycle:['kinesis','psy','recover']}},
+  golbat2:{dex:42,name:'동굴의 골뱃',type:'독',hp:[20,23],traits:{fly:2},moves:{bite:{name:'흡혈',intent:'atk',dmg:7,drain:true},confuse:{name:'이상한빛',intent:'debuff',addCards:{id:'confusion',n:1,to:'draw'}}},pattern:{cycle:['confuse','bite','bite']}},
+  parasect:{dex:47,name:'파라섹트',type:'벌레',hp:[24,27],moves:{spore:{name:'버섯포자',intent:'debuff',addCards:{id:'drowsy',n:2,to:'draw'}},slash:{name:'베어가르기',intent:'atk',dmg:10},absorb:{name:'흡수',intent:'atk',dmg:6,drain:true}},pattern:{cycle:['spore','slash','absorb']}},
+  alakazam:{dex:65,name:'후딘',type:'에스퍼',hp:[50,54],elite:true,moves:{psychic:{name:'사이코키네시스',intent:'atkdebuff',dmg:14,st:{vuln:1}},recover:{name:'HP회복',intent:'def',block:18},future:{name:'미래예지',intent:'charge'},blast:{name:'미래예지 적중',intent:'atk',dmg:30}},pattern:{cycle:['psychic','future','recover','blast']}},
+  lapras:{dex:131,name:'라프라스',type:'물',hp:[64,68],elite:true,moves:{sing:{name:'노래하기',intent:'debuff',addCards:{id:'drowsy',n:2,to:'hand'}},surf:{name:'파도타기',intent:'atk',dmg:16},beam:{name:'냉동빔',intent:'atkdebuff',dmg:10,st:{weak:1}},mist:{name:'흰안개',intent:'def',block:14}},pattern:{cycle:['sing','surf','mist','beam']}},
+  mewtwo:{dex:150,gim:'reflect',name:'동굴 깊은 곳의 뮤츠',type:'에스퍼',hp:[135,135],boss:true,traits:{phase:{at:0.5,block:24,text:'뮤츠의 눈이 빛난다… "이제 진심으로 상대해 주지."',pattern:{cycle:['barrier','psystrike','amnesia','psystrike','disable']}}},
+    moves:{disable:{name:'사슬묶기',intent:'debuff',addCards:{id:'sticky',n:2,to:'draw'},st:{weak:1}},psychic:{name:'사이코키네시스',intent:'atkdebuff',dmg:15,st:{vuln:1}},barrier:{name:'배리어',intent:'def',block:22,reflect:true},swift:{name:'스피드스타',intent:'atk',dmg:5,hits:3},
+      amnesia:{name:'망각술',intent:'buff',selfst:{atk:3},block:12},psystrike:{name:'사이코브레이크',intent:'atk',dmg:28}},
+    pattern:{cycle:['disable','psychic','swift','barrier','psychic']}},
+});
+/* 보스 기믹: 보스마다 하나씩, 알고 나면 대처할 수 있는 규칙 (화면에 늘 표시) */
+const RG_GIM={
+  veil:{icon:'🦋',name:'인분 장막',text:'매 턴 처음 맞는 공격 한 번은 피해 -6. 약한 기술로 먼저 장막을 벗기고 큰 기술을 넣어요.'},
+  tailwind:{icon:'🌪️',name:'순풍',text:'매 턴 비행 2를 되찾아요(피해 절반). 한 턴에 2번 맞추면 떨어져서 다음 행동을 못 해요 — 폭풍 차례에 떨어뜨리면 최고.'},
+  moon:{icon:'🌙',name:'달의 주기',text:'턴마다 달이 바뀌어요. 🌑초승달: 받는 피해 ×1.5 → 🌓반달 ×1 → 🌕보름달 ×0.5. 초승달에 몰아치고 보름달엔 막아요.'},
+  claw:{icon:'🦀',name:'집게 들기',text:'집게를 들어 올린 턴(💤)에 체력의 15% 이상 피해를 주면 집게가 빠져서 다음 찝게햄머를 못 써요.'},
+  static:{icon:'⚡',name:'정전기',text:'한 턴에 카드를 6장째 쓰면 마비 — 다음 턴 기력 -1. 적은 수의 큰 기술로 싸워요.'},
+  grudge:{icon:'💀',name:'원한',text:'부하가 쓰러질 때마다 텅구리가 공격↑ 2 · 막기를 얻어요. 부하를 두고 텅구리를 먼저 노릴지 판단해요.'},
+  coinarmor:{icon:'💰',name:'코인 갑옷',text:'훔친 코인 10개마다 매 턴 막기 4. 공격을 막아 내면 코인을 못 훔쳐요. 쓰러뜨리면 코인을 되찾아요.'},
+  chill:{icon:'❄️',name:'냉기',text:'프리져를 때릴 때마다 냉기 1. 냉기 5가 되면 얼어붙어 다음 턴 기력 -2. 여러 번 때리는 기술은 조심!'},
+  heatwave:{icon:'🔥',name:'열풍',text:'내 턴이 끝날 때 손에 남은 카드마다 피해 3. 손을 비우듯이 카드를 다 써요.'},
+  enrage:{icon:'😡',name:'역린',text:'내가 공격이 아닌 기술(방어·변화·특성)을 쓸 때마다 망나뇽 공격↑ 1. 공격 위주로 빨리 끝내요.'},
+  armor:{icon:'🪨',name:'단단한 갑옷',text:'기술로 때릴 때마다 피해 -6. 독·화상·씨앗·막기 무시 피해는 그대로 들어가요. 여러 번 때리기는 약해요.'},
+  reflect:{icon:'🪞',name:'사이코 반사',text:'배리어 차례(🪞)에 공격하면 준 피해의 절반이 나에게 돌아와요. 그 턴엔 막기·준비를 하고 다음 턴에 몰아쳐요.'},
+};
+const RG_MAPS={
+  forest:{act:1,name:'상록숲',bg:'forest',desc:'벌레 포켓몬이 우글거리는 깊은 숲',weak:[['rattata'],['pidgey','pidgey'],['weedle'],['zubat'],['caterpie','caterpie']],
+    strong:[['metapod','weedle'],['kakuna','pidgey'],['rattata','rattata'],['ekans','caterpie'],['rmeowth','rattata'],['zubat','zubat'],['metapod','ekans']],elite:[['beedrill'],['pidgeotto'],['arbok','rmeowth']],boss:['butterfree']},
+  route:{act:1,name:'1번도로 들판',bg:'route',desc:'새 포켓몬과 니드런이 사는 넓은 들판',weak:[['spearow'],['rattata'],['nidoranf'],['pidgey','spearow'],['nidoranm']],
+    strong:[['spearow','spearow'],['nidoranf','nidoranm'],['rattata','nidoranm'],['pidgey','nidoranm','spearow'],['rmeowth','spearow','rattata'],['nidoranf','nidoranm','pidgey']],elite:[['raticate','rattata'],['nidorino','nidoranf'],['pidgeotto','spearow']],boss:['pidgeot']},
+  mtmoon:{act:1,name:'달맞이산',bg:'earthycave',desc:'꼬마돌이 굴러다니고 삐삐가 노래하는 동굴',weak:[['geodude'],['zubat'],['paras'],['clefairy'],['sandshrew']],
+    strong:[['geodude','zubat'],['paras','paras'],['clefairy','sandshrew'],['zubat','zubat'],['geodude','clefairy'],['sandshrew','paras']],elite:[['onix'],['golbat'],['onix','zubat']],boss:['clefable']},
+  coast:{act:1,name:'갈색 해안',bg:'beach',desc:'단단한 껍질과 독침이 숨은 바닷가',weak:[['tentacool'],['krabby'],['horsea','horsea'],['psyduck'],['shellder']],
+    strong:[['krabby','shellder'],['tentacool','tentacool'],['psyduck','horsea'],['krabby','krabby'],['shellder','tentacool'],['psyduck','shellder']],elite:[['tentacruel'],['golduck'],['golduck','shellder']],boss:['kingler']},
+  powerplant:{act:2,name:'무인발전소',bg:'thunderplains',desc:'찌리리공이 터지는 낡은 발전소',weak:[['voltorb'],['magnemite','magnemite'],['pikachu'],['voltorb','pikachu']],
+    strong:[['magnemite','voltorb'],['pikachu','pikachu'],['voltorb','voltorb','magnemite'],['magnemite','pikachu'],['electrode']],elite:[['electabuzz'],['electrode','magnemite'],['electabuzz','voltorb']],boss:['zapdos']},
+  tower:{act:2,name:'포켓몬타워',bg:'dampcave',desc:'저주와 꿈이 뒤섞인 어두운 탑',weak:[['gastly'],['cubone'],['drowzee'],['gastly','gastly']],
+    strong:[['haunter'],['gastly','cubone'],['drowzee','gastly'],['haunter','cubone'],['cubone','cubone']],elite:[['gengar'],['hypno'],['gengar','gastly']],boss:['marowak']},
+  rocket:{act:2,name:'로켓단 아지트',bg:'city',desc:'코인을 노리는 로켓단의 소굴',weak:[['rmeowth'],['koffing'],['grimer'],['ekans','rmeowth']],
+    strong:[['koffing','grimer'],['rmeowth','rmeowth'],['ekans','koffing'],['grimer','rmeowth'],['koffing','koffing']],elite:[['weezing'],['muk'],['arbok','koffing']],boss:['persian']},
+  seafoam:{act:2,name:'쌍둥이섬',bg:'icecave',desc:'얼음과 하품이 가득한 바다 동굴',weak:[['seel'],['slowpoke'],['jynx'],['golbat2']],
+    strong:[['seel','jynx'],['slowpoke','seel'],['golbat2','jynx'],['seel','seel'],['slowpoke','golbat2']],elite:[['dewgong'],['cloyster'],['cloyster','seel']],boss:['articuno']},
+  volcano:{act:3,name:'홍련섬 화산',bg:'volcanocave',desc:'화상을 거는 불꽃 포켓몬의 둥지',weak:[['ponyta'],['growlithe'],['vulpix','vulpix'],['magmar']],
+    strong:[['ponyta','growlithe'],['magmar','vulpix'],['growlithe','growlithe'],['ponyta','magmar'],['vulpix','ponyta','vulpix']],elite:[['arcanine'],['rapidash'],['arcanine','vulpix']],boss:['moltres']},
+  victory:{act:3,name:'챔피언로드',bg:'mountain',desc:'강한 트레이너만 지나는 험한 바위길',weak:[['graveler'],['machoke'],['marowak2'],['marowak2','marowak2']],
+    strong:[['graveler','machoke'],['machoke','machoke'],['marowak2','graveler'],['marowak2','machoke'],['graveler','graveler']],elite:[['machamp'],['golem'],['onix','marowak2']],boss:['dragonite']},
+  safari:{act:3,name:'사파리존',bg:'meadow',desc:'거친 들짐승이 뛰노는 보호구역',weak:[['tauros'],['scyther'],['exeggcute','exeggcute'],['rhyhorn']],
+    strong:[['tauros','exeggcute'],['scyther','scyther'],['rhyhorn','tauros'],['scyther','exeggcute'],['tauros','tauros']],elite:[['kangaskhan'],['pinsir'],['pinsir','scyther']],boss:['rhydon']},
+  cerulean:{act:3,name:'무인동굴',bg:'deepsea',desc:'최강의 포켓몬이 잠든 깊은 동굴',weak:[['kadabra'],['golbat2'],['parasect'],['jynx']],
+    strong:[['kadabra','golbat2'],['parasect','jynx'],['kadabra','kadabra'],['golbat2','parasect'],['jynx','kadabra']],elite:[['alakazam'],['lapras'],['alakazam','kadabra']],boss:['mewtwo']},
+};
+const RG_ACTS=[null,['forest','route','mtmoon','coast'],['powerplant','tower','rocket','seafoam'],['volcano','victory','safari','cerulean']];
+/* 막 배율(1막 기준 수치에 곱함) · 막이 바뀌면 체력 전부 회복 · 보스를 쓰러뜨리면 진화(1·2막)와 희귀 물건 */
+const RG_ACT_MUL={1:{hp:1.05,dmg:1.03},2:{hp:1.45,dmg:1.28},3:{hp:1.47,dmg:1.35}};
+
+const RG_ACT1=RG_MAPS.forest; // 예전 이름(호환)
+
 /* 만남 종류별 세기 배율 (rogue.sim.js로 맞춤) */
 const RG_SCALE={weak:{hp:1.85,dmg:1.62},strong:{hp:1.47,dmg:1.49},elite:{hp:1.29,dmg:1.37},boss:{hp:1.28,dmg:1.32}}; // 1장 클리어 약 20% (자동 플레이어, v1.9 상성 제거 후 재조정)
 /* 해금 게이지(v2.0): 판이 끝나면 탐험 점수(오른 층×5 + 강적 ×15 + 보스 50)가 그 포켓몬의 게이지에 쌓인다.
@@ -449,6 +610,18 @@ const RG_GLOSSARY={
   guardatk:{cat:'꼬부기',icon:'🐚',name:'껍질 단련',text:'특성. 방어 기술을 쓸 때마다 [[이번 턴 공격↑]]을 수치만큼 얻어요.'},
   corruption:{cat:'이상해씨',icon:'🌼',name:'꽃가루 폭주',text:'특성. 변화 기술의 기력이 0이 되는 대신, 쓰면 [[소멸]]해요. 「낙엽 갑옷」·「부엽토」와 함께 쓰면 좋아요.'},
   leafarmor:{cat:'이상해씨',icon:'🍂',name:'낙엽 갑옷',text:'특성. 카드가 [[소멸]]할 때마다 [[막기]]를 수치만큼 얻어요.'},
+  gim_veil:{cat:'보스',icon:'🦋',name:'인분 장막',text:'매 턴 처음 맞는 공격 한 번은 피해 -6. 약한 기술로 먼저 장막을 벗기고 큰 기술을 넣어요.'},
+  gim_tailwind:{cat:'보스',icon:'🌪️',name:'순풍',text:'매 턴 비행 2를 되찾아요. 한 턴에 2번 맞추면 떨어져서 다음 행동을 못 해요.'},
+  gim_moon:{cat:'보스',icon:'🌙',name:'달의 주기',text:'턴마다 🌑초승달(받는 피해 ×1.5) → 🌓반달(×1) → 🌕보름달(×0.5).'},
+  gim_claw:{cat:'보스',icon:'🦀',name:'집게 들기',text:'집게를 들어 올린 턴에 체력의 15% 이상 피해를 주면 다음 찝게햄머를 못 써요.'},
+  gim_static:{cat:'보스',icon:'⚡',name:'정전기',text:'한 턴에 카드를 6장째 쓰면 마비 — 다음 턴 기력 -1.'},
+  gim_grudge:{cat:'보스',icon:'💀',name:'원한',text:'부하가 쓰러질 때마다 보스가 공격↑ 2 · 막기를 얻어요.'},
+  gim_coinarmor:{cat:'보스',icon:'💰',name:'코인 갑옷',text:'훔친 코인 10개마다 매 턴 막기 4. 막아 내면 못 훔쳐요.'},
+  gim_chill:{cat:'보스',icon:'❄️',name:'냉기',text:'보스를 때릴 때마다 냉기 1, 5가 되면 다음 턴 기력 -2.'},
+  gim_heatwave:{cat:'보스',icon:'🔥',name:'열풍',text:'내 턴이 끝날 때 손에 남은 카드마다 피해 3.'},
+  gim_enrage:{cat:'보스',icon:'😡',name:'역린',text:'공격이 아닌 기술을 쓸 때마다 보스 공격↑ 1.'},
+  gim_armor:{cat:'보스',icon:'🪨',name:'단단한 갑옷',text:'기술로 때릴 때마다 피해 -6. 독·화상·씨앗·막기 무시는 그대로.'},
+  gim_reflect:{cat:'보스',icon:'🪞',name:'사이코 반사',text:'배리어 차례에 공격하면 준 피해의 절반이 나에게 돌아와요.'},
   unlock:{cat:'기본',icon:'🔓',name:'해금',aka:['해금 게이지','탐험 점수'],text:'판이 끝나면 오른 층×5 · 강적 ×15 · 보스 50점이 그 포켓몬의 해금 게이지에 쌓여요. 포켓몬마다 10단계: 1~8단계는 새 [[덱 방향]] 세 개에서 하나씩, 9단계는 두 방향을 잇는 희귀, 10단계는 이로치와 시작 축복.'},
   regen:{cat:'상태',icon:'💧',name:'아쿠아링',text:'내 턴이 끝날 때마다 체력을 수치만큼 회복.'},
   fly:{cat:'적 특성',icon:'🪶',name:'비행',text:'받는 피해 절반. 맞을 때마다 1씩 줄고, 0이 되면 떨어져서 한 턴 쉬었다가 다시 날아올라요. 여러 번 때리는 기술이 좋아요.'},
@@ -481,7 +654,7 @@ let RS=0;function seedRG(s){RS=s>>>0;rnd=()=>{RS=RS+0x6D2B79F5|0;let t=Math.imul
 const ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const typeEff=()=>1; // v1.9: 포켓몬 로드에는 타입 상성·자속 없음 (타입은 기술 분류·색만)
-const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0,sun:0,blaze:0,switchBlock:0,switchDmg:0,rain:0,switchEnergy:0,ingrain:0,frail:0,tempAtk:0,rageBlock:0,guardAtk:0,corruption:0,leafArmor:0,combo:0,heatKeep:0,magmaArmor:0,counter:0,keepBlock:0,rainDish:0,ripple:0,powderHell:0,chloro:0,solarPower:0,multiHit:0});
+const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0,sun:0,blaze:0,switchBlock:0,switchDmg:0,rain:0,switchEnergy:0,ingrain:0,frail:0,tempAtk:0,rageBlock:0,guardAtk:0,chill:0,corruption:0,leafArmor:0,combo:0,heatKeep:0,magmaArmor:0,counter:0,keepBlock:0,rainDish:0,ripple:0,powderHell:0,chloro:0,solarPower:0,multiHit:0});
 
 /* ---------- 카드 ---------- */
 // 덱의 카드 한 장: {id, up}  → 실제 값(강화 반영)
@@ -491,25 +664,29 @@ function cardOf(c){const b=RG_CARD[c.id];let o;if(!c.up||!b.up)o={...b,up:!!c.up
   return o;}
 
 /* ---------- 도전(런) ---------- */
+/* ---------- 막 · 지역 ---------- */
+function mapChoices(run){const L=RG_ACTS[run.act||1].slice();return shuffle(L).slice(0,2);}
+function nextAct(run){run.act=(run.act||1)+1;run.mapId=null;run.map=genMap();run.pos=null;run.visited=[];run.floor=0;run.hp=run.maxHp;run.q=null;run.events=[];return run;}
 function newRun(starterId,seed){seedRG(seed||Date.now());const s=RG_STARTERS.find(x=>x.id===starterId);
-  const run={v:1,seed:seed||0,starter:s.id,dex:s.dex,name:s.name,type:s.type,hp:s.hp,maxHp:s.hp,evo:0,deck:s.deck.map(id=>({id,up:false})),relics:[],coins:99,act:1,floor:0,log:[],pos:null,visited:[]};
+  const run={v:1,seed:seed||0,starter:s.id,dex:s.dex,name:s.name,type:s.type,hp:s.hp,maxHp:s.hp,evo:0,deck:s.deck.map(id=>({id,up:false})),relics:[],coins:99,act:1,mapId:null,bosses:0,floor:0,log:[],pos:null,visited:[]};
   run.map=genMap();return run;}
 
 /* ---------- 전투 ---------- */
 let C=null;
 // 만남 종류(약·강·강적·보스)마다 체력·피해 배율(RG_SCALE)로 세기를 맞춘다 — tools/test/rogue.sim.js로 조정
 // 같은 종이 여럿이면 패턴을 엇갈려 시작(stagger) — 모두 같은 행동을 하면 "앞에서부터 때리기"만 남는다
-function makeFoe(id,kind,same=0){const f=RG_FOES[id],sc=(RG_SCALE[kind]||{hp:1,dmg:1});const hp=Math.round((f.hp[0]+ri(f.hp[1]-f.hp[0]+1))*sc.hp);const tr=f.traits||{};
+let CUR_ACT=1;
+function makeFoe(id,kind,same=0){const f=RG_FOES[id],s0=(RG_SCALE[kind]||{hp:1,dmg:1}),am=RG_ACT_MUL[CUR_ACT]||RG_ACT_MUL[1],sc={hp:s0.hp*am.hp,dmg:s0.dmg*am.dmg};const hp=Math.round((f.hp[0]+ri(f.hp[1]-f.hp[0]+1))*sc.hp);const tr=f.traits||{};
   return {id,dex:f.dex,name:f.name,type:f.type,hp,maxHp:hp,block:0,st:ST0(),intent:null,last:[],elite:!!f.elite,boss:!!f.boss,pi:same*(f.stagger||1),same,dm:sc.dmg,kind,
-    tr,fly:tr.fly||0,curlUsed:false,stolen:0,phase2:false,grounded:false,fled:false};}
-function nextIntent(f){const def=RG_FOES[f.id],P=f.phase2&&def.traits&&def.traits.phase?def.traits.phase.pattern:def.pattern;let key;
+    tr,fly:tr.fly||0,curlUsed:false,stolen:0,phase2:false,grounded:false,fled:false,gim:f.gim||null,veil:0,moon:1,turnDmg:0,skipNext:false};}
+function nextIntent(f){if(f.skipNext){f.skipNext=false;f.pi++;f.intent={key:'_stun',name:'집게가 빠져 허둥지둥',intent:'stun'};return;}const def=RG_FOES[f.id],P=f.phase2&&def.traits&&def.traits.phase?def.traits.phase.pattern:def.pattern;let key;
   if(f.grounded){f.intent={key:'_stun',name:'떨어져서 허둥지둥',intent:'stun'};return;}
   if(P.cycle){key=P.cycle[f.pi%P.cycle.length];f.pi++;}
   else if(!f.last.length&&P.first&&!f.same)key=P.first;
   else{const nr=P.noRepeat||99;let opts=P.pick.filter(([k])=>!(f.last.length>=nr-1&&f.last.slice(-(nr-1)).every(x=>x===k)));if(!opts.length)opts=P.pick;
     const tot=opts.reduce((t,[,w])=>t+w,0);let r=rnd()*tot;for(const [k,w] of opts){r-=w;if(r<0){key=k;break;}}key=key||opts[0][0];}
   f.last.push(key);if(f.last.length>4)f.last.shift();f.intent={key,...def.moves[key]};}
-function startCombat(run,foeIds,kind){
+function startCombat(run,foeIds,kind){CUR_ACT=run.act||1;
   const g=(RG_STARTERS.find(x=>x.id===run.starter)||{}).gimmick;
   const hero={dex:run.dex,name:run.name,type:run.type,hp:run.hp,maxHp:run.maxHp,block:0,st:ST0(),gimmick:g,heat:has2(run,'heatrock')?3:0,stance:'none',seeds:[],slots:3,blazeAt:1/3};
   C={run,hero,foes:foeIds.map((id,i)=>makeFoe(id,kind||'weak',foeIds.slice(0,i).filter(x=>x===id).length)),draw:shuffle(run.deck.map(c=>({...c}))),hand:[],discard:[],exhaust:[],energy:0,maxEnergy:3,turn:0,over:null,log:[],fx:[],
@@ -527,14 +704,14 @@ const lvOf=xp=>RG_UNLOCK_XP.filter(t=>xp>=t).length;
 function setProgress(xpMap){LOCKED={};for(const [sid,levels] of Object.entries(RG_UNLOCKS)){const lv=lvOf((xpMap||{})[sid]||0),L=lockedFor(sid);levels.forEach((u,i)=>{if(i>=lv){[...(u.cards||[]),...(u.relics||[])].forEach(id=>L.add(id));if(u.bless)L.add(u.bless);}});}}
 const learnOf=s=>s.learn.filter(id=>!lockedFor(s.id).has(id));
 /* 탐험 점수: 오른 층×5 · 강적 ×15 · 보스 50 */
-function runScore(run,win){const parts=[['오른 층',(run.floor||0)*5],['강적',(run.elites||0)*15],['보스',win?50:0]];return {parts,total:parts.reduce((t,[,n])=>t+n,0)};}
+function runScore(run,win){const fl=((run.act||1)-1)*16+(run.floor||0);const parts=[['오른 층',fl*5],['강적',(run.elites||0)*15],['보스',(run.bosses||0)*50]];return {parts,total:parts.reduce((t,[,n])=>t+n,0)};}
 const has2=(run,r)=>run.relics.includes(r);
 const alive=()=>C.foes.filter(f=>f.hp>0&&!f.fled);
 const log=t=>{C.log.push(t);if(C.log.length>60)C.log.shift();};
 const fx=(target,text,cls,extra)=>C.fx.push({target,text,cls,...(extra||{})}); // 화면 연출 큐: kind = hit·faint·hurt·blocked·block·heal·stance·plant·bloom·heat·lunge·debuff·fbuff
 function drawN(n){for(let i=0;i<n;i++){if(!C.draw.length){if(!C.discard.length)break;C.draw=shuffle(C.discard);C.discard=[];}if(C.hand.length>=10)break;C.hand.push(C.draw.pop());}}
 function startTurn(){C.turn++;const h=C.hero;if(!(C.turn===1&&has('brightpowder'))&&!h.st.keepBlock)h.block=h.stance==='shell'?Math.floor(h.block/2):0; // 껍질 자세면 막기가 다음 턴까지 남는다
-  C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;C.swE=false;C.played=0;C.kinds={};C.hbUsed=false;h.st.rageBlock=0;C.atkUsed=false;h.st.counter=0;C.blockedLast=C.blockedNow||0;C.blockedNow=0;
+  C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;C.swE=false;for(const f of C.foes){f.turnDmg=0;if(f.hp>0){if(f.gim==='veil')f.veil=1;if(f.gim==='tailwind'&&!f.grounded)f.fly=2;}}C.played=0;C.kinds={};C.hbUsed=false;h.st.rageBlock=0;C.atkUsed=false;h.st.counter=0;C.blockedLast=C.blockedNow||0;C.blockedNow=0;
   if(has('waterorb')&&(h.st.rain||0)>0){h.block+=4;}
   if(h.st.ingrain)h.block+=h.st.ingrain;C.fsDraw=has('firestone')&&h.heat>=7?1:0;
   if(h.st.poison>0){hurtHero(h.st.poison,true);h.st.poison--;}
@@ -552,12 +729,17 @@ function dmgToFoe(card,base,f){const h=C.hero;let n=base+h.st.atk+(h.st.tempAtk|
   if(has('lifeorb'))n*=1.3;if(h.st.weak>0)n*=0.75;if(f.st.vuln>0)n*=1.5;return Math.max(0,Math.floor(n));}
 function dmgToHero(f,base){let n=Math.round(base*(f.dm||1))+f.st.atk;if(f.st.weak>0)n*=0.75;if(C.hero.st.vuln>0)n*=1.5;
   if(C.hero.stance==='shell')n*=0.7;else if(C.hero.stance==='surge')n*=1.25;n=Math.floor(n);if(C.hero.st.magmaArmor&&C.hero.heat>=8)n-=C.hero.st.magmaArmor;return Math.max(0,n);}
-function hurtFoe(f,n,type,pierce){const b=pierce?0:Math.min(f.block,n);f.block-=b;n-=b;const tgt='f'+C.foes.indexOf(f);f.hp-=n;fx(tgt,n>0?'-'+n:'막음','dmg',{kind:'hit',n,type:type||'노말',eff:type?typeEff(type,f.type):1,blockedAll:n===0&&b>0});
-  if(f.hp<=0){f.hp=0;fx(tgt,'','faint',{kind:'faint',dex:f.dex});log(`${f.name} 쓰러짐!`);if(f.stolen){C.run.coins+=f.stolen;log(`훔쳐 간 코인 ${f.stolen}개를 되찾았다!`);f.stolen=0;}}
+function hurtFoe(f,n,type,pierce){const b=pierce?0:Math.min(f.block,n);f.block-=b;n-=b;const tgt='f'+C.foes.indexOf(f);f.hp-=n;f.turnDmg=(f.turnDmg||0)+Math.max(0,n);fx(tgt,n>0?'-'+n:'막음','dmg',{kind:'hit',n,type:type||'노말',eff:type?typeEff(type,f.type):1,blockedAll:n===0&&b>0});
+  if(f.hp<=0){f.hp=0;fx(tgt,'','faint',{kind:'faint',dex:f.dex});log(`${f.name} 쓰러짐!`);if(f.stolen){C.run.coins+=f.stolen;log(`훔쳐 간 코인 ${f.stolen}개를 되찾았다!`);f.stolen=0;}
+    for(const g of C.foes)if(g!==f&&g.hp>0&&g.gim==='grudge'){g.st.atk+=2;g.block+=Math.round(8*(g.dm||1));fx('f'+C.foes.indexOf(g),'💀원한↑','info');log(`${g.name}의 원한이 깊어졌다!`);}}
   else{const ph=f.tr.phase;if(ph&&!f.phase2&&f.hp<=f.maxHp*ph.at){f.phase2=true;f.pi=0;f.block+=Math.round((ph.block||0)*(f.dm||1));log(ph.text);fx('f'+C.foes.indexOf(f),'2단계!','info');nextIntent(f);}}
   return n;}
 /* 공격 기술 한 번이 적 하나를 칠 때: 비행(피해 절반, 맞을 때마다 1 줄고 0이면 떨어져 한 턴 쉼) · 웅크리기(처음 맞으면 막기) · 분노(맞을 때마다 공격↑) · 독가시(때리면 나도 독) */
-function hitFoe(c,base,f,pierce){const h=C.hero;let d=dmgToFoe(c,base,f)+(pierce&&has('dragonfang')?3:0);if(f.fly>0)d=Math.floor(d/2);const dealt=hurtFoe(f,d,c.type,pierce);
+function hitFoe(c,base,f,pierce){const h=C.hero;let d=dmgToFoe(c,base,f)+(pierce&&has('dragonfang')?3:0);if(f.fly>0)d=Math.floor(d/2);
+  if(f.gim==='moon')d=Math.floor(d*[1.5,1,0.5][f.moon]);if(f.gim==='armor'&&!pierce)d=Math.max(0,d-6);if(f.gim==='veil'&&f.veil>0&&d>0){d=Math.max(0,d-6);f.veil=0;fx('f'+C.foes.indexOf(f),'🦋장막 -6','info');}
+  const dealt=hurtFoe(f,d,c.type,pierce);
+  if(f.gim==='chill'&&c.kind==='atk'){h.st.chill=(h.st.chill||0)+1;if(h.st.chill>=5){h.st.chill=0;C.energyNext-=2;fx('hero','❄️얼어붙음','info',{kind:'debuff'});log('얼어붙었다! 다음 턴 기력 -2');}}
+  if(f.intent&&f.intent.reflect&&dealt>0&&f.hp>0){hurtHero(Math.floor(dealt/2));fx('f'+C.foes.indexOf(f),'🪞반사','info');}
   if(f.hp>0){if(f.tr.curl&&!f.curlUsed){f.curlUsed=true;f.block+=f.tr.curl;fx('f'+C.foes.indexOf(f),'웅크리기','info');log(`${f.name}이(가) 몸을 웅크렸다!`);}
     if(f.tr.rage){f.st.atk+=f.tr.rage;fx('f'+C.foes.indexOf(f),'분노↑','info');}
     if(f.fly>0){f.fly--;if(f.fly===0){f.grounded=true;f.intent={key:'_stun',name:'떨어져서 허둥지둥',intent:'stun'};log(`${f.name}이(가) 떨어졌다!`);fx('f'+C.foes.indexOf(f),'추락!','info');}}}
@@ -669,6 +851,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
     if(c.kind==='def'&&h.st.guardAtk)h.st.tempAtk=(h.st.tempAtk||0)+h.st.guardAtk;
     if(c.kind==='power'&&has('flameemblem')){h.heat=Math.min(h.heatMax||10,h.heat+2);fx('hero','','info',{kind:'heat'});}
     if(c.kind==='power'&&has('studynote'))drawN(1);
+    for(const f of alive()){if(f.gim==='static'&&C.played===6){C.energyNext-=1;fx('hero','⚡마비','info',{kind:'debuff'});log('정전기! 다음 턴 기력 -1');}if(f.gim==='enrage'&&c.kind!=='atk'){f.st.atk+=1;fx('f'+C.foes.indexOf(f),'😡역린↑','info');}}
     if(c.kind==='atk'&&K.atk===3&&has('triplecharm')){h.block+=4;fx('hero','+4','block',{kind:'block'});}}
   if(c.kind==='atk')C.atkUsed=true;if(has('phoenixfeather')&&C.played===5){C.energy+=1;fx('hero','⚡+1','info');}
   if(c.type==='불꽃'&&has('magmaheart')&&h.heat>=(h.heatMax||10)){const f=randFoe();if(f)hurtFoe(f,5);}
@@ -679,6 +862,8 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
 /* 턴 끝: 내 턴 끝 효과 → 적 행동 → 지속 시간 감소 → 새 턴 */
 function endTurn(){if(C.over)return;const h=C.hero;C.pearl=has('pearl')&&h.stance==='shell';
   // 방해 카드: 손에 남은 독침은 턴 끝에 피해, 혼란·졸음(덧없음)은 그대로 사라짐
+  {const hw=alive().find(f=>f.gim==='heatwave');if(hw&&C.hand.length){log(`열풍! 손에 남은 카드 ${C.hand.length}장`);hurtHero(3*C.hand.length);}}
+  for(const f of alive())if(f.gim==='claw'&&f.intent&&f.intent.key==='charge'&&f.turnDmg>=Math.round(f.maxHp*0.15)){f.skipNext=true;fx('f'+C.foes.indexOf(f),'🦀집게 빠짐!','info');log(`${f.name}의 집게가 빠졌다!`);}
   for(const raw of C.hand){const c=cardOf(raw);if(c.endDmg)hurtHero(c.endDmg);if(c.ethereal||raw.temp)exhaustCard(raw);else C.discard.push(raw);}C.hand=[];
   if(h.st.burn>0){hurtHero(4,true);h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
   for(const sd of h.seeds)seedTick(sd,false);if(h.gimmick==='heat'&&h.heat>0&&!h.st.heatKeep)h.heat--;if(h.st.rainDish&&h.st.rain>0){h.hp=Math.min(h.maxHp,h.hp+2);fx('hero','+2','heal',{kind:'heal'});}
@@ -692,14 +877,16 @@ function endTurn(){if(C.over)return;const h=C.hero;C.pearl=has('pearl')&&h.stanc
     if(f.hp>0&&f.st.burn>0){hurtFoe(f,4);f.st.burn--;}
     checkOver();if(C.over)return;}
   for(const t of [h,...C.foes]){if(t.st.weak>0)t.st.weak--;if(t.st.vuln>0)t.st.vuln--;if(t.st.frail>0)t.st.frail--;}if(h.st.rain>0)h.st.rain--;if(h.st.sun>0)h.st.sun--;h.st.tempAtk=0;
-  for(const f of alive())nextIntent(f);
+  for(const f of alive()){if(f.gim==='moon')f.moon=(f.moon+2)%3;nextIntent(f);}
   startTurn();}
 function foeAct(f){const m=f.intent,h=C.hero;log(`${f.name}의 ${m.name}!`);const ft='f'+C.foes.indexOf(f);fx(ft,m.name,'info',{kind:'lunge',atk:!!m.dmg});
-  if(m.dmg)for(let k=0;k<(m.hits||1);k++){const d=hurtHero(dmgToHero(f,m.dmg));if(m.drain&&d>0)f.hp=Math.min(f.maxHp,f.hp+d);if(has('shellmirror')&&C.lastBlocked>1&&f.hp>0)hurtFoe(f,Math.floor(C.lastBlocked/2));if(h.hp<=0)break;}
+  if(f.gim==='coinarmor'&&f.stolen>=10){const b=Math.floor(f.stolen/10)*Math.round(4*(f.dm||1));f.block+=b;fx(ft,'💰🛡️+'+b,'block',{kind:'fblock'});}
+  let unb=0;if(m.dmg)for(let k=0;k<(m.hits||1);k++){const d=hurtHero(dmgToHero(f,m.dmg));unb+=d;if(m.drain&&d>0)f.hp=Math.min(f.maxHp,f.hp+d);if(has('shellmirror')&&C.lastBlocked>1&&f.hp>0)hurtFoe(f,Math.floor(C.lastBlocked/2));if(h.hp<=0)break;}
   if(m.dmg&&h.st.counter&&f.hp>0)hurtFoe(f,h.st.counter);
   if(m.block){f.block+=Math.round(m.block*(f.dm||1));fx(ft,'🛡️+'+Math.round(m.block*(f.dm||1)),'block',{kind:'fblock'});}
   if(m.allyBlock){const al=alive().filter(x=>x!==f).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]||f;al.block+=Math.round(m.allyBlock*(f.dm||1));fx('f'+C.foes.indexOf(al),'🛡️'+Math.round(m.allyBlock*(f.dm||1)),'info');log(`${f.name}이(가) ${al.name}을(를) 감쌌다!`);}
-  if(m.steal){const n=Math.min(C.run.coins,m.steal);C.run.coins-=n;f.stolen+=n;if(n)log(`${f.name}이(가) 코인 ${n}개를 훔쳤다!`);}
+  if(m.steal&&(!m.dmg||unb>0)){const n=Math.min(C.run.coins,m.steal);C.run.coins-=n;f.stolen+=n;if(n)log(`${f.name}이(가) 코인 ${n}개를 훔쳤다!`);}
+  if(m.selfKO&&f.hp>0){f.hp=0;fx(ft,'','faint',{kind:'faint',dex:f.dex});log(`${f.name}은(는) 쓰러졌다!`);}
   if(m.escape){f.fled=true;log(`${f.name}이(가) ${f.stolen?`코인 ${f.stolen}개를 들고 `:''}도망쳤다!`);}
   if(m.summon&&alive().length<3){const n=makeFoe(m.summon,f.kind,C.foes.filter(x=>x.id===m.summon).length);C.foes.push(n);nextIntent(n);log(`${n.name}이(가) 나타났다!`);}
   if(m.addCards){const a=m.addCards;for(let k=0;k<a.n;k++){const card={id:a.id,up:false};if(a.to==='draw')C.draw.splice(ri(C.draw.length+1),0,card);else if(a.to==='hand'&&C.hand.length<10)C.hand.push(card);else C.discard.push(card);}log(`${RG_CARD[a.id].name} 카드 ${a.n}장이 섞여 들어왔다!`);}
@@ -711,7 +898,7 @@ const ST_NAME={weak:'약화',vuln:'취약',frail:'손상',poison:'독',burn:'화
 function intentText(f){const m=f.intent;if(!m)return '';const parts=[];if(m.intent==='stun')return '💫 쉼';if(m.intent==='charge')return '💤 기 모으는 중';
   if(m.dmg)parts.push(`⚔️${dmgToHero(f,m.dmg)}${m.hits>1?'×'+m.hits:''}`);if(m.block)parts.push(`🛡️${Math.round(m.block*(f.dm||1))}`);if(m.allyBlock)parts.push('🛡️동료');
   if(m.selfst)parts.push('⬆️'+Object.entries(m.selfst).map(([k,v])=>ST_NAME[k]+v).join(' '));if(m.st)parts.push('🔻'+Object.entries(m.st).map(([k,v])=>ST_NAME[k]+v).join(' '));
-  if(m.steal)parts.push('💰훔치기');if(m.escape)parts.push('🏃도망');if(m.summon)parts.push('📣부르기');if(m.addCards)parts.push(`🃏${RG_CARD[m.addCards.id].name}×${m.addCards.n}`);return parts.join(' ');}
+  if(m.selfKO)parts.push('💥자폭');if(m.reflect)parts.push('🪞반사');if(m.steal)parts.push('💰훔치기');if(m.escape)parts.push('🏃도망');if(m.summon)parts.push('📣부르기');if(m.addCards)parts.push(`🃏${RG_CARD[m.addCards.id].name}×${m.addCards.n}`);return parts.join(' ');}
 
 /* ---------- 지도: 15층 갈림길 + 보스. 길 6개를 아래에서 위로 그어(옆 칸으로만 이동) 겹친 칸이 노드가 된다 ---------- */
 function genMap(){const F=15,W=5,nodes={},edges=new Set();const key=(f,c)=>f+':'+c;
@@ -731,7 +918,7 @@ function genMap(){const F=15,W=5,nodes={},edges=new Set();const key=(f,c)=>f+':'
   const boss={id:list.length,f:F,c:2,type:'boss'};list.push(boss);for(const n of list)if(n.f===F-1)E.push([n.id,boss.id]);
   return {nodes:list,edges:E};}
 function reachable(run){const m=run.map;if(run.pos==null)return m.nodes.filter(n=>n.f===0).map(n=>n.id);return m.edges.filter(([a])=>a===run.pos).map(([,b])=>b);}
-function encounterFor(run,type){const A=RG_ACT1,last=run.lastEnc||'';const L=type==='weak'?A.weak:type==='strong'?A.strong:type==='elite'?A.elite:[A.boss];
+function encounterFor(run,type){const A=RG_MAPS[run.mapId]||RG_MAPS.forest,last=run.lastEnc||'';const L=type==='weak'?A.weak:type==='strong'?A.strong:type==='elite'?A.elite:[A.boss];
   let opts=L.filter(e=>e.join()!==last);if(!opts.length)opts=L;const e=pick(opts);run.lastEnc=e.join();return e;}
 function evolve(run){const s=RG_STARTERS.find(x=>x.id===run.starter),e=s.evo[run.evo];if(!e)return null;const from=run.dex;run.evo++;run.dex=e.dex;run.name=e.name;run.maxHp+=e.hp;run.hp+=e.hp;return {from,to:e.dex,name:e.name,hp:e.hp};}
 /* ---------- 상점 · 이벤트 ---------- */
@@ -752,7 +939,7 @@ function transformCard(run,idx){const s=RG_STARTERS.find(x=>x.id===run.starter);
 function blessings(run){const base=shuffle(RG_BLESS.filter(b=>!b.starter)).slice(0,3);const own=run&&RG_BLESS.find(b=>b.starter===run.starter&&!lockedFor(run.starter).has(b.id));return own?[...base,own]:base;}
 
 function cardChoices(run,kind){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set(learnOf(s))].map(id=>RG_CARD[id]).filter(c=>c.r!=='S'&&c.r!=='X'&&c.kind!=='status');
-  const W=kind==='elite'?{C:50,U:40,R:10}:kind==='boss'?{C:0,U:40,R:60}:{C:65,U:30,R:5};const out=[];
+  const a=run.act||1,W=kind==='elite'?{C:50-5*a,U:40,R:10+5*a}:kind==='boss'?{C:0,U:40,R:60}:{C:70-5*a,U:28+3*a,R:2+2*a};const out=[];
   for(let t=0;t<40&&out.length<3;t++){let r=rnd()*100,rar=r<W.C?'C':r<W.C+W.U?'U':'R';const cand=pool.filter(c=>c.r===rar&&!out.includes(c.id));if(cand.length)out.push(pick(cand).id);}
   return out;}
 // 지닌 물건 희귀도: 일반 50 · 고급 35 · 희귀 15 (내 기믹 전용 물건은 나에게만)
@@ -763,6 +950,6 @@ function relicChoice(run,minR){const own=new Set(run.relics);const g=(RG_STARTER
   const any=Object.keys(RG_RELICS).filter(ok);return any.length?pick(any):null;}
 function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);if(C.over==='win'){if(run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);if(run.relics.includes('luckyegg'))run.hp=Math.min(run.maxHp,run.hp+4);if(run.relics.includes('expshare'))run.coins+=8;}return C.over;}
 
-root.RG={rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,UNLOCK_XP:RG_UNLOCK_XP,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
+root.RG={GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,UNLOCK_XP:RG_UNLOCK_XP,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
   get C(){return C;},set C(v){C=v;},get SCALE(){return RG_SCALE;},CARDS:RG_CARDS,CARD:RG_CARD,STARTERS:RG_STARTERS,FOES:RG_FOES,ACT1:RG_ACT1,RELICS:RG_RELICS,NORMAL:RG_NORMAL};
 })(typeof window!=='undefined'?window:globalThis);

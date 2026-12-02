@@ -11,7 +11,7 @@ const unitOf=t=>{if(!t||!t.startsWith('u:'))return null;const f=PA.findUnit(+t.s
 function natural(a){const G=PA.G;if(a.type!=='play')return true;const card=G.me.hand[a.i];if(!card)return true;const id=card.id,c=PA.CARDS[id];
   if(TELEGRAPH.has(id)||!a.t||c.type==='pokemon'||c.atk!=null)return true;
   const f=unitOf(a.t),face=a.t==='face:ai';const fx=(c.fx||c.bc||[]).map(e=>e.k);
-  const foes=G.ai.board.filter(u=>PA.hpOf(u)>0);const maxA=Math.max(0,...foes.map(PA.atkOf)),maxH=Math.max(0,...foes.map(PA.hpOf));
+  const foes=G.ai.board.filter(u=>PA.hpOf(u)>0&&!u.frozen);const maxA=Math.max(0,...foes.map(PA.atkOf)),maxH=Math.max(0,...foes.map(PA.hpOf));
   if(fx.includes('dmg'))return face||(f&&f.side==='ai');
   if(fx.includes('freeze'))return f&&f.side==='ai'&&PA.atkOf(f.u)===maxA;
   if(fx.includes('bounce')&&id==='roar')return f&&f.side==='ai'&&((f.u.kwX||[]).includes('taunt')||(PA.CARDS[f.u.id].kw||[]).includes('taunt')||PA.atkOf(f.u)===maxA||PA.hpOf(f.u)===maxH);

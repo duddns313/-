@@ -96,12 +96,12 @@ function checkOver(){if(C.over)return;if(C.hero.hp<=0){C.over='lose';return;}if(
    열기(파이리): 불꽃 기술을 쓸 때마다 +1(최대 10), 5 이상이면 불꽃 피해 +2, 턴 끝에 1 식음. 오버히트 등이 한꺼번에 소모
    자세(꼬부기): 껍질(받는 피해 ×0.5 · 주는 피해 ×0.6 · 막기 유지) ↔ 물살(주는 피해 ×1.5 · 받는 피해 ×1.25). 바꿀 때마다 전환 보너스
    정원(이상해씨): 화분 3칸에 씨앗을 심음. 내 턴 끝마다 씨앗 효과, 칸이 차 있는데 또 심으면 가장 오래된 씨앗이 개화 */
-const SEED={poison:{icon:'☠️',name:'독씨앗',tick:'무작위 적 독 2',bloom:'모든 적 독 5'},life:{icon:'💚',name:'생명씨앗',tick:'체력 2 회복',bloom:'체력 6 회복 · 막기 6'},thorn:{icon:'🌵',name:'가시씨앗',tick:'무작위 적 피해 3',bloom:'무작위 적 피해 10'}};
+const SEED={poison:{icon:'☠️',name:'독씨앗',tick:'무작위 적 독 3',bloom:'모든 적 독 6'},life:{icon:'💚',name:'생명씨앗',tick:'체력 1 회복 · 막기 2',bloom:'체력 4 회복 · 막기 8'},thorn:{icon:'🌵',name:'가시씨앗',tick:'무작위 적 피해 4',bloom:'무작위 적 피해 12'}};
 const randFoe=()=>{const a=alive();return a.length?a[ri(a.length)]:null;};
 function seedTick(s,bloom){const h=C.hero,mul=bloom?1:1+(has('miracleseed')?1:0)*0;const bonus=(has('miracleseed')?1:0)+(s==='poison'&&has('blacksludge')?2:0);if(bloom&&has('grassyseed'))h.block+=4;
-  if(s==='poison'){if(bloom)alive().forEach(f=>f.st.poison+=5+bonus);else{const f=randFoe();if(f)f.st.poison+=2+bonus;}}
-  else if(s==='life'){const n=(bloom?6:2)+bonus;h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});if(bloom)h.block+=6;}
-  else if(s==='thorn'){const f=randFoe();if(f)hurtFoe(f,(bloom?10:3)+bonus);}}
+  if(s==='poison'){if(bloom)alive().forEach(f=>f.st.poison+=6+bonus);else{const f=randFoe();if(f)f.st.poison+=3+bonus;}}
+  else if(s==='life'){const n=(bloom?4:1)+bonus;h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});h.block+=bloom?8:2;}
+  else if(s==='thorn'){const f=randFoe();if(f)hurtFoe(f,(bloom?12:4)+bonus);}}
 function plant(s){const h=C.hero;if(h.seeds.length>=h.slots){const old=h.seeds.shift();log(`${SEED[old].name}이(가) 개화했다!`);fx('hero','🌸 개화!','heal',{kind:'bloom',s:old});seedTick(old,true);}h.seeds.push(s);fx('hero',SEED[s].icon,'info',{kind:'plant',s,slot:h.seeds.length-1});}
 function bloomAll(){const h=C.hero,list=h.seeds.splice(0);if(list.length)fx('hero','🌸 개화!','heal',{kind:'bloom',n:list.length});for(const s of list){seedTick(s,true);}if(list.length)log(`씨앗 ${list.length}개가 한꺼번에 개화했다!`);}
 function setStance(st){const h=C.hero;if(h.stance===st)return;h.stance=st;fx('hero',st==='shell'?'🐢 껍질!':st==='surge'?'🌊 물살!':'','info',{kind:'stance',s:st});log(st==='shell'?'껍질 자세!':st==='surge'?'물살 자세!':'자세를 풀었다');

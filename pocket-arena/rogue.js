@@ -66,7 +66,7 @@ const RG_CARDS=[
   {id:'pot',name:'화분 늘리기',type:'풀',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'slots',n:1}],up:{cost:0}},
   {id:'sleeppowder',name:'수면가루',type:'풀',cost:1,kind:'skill',r:'U',target:'foe',exhaust:true,fx:[{k:'foe',sleep:1}],up:{exhaust:false}},
   {id:'toxic',name:'맹독',type:'독',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'poisonX',n:2}],up:{cost:0}},
-  {id:'synthesis',name:'광합성',type:'풀',cost:1,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'plant',s:'life'},{k:'plant',s:'life'},{k:'heal',n:4}],up:{fx:[{k:'plant',s:'life'},{k:'plant',s:'life'},{k:'heal',n:8}]}},
+  {id:'synthesis',name:'광합성',type:'풀',cost:2,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'plant',s:'life'},{k:'plant',s:'life'},{k:'heal',n:4}],up:{cost:1}},
   {id:'seedbomb',name:'씨폭탄',type:'풀',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmgPerSeed',n:6}],up:{fx:[{k:'dmgPerSeed',n:8}]}},
   {id:'solarbeam',name:'솔라빔',type:'풀',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:22}],up:{fx:[{k:'dmg',n:30}]}},
   {id:'growth',name:'성장',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',atk:1,def:1}],up:{fx:[{k:'self',atk:2,def:1}]}},
@@ -280,10 +280,10 @@ const RG_GLOSSARY={
   surge:{cat:'꼬부기',icon:'🌊',name:'물살 자세',aka:['🌊 물살 자세','🌊2회','🌊 물살'],text:'꼬부기의 자세. 주는 피해 ×1.5 · 받는 피해 ×1.25. 상대가 약할 때 몰아칠 때 써요. 반대: [[껍질 자세]] · 바꿀 때 보너스: [[자세 전환]]'},
   switch:{cat:'꼬부기',icon:'🔄',name:'자세 전환',aka:['자세 바꿀 때 막기','자세 바꿀 때 피해','자세를 바꿀 때'],text:'[[껍질 자세]] ↔ [[물살 자세]]를 바꾸는 것. 「껍질 달인」은 바꿀 때마다 막기, 「웨이브태클」은 바꿀 때마다 무작위 적에게 피해, 「조개갑옷」은 바꿀 때마다 카드 1장을 뽑아요. 자주 바꿀수록 이득.'},
   garden:{cat:'이상해씨',icon:'🌱',name:'화분',aka:['씨앗 정원','화분'],text:'이상해씨의 기믹. 화분(기본 3칸)에 씨앗을 심으면 내 턴이 끝날 때마다 씨앗마다 효과가 나요. 칸이 다 찬 상태에서 또 심으면 가장 오래된 씨앗이 [[개화]]해요. 씨앗: [[독씨앗]] · [[생명씨앗]] · [[가시씨앗]]'},
-  bloom:{cat:'이상해씨',icon:'🌸',name:'개화',aka:['모든 씨앗 개화'],text:'씨앗이 큰 효과를 내고 사라지는 것. [[화분]]이 다 찼을 때 또 심으면 가장 오래된 씨앗이, 카드 「개화」를 쓰면 모든 씨앗이 한꺼번에 개화해요. [[독씨앗]] 모든 적 독 5 · [[생명씨앗]] 체력 6 회복·막기 6 · [[가시씨앗]] 무작위 적 피해 10.'},
-  pseed:{cat:'이상해씨',icon:'☠️',name:'독씨앗',text:'턴 끝마다 무작위 적에게 [[독]] 2. [[개화]]하면 모든 적에게 독 5.'},
-  lseed:{cat:'이상해씨',icon:'💚',name:'생명씨앗',text:'턴 끝마다 체력 2 회복. [[개화]]하면 체력 6 회복 · [[막기]] 6.'},
-  tseed:{cat:'이상해씨',icon:'🌵',name:'가시씨앗',text:'턴 끝마다 무작위 적에게 피해 3. [[개화]]하면 무작위 적에게 피해 10.'},
+  bloom:{cat:'이상해씨',icon:'🌸',name:'개화',aka:['모든 씨앗 개화'],text:'씨앗이 큰 효과를 내고 사라지는 것. [[화분]]이 다 찼을 때 또 심으면 가장 오래된 씨앗이, 카드 「개화」를 쓰면 모든 씨앗이 한꺼번에 개화해요. [[독씨앗]] 모든 적 독 6 · [[생명씨앗]] 체력 4 회복·막기 8 · [[가시씨앗]] 무작위 적 피해 12.'},
+  pseed:{cat:'이상해씨',icon:'☠️',name:'독씨앗',text:'턴 끝마다 무작위 적에게 [[독]] 3. [[개화]]하면 모든 적에게 독 6.'},
+  lseed:{cat:'이상해씨',icon:'💚',name:'생명씨앗',text:'턴 끝마다 체력 1 회복 · [[막기]] 2. [[개화]]하면 체력 4 회복 · 막기 8.'},
+  tseed:{cat:'이상해씨',icon:'🌵',name:'가시씨앗',text:'턴 끝마다 무작위 적에게 피해 4. [[개화]]하면 무작위 적에게 피해 12.'},
   energy:{cat:'기본',icon:'⚡',name:'기력',text:'카드를 쓰는 데 드는 힘. 매 턴 3으로 다시 차요. 카드 왼쪽 위 숫자가 필요한 기력이에요.'},
   block:{cat:'기본',icon:'🛡️',name:'막기',text:'받는 피해를 먼저 막아 주는 수치. 내 턴이 시작되면 사라져요([[껍질 자세]]면 유지).'},
   exhaust:{cat:'기본',icon:'🔥',name:'소멸',text:'한 번 쓰면 이번 전투에서는 덱에서 빠지는 카드. 다음 전투에는 다시 있어요. 특성 카드도 쓰면 소멸해요.'},
@@ -418,12 +418,12 @@ function checkOver(){if(C.over)return;if(C.hero.hp<=0){C.over='lose';return;}if(
    열기(파이리): 불꽃 기술을 쓸 때마다 +1(최대 10), 5 이상이면 불꽃 피해 +2, 턴 끝에 1 식음. 오버히트 등이 한꺼번에 소모
    자세(꼬부기): 껍질(받는 피해 ×0.5 · 주는 피해 ×0.6 · 막기 유지) ↔ 물살(주는 피해 ×1.5 · 받는 피해 ×1.25). 바꿀 때마다 전환 보너스
    정원(이상해씨): 화분 3칸에 씨앗을 심음. 내 턴 끝마다 씨앗 효과, 칸이 차 있는데 또 심으면 가장 오래된 씨앗이 개화 */
-const SEED={poison:{icon:'☠️',name:'독씨앗',tick:'무작위 적 독 2',bloom:'모든 적 독 5'},life:{icon:'💚',name:'생명씨앗',tick:'체력 2 회복',bloom:'체력 6 회복 · 막기 6'},thorn:{icon:'🌵',name:'가시씨앗',tick:'무작위 적 피해 3',bloom:'무작위 적 피해 10'}};
+const SEED={poison:{icon:'☠️',name:'독씨앗',tick:'무작위 적 독 3',bloom:'모든 적 독 6'},life:{icon:'💚',name:'생명씨앗',tick:'체력 1 회복 · 막기 2',bloom:'체력 4 회복 · 막기 8'},thorn:{icon:'🌵',name:'가시씨앗',tick:'무작위 적 피해 4',bloom:'무작위 적 피해 12'}};
 const randFoe=()=>{const a=alive();return a.length?a[ri(a.length)]:null;};
 function seedTick(s,bloom){const h=C.hero,mul=bloom?1:1+(has('miracleseed')?1:0)*0;const bonus=(has('miracleseed')?1:0)+(s==='poison'&&has('blacksludge')?2:0);if(bloom&&has('grassyseed'))h.block+=4;
-  if(s==='poison'){if(bloom)alive().forEach(f=>f.st.poison+=5+bonus);else{const f=randFoe();if(f)f.st.poison+=2+bonus;}}
-  else if(s==='life'){const n=(bloom?6:2)+bonus;h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});if(bloom)h.block+=6;}
-  else if(s==='thorn'){const f=randFoe();if(f)hurtFoe(f,(bloom?10:3)+bonus);}}
+  if(s==='poison'){if(bloom)alive().forEach(f=>f.st.poison+=6+bonus);else{const f=randFoe();if(f)f.st.poison+=3+bonus;}}
+  else if(s==='life'){const n=(bloom?4:1)+bonus;h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});h.block+=bloom?8:2;}
+  else if(s==='thorn'){const f=randFoe();if(f)hurtFoe(f,(bloom?12:4)+bonus);}}
 function plant(s){const h=C.hero;if(h.seeds.length>=h.slots){const old=h.seeds.shift();log(`${SEED[old].name}이(가) 개화했다!`);fx('hero','🌸 개화!','heal',{kind:'bloom',s:old});seedTick(old,true);}h.seeds.push(s);fx('hero',SEED[s].icon,'info',{kind:'plant',s,slot:h.seeds.length-1});}
 function bloomAll(){const h=C.hero,list=h.seeds.splice(0);if(list.length)fx('hero','🌸 개화!','heal',{kind:'bloom',n:list.length});for(const s of list){seedTick(s,true);}if(list.length)log(`씨앗 ${list.length}개가 한꺼번에 개화했다!`);}
 function setStance(st){const h=C.hero;if(h.stance===st)return;h.stance=st;fx('hero',st==='shell'?'🐢 껍질!':st==='surge'?'🌊 물살!':'','info',{kind:'stance',s:st});log(st==='shell'?'껍질 자세!':st==='surge'?'물살 자세!':'자세를 풀었다');

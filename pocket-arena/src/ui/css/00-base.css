@@ -1,0 +1,22 @@
+/* Layout: 세로 한 화면 앱 — 홈은 위 재화 줄 · 가운데 내용 · 아래 탭, 대전은 상대 · 필드 두 줄 · 나 · 손패 */
+:root{
+  --felt:#2f5b4f; --felt-dk:#22463c; --felt-line:#3e6d60; --felt-hi:#3a6b5d; --felt-dk2:#1b3a31;
+  --cream:#fbf5e6; --cream-dk:#eadfc4; --ink:#22261f; --muted:#6b6f60; --soft:#bcd0c4;
+  --mana:#3b8be0; --atk:#f0b02c; --hp:#dd4639; --heal:#3fae5a;
+  --sel:#ffd84a; --tgt:#ff7a5c; --gold:#e8c35a;
+  --r-C:#9aa0a6; --r-U:#45a865; --r-R:#3b82d6; --r-E:#a259d9; --r-L:#e8a52a;
+  --font-ui:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-num:"Do Hyeon","Jua","Apple SD Gothic Neo",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--felt-dk);color:var(--cream);font-family:var(--font-ui);overflow:hidden;
+  padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+img.spr{image-rendering:pixelated;image-rendering:crisp-edges;display:block;pointer-events:none}
+input{font-family:inherit}
+

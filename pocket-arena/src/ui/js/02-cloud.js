@@ -1,0 +1,69 @@
+/* ---------- 클라우드 저장: 브라우저 저장소는 지워질 수 있어서, 내 계정의 개인 저장 칸에도 둔다 ----------
+   data/users/<내 id>/save 는 나만 읽고 쓴다. 더 최근에 저장된 쪽을 쓴다. */
+const CLOUD={ref:null,busy:false,again:false,t:0,pending:null};
+function cloudPush(){if(!CLOUD.ref)return;clearTimeout(CLOUD.t);CLOUD.t=setTimeout(cloudWrite,1500);}
+async function cloudWrite(){
+  if(!CLOUD.ref||SAVE.fresh)return;
+  if(CLOUD.busy){CLOUD.again=true;return;}
+  CLOUD.busy=true;
+  try{await CLOUD.ref.set({json:JSON.stringify(SAVE),ts:SAVE.ts||Date.now()});cloudMark(true);}catch(e){cloudMark(false);}
+  CLOUD.busy=false;if(CLOUD.again){CLOUD.again=false;cloudWrite();}
+}
+function cloudMark(ok){const el=document.getElementById('cCloud');if(el){el.hidden=false;el.textContent=ok?'☁️':'⚠️';el.title=ok?'계정에 저장됨':'계정 저장 실패 (이 기기에는 저장됨)';}}
+function adoptSave(s){
+  SAVE=s;try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}
+  migrate();closeLayer();$('#tabs').hidden=false;showHome('battle');
+  const cards=Object.values(SAVE.collection).reduce((a,b)=>a+b,0),badges=Object.keys(SAVE.clears||{}).length;
+  toast(`계정에 저장된 진행을 불러왔어요! (카드 ${cards}장 · 클리어 ${badges}곳)`);cloudMark(true);
+}
+async function cloudInit(){
+  if(!window.claude||!window.claude.use)return;
+  const within=p=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),10000))]);
+  try{
+    const [user,db]=await Promise.all([claude.use('user'),claude.use('db')]);
+    if(!user||!db)return;
+    const uid=await within(user.id());if(!uid)return;
+    const ref=db.doc('data/users/'+uid+'/save');
+    const snap=await within(ref.get());if(!snap)return;
+    CLOUD.ref=ref;CLOUD.db=db;CLOUD.uid=uid;
+    let cloud=null;if(snap.exists){try{cloud=JSON.parse(snap.data().json);}catch(e){}}
+    if(cloud&&(!cloud.collection||cloud.fresh))cloud=null;
+    /* 진행이 확실히 더 많은 쪽(클리어·카드 수)을 먼저 보고, 비슷하면 더 최근 저장을 쓴다 */
+    const score=s=>Object.keys(s.clears||{}).length*1000+Object.values(s.collection||{}).reduce((a,b)=>a+b,0);
+    const diff=cloud?score(cloud)-score(SAVE):0;
+    const useCloud=cloud&&(BOOT_FRESH||diff>5||(diff>=-5&&(cloud.ts||0)>BOOT_TS));
+    /* 밀려나는 저장은 지우지 않고 backup 칸에 남겨 둔다 */
+    const backup=s=>{if(s&&!s.fresh)db.doc('data/users/'+uid+'/backup').set({json:JSON.stringify(s),ts:s.ts||0}).catch(()=>{});};
+    if(useCloud){backup(BOOT_FRESH?null:SAVE);if(G&&!G.over)CLOUD.pending=cloud;else adoptSave(cloud);}
+    else{if(cloud&&diff!==0)backup(cloud);if(!SAVE.fresh)cloudWrite();}
+  }catch(e){}
+}
+const owned=id=>SAVE.collection[id]||0;
+/* 기본 카드 지급: 스타터 덱 3종의 카드 + 기본 카드 세트 2장씩 (한 번만) */
+const BASIC_VERSION=2;
+function grantBasics(){
+  const add=(id,n)=>{SAVE.collection[id]=Math.min(maxCopies(id),owned(id)+n);};
+  Object.values(STARTERS).forEach(d=>{const cnt={};d.list.forEach(id=>cnt[id]=(cnt[id]||0)+1);for(const id in cnt)SAVE.collection[id]=Math.max(owned(id),Math.min(maxCopies(id),cnt[id]));});
+  PA.BASIC_SET.forEach(id=>add(id,2));
+  SAVE.basicV=BASIC_VERSION;
+}
+// 이미 하고 있던 저장: 기본 카드를 한 번 지급하고, 새 스타터 덱 3종을 덱 목록에 더한다
+function migrate(){
+if(!SAVE.clears)SAVE.clears={};if(!SAVE.pack)SAVE.pack='char';
+if(SAVE.clears.blue&&!SAVE.clears.league)SAVE.clears.league=SAVE.clears.blue;
+if(SAVE.run&&!SAVE.run.league)SAVE.run.league='kanto';
+if(!SAVE.fresh&&SAVE.basicV===1){grantBasics();SAVE.notice='2세대 포켓몬이 들어왔어요! 새 기본 카드(치코리타·브케인·리아코·델빌·메리프·마릴)를 2장씩 받았어요. 새 컨셉 🌑 기습(악)과 ⚙️ 철벽(강철)도 생겼어요.';save();}
+if(!SAVE.fresh&&SAVE.basicV!==BASIC_VERSION){
+  grantBasics();
+  for(const d of Object.values(STARTERS)){const nm=`${d.name} (새 기본)`;if(!SAVE.decks.some(x=>x.name===nm)&&SAVE.decks.length<8)SAVE.decks.push({name:nm,list:[...d.list]});}
+  SAVE.notice='기본 카드를 더 받았어요! 스타터 덱 3종의 카드와 기본 카드 세트 39종을 2장씩 받았고, 상성 대비 카드가 들어간 새 기본 덱 3개를 덱 목록에 넣었어요. (불꽃 덱에는 이슬을 상대할 전기 카드가 있어요)';
+  save();
+}
+}
+migrate();
+/* 카드 1장을 얻는다. 덱에 넣을 수 있는 수(2장, 전설 1장)를 넘으면 가루로 바꾼다 */
+function gainCard(id){
+  const fin=rollFin(CARDS[id]),finNew=addFin(id,fin);
+  if(owned(id)<maxCopies(id)){const isNew=!owned(id);SAVE.collection[id]=owned(id)+1;return{id,isNew,dust:0,fin,finNew};}
+  const d=DUST[CARDS[id].r];SAVE.dust+=d;return{id,isNew:false,dust:d,fin,finNew};
+}

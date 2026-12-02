@@ -1,4 +1,5 @@
 /* 포켓 아레나 — 게임 규칙 · 카드 · AI
+   ⚠ 이 파일(engine.js)은 결과물이다: src/engine · src/data 를 고치고 node tools/build/build.js
    화면(DOM)을 전혀 쓰지 않는다. 브라우저에서는 window.PA, Node 시뮬레이터에서는 globalThis.PA 로 쓴다. */
 (function(root){
 'use strict';
@@ -1451,16 +1452,6 @@ function aiNextAction(side){
 /* ---------- 모험(스토리) 데이터 ----------
    장면 줄: {who:이름, img:'tr:파일'|'mon:도감번호', text} · {evolve:[전,후], text} (특별 장면)
    단계: puzzle(정해진 퍼즐, 풀이기로 답이 하나인지 확인함) · battle(내 덱으로 싸우는 보스전, 기믹 events) */
-/* 배틀연구소 (v29): 이야기 없이 머리만 쓰는 퍼즐 모음. 출연 제한이 없고 원작 기술 카드로 함정을 만든다.
-   일격(이번 턴에 트레이너를 쓰러뜨림) · 정리(상대 포켓몬을 모두 쓰러뜨림) · 생존(상대 턴을 버팀) */
-const LAB={id:'lab',lab:true,name:'배틀연구소',icon:'🔬',bg:'city',field:['city','#9aa7b8',500/753],
- blurb:'이야기 없이 머리만 쓰는 퍼즐. 카드를 "늘 쓰던 방식"으로만 쓰면 꼭 1~2가 모자라요.',intro:[],stages:[
-/*LAB_STAGES_BEGIN*/
-  {id:'L1',ver:2,"tier":"T4","kind":"puzzle","icon":"⚡","name":"근성의 대타출동","foe":"연구원","foeImg":"mon:53","lead":67,"goal":"이번 턴에 상대 트레이너를 쓰러뜨려요","before":[],"after":[],"hints":["트레이너 체력은 6. 도발 넷을 다 치우고 남는 공격으로는 꼭 1이 모자라요. 근육몬의 \"근성\"을 다시 읽어 보세요.","근성: 피해를 받고 살아남을 때마다 공격력 +1. 대타출동은 \"내 포켓몬\"이 피해 2를 입어요. 누가 맞아야 할까요?","정답: 바람일으키기→적부우부 → 대타출동→내근육몬 → 울부짖기→적내루미 → 울부짖기→적부우부 → 울부짖기→적데기라스 → 망키⚔적부우부 → 근육몬⚔상대"],"spec":{"foe":"연구원","goal":{"type":"lethal"},"seed":5,"me":{"board":[{"id":"machoke"},{"id":"mankey"}],"hand":["gust","mv_substitute","roar","roar","roar"],"deck":[],"mana":6},"ai":{"board":[{"id":"persian"},{"id":"hoothoot"},{"id":"lickitung"},{"id":"hoothoot"},{"id":"pupitar","hp":7}],"hp":6}},"reward":{"dust":60}},
-  {id:'L2',ver:2,"tier":"T3","kind":"puzzle","icon":"🧹","name":"기사회생은 두 번","foe":"연구원","foeImg":"mon:53","lead":25,"goal":"이번 턴에 상대 포켓몬을 모두 쓰러뜨려요","before":[],"after":[],"hints":["체력 6인 사나운 페르시온(7/6)을 쓰러뜨릴 공격력이 모자라요. 기사회생은 \"잃은 체력만큼\" 올려요. 이브이는 아직 하나도 안 잃었죠?","대타출동으로 이브이가 먼저 피해 2를 입으면, 기사회생 한 장에 +2. 두 장이면? 울부짖기로 보낸 상대는 필드에서 사라진 거예요.","정답: 대타출동→내이브이 → 기사회생→내이브이 → 울부짖기→적페르시온 → 울부짖기→적페르시온 → 기사회생→내이브이 → 피카츄⚔적켄타로스 → 이브이⚔적페르시온"],"spec":{"foe":"연구원","goal":{"type":"clear"},"seed":5,"me":{"board":[{"id":"pikachu"},{"id":"eevee"}],"hand":["mv_substitute","mv_reversal","roar","roar","mv_reversal"],"deck":[],"mana":5},"ai":{"board":[{"id":"persian"},{"id":"tauros"},{"id":"persian","hp":6,"atk":7},{"id":"persian"}],"hp":30}},"reward":{"dust":40}},
-  {id:'L3',ver:1,"tier":"T4","kind":"puzzle","icon":"🧹","name":"단데기의 기사회생","foe":"연구원","foeImg":"mon:16","lead":25,"goal":"이번 턴에 상대 포켓몬을 모두 쓰러뜨려요","before":[],"after":[],"hints":["구구는 셋, 모두 체력 3이에요. 공격할 수 있는 건 피카츄와, 진화하면 바로 싸울 수 있는 단데기. 그런데 단데기의 공격력 2로는 구구를 못 잡아요.","기사회생은 \"잃은 체력만큼\" 공격력을 올려요. 아직 안 다친 포켓몬에게 쓰면 소용없어요. 대타출동은 \"내 포켓몬\"이 피해 2를 입어요.","정답: 단데기→내캐터피 → 대타출동→내단데기 → 기사회생→내단데기 → 피카츄⚔적구구 → 돌아와!→내피카츄 → 피카츄 → 단데기⚔적구구 → 피카츄⚔적구구"],"spec":{"foe":"연구원","goal":{"type":"clear","keep":[["caterpie","metapod"]]},"seed":1,"me":{"board":[{"id":"pikachu"},{"id":"caterpie"}],"hand":["metapod","mv_reversal","mv_substitute","recall"],"deck":[],"mana":5},"ai":{"board":[{"id":"pidgey","hp":3},{"id":"pidgey","hp":3},{"id":"pidgey","hp":3}],"hp":30}},"reward":{"dust":60}},
-/*LAB_STAGES_END*/
-]};
 const ADVENTURE=[
  {id:'forest',num:1,name:'상록숲',icon:'🌲',bg:'forest',field:['forest','#6dba79',500/753],
   blurb:'햇빛도 잘 들지 않는 깊은 숲. 캐터피를 만나고, 독침붕 떼와 로켓단을 지나, 숲의 끝에서 기다리는 소년과 겨룬다.',
@@ -1547,6 +1538,16 @@ const ADVENTURE=[
      {text:'숲을 빠져나오자, 멀리 회색시티의 지붕들이 보이기 시작했다.'}],
     reward:{tickets:2,card:'forest_butterfree'}}],
  }];
+/* 배틀연구소 (v29): 이야기 없이 머리만 쓰는 퍼즐 모음. 출연 제한이 없고 원작 기술 카드로 함정을 만든다.
+   일격(이번 턴에 트레이너를 쓰러뜨림) · 정리(상대 포켓몬을 모두 쓰러뜨림) · 생존(상대 턴을 버팀) */
+const LAB={id:'lab',lab:true,name:'배틀연구소',icon:'🔬',bg:'city',field:['city','#9aa7b8',500/753],
+ blurb:'이야기 없이 머리만 쓰는 퍼즐. 카드를 "늘 쓰던 방식"으로만 쓰면 꼭 1~2가 모자라요.',intro:[],stages:[
+/*LAB_STAGES_BEGIN*/
+  {id:'L1',ver:2,"tier":"T4","kind":"puzzle","icon":"⚡","name":"근성의 대타출동","foe":"연구원","foeImg":"mon:53","lead":67,"goal":"이번 턴에 상대 트레이너를 쓰러뜨려요","before":[],"after":[],"hints":["트레이너 체력은 6. 도발 넷을 다 치우고 남는 공격으로는 꼭 1이 모자라요. 근육몬의 \"근성\"을 다시 읽어 보세요.","근성: 피해를 받고 살아남을 때마다 공격력 +1. 대타출동은 \"내 포켓몬\"이 피해 2를 입어요. 누가 맞아야 할까요?","정답: 바람일으키기→적부우부 → 대타출동→내근육몬 → 울부짖기→적내루미 → 울부짖기→적부우부 → 울부짖기→적데기라스 → 망키⚔적부우부 → 근육몬⚔상대"],"spec":{"foe":"연구원","goal":{"type":"lethal"},"seed":5,"me":{"board":[{"id":"machoke"},{"id":"mankey"}],"hand":["gust","mv_substitute","roar","roar","roar"],"deck":[],"mana":6},"ai":{"board":[{"id":"persian"},{"id":"hoothoot"},{"id":"lickitung"},{"id":"hoothoot"},{"id":"pupitar","hp":7}],"hp":6}},"reward":{"dust":60}},
+  {id:'L2',ver:2,"tier":"T3","kind":"puzzle","icon":"🧹","name":"기사회생은 두 번","foe":"연구원","foeImg":"mon:53","lead":25,"goal":"이번 턴에 상대 포켓몬을 모두 쓰러뜨려요","before":[],"after":[],"hints":["체력 6인 사나운 페르시온(7/6)을 쓰러뜨릴 공격력이 모자라요. 기사회생은 \"잃은 체력만큼\" 올려요. 이브이는 아직 하나도 안 잃었죠?","대타출동으로 이브이가 먼저 피해 2를 입으면, 기사회생 한 장에 +2. 두 장이면? 울부짖기로 보낸 상대는 필드에서 사라진 거예요.","정답: 대타출동→내이브이 → 기사회생→내이브이 → 울부짖기→적페르시온 → 울부짖기→적페르시온 → 기사회생→내이브이 → 피카츄⚔적켄타로스 → 이브이⚔적페르시온"],"spec":{"foe":"연구원","goal":{"type":"clear"},"seed":5,"me":{"board":[{"id":"pikachu"},{"id":"eevee"}],"hand":["mv_substitute","mv_reversal","roar","roar","mv_reversal"],"deck":[],"mana":5},"ai":{"board":[{"id":"persian"},{"id":"tauros"},{"id":"persian","hp":6,"atk":7},{"id":"persian"}],"hp":30}},"reward":{"dust":40}},
+  {id:'L3',ver:1,"tier":"T4","kind":"puzzle","icon":"🧹","name":"단데기의 기사회생","foe":"연구원","foeImg":"mon:16","lead":25,"goal":"이번 턴에 상대 포켓몬을 모두 쓰러뜨려요","before":[],"after":[],"hints":["구구는 셋, 모두 체력 3이에요. 공격할 수 있는 건 피카츄와, 진화하면 바로 싸울 수 있는 단데기. 그런데 단데기의 공격력 2로는 구구를 못 잡아요.","기사회생은 \"잃은 체력만큼\" 공격력을 올려요. 아직 안 다친 포켓몬에게 쓰면 소용없어요. 대타출동은 \"내 포켓몬\"이 피해 2를 입어요.","정답: 단데기→내캐터피 → 대타출동→내단데기 → 기사회생→내단데기 → 피카츄⚔적구구 → 돌아와!→내피카츄 → 피카츄 → 단데기⚔적구구 → 피카츄⚔적구구"],"spec":{"foe":"연구원","goal":{"type":"clear","keep":[["caterpie","metapod"]]},"seed":1,"me":{"board":[{"id":"pikachu"},{"id":"caterpie"}],"hand":["metapod","mv_reversal","mv_substitute","recall"],"deck":[],"mana":5},"ai":{"board":[{"id":"pidgey","hp":3},{"id":"pidgey","hp":3},{"id":"pidgey","hp":3}],"hp":30}},"reward":{"dust":60}},
+/*LAB_STAGES_END*/
+]};
 /* ---------- 모험 퍼즐: 손패·필드·덱 순서·마나를 정해 두고, 목표를 판정 ---------- */
 function setupPuzzle(s){
   newGame([],{name:s.foe||'상대',list:[],smart:2,concept:s.foeConcept||'neutral'},{first:'me',quiet:true});

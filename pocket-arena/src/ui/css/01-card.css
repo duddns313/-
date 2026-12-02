@@ -1,0 +1,71 @@
+/* ---------- 카드 한 장 (손패 · 도감 · 팩 · 상세에서 같이 씀) ---------- */
+.cf{--w:84px;position:relative;flex:none;width:var(--w);height:calc(var(--w)*1.38);font-size:calc(var(--w)/7);
+  background:var(--cream);color:var(--ink);border-radius:.75em;border:.2em solid var(--rc,var(--r-C));
+  display:flex;flex-direction:column;align-items:center;text-align:center;overflow:visible}
+.cf.k-move{background:#e9eef4}.cf.k-item{background:#e6f2e9}.cf.k-supporter{background:#fbecd9}.cf.k-tool{background:#efe6f6}.cf.k-stadium{background:#e1f1ef}
+.cf.r-C{--rc:var(--r-C)}.cf.r-U{--rc:var(--r-U)}.cf.r-R{--rc:var(--r-R)}.cf.r-E{--rc:var(--r-E)}.cf.r-L{--rc:var(--r-L);background:linear-gradient(160deg,#fff4d6,#fbf5e6 45%,#fde9b8)}
+.cf .cost{position:absolute;top:-.45em;left:-.45em;width:1.75em;height:1.75em;border-radius:50%;background:var(--mana);color:#fff;display:grid;place-items:center;font-family:var(--font-num);font-size:1.15em;border:.13em solid var(--ink);z-index:2}
+.cf .art{width:100%;height:52%;display:grid;place-items:center;position:relative}
+.cf .art img.spr{width:88%;height:auto;max-height:100%}
+.cf .art img.item{width:52%;height:auto}
+.cf .art img.trn{width:auto;height:84%;max-height:none;margin-top:-12%}
+.cf .band{z-index:1}
+.cf .art .ic{font-size:2.6em;line-height:1}
+.cf .band{font-size:.62em;color:#fff;background:var(--tc,#888);border-radius:999px;padding:0 .55em;line-height:1.5;margin-top:-.3em;white-space:nowrap}
+.cf .nm{font-size:.86em;line-height:1.15;padding:.1em .2em 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cf .tx{font-size:.62em;color:var(--muted);line-height:1.2;padding:.15em .3em 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cf .stat{position:absolute;bottom:-.45em;width:1.65em;height:1.65em;border-radius:50%;display:grid;place-items:center;font-family:var(--font-num);font-size:1.05em;color:#fff;border:.13em solid var(--ink)}
+.cf .stat.a{left:-.4em;background:var(--atk);color:var(--ink)}
+.cf .stat.h{right:-.4em;background:var(--hp)}
+.cf .rar{position:absolute;bottom:.15em;left:0;right:0;font-size:.55em;color:var(--rc);letter-spacing:.05em}
+.cf .evo{position:absolute;top:-.45em;right:-.3em;font-size:.6em;background:#7a4fb0;color:#fff;border-radius:999px;padding:.05em .5em;z-index:2}
+.cf .cnt{position:absolute;top:-.5em;right:-.4em;font-size:.7em;background:var(--ink);color:var(--cream);border-radius:999px;padding:.1em .5em;z-index:3}
+.cf .corebadge{position:absolute;top:1.25em;right:-.3em;font-size:.58em;background:linear-gradient(#ffd86b,#e8a52a);color:#3a2a00;border-radius:999px;padding:.05em .5em;z-index:2;box-shadow:0 1px 0 #8a6200}
+.cf.core{box-shadow:0 0 0 .12em #ffd86b,0 0 .7em #ffd86b88}
+.flip .tag.core{background:linear-gradient(#ffd86b,#e8a52a);color:#3a2a00}
+.lv{display:flex;align-items:center;gap:10px;background:#efe6cd;border-radius:12px;padding:10px}
+.lv b{font-family:var(--font-num);font-weight:normal;font-size:18px;color:#c88a00;min-width:48px}
+.lv .li{flex:1;min-width:0;font-size:13px;line-height:1.4}
+.lv .li strong{font-weight:normal;font-size:15px}
+.lv.lock{opacity:.45}
+.lv .done{color:#1f6a35}
+.stars{color:#ffd86b;letter-spacing:1px}
+.packsel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.packsel.two{grid-template-columns:repeat(2,1fr)}
+.packsel button{position:relative}
+.packsel small{display:block;font-size:10.5px;color:var(--soft);margin-top:1px}
+.packsel .pnew{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:10px;background:var(--hp);color:#fff;border-radius:999px;padding:1px 7px}
+.packgroup{display:flex;flex-direction:column;gap:5px}
+.packgroup>span{font-size:12px;color:var(--gold);letter-spacing:.04em}
+.packsel button{font-size:12px!important;line-height:1.2}
+.pk-concepts{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.pk-concepts span{background:var(--felt-dk2);border-radius:999px;padding:3px 9px;font-size:12.5px}
+.packsel button{border:2px solid var(--felt-line);border-radius:10px;padding:6px 2px;background:var(--felt);font-size:13px;display:flex;flex-direction:column;align-items:center}
+.packsel button img{width:44px;height:44px}
+.packsel button.on{border-color:var(--sel);background:var(--felt-hi)}
+.mrow{display:flex;align-items:center;gap:8px;background:var(--felt-dk2);border-radius:10px;padding:8px 10px}
+.mrow .mi{flex:1;min-width:0;font-size:14px;line-height:1.35}
+.mrow .mi small{display:block;font-size:11.5px;color:var(--soft)}
+.mbar{height:6px;background:#0f2620;border-radius:999px;overflow:hidden;margin-top:4px}
+.mbar i{display:block;height:100%;background:var(--gold)}
+.mrow.done .mbar i{background:#58d37a}
+.mrow.claimed{opacity:.5}
+.mbtn{flex:none;border-radius:8px;padding:6px 10px;font-size:13px;background:var(--sel);color:var(--ink)}
+.mbtn.ghostb{background:transparent;border:1px solid var(--felt-line);color:var(--soft);padding:5px 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--felt-dk2);border-radius:12px;padding:4px;gap:4px}
+.seg button{border-radius:9px;padding:9px;font-size:15px;color:var(--soft)}
+.seg button.on{background:var(--felt-hi);color:var(--cream);box-shadow:0 0 0 2px var(--sel) inset}
+.offer{background:var(--felt);border:2px solid var(--felt-line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.offer .oh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}
+.offer .oh b{font-weight:normal;color:var(--cream);font-size:14px}
+.offer .oc{display:flex;gap:6px;justify-content:space-between;padding:6px 2px 4px}
+.offer .oc .cf{--w:58px}
+.wtitle{color:var(--cream);font-size:15px;text-align:center;line-height:1.5}
+.opening .row.shuffling .flip{animation:shuf .9s ease-in-out}
+@keyframes shuf{30%{transform:translate(var(--sx),var(--sy)) rotate(var(--sr))}60%{transform:translate(calc(var(--sx)*-1),0) rotate(calc(var(--sr)*-1))}}
+.flip.picked .in{box-shadow:0 0 0 4px var(--sel),0 0 24px var(--sel);border-radius:12px}
+.flip.missed{opacity:.55}
+.cf.unowned{filter:grayscale(1) brightness(.6);opacity:.55}
+.cf.can{box-shadow:0 0 0 .2em #58d37a,0 0 .8em #58d37a99}
+.cf.cant{filter:saturate(.35) brightness(.8)}
+

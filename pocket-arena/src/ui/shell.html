@@ -1,0 +1,48 @@
+<title>포켓 아레나</title>
+<!-- ⚠ 이 파일(index.html)은 결과물입니다: src/ui/ 를 고치고 node tools/build/build.js -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&display=swap" rel="stylesheet">
+<style>
+/*@CSS*/
+</style>
+
+<div id="home" hidden>
+  <div class="topbar"><div class="logo">포켓 아레나</div>
+    <button type="button" id="cSnd" class="cur sndbtn" aria-label="소리 켜고 끄기">🔊</button><span id="cCloud" class="cur" hidden></span><div class="cur" title="코인">🪙 <span id="cCoin">0</span></div><div class="cur" title="가루">✨ <span id="cDust">0</span></div></div>
+  <div id="view"></div>
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="battle"><span class="ti">⚔️</span>대전</button>
+    <button type="button" data-tab="packs"><span class="ti">🎁</span>뽑기</button>
+    <button type="button" data-tab="cards"><span class="ti">📖</span>도감</button>
+    <button type="button" data-tab="decks"><span class="ti">🗂️</span>덱</button>
+  </nav>
+</div>
+<div id="game" hidden>
+  <div class="tbar foe">
+    <div class="face" id="faceAi" data-t="face:ai"><span class="ava" id="avaAi"></span><span class="hpwrap"><span class="hpgem" id="hpAi">30</span><span class="armor" id="armorAi" hidden></span></span><div class="nm" id="nameAi"></div></div>
+    <div class="side"><div class="opphand" id="handAi"></div><div class="mana"><span class="pips" id="pipsAi"></span><span class="mtxt" id="manaAi"></span></div></div>
+  </div>
+  <div class="board foe" id="boardAi"></div>
+  <div class="mid"><div id="status"></div><button class="stadium" id="btnStadium" type="button" hidden></button><button class="smallbtn" id="btnCancel" type="button" hidden>취소</button><button class="smallbtn" id="btnSnd" type="button" aria-label="소리 켜고 끄기">🔊</button><button class="smallbtn" id="btnLog" type="button">기록</button><button class="smallbtn" id="btnMenu" type="button" aria-label="규칙">?</button><button class="smallbtn quit" id="btnQuit" type="button">🏳 포기</button></div>
+  <div class="board me" id="boardMe"></div>
+  <div class="tbar me">
+    <div class="face" id="faceMe" data-t="face:me"><span class="ava" id="avaMe"></span><span class="hpwrap"><span class="hpgem" id="hpMe">30</span><span class="armor" id="armorMe" hidden></span></span><div class="nm" id="nameMe"></div></div>
+    <div class="mana me"><span class="mgem" id="manaMe">0</span><span class="pips" id="pipsMe"></span></div>
+    <button class="skillbtn" id="btnSkill" type="button" aria-label="트레이너 기술"><span class="si">⭐</span><span class="sc">2</span></button>
+    <button class="endbtn" id="btnEnd" type="button">턴 종료</button>
+  </div>
+  <div class="hand" id="hand"></div>
+</div>
+<div id="editor" hidden></div>
+<div id="layer"></div>
+<div id="banner"></div>
+<div id="flash"></div>
+<div id="fx"></div>
+
+<script src="engine.js" charset="utf-8"></script>
+<script>
+/*@JS*/
+</script>

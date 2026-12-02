@@ -94,7 +94,28 @@ function advHud(ch,s){let h=$('#advHud');if(!h){h=document.createElement('div');
   h.querySelector('#ahQuit').onclick=()=>{if(G&&G.busy)return;advExit(ch.id);};}
 function showHint(){if(!G||!G.adv)return;const ch0=chOf(G.adv.ch),s=ch0.stages[G.adv.i],k=Math.min(G.adv.hint,s.hints.length-1);if(G.adv.hint<=k)pStat(ch0,s).hints++;G.adv.hint=k+1;
   openLayer(`<div class="sheet"><h3>💡 힌트 ${k+1}/${s.hints.length}</h3><p style="line-height:1.6">${s.hints[k]}</p><div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}
-function advExit(id){if(G&&G.puzzle&&!G.over)recordPuzzle('quit');const h=$('#advHud');if(h)h.hidden=true;PA.unseedRng();closeLayer();showHome('battle');advSheet(id);}
+/* 테스트 기간 설문: 퍼즐을 깨면(또는 여러 번 실패하고 나가면) 재미·난이도·깨달음을 묻는다 → 계정 저장소 survey-NNN
+   공장이 "재밌는 판"을 고르는 기준을 맞추는 데 쓴다. 테스트가 끝나면 PUZZLE_SURVEY=false */
+const PUZZLE_SURVEY=true;
+function puzzleSurvey(ch,s,result,done){
+  const k=ch.id+':'+s.id+':v'+(s.ver||1),all=SAVE.survey||(SAVE.survey={});
+  if(!PUZZLE_SURVEY||all[k]&&all[k][result]){done();return;}
+  const st=pStat(ch,s),A={fun:0,diff:'',aha:'',note:''};
+  const opt=(name,vals)=>`<div class="sv-row" data-q="${name}">${vals.map(([v,t])=>`<button type="button" class="sv-opt" data-v="${v}">${t}</button>`).join('')}</div>`;
+  const L=openLayer(`<div class="sheet survey"><h3>📝 ${result==='win'?'퍼즐 어땠어요?':'어디서 막혔어요?'}</h3><p class="muted">${s.icon} ${s.name} · 시도 ${st.tries}번 · 힌트 ${G&&G.adv?G.adv.hint||0:0}개 — 테스트 기간 설문이에요. 퍼즐을 고치는 데 써요.</p>
+    ${result==='win'?`<b>재미</b><div class="sv-row sv-stars" data-q="fun">${[1,2,3,4,5].map(n=>`<button type="button" class="sv-star" data-v="${n}">★</button>`).join('')}</div>`:''}
+    <b>난이도</b>${opt('diff',[['too-easy','너무 쉬움'],['easy','쉬움'],['ok','적당'],['hard','어려움'],['too-hard','너무 어려움']])}
+    ${result==='win'?`<b>"아하!" 하는 순간이 있었나요?</b>${opt('aha',[['yes','있었다'],['some','조금'],['no','없었다']])}`:`<b>왜 나가요?</b>${opt('aha',[['stuck','방법을 모르겠음'],['unfair','규칙이 헷갈림'],['bored','지루함'],['later','나중에']])}`}
+    <b>한마디 (선택)</b><textarea class="sv-note" rows="2" placeholder="어디가 좋았는지, 어디서 막혔는지"></textarea>
+    <div class="btns"><button type="button" class="btn" id="svSkip">건너뛰기</button><button type="button" class="btn go" id="svSend">보내기</button></div></div>`);
+  L.querySelectorAll('.sv-star').forEach(b=>b.onclick=()=>{A.fun=+b.dataset.v;L.querySelectorAll('.sv-star').forEach(x=>x.classList.toggle('on',+x.dataset.v<=A.fun));});
+  L.querySelectorAll('.sv-row:not(.sv-stars)').forEach(r=>r.querySelectorAll('.sv-opt').forEach(b=>b.onclick=()=>{A[r.dataset.q]=b.dataset.v;r.querySelectorAll('.sv-opt').forEach(x=>x.classList.toggle('on',x===b));}));
+  const finish=send=>{if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
+      if(CLOUD.db&&CLOUD.uid){const n=SAVE.svN=(SAVE.svN||0)+1;save();CLOUD.db.doc('data/users/'+CLOUD.uid+'/survey-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,tries:st.tries,fails:st.fails,hints:st.hints,...A}).catch(()=>{});}
+      toast('고마워요! 퍼즐 고치는 데 쓸게요.');}
+    closeLayer();done();};
+  L.querySelector('#svSend').onclick=()=>finish(true);L.querySelector('#svSkip').onclick=()=>finish(false);}
+function advExit(id){if(G&&G.puzzle&&!G.over){recordPuzzle('quit');const ch=chOf(G.adv.ch),s=ch.stages[G.adv.i];if(pStat(ch,s).fails>=2||pStat(ch,s).tries>=3){const h=$('#advHud');if(h)h.hidden=true;PA.unseedRng();closeLayer();showHome('battle');puzzleSurvey(ch,s,'quit',()=>advSheet(id));return;}}const h=$('#advHud');if(h)h.hidden=true;PA.unseedRng();closeLayer();showHome('battle');advSheet(id);}
 function puzzleJudge(phase){const st=PA.puzzleStatus(phase);if(st==='win')G.over='win';else if(st==='fail')G.over='lose';}
 function failReason(){const z=G.puzzle;if(!z)return '';
   if(G.me.hp<=0)return '내 트레이너가 쓰러졌어요.';
@@ -124,7 +145,8 @@ function advResult(){const ch=chOf(G.adv.ch),i=G.adv.i,s=ch.stages[i],win=G.over
       ${last&&all&&first&&!ch.lab?`<p style="text-align:center;line-height:1.6">상록숲을 빠져나왔어요. 다음 이야기는 곧 이어져요!</p>`:''}
       <div class="btns"><button type="button" class="btn go" id="arNext">${ch.lab?'연구소로':last?'확인':'다음 이야기 ›'}</button></div></div>`);
     if(card)setTimeout(()=>{const el=L.querySelector('.rcard');if(el){const q=el.getBoundingClientRect();particles(q.left+q.width/2,q.top+q.height/2,'#ffd86b',30,140);}},300);
-    L.querySelector('#arNext').onclick=()=>{closeLayer();if(ch.lab){advSheet('lab');return;}if(!last){const n=i+1;playScene(ch.stages[n].before,ch,()=>startStage(ch,n));}else advSheet(ch.id);};
+    let svDone=false;const next=()=>{if(ch.lab){advSheet('lab');return;}if(!last){const n=i+1;playScene(ch.stages[n].before,ch,()=>startStage(ch,n));}else advSheet(ch.id);};
+    L.querySelector('#arNext').onclick=()=>{closeLayer();if(s.kind==='puzzle'&&!svDone){svDone=true;puzzleSurvey(ch,s,'win',next);return;}next();};
   }),900);
 }
 /* 멀리건: 처음 손패에서 바꿀 카드를 고른다 */

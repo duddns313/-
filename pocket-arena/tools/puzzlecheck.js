@@ -7,7 +7,10 @@ const TIERS={ // 단계 수 · 몇 수 앞(depth) · 사람 습관 최대 · 함
   T2:{catch:0,odd:0,steps:5,depth:3,human:.10,tries:1,tricks:1,quiet:false},
   T3:{catch:1,odd:0,steps:6,depth:4,human:.05,tries:2,tricks:2,quiet:false},
   T4:{catch:1,odd:1,steps:6,depth:5,human:.02,tries:2,tricks:2,quiet:true},
-  T5:{catch:1,odd:2,steps:8,depth:6,human:0,tries:3,tricks:3,quiet:true}};
+  T5:{catch:1,odd:2,steps:8,depth:6,human:0,tries:3,tricks:3,quiet:true},
+  // 숙련(mastery): 새 깨달음 없이, 이미 아는 기술을 여러 개 · 길게 · 정확한 순서로 써야 풀림
+  M4:{catch:0,odd:0,steps:8,depth:5,human:.02,tries:2,tricks:2,quiet:false},
+  M5:{catch:0,odd:0,steps:10,depth:6,human:0,tries:3,tricks:3,quiet:false}};
 // 정답 경로를 다시 두면서 어떤 "기술"이 쓰였는지 분류
 function tricksOf(spec,path){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const tags=new Set();
   const acts=()=>{const G=PA.G,out=[];G.me.hand.forEach((h,i)=>{const c=PA.playCheck('me',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>out.push({type:'play',i,t}));else out.push({type:'play',i,t:null});});G.me.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('me',u.uid))out.push({type:'attack',uid:u.uid,t});});return out;};

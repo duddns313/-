@@ -15,16 +15,19 @@ function* specsRaw(R){const fixed=R.fixedHand||[];
 // 같은 순서로 훑으면 앞쪽만 보게 되므로 정해진 씨앗으로 섞는다
 function specs(R){if(R.list)return R.list;const all=[...specsRaw(R)];let a=R.seed||7;const rnd=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};
   for(let i=all.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[all[i],all[j]]=[all[j],all[i]];}return all;}
-function score(o){return (o.catch.short>=1&&o.catch.short<=2?10:o.catch.short>0?4:0)+o.odd.length*5+o.near+o.steps*1.2;}
+// 깨달음(insight): 막힘·뜻밖의 수가 점수의 중심 / 숙련(mastery): 이미 아는 기술을 여러 개, 길게, 정확한 순서로
+function score(o,R){if(R&&R.mode==='mastery')return o.tricks.length*4+o.near*2+o.steps*1.5+(o.catch.short>0?3:0);
+  return (o.catch.short>=1&&o.catch.short<=2?10:o.catch.short>0?4:0)+o.odd.length*5+o.near+o.steps*1.2;}
 function evaluate(spec,R,L,Role,T,PA){
   const r=L.solve(spec,{maxNodes:R.maxNodes||40000,maxSols:300});if(r.strategies.length!==1)return null;
   const p=r.strategies[0].path,steps=p.filter(x=>x!=='[턴 종료]').length;if(steps<(R.minSteps||6))return null;
   const used=p.join(' '),cards=[...spec.me.hand,...(spec.me.deck||[])];
   if(cards.some((id,k)=>(used.split(PA.CARDS[id].name).length-1)<cards.slice(0,k+1).filter(x=>x===id).length))return null;
   const odd=Role.oddMoves(p,spec);if(odd.length<(R.minOdd||0))return null;
-  const c=Role.catchOf(spec);if(c.short<(R.minCatch??1))return null;
+  let tricks=[];if(R.mode==='mastery'){tricks=require('./puzzlecheck.js').tricksOf(spec,p);if(R.useTricks)tricks=tricks.filter(t=>R.useTricks.includes(t));if(tricks.length<(R.minTricks||0))return null;}
+  const c=R.mode==='mastery'?{short:0,why:'',line:''}:Role.catchOf(spec);if(R.mode!=='mastery'&&c.short<(R.minCatch??1))return null;
   const near=T.nearCount(spec,p.filter(x=>x!=='[턴 종료]'));if(near<(R.minTries||0))return null;
-  const o={spec,steps,odd,catch:c,near,path:p};o.score=score(o);return o;}
+  const o={spec,steps,odd,catch:c,near,path:p,tricks};o.score=score(o,R);return o;}
 if(process.argv[2]==='--worker'){
   const L=require('./puzzlelab.js'),Role=require('./puzzlerole.js'),T=require('./puzzletries.js'),PA=L.PA;
   const R=require(path.resolve(process.argv[3]));if(R.listFile)R.list=JSON.parse(fs.readFileSync(R.listFile,'utf8'));

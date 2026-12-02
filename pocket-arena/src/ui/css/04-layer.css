@@ -51,3 +51,9 @@
 .hand.tight>button+button{margin-left:-6px}
 .hand>button{position:relative;transition:transform .12s}
 .hand>button:active{transform:translateY(-6px)}
+/* 테스트 기간 설문 */
+.survey b{display:block;margin:10px 0 4px;font-size:13px}.sv-row{display:flex;flex-wrap:wrap;gap:6px}
+.sv-opt{padding:7px 10px;border-radius:999px;border:1.5px solid #c9b98f;background:#fffaf0;font:inherit;font-size:12.5px}
+.sv-opt.on{background:#2b5d8a;color:#fff;border-color:#2b5d8a}
+.sv-star{font-size:28px;background:none;border:0;color:#d8cfb8;padding:0 2px;line-height:1}.sv-star.on{color:#f2b630}
+.sv-note{color:#2a2418;width:100%;box-sizing:border-box;border-radius:10px;border:1.5px solid #c9b98f;padding:8px;font:inherit;font-size:13px;background:#fffaf0}

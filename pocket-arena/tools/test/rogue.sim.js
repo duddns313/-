@@ -16,7 +16,14 @@ function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
       if(e.k==='block')v+=Math.min(need,e.n+C.hero.st.def)*1.2+0.5;if(e.k==='draw')v+=e.n*1.5;if(e.k==='heal')v+=Math.min(e.n,C.hero.maxHp-C.hero.hp)*0.8;
       if(e.k==='foe'){const k=c.target==='all'?C.foes.filter(f=>f.hp>0).length:1;v+=((e.weak||0)*2+(e.vuln||0)*2.5+(e.poison||0)*1.2+(e.burn||0)*2.5+(e.seed||0)*2+(e.sleep||0)*6)*k;}
       if(e.k==='self')v+=C.turn<=3?((e.atk||0)*5+(e.def||0)*4+(e.regen||0)*4+(e.sun||0)*6+(e.blaze||0)*6):((e.atk||0)*2+(e.def||0)*1.5);
-      if(e.k==='blockToDmg')v+=C.hero.block;if(c.kind==='status')v+=3;if(e.k==='poisonX')v+=(tgt?tgt.st.poison:0)*1.2;if(e.k==='energyNext')v+=3;if(e.k==='lifesteal')v+=2;if(e.k==='recoil')v-=e.n;if(e.k==='tired')v-=4;if(e.k==='cleanse')v+=C.hero.st.weak+C.hero.st.vuln+C.hero.st.poison;}
+      if(e.k==='blockToDmg')v+=C.hero.block;
+      // 기믹: 열기 · 자세 · 정원
+      const H=C.hero,atkInHand=C.hand.filter(x=>RG.cardOf(x).kind==='atk').length;
+      if(e.k==='heat')v+=e.n*1.5;if(e.k==='heatBlast'&&tgt)v+=Math.min(tgt.hp+tgt.block,RG.dmgToFoe(c,e.n+H.heat*e.per,tgt));
+      if(e.k==='dmgBurn'&&tgt)v+=RG.dmgToFoe(c,e.n+(tgt.st.burn>0?e.bonus:0),tgt);if(e.k==='burnX')v+=live.reduce((t,f)=>t+f.st.burn,0)*2;
+      if(e.k==='stance'){if(e.s==='shell'&&H.stance!=='shell')v+=inc*0.5+(H.st.switchBlock||0)*1.1+(H.st.switchDmg||0);if(e.s==='surge'&&H.stance!=='surge')v+=atkInHand*3-inc*0.3+(H.st.switchBlock||0)*0.5+(H.st.switchDmg||0);}
+      if(e.k==='dmgStance'&&tgt)v+=RG.dmgToFoe(c,e.n,tgt)*(H.stance==='surge'?2:1)+(H.stance==='shell'?Math.min(need,e.shellBlock):0);
+      if(e.k==='plant')v+=5+(H.seeds.length>=H.slots?4:0);if(e.k==='bloom')v+=H.seeds.length*6;if(e.k==='slots')v+=C.turn<=3?6:2;if(e.k==='dmgPerSeed'&&tgt)v+=RG.dmgToFoe(c,e.n*H.seeds.length,tgt);if(e.k==='blazeUp')v+=4;if(c.kind==='status')v+=3;if(e.k==='poisonX')v+=(tgt?tgt.st.poison:0)*1.2;if(e.k==='energyNext')v+=3;if(e.k==='lifesteal')v+=2;if(e.k==='recoil')v-=e.n;if(e.k==='tired')v-=4;if(e.k==='cleanse')v+=C.hero.st.weak+C.hero.st.vuln+C.hero.st.poison;}
     v=v/(c.cost||0.6);if(v>bv){bv=v;best=[i,C.foes.indexOf(tgt)];}});
   if(!best)break;RG.playCard(best[0],best[1]);}
   if(!C.over)RG.endTurn();}
@@ -27,15 +34,21 @@ for(const s of RG.STARTERS){const row=[];for(const [kind,list] of [['약',RG.ACT
   for(const foes of list)for(let i=0;i<Math.ceil(N/list.length);i++){const run=RG.newRun(s.id,1000+i*7+n);const hp0=run.hp;const r=fight(run,foes,{약:'weak',강:'strong',강적:'elite',보스:'boss'}[kind]);n++;if(r==='win'){w++;lost+=hp0-run.hp;}}
   row.push(`${kind} ${Math.round(w/n*100)}%·-${w?Math.round(lost/w):'-'}`);}console.log(`${s.name}: ${row.join(' | ')}`);}
 // 2) 1장 전체
-console.log('== 1장 전체 (보상: 카드 3장 중 1장, 강적은 도구, 쉼터 2번은 체력이 반 미만이면 30% 회복, 아니면 카드 강화)');
-const pickCard=(run,ch)=>{const score=id=>{const c=RG.CARD[id];return {C:1,U:2,R:3}[c.r]+(c.kind==='atk'?1:0)+(c.type===run.type?1:0);};const b=ch.sort((a,b)=>score(b)-score(a))[0];if(b&&run.deck.length<22)run.deck.push({id:b,up:false});};
+console.log('== 1장 전체 (지도 평균 구성: 야생4·강한4·강적2·쉼터2·이벤트2·상점1·보물1·보스, 보상 자동)');
+const pickCard=(run,ch)=>{const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const score=id=>{const c=RG.CARD[id];return {C:1,U:2,R:3}[c.r]+(c.kind==='atk'?1:0)+(own.includes(id)?1.5:0);};const b=ch.sort((a,b)=>score(b)-score(a))[0];if(b&&run.deck.length<22)run.deck.push({id:b,up:false});};
 for(const s of RG.STARTERS){let clear=0,reach=0,hpAtBoss=0;
   for(let i=0;i<N;i++){const run=RG.newRun(s.id,5000+i);let alive=true;
-    const plan=['w','w','w','s','rest','w','s','e','w','s','rest','w','s','e','boss'];
-    for(const step of plan){if(step==='rest'){if(run.hp<run.maxHp*0.5)run.hp=Math.min(run.maxHp,run.hp+Math.round(run.maxHp*0.3));else{const c=run.deck.find(c=>!c.up&&RG.CARD[c.id].up);if(c)c.up=true;}continue;}
+    // 실제 지도의 평균 구성: 야생 4 · 강한 4 · 강적 2 · 쉼터 2 · 이벤트 2 · 상점 1 · 보물 1 · 보스
+    const plan=['w','w','ev','w','s','rest','ev','s','shop','e','treasure','s','w','s','rest','e','boss'];
+    for(const step of plan){if(step==='rest'){if(run.hp<run.maxHp*0.5)run.hp=Math.min(run.maxHp,run.hp+Math.round(run.maxHp*0.3));else{const c=run.deck.find(c=>!c.up&&RG.CARD[c.id].up&&RG.CARD[c.id].r!=='S')||run.deck.find(c=>!c.up&&RG.CARD[c.id].up);if(c)c.up=true;}continue;}
+      if(step==='treasure'){const rl=RG.relicChoice(run);if(rl)run.relics.push(rl);continue;}
+      if(step==='ev'){const r=RG.rnd();if(r<0.3)run.hp=Math.min(run.maxHp,run.hp+12);else if(r<0.55){const c=run.deck.filter(c=>!c.up&&RG.CARD[c.id].up);for(let k=0;k<2&&c.length;k++)c.splice(Math.floor(RG.rnd()*c.length),1)[0].up=true;}else if(r<0.75)run.coins+=40;else{const b=run.deck.findIndex(c=>c.id==='tackle'||c.id==='curl');if(b>=0)run.deck.splice(b,1);}continue;}
+      if(step==='shop'){const sh=RG.shopOffers(run);if(run.coins>=sh.removePrice){const b=run.deck.findIndex(c=>c.id==='tackle');if(b>=0){run.deck.splice(b,1);run.coins-=sh.removePrice;}}
+        const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const buy=sh.cards.filter(o=>o.price<=run.coins).sort((a,b)=>({C:1,U:2,R:3}[RG.CARD[b.id].r]+(own.includes(b.id)?1:0))-({C:1,U:2,R:3}[RG.CARD[a.id].r]+(own.includes(a.id)?1:0)))[0];if(buy){run.deck.push({id:buy.id,up:false});run.coins-=buy.price;}continue;}
       if(step==='boss'){reach++;hpAtBoss+=run.hp;}
       const foes=step==='w'?RG.ACT1.weak[Math.floor(RG.rnd()*RG.ACT1.weak.length)]:step==='s'?RG.ACT1.strong[Math.floor(RG.rnd()*RG.ACT1.strong.length)]:step==='e'?RG.ACT1.elite[Math.floor(RG.rnd()*RG.ACT1.elite.length)]:[RG.ACT1.boss[0]];
       const r=fight(run,foes,{w:'weak',s:'strong',e:'elite',boss:'boss'}[step]);if(r!=='win'){alive=false;break;}
+      run.coins+={w:15,s:21,e:33,boss:0}[step];
       pickCard(run,RG.cardChoices(run,step==='e'?'elite':step==='boss'?'boss':'normal'));if(step==='e'){const rl=RG.relicChoice(run);if(rl)run.relics.push(rl);}}
     if(alive)clear++;}
   console.log(`${s.name}: 보스까지 ${Math.round(reach/N*100)}% (도착 체력 ${reach?Math.round(hpAtBoss/reach):'-'}) · 1장 클리어 ${Math.round(clear/N*100)}%`);}

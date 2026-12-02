@@ -12,7 +12,7 @@ function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
   const live=C.foes.filter(f=>f.hp>0&&!f.fled);const prio=f=>{const m=f.intent||{};return (m.dmg?RG.dmgToHero(f,m.dmg)*(m.hits||1):0)+(f.stolen?8+f.stolen*0.4:0)+(m.escape?20:0)+(m.intent==='charge'?10:0)+(m.allyBlock?5:0)-(f.hp+f.block)*0.15;};
   const tgtBest=live.sort((a,b)=>prio(b)-prio(a))[0];
   C.hand.forEach((raw,i)=>{if(!RG.canPlay(i))return;const c=RG.cardOf(raw);let v=0;const tgt=tgtBest;
-    for(const e of c.fx){if(e.k==='dmg'){const fs=c.target==='all'?live:[tgt];for(const f of fs){if(!f)continue;let per=RG.dmgToFoe(c,e.n,f);if(f.fly>0)per=Math.floor(per/2);const d=Math.min(f.hp+f.block,per*(e.hits||1));v+=d;if(d>=f.hp+f.block)v+=6+prio(f)*0.5;if(f.tr&&f.tr.rage)v-=(e.hits||1)*1.5;if(f.fly>0)v+=Math.min(f.fly,e.hits||1)*2;}}
+    for(const e of (c.dupe?[{k:'draw',n:1}]:c.fx)){if(e.k==='dmg'){const fs=c.target==='all'?live:[tgt];for(const f of fs){if(!f)continue;let per=RG.dmgToFoe(c,e.n,f);if(f.fly>0)per=Math.floor(per/2);const d=Math.min(f.hp+f.block,per*(e.hits||1));v+=d;if(d>=f.hp+f.block)v+=6+prio(f)*0.5;if(f.tr&&f.tr.rage)v-=(e.hits||1)*1.5;if(f.fly>0)v+=Math.min(f.fly,e.hits||1)*2;}}
       if(e.k==='block')v+=Math.min(need,e.n+C.hero.st.def)*1.2+0.5;if(e.k==='draw')v+=e.n*1.5;if(e.k==='heal')v+=Math.min(e.n,C.hero.maxHp-C.hero.hp)*0.8;
       if(e.k==='foe'){const k=c.target==='all'?C.foes.filter(f=>f.hp>0).length:1;v+=((e.weak||0)*2+(e.vuln||0)*2.5+(e.poison||0)*1.2+(e.burn||0)*2.5+(e.seed||0)*2+(e.sleep||0)*6)*k;}
       if(e.k==='self')v+=C.turn<=3?((e.atk||0)*5+(e.def||0)*4+(e.regen||0)*4+(e.sun||0)*6+(e.blaze||0)*6):((e.atk||0)*2+(e.def||0)*1.5);

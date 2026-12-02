@@ -32,7 +32,7 @@ function rgExit(){const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('bat
 /* 카드 글자: live면 지금 상태(공격↑·약화·손상·지닌 물건·방어↑)가 반영된 숫자를 굵게, 기본보다 크면 초록·작으면 빨강 */
 const RG_DUMMY={type:'',st:{vuln:0},fly:0};
 function rgNum(v,base){return `<em class="${v>base?'up':v<base?'down':''}">${v}</em>`;}
-function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&&C.hero;for(const e of c.fx){switch(e.k){
+function rgFxText(c,live){if(c.dupe)return '이미 켜진 특성<br>쓰면 1장 뽑기';if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&&C.hero;for(const e of c.fx){switch(e.k){
   case 'dmg':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`${c.target==='all'?'모두 ':''}피해 ${rgNum(v,e.n)}${e.hits>1?`×${e.hits}`:''}`);break;}
   case 'block':{const v=C?Math.floor((e.n+h.st.def)*(h.st.frail>0?0.75:1)):e.n;out.push(`막기 ${rgNum(v,e.n)}`);break;}case 'draw':out.push(`${e.n}장 뽑기`);break;
   case 'heal':out.push(`체력 ${e.n} 회복`);break;case 'blockToDmg':out.push(C?`피해 ${rgNum(h.block,h.block)} · 막기만큼`:'막기만큼 피해');break;case 'poisonX':out.push(`상대 독 ×${e.n}`);break;case 'lifesteal':out.push('준 피해의 ⅓ 회복');break;
@@ -77,7 +77,7 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'dmgToBlock':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 준 피해만큼 막기 · 🐢껍질이면 ×2`);break;}
   case 'recoil':out.push(`나도 ${e.n} 피해`);break;case 'tired':out.push('다음 턴 기력 -2');break;case 'energyNext':out.push(`다음 턴 기력 +${e.n}`);break;case 'cleanse':out.push('내 나쁜 상태 지움');break;
   case 'foe':case 'self':for(const [k,v] of Object.entries(e))if(e.k==='self'&&RG_SELFTXT[k])out.push(RG_SELFTXT[k](v));else if(k==='rain')out.push(`물 기술 피해 +${v}`);else if(k==='switchEnergy')out.push(`자세를 바꾸면 기력 +${v} (턴마다 한 번)`);else if(k==='ingrain')out.push(`매 턴 시작에 막기 ${v}`);else if(k!=='k'&&RG_ST[k])out.push(e.k==='self'?`${RG_ST[k][0]} ${v} 얻음`:`${c.target==='all'?'모두에게 ':''}${RG_ST[k][0]} ${v} 부여`);break;}}
-  if(c.sunFree)out.push('☀️햇빛이면 기력 0');if(c.exhaust&&c.kind!=='power')out.push('<small>소멸</small>');return out.join('<br>');}
+  if(c.sunFree)out.push('☀️햇빛이면 기력 0');if(c.kind==='power')out.push('<small>특성 · 전투 내내 · 겹치지 않음</small>');else if(c.exhaust)out.push('<small>소멸</small>');return out.join('<br>');}
 const RG_SELFTXT={tempAtk:v=>`이번 턴 공격↑ ${v} 얻음`,rain:v=>`🌧️ 비 ${v} 얻음`,combo:v=>`특성: 한 턴의 세 번째 기술부터 불꽃 피해 +${v}`,heatKeep:()=>'특성: 열기가 식지 않음',magmaArmor:v=>`특성: 열기 8 이상이면 받는 피해 -${v}`,counter:v=>`이번 적 턴에 나를 때린 적에게 피해 ${v}`,keepBlock:()=>'특성: 막기가 다음 턴까지 남음',rainDish:()=>'특성: 턴 끝마다 비만큼 막기',ripple:v=>`특성: 카드를 버릴 때마다 막기 ${v}`,powderHell:()=>'특성: 나쁜 상태 걸린 적에게 씨앗 효과 ×2',chloro:v=>`특성: ☀️햇빛이면 매 턴 ${v}장 더 뽑기`,solarPower:v=>`특성: ☀️햇빛이면 공격 피해 +${v}`,multiHit:v=>`특성: 여러 번 때리는 기술은 한 번마다 피해 +${v}`,sun:()=>RGS().run&&RGS().run.starter==='charmander'?'☀️ 햇빛: 불꽃 기술마다 열기 +1 더':'☀️ 햇빛'};
 const RG_KIND={atk:['⚔️','공격'],def:['🛡️','방어'],skill:['✨','변화'],power:['🌟','특성'],status:['🚫','방해']};
 function rgCardHTML(raw,i,opts={}){const c=RG.cardOf(raw),col=TYPE_COLOR[c.type]||'#888',k=RG_KIND[c.kind]||['',''];

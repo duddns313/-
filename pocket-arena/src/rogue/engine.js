@@ -16,7 +16,9 @@ const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0
 /* ---------- 카드 ---------- */
 // 덱의 카드 한 장: {id, up}  → 실제 값(강화 반영)
 function cardOf(c){const b=RG_CARD[c.id];let o;if(!c.up||!b.up)o={...b,up:!!c.up};else{o={...b,...b.up,up:true,name:b.up.name||b.name+'+'};if(b.up.text===null)delete o.text;}
-  if(o.sunFree&&C&&!C.over&&C.hero&&C.hero.st.sun>0)o.cost=0;return o;}
+  if(o.sunFree&&C&&!C.over&&C.hero&&C.hero.st.sun>0)o.cost=0;
+  if(o.kind==='power'&&C&&!C.over&&C.powers&&C.powers.has(o.id)){o.cost=0;o.dupe=true;} // 같은 특성은 겹치지 않음: 이미 켜져 있으면 0기력 · 1장 뽑기
+  return o;}
 
 /* ---------- 도전(런) ---------- */
 function newRun(starterId,seed){seedRG(seed||Date.now());const s=RG_STARTERS.find(x=>x.id===starterId);
@@ -123,7 +125,8 @@ function needsTarget(i){const c=cardOf(C.hand[i]);return c.target==='foe'&&alive
 function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf(raw),h=C.hero;
   const tgt=c.target==='foe'?(C.foes[ti]&&C.foes[ti].hp>0?C.foes[ti]:alive()[0]):null;
   C.energy-=c.cost;C.hand.splice(i,1);log(`${h.name}의 ${c.name}!`);let dealt=0;
-  for(const e of c.fx){const targets=c.target==='all'?alive():tgt?[tgt]:[];
+  const fxList=c.dupe?[{k:'draw',n:1}]:c.fx;if(c.kind==='power')(C.powers||(C.powers=new Set())).add(c.id);
+  for(const e of fxList){const targets=c.target==='all'?alive():tgt?[tgt]:[];
     switch(e.k){
       case 'dmg':dealt+=multiHits(c,e.n,e.hits||1,targets);
         if(h.st.blaze&&c.type==='불꽃')h.st.atk+=1;break;
@@ -131,7 +134,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
       case 'draw':drawN(e.n);break;
       case 'heal':h.hp=Math.min(h.maxHp,h.hp+e.n);fx('hero','+'+e.n,'heal',{kind:'heal'});break;
       case 'foe':for(const f of targets){const st=Object.fromEntries(Object.entries(e).filter(([k])=>k!=='k'));if(st.burn&&has('charcoal'))st.burn+=1;if(st.poison&&has('poisonbarb'))st.poison+=1;applySt(f,st);}if(has('powderpouch')&&targets.length){h.block+=2;}break;
-      case 'self':for(const [k,v] of Object.entries(e))if(k!=='k')h.st[k]=(h.st[k]||0)+v;break; // 공격↑·방어↑는 음수도 가능(오버히트·껍질깨기)
+      case 'self':for(const [k,v] of Object.entries(e))if(k!=='k')h.st[k]=(h.st[k]||0)+v;if(h.st.rain>10)h.st.rain=10;if(h.st.sun>1)h.st.sun=1;break; // 공격↑·방어↑는 음수도 가능(오버히트·껍질깨기)
       case 'blockToDmg':C.noStance=true;for(const f of targets)dealt+=hitFoe(c,h.block,f);C.noStance=false;break;
       case 'poisonX':for(const f of targets)f.st.poison*=e.n;break;
       case 'lifesteal':{const n=Math.ceil(dealt/3);h.hp=Math.min(h.maxHp,h.hp+n);break;} // 준 피해의 ⅓ 회복 (회복이 판 전체를 지배하지 않게)
@@ -170,7 +173,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
       case 'dmgBlocked':C.noStance=true;for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+(C.blockedLast||0),f);C.noStance=false;break;
       case 'blockRain':{const b=(h.st.rain||0)*e.per;if(b){h.block+=b;fx('hero','+'+b,'block',{kind:'block'});}break;}
       case 'dmgRain':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+(h.st.rain||0)*e.per,f);break;
-      case 'rainX':h.st.rain=(h.st.rain||0)*e.n;break;
+      case 'rainX':h.st.rain=Math.min(10,(h.st.rain||0)*e.n);break;
       case 'discardRand':discardRand(e.n);break;
       case 'dmgPerDiscard':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+(C.discarded||0)*e.per,f);break;
       case 'dmgStorm':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+(h.st.rain||0)+(C.discarded||0),f);break;

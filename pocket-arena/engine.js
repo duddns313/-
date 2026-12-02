@@ -1419,6 +1419,8 @@ function aiNextAction(side){
 const LAB={id:'lab',lab:true,name:'배틀연구소',icon:'🔬',bg:'city',field:['city','#9aa7b8',500/753],
  blurb:'이야기 없이 머리만 쓰는 퍼즐. 카드를 "늘 쓰던 방식"으로만 쓰면 꼭 1~2가 모자라요.',intro:[],stages:[
 /*LAB_STAGES_BEGIN*/
+  {id:'L1',ver:2,"tier":"T4","kind":"puzzle","icon":"⚡","name":"근성의 대타출동","foe":"연구원","foeImg":"mon:53","lead":67,"goal":"이번 턴에 상대 트레이너를 쓰러뜨려요","before":[],"after":[],"hints":["트레이너 체력은 6. 도발 넷을 다 치우고 남는 공격으로는 꼭 1이 모자라요. 근육몬의 \"근성\"을 다시 읽어 보세요.","근성: 피해를 받고 살아남을 때마다 공격력 +1. 대타출동은 \"내 포켓몬\"이 피해 2를 입어요. 누가 맞아야 할까요?","정답: 바람일으키기→적부우부 → 대타출동→내근육몬 → 울부짖기→적내루미 → 울부짖기→적부우부 → 울부짖기→적데기라스 → 망키⚔적부우부 → 근육몬⚔상대"],"spec":{"foe":"연구원","goal":{"type":"lethal"},"seed":5,"me":{"board":[{"id":"machoke"},{"id":"mankey"}],"hand":["gust","mv_substitute","roar","roar","roar"],"deck":[],"mana":6},"ai":{"board":[{"id":"persian"},{"id":"hoothoot"},{"id":"lickitung"},{"id":"hoothoot"},{"id":"pupitar","hp":7}],"hp":6}},"reward":{"dust":60}},
+  {id:'L2',ver:2,"tier":"T3","kind":"puzzle","icon":"🧹","name":"기사회생은 두 번","foe":"연구원","foeImg":"mon:53","lead":25,"goal":"이번 턴에 상대 포켓몬을 모두 쓰러뜨려요","before":[],"after":[],"hints":["체력 6인 사나운 페르시온(7/6)을 쓰러뜨릴 공격력이 모자라요. 기사회생은 \"잃은 체력만큼\" 올려요. 이브이는 아직 하나도 안 잃었죠?","대타출동으로 이브이가 먼저 피해 2를 입으면, 기사회생 한 장에 +2. 두 장이면? 울부짖기로 보낸 상대는 필드에서 사라진 거예요.","정답: 대타출동→내이브이 → 기사회생→내이브이 → 울부짖기→적페르시온 → 울부짖기→적페르시온 → 기사회생→내이브이 → 피카츄⚔적켄타로스 → 이브이⚔적페르시온"],"spec":{"foe":"연구원","goal":{"type":"clear"},"seed":5,"me":{"board":[{"id":"pikachu"},{"id":"eevee"}],"hand":["mv_substitute","mv_reversal","roar","roar","mv_reversal"],"deck":[],"mana":5},"ai":{"board":[{"id":"persian"},{"id":"tauros"},{"id":"persian","hp":6,"atk":7},{"id":"persian"}],"hp":30}},"reward":{"dust":40}},
 /*LAB_STAGES_END*/
 ]};
 const ADVENTURE=[

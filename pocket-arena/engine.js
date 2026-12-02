@@ -835,9 +835,9 @@ function buildDeck(concept,avail,base=[]){
 /* 난이도: ★1 쉬움 · ★2 보통 · ★3 어려움(관장 덱 강화) · ★4 마스터(강화 + 방어막 5, 카드 1장 더) */
 const LEVELS=[
   {n:'쉬움',smart:0,bonus:{hp:-10},desc:'관장이 기본 덱에 체력 20으로 시작하고, 가끔 실수해요.'},
-  {n:'보통',smart:1,desc:'관장이 기본 덱으로 제대로 싸워요.'},
-  {n:'어려움',smart:2,hard:true,desc:'관장이 핵심 카드로 짠 덱으로 제대로 싸우고, 관장마다 체력이나 마나를 더 받아요. 카드를 꽤 모아야 해볼 만해요.'},
-  {n:'마스터',smart:2,hard:true,bonus:{armor:5,cards:1},desc:'어려움 + 방어막 5, 카드 1장, 관장마다 체력·마나 보정. 잘 짠 덱으로도 5번에 1번 이기는 정도예요.'},
+  {n:'보통',smart:2,desc:'관장이 기본 덱으로 제대로 싸워요.'},
+  {n:'어려움',smart:3,hard:true,desc:'관장이 이번 턴의 수 순서를 끝까지 계산해서 둬요. 관장이 핵심 카드로 짠 덱으로 제대로 싸우고, 관장마다 체력이나 마나를 더 받아요. 카드를 꽤 모아야 해볼 만해요.'},
+  {n:'마스터',smart:3,hard:true,bonus:{armor:5,cards:1},desc:'어려움 + 방어막 5, 카드 1장, 관장마다 체력·마나 보정. 잘 짠 덱으로도 5번에 1번 이기는 정도예요.'},
 ];
 // ★3 이상 관장 덱: 그 관장 컨셉으로 모든 카드를 써서 자동으로 짠다 (그린은 직접 짠 덱)
 GYMS.forEach(g=>{g.region=g.region||'kanto';g.role=g.role||'gym';});
@@ -1394,9 +1394,46 @@ function aiChooseAttack(side,u){
   return best;
 }
 /* 한 턴 동안 AI가 둘 수 (UI는 이걸 한 수씩 보여 주고, 시뮬레이터는 한 번에 돌린다) */
+/* 계획형 AI (smart 3, v30): 퍼즐 풀이기처럼 이번 턴에 둘 수 있는 수의 순서를 끝까지 따져 보고,
+   턴을 마친 뒤의 판이 가장 좋은 줄의 첫 수를 둔다. 매 수마다 다시 계획(무작위 효과 대비).
+   - 판 점수: 상대 트레이너를 쓰러뜨리면 최고 / 내 포켓몬 값 − 상대 포켓몬 값 / 상대 체력 깎기 / 다음 턴에 내가 죽을 위험은 크게 감점
+   - 가지치기: 한 수 뒤 점수로 줄 세워 앞쪽 몇 개만 깊이 본다(노드 예산). 시뮬레이션은 복사본에서 조용히(quiet). */
+function aiEval(side){const op=foe(side),me=G[side],o=G[op];
+  if(o.hp<=0)return 1e9;if(me.hp<=0)return -1e9;
+  const val=u=>{const a=atkOf(u),h=hpOf(u);if(h<=0)return 0;return a+h*0.7+(has(u,'taunt')?1:0)+(has(u,'poison')?2:0)+(u.shield?1.5:0)+(has(u,'windfury')?a*0.6:0)+(has(u,'stealth')?1:0);};
+  const mine=me.board.reduce((t,u)=>t+val(u),0),theirs=o.board.reduce((t,u)=>t+val(u),0);
+  const oHp=o.hp+o.armor,mHp=me.hp+me.armor;
+  // 다음 턴 위험: 상대가 내 도발을 넘어 얼굴에 넣을 수 있는 대략의 피해
+  const oAtk=o.board.filter(u=>hpOf(u)>0&&!u.frozen&&!u.iced).reduce((t,u)=>t+atkOf(u)*(has(u,'windfury')?2:1),0);
+  const myTaunt=me.board.filter(u=>hpOf(u)>0&&has(u,'taunt')).reduce((t,u)=>t+hpOf(u)+(u.shield?2:0),0);
+  const handV=pp=>pp.hand.reduce((t,h)=>t+0.6+Math.min(6,CARDS[h.id].cost||0)*AI_W.hand,0);
+  let v=mine-theirs*1.15-oHp*AI_W.face+mHp*0.18+handV(me)-o.hand.length*0.2;
+  if(oAtk-myTaunt>=mHp)v-=400;else if(oAtk>=mHp*0.7)v-=(oAtk-myTaunt)*0.5;
+  const myAtk=me.board.filter(u=>hpOf(u)>0&&!u.frozen).reduce((t,u)=>t+atkOf(u),0);if(myAtk>=oHp)v+=30;
+  return v;}
+function aiActions(side){const p=G[side],out=[];
+  p.hand.forEach((h,i)=>{const c=playCheck(side,i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>out.push({type:'play',i,t}));else out.push({type:'play',i,t:null});});
+  const sk=skillCheck(side);if(sk.ok){if(sk.targets)sk.targets.forEach(t=>out.push({type:'skill',t}));else out.push({type:'skill',t:null});}
+  p.board.forEach(u=>{if(canAttack(u))for(const t of attackTargets(side,u.uid))out.push({type:'attack',uid:u.uid,t});});
+  return out;}
+function aiPlanAction(side,budget=AI_BUDGET){
+  const root=G,snap=JSON.stringify({...root,log:[],full:[],fx:[],quiet:true});let best=-1e18,bestFirst=null,nodes=0;
+  const load=s=>{G=JSON.parse(s);};
+  const dfs=(depth,first)=>{nodes++;const v=aiEval(side);if(v>best||(v===best&&!first)){best=v;bestFirst=first;}if(G.over||nodes>budget||depth>10)return;
+    const A=aiActions(side);if(!A.length)return;const cur=JSON.stringify(G);
+    const scored=[];for(const a of A){load(cur);try{if(!doAction(side,a))continue;}catch(e){continue;}cleanupSafe();scored.push({a,v:aiEval(side),s:JSON.stringify(G)});if(G.over&&G[foe(side)].hp<=0){scored[scored.length-1].v=1e9;}}
+    scored.sort((x,y)=>y.v-x.v);const K=depth===0?7:depth<3?4:3;
+    for(const x of scored.slice(0,K)){if(nodes>budget)break;load(x.s);dfs(depth+1,first||x.a);}};
+  try{load(snap);dfs(0,null);}finally{G=root;}
+  return bestFirst;}
+let AI_BUDGET=900,AI_W={hand:0,face:0.45}; // ai.bench로 맞춤: 같은 덱 대결에서 기존 AI 상대 76%
+function cleanupSafe(){try{cleanup();}catch(e){}}
 function aiNextAction(side){
   if(G.over)return null;
   const p=G[side];
+  if(G.smart&&G.smart[side]>=3){
+    if(!p.exchanged&&p.mana>=EXCHANGE_COST){const i=p.hand.findIndex((h,k)=>{const c=CARDS[h.id];return c.from&&!p.hand.some(x=>x.id===c.from)&&exchangeCheck(side,k).base;});if(i>=0)return{type:'exchange',i};}
+    return aiPlanAction(side);}
   if(!p.exchanged&&p.mana>=EXCHANGE_COST){
     const i=p.hand.findIndex((h,k)=>{const c=CARDS[h.id];return c.from&&!p.hand.some(x=>x.id===c.from)&&exchangeCheck(side,k).base;});
     if(i>=0)return{type:'exchange',i};

@@ -18,7 +18,7 @@ let pw;try{pw=require('playwright');}catch(e){pw=require('/opt/node22/lib/node_m
       const T=t=>!t||typeof t==='string'?t:'u:'+G()[t.side].board[t.idx].uid;
       for(const st of steps){if(st.end){document.querySelector('#btnEnd').click();for(let k=0;k<60&&!(G()&&G().over);k++)await sl(200);break;}
         const a=st.type==='play'?{type:'play',i:st.i,t:T(st.t)}:{type:'attack',uid:G().me.board[st.from].uid,t:T(st.t)};A.act(()=>PA.doAction('me',a));await sl(120);}
-      await sl(300);return G()?G().over:(window.__arena.SAVE.adv[ch]&&window.__arena.SAVE.adv[ch][s_id]?"win":null);},[ch,i,sol.steps]);
+      await sl(300);return G()?G().over:null;},[ch,i,sol.steps]);
     ok(res==="win",`${ch}:${s.id} ${s.name} — 정답대로 풀면 성공 (${res})`);await p.waitForTimeout(1800);}
   ok(!errs.length,`퍼즐 중 오류 없음${errs.length?': '+errs.slice(-1)[0]:''}`);ok(!bad.length,`없는 파일 요청 없음${bad.length?': '+bad[0]:''}`);
   await b.close();srv.close();console.log(fail?`화면 테스트 실패 ${fail}건`:'화면 테스트 통과');process.exitCode=fail?1:0;})().catch(e=>{console.error(e);process.exit(1);});

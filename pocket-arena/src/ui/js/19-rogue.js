@@ -105,7 +105,7 @@ function rgFoeInfo(f){const d=RG.FOES[f.id],t=d.traits||{};
     <h4>쓰는 기술</h4><p class="muted">${Object.values(d.moves).map(m=>m.name).join(' · ')}</p>${f.stolen?`<p>💰 훔친 코인 ${f.stolen}개 — 쓰러뜨리면 되찾아요!</p>`:''}
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);}
 function rgGimmick(h){
-  if(h.gimmick==='heat'){const blaze=h.hp<=h.maxHp*h.blazeAt;return `<div class="rggim heat"><span data-kw="heat">🔥 열기</span><span class="rgheat">${Array.from({length:10},(_,i)=>`<i class="${i<h.heat?(i>=4?'hot':'on'):''}"></i>`).join('')}</span><b>${h.heat}</b>${h.heat>=5?'<em>+2</em>':''}${blaze?'<em class="blaze" data-kw="blaze">맹화!</em>':''}</div>`;}
+  if(h.gimmick==='heat'){const blaze=h.hp<=h.maxHp*h.blazeAt;return `<div class="rggim heat"><span data-kw="heat">🔥 열기</span><span class="rgheat">${Array.from({length:10},(_,i)=>`<i class="${i<h.heat?(i>=4?'hot':'on'):''}"></i>`).join('')}</span><b>${h.heat}</b>${h.heat>=5?'<em>+3</em>':''}${blaze?'<em class="blaze" data-kw="blaze">맹화!</em>':''}</div>`;}
   if(h.gimmick==='stance')return `<div class="rggim"><span>자세</span><b class="stance s-${h.stance}" data-kw="${h.stance==='surge'?'surge':h.stance==='shell'?'shell':'switch'}">${h.stance==='shell'?'🐢 껍질':h.stance==='surge'?'🌊 물살':'기본'}</b></div>`;
   if(h.gimmick==='garden')return `<div class="rggim"><span data-kw="garden">🌱 화분</span>${Array.from({length:h.slots},(_,i)=>`<i class="pot">${h.seeds[i]?RG.SEED[h.seeds[i]].icon:''}</i>`).join('')}</div>`;
   return '';}
@@ -149,13 +149,21 @@ const rgShinyOn=sid=>{const r=RGS();return RG.lvOf(RGXP()[sid]||0)>=RG.UNLOCK_XP
 const rgMonImg=(run,cls='')=>`<img class="${cls}${run.shiny?` shiny s-${run.starter}`:''}" src="${spr(run.dex)}" alt="">`;
 function rgUnlockSheet(sid){rgSyncLocks();const S=RG.STARTERS,cur=sid||S[0].id,g=rgGauge(cur),T=RG.UNLOCK_XP;
   const L=openLayer(`<div class="sheet rgsheet"><h3>🔓 해금 목록</h3><div class="rgutabs">${S.map(s=>`<button type="button" class="${s.id===cur?'on':''}" data-u="${s.id}"><img src="${spr(s.dex)}" alt="">${s.name} <small>Lv${rgGauge(s.id).lv}</small></button>`).join('')}</div>
-    ${rgGaugeHTML(cur)}<p class="muted">판이 끝나면 <b>오른 층×5 · 강적 ×15 · 보스 50</b>점이 그 포켓몬의 게이지에 쌓여요. 열린 기술·물건은 보상과 상점에 섞여 나와요.</p>
+    ${rgGaugeHTML(cur)}
     <div class="rgaxlist">${Object.values(RG.AXES[cur]).map((a,i)=>`<span class="${i>=3?'new':''}">${a[0]} ${a[1]}</span>`).join('')}</div>
     ${RG.UNLOCKS[cur].map((u,i)=>`<div class="rgulv${i<g.lv?' open':''}"><b>${i<g.lv?'✅':'🔒'} Lv ${i+1} <small>${T[i]}점</small></b>${rgUnlockItems(u,i>=g.lv,cur)}</div>`).join('')}
     <div class="btns"><button type="button" class="btn" id="rgUback">돌아가기</button></div></div>`);
   fixImgs(L);L.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>rgUnlockSheet(b.dataset.u));L.querySelectorAll('[data-shiny]').forEach(b=>b.onclick=()=>{const r=RGS(),o=r.shinyOff||(r.shinyOff={});o[b.dataset.shiny]=!o[b.dataset.shiny];save();rgUnlockSheet(cur);});L.querySelector('#rgUback').onclick=rgStarterPick;}
-function rgStarterPick(){rgSyncLocks();const L=openLayer(`<div class="sheet rgsheet"><h3>함께 오를 포켓몬</h3><p class="muted">기술 덱 10장으로 시작해요. 3막을 지나며 막마다 지역을 골라요. 1·2막 보스를 쓰러뜨리면 진화하고, 3막 보스를 이기면 챔피언!</p>
-  <div class="rgstarters">${RG.STARTERS.map(s=>`<button type="button" class="rgstarter" data-s="${s.id}" style="--tc:${TYPE_COLOR[s.type]}"><img${rgShinyOn(s.id)?` class="shiny s-${s.id}"`:''} src="${spr(s.dex)}" alt=""><b>${s.name}</b><small>${s.type} · 체력 ${s.hp}</small><small class="gim">${s.gimText}</small><small class="rgaxes">${Object.values(RG.AXES[s.id]).map(a=>a.join('')).join(' · ')}</small>${rgGaugeHTML(s.id)}</button>`).join('')}</div>
+function rgStarterPick(){rgSyncLocks();
+  const card=s=>{const g=rgGauge(s.id),ax=Object.values(RG.AXES[s.id]);
+    return `<button type="button" class="rgst2" data-s="${s.id}" style="--tc:${TYPE_COLOR[s.type]}">
+      <div class="rgs-head"><img${rgShinyOn(s.id)?` class="shiny s-${s.id}"`:''} src="${spr(s.dex)}" alt=""><div class="rgs-id"><b>${s.name}</b><span><i class="rgs-tp">${s.type}</i>❤️ ${s.hp}</span></div>
+        <div class="rgs-lv"><small>해금</small><b>Lv ${g.lv}</b><small>${g.next?`${g.xp}/${g.next}`:'완료'}</small></div></div>
+      <div class="rgs-bar"><i style="width:${g.pct}%"></i></div>
+      <p class="rgs-gim">${rgLink(s.gimShort.replace(/\[\[|\]\]/g,''))}</p>
+      <div class="rgs-axes">${ax.map((a,i)=>`<span class="${i>=3?'new':''}">${a[0]} ${a[1]}</span>`).join('')}</div></button>`;};
+  const L=openLayer(`<div class="sheet rgsheet"><h3>함께 오를 포켓몬</h3><p class="muted">3막 · 막마다 지역을 골라요 · 보스를 이기면 진화</p>
+  <div class="rgstarters">${RG.STARTERS.map(card).join('')}</div>
   <div class="btns"><button type="button" class="btn" data-close>닫기</button><button type="button" class="btn" id="rgUnl">🔓 해금 목록</button></div></div>`);
   L.querySelector('#rgUnl').onclick=()=>rgUnlockSheet();
   L.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{closeLayer();const r=RGS();r.run=RG.newRun(b.dataset.s,Date.now()%1e9);r.run.shiny=rgShinyOn(b.dataset.s);r.stats.runs++;save();SND.cry(r.run.dex);rgBlessing();});}
@@ -166,7 +174,7 @@ function rgGimBadge(f){const G=RG.GIM[f.gim],C=RG.C;let now='';
   else if(f.gim==='claw'&&f.intent&&f.intent.key==='charge'){const need=Math.round(f.maxHp*0.15);now=f.turnDmg>=need?'집게 빠짐 확정!':`이번 턴 ${need-f.turnDmg} 더 때리면 집게 빠짐`;}
   else if(f.gim==='static')now=`이번 턴 ${C.played||0}/6장`;else if(f.gim==='coinarmor')now=`훔친 코인 ${f.stolen}`;else if(f.gim==='chill')now=`냉기 ${C.hero.st.chill||0}/5`;
   else if(f.gim==='heatwave')now=`지금 손 ${C.hand.length}장 → 피해 ${C.hand.length*3}`;else if(f.gim==='reflect'&&f.intent&&f.intent.reflect)now='지금 반사 중!';else if(f.gim==='tailwind')now=`비행 ${f.fly}`;
-  return `<div class="rggim${f.gim==='reflect'&&f.intent&&f.intent.reflect||f.gim==='claw'&&f.intent&&f.intent.key==='charge'?' hot':''}" data-kw="gim_${f.gim}">${G.icon} ${G.name}${now?`<small>${now}</small>`:''}</div>`;}
+  return `<div class="rgbossgim${f.gim==='reflect'&&f.intent&&f.intent.reflect||f.gim==='claw'&&f.intent&&f.intent.key==='charge'?' hot':''}" data-kw="gim_${f.gim}">${G.icon} ${G.name}${now?`<small>${now}</small>`:''}</div>`;}
 /* ---------- 지역 고르기: 막마다 4곳 중 2곳이 나오고 하나를 골라요 ---------- */
 function rgRegionPick(){const run=RGS().run;if(!run.regionOpts||run.regionOpts.act!==run.act){run.regionOpts={act:run.act,ids:RG.mapChoices(run)};save();}
   const opts=run.regionOpts.ids;
@@ -197,10 +205,10 @@ function rgFight(n,forced){const run=RGS().run;run.inCombat=n.id;if(!run.curEnc|
   RG.startCombat(run,run.curEnc.foes,run.curEnc.kind);RGsel=null;RGbusy=false;rgCombat(true);if(n.type==='boss'){SND.bgm('gym');}}
 function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
   const foes=C.foes.map((f,i)=>`<div class="rgfoe${f.hp<=0||f.fled?' dead':''}${RGsel!=null&&RG.cardOf(C.hand[RGsel]).target==='foe'&&f.hp>0&&!f.fled?' tgt':''}" data-fi="${i}"><div class="rgintent">${f.hp>0&&!f.fled?`${RG.intentText(f)}<small>${f.intent?f.intent.name:''}</small>`:''}</div>
-    <img src="${spr(f.dex)}" alt="" class="${f.elite?'elite':''}${f.boss?' boss':''}"><b>${f.name}<small style="color:${TYPE_COLOR[f.type]}"> ${f.type}</small></b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block)}${f.gim&&f.hp>0?rgGimBadge(f):''}<div class="rgsts">${rgTraits(f)}${rgStatus(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`).join('');
+    <img src="${spr(f.dex)}" alt="" class="${f.elite?'elite':''}${f.boss?' boss':''}"><b>${f.name}</b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block)}${f.gim&&f.hp>0?rgGimBadge(f):''}<div class="rgsts">${rgTraits(f)}${rgStatus(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`).join('');
   const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield"><div class="rgfoes">${foes}</div>
-    <div class="rghero">${rgMonImg(run)}<div class="rgh-info"><b>${h.name} <small style="color:${TYPE_COLOR[h.type]}">${h.type}</small></b>${rgBar(h.hp,h.maxHp,h.block)}${rgGimmick(h)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
-    <div class="rgdock"><div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">뽑을 카드<b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">버린 카드<b>${C.discard.length}</b></button><button type="button" class="btn go rgend" ${RGbusy?'disabled':''}>턴 끝</button></div>
+    <div class="rghero">${rgMonImg(run)}<div class="rgh-info"><b>${h.name}</b>${rgBar(h.hp,h.maxHp,h.block)}${rgGimmick(h)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
+    <div class="rgdock"><div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 뽑을 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ 버림 <b>${C.discard.length}</b></button><button type="button" class="btn go rgend" ${RGbusy?'disabled':''}>턴 끝</button></div>
     <p class="rghint">${rgSelHint()}</p>
     <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div></div></div>`);
   rgBindTop(R);
@@ -274,8 +282,8 @@ function rgReward(title,lines,choices,done0){const run=RGS().run;let fired=false
 function rgShop(){const run=RGS().run;if(!run.shop||run.shop.node!==run.pos){run.shop={node:run.pos,...RG.shopOffers(run)};save();}const S=run.shop;
   const R=rgShow(`${rgTop(run)}<div class="rgreward rgshop"><h2>🛒 프렌들리숍</h2>
     <h3>기술머신</h3><div class="rggrid">${S.cards.map((o,i)=>`<div class="rgoffer${o.sold?' sold':''}">${rgCardHTML({id:o.id,up:false},null)}<button type="button" class="rgbuy" data-buy="c${i}" ${o.sold||run.coins<o.price?'disabled':''}>${o.sold?'팔림':`🪙 ${o.price}`}</button></div>`).join('')}</div>
-    <h3>지닌 물건</h3><div class="rgrelicshop">${S.relics.map((o,i)=>`<div class="rgoffer rl r-${RG.RELICS[o.id].r}${o.sold?' sold':''}">${rgRelicHTML(o.id,true)}<button type="button" class="rgbuy" data-buy="r${i}" ${o.sold||run.coins<o.price?'disabled':''}>${o.sold?'팔림':`🪙 ${o.price}`}</button></div>`).join('')||'<p class="muted">없음</p>'}</div>
-    <div class="rgoffer rl"><b>🗑️ 기술 잊기</b><small>기술 1장 지우기</small><button type="button" class="rgbuy" data-buy="x" ${S.removeUsed||run.coins<S.removePrice?'disabled':''}>${S.removeUsed?'끝':`🪙 ${S.removePrice}`}</button></div>
+    <h3>지닌 물건</h3><div class="rgrelicshop">${S.relics.map((o,i)=>`<div class="rgoffer rl r-${RG.RELICS[o.id].r}${o.sold?' sold':''}"><div class="rgo-tx">${rgRelicHTML(o.id,true)}</div><button type="button" class="rgbuy" data-buy="r${i}" ${o.sold||run.coins<o.price?'disabled':''}>${o.sold?'팔림':`🪙 ${o.price}`}</button></div>`).join('')||'<p class="muted">없음</p>'}</div>
+    <div class="rgoffer rl"><div class="rgo-tx"><b>🗑️ 기술 잊기</b><small>덱에서 기술 1장 지우기</small></div><button type="button" class="rgbuy" data-buy="x" ${S.removeUsed||run.coins<S.removePrice?'disabled':''}>${S.removeUsed?'끝':`🪙 ${S.removePrice}`}</button></div>
     <div class="btns"><button type="button" class="btn go" id="rgLeave">나가기</button></div></div>`);rgBindTop(R);
   R.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy;
     if(k==='x'){if(S.removeUsed||run.coins<S.removePrice)return;rgRemovePick(run,()=>{run.coins-=S.removePrice;run.removed=(run.removed||0)+1;S.removeUsed=true;save();rgShop();});return;}

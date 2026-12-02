@@ -2700,7 +2700,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 function rgShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.scrollTop=0;return R;}
 function rgExit(){const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
 /* 카드 글자 */
-/* 카드 글자: live면 지금 상태(공격↑·공격↓·자속·지닌 물건·방어↑)가 반영된 숫자를 굵게, 기본보다 크면 초록·작으면 빨강 */
+/* 카드 글자: live면 지금 상태(공격↑·공격↓·지닌 물건·방어↑)가 반영된 숫자를 굵게, 기본보다 크면 초록·작으면 빨강 */
 const RG_DUMMY={type:'',st:{vuln:0},fly:0};
 function rgNum(v,base){return `<em class="${v>base?'up':v<base?'down':''}">${v}</em>`;}
 function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&&C.hero;for(const e of c.fx){switch(e.k){
@@ -2735,10 +2735,10 @@ function rgCardHTML(raw,i,opts={}){const c=RG.cardOf(raw),col=TYPE_COLOR[c.type]
   return `<button type="button" class="rgcard k-${c.kind} r-${c.r}${opts.dim?' dim':''}${RGsel===i&&opts.hand?' sel':''}${c.up?' upg':''}" ${i!=null?`data-ci="${i}"`:''} style="--tc:${col}">
     <span class="rgc-head"><span class="rgc-cost">${c.unplayable?'—':c.cost}</span><b class="rgc-name">${c.name}</b>${rar?`<i class="gem g-${c.r}" title="${rar}">◆</i>`:''}</span>
     <span class="rgc-kind">${k[0]} ${c.type} · ${k[1]}</span><span class="rgc-text">${live?rgLink(txt):txt}</span></button>`;}
-/* 고른 카드가 각 상대에게 줄 피해 미리 보기 (타입 상성·방어↓·비행·여러 번 반영) */
+/* 고른 카드가 각 상대에게 줄 피해 미리 보기 (방어↓·비행·여러 번 반영) */
 function rgPreview(f){const C=RG.C;if(RGsel==null||!C.hand[RGsel]||f.hp<=0||f.fled)return '';const c=RG.cardOf(C.hand[RGsel]);let tot=0,any=false;
   for(const e of c.fx)if(e.k==='dmg'){any=true;let per=RG.dmgToFoe(c,e.n,f);let fly=f.fly;for(let k=0;k<(e.hits||1);k++){tot+=fly>0?Math.floor(per/2):per;if(fly>0)fly--;}}else if(e.k==='blockToDmg'){any=true;tot+=RG.dmgToFoe(c,C.hero.block,f);}
-  if(!any||(c.target!=='foe'&&c.target!=='all'))return '';const eff=PA.typeEff(c.type,f.type);
+  if(!any||(c.target!=='foe'&&c.target!=='all'))return '';const eff=1;
   return `<div class="rgpred">예상 -${tot}${eff>1?' <b>효과 굉장!</b>':eff<1?' <i>효과 별로</i>':''}</div>`;}
 const RG_TRAIT={fly:['🪶','비행','받는 피해 절반. 맞을 때마다 1씩 줄고, 0이 되면 떨어져서 한 턴 쉬어요. 여러 번 때리는 기술이 좋아요.'],curl:['🐚','웅크리기','처음 맞으면 막기를 얻어요. 약한 공격으로 먼저 벗겨 내요.'],
   rage:['😡','분노','맞을 때마다 공격↑. 여러 번 나눠 때리면 손해, 한 방이 좋아요.'],poisonSkin:['🌵','독가시','때릴 때마다 나도 독 1. 적은 횟수로 크게 때려요.'],thorns:['🌵','가시','때릴 때마다 나도 피해.'],phase:['🔥','2단계','체력이 절반이 되면 패턴이 바뀌어요.']};
@@ -2793,7 +2793,7 @@ function rgUnlockSheet(sid){rgSyncLocks();const S=RG.STARTERS,cur=sid||S[0].id,g
     ${RG.UNLOCKS[cur].map((u,i)=>`<div class="rgulv${i<g.lv?' open':''}"><b>${i<g.lv?'✅':'🔒'} Lv ${i+1} <small>${T[i]}점</small></b>${rgUnlockItems(u,i>=g.lv)}</div>`).join('')}
     <div class="btns"><button type="button" class="btn" id="rgUback">돌아가기</button></div></div>`);
   fixImgs(L);L.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>rgUnlockSheet(b.dataset.u));L.querySelector('#rgUback').onclick=rgStarterPick;}
-function rgStarterPick(){rgSyncLocks();const L=openLayer(`<div class="sheet rgsheet"><h3>함께 오를 포켓몬</h3><p class="muted">기술 덱 10장으로 시작해요. 이기면 기술을 하나씩 배우고, 보스를 쓰러뜨리면 진화해요. 타입 상성이 중요해요.</p>
+function rgStarterPick(){rgSyncLocks();const L=openLayer(`<div class="sheet rgsheet"><h3>함께 오를 포켓몬</h3><p class="muted">기술 덱 10장으로 시작해요. 이기면 기술을 하나씩 배우고, 보스를 쓰러뜨리면 진화해요.</p>
   <div class="rgstarters">${RG.STARTERS.map(s=>`<button type="button" class="rgstarter" data-s="${s.id}" style="--tc:${TYPE_COLOR[s.type]}"><img src="${spr(s.dex)}" alt=""><b>${s.name}</b><small>${s.type} · 체력 ${s.hp}</small><small class="gim">${s.gimText}</small><small>덱 방향: ${s.paths.map(p=>p.split(' — ')[0]).join(' · ')}</small>${rgGaugeHTML(s.id)}</button>`).join('')}</div>
   <div class="btns"><button type="button" class="btn" data-close>닫기</button><button type="button" class="btn" id="rgUnl">🔓 해금 목록</button></div></div>`);
   L.querySelector('#rgUnl').onclick=()=>rgUnlockSheet();

@@ -3,7 +3,7 @@
 //  2) 1장 전체(일반 6 · 강한 만남 4 · 강적 2 · 쉼터 2 · 보스)를 보상 고르기까지 자동으로 — 보스까지 깨는 비율
 const fs=require('fs'),vm=require('vm'),path=require('path');const ctx={console,Math,JSON,Date};ctx.globalThis=ctx;vm.createContext(ctx);
 for(const f of ['engine.js','rogue.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..',f),'utf8'),ctx);
-const RG=ctx.RG,N=+process.argv[2]||40;if(process.env.LOCKED)RG.setProgress(process.env.LOCKED.startsWith("{")?JSON.parse(process.env.LOCKED):{}); // LOCKED=1: 해금 전 상태로 if(process.argv[3])Object.assign(RG.SCALE,JSON.parse(process.argv[3]));
+const RG=ctx.RG,N=+process.argv[2]||40;if(process.env.LOCKED)RG.setProgress(process.env.LOCKED.startsWith("{")?JSON.parse(process.env.LOCKED):{});/* LOCKED=1: 해금 전 상태로 */ if(process.argv[3])Object.assign(RG.SCALE,JSON.parse(process.argv[3]));
 // 사람 대신 두는 간단한 플레이어: 들어올 피해만큼 막고, 남는 기력으로 가장 아픈 곳을 친다
 function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
   const inc=C.foes.filter(f=>f.hp>0&&f.intent&&f.intent.dmg).reduce((t,f)=>t+RG.dmgToHero(f,f.intent.dmg)*(f.intent.hits||1),0);

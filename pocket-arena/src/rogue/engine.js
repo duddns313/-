@@ -10,7 +10,7 @@ let rnd=Math.random;
 function seedRG(s){let a=s>>>0;rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
-const typeEff=(a,d)=>PA&&PA.typeEff?PA.typeEff(a,d):1;
+const typeEff=()=>1; // v1.9: 포켓몬 로드에는 타입 상성·자속 없음 (타입은 기술 분류·색만)
 const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0,sun:0,blaze:0,switchBlock:0,switchDmg:0,rain:0,switchEnergy:0,ingrain:0});
 
 /* ---------- 카드 ---------- */
@@ -67,12 +67,11 @@ function startTurn(){C.turn++;const h=C.hero;if(!(C.turn===1&&has('brightpowder'
 /* 피해 계산 */
 function dmgToFoe(card,base,f){const h=C.hero;let n=base+h.st.atk;
   if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='물')n+=h.st.rain||0;if(f.st&&f.st.burn>0&&has('magmarizer'))n+=2;if(card.kind==='atk'&&has('choiceband'))n+=3;
-  if(h.gimmick==='heat'&&card.type==='불꽃'){if(h.heat>=5)n+=2;}
-  n=n*(card.type===h.type?1.25:1)*typeEff(card.type,f.type);
+  if(h.gimmick==='heat'&&card.type==='불꽃'){if(h.heat>=5)n+=3;}
   if(h.gimmick==='heat'&&card.type==='불꽃'&&h.hp<=h.maxHp*h.blazeAt)n*=1.5; // 맹화: 체력이 낮으면 불꽃 기술 ×1.5
   if(h.stance==='surge')n*=1.5;else if(h.stance==='shell')n*=0.6;
   if(has('lifeorb'))n*=1.3;if(h.st.weak>0)n*=0.75;if(f.st.vuln>0)n*=1.5;return Math.max(0,Math.floor(n));}
-function dmgToHero(f,base){let n=Math.round(base*(f.dm||1))+f.st.atk;const e=typeEff(f.type,C.hero.type);n*=e>1?1.25:e<1?0.8:1;if(f.st.weak>0)n*=0.75;if(C.hero.st.vuln>0)n*=1.5;
+function dmgToHero(f,base){let n=Math.round(base*(f.dm||1))+f.st.atk;if(f.st.weak>0)n*=0.75;if(C.hero.st.vuln>0)n*=1.5;
   if(C.hero.stance==='shell')n*=0.5;else if(C.hero.stance==='surge')n*=1.25;return Math.max(0,Math.floor(n));}
 function hurtFoe(f,n,type){const b=Math.min(f.block,n);f.block-=b;n-=b;const tgt='f'+C.foes.indexOf(f);f.hp-=n;fx(tgt,n>0?'-'+n:'막음','dmg',{kind:'hit',n,type:type||'노말',eff:type?typeEff(type,f.type):1,blockedAll:n===0&&b>0});
   if(f.hp<=0){f.hp=0;fx(tgt,'','faint',{kind:'faint',dex:f.dex});log(`${f.name} 쓰러짐!`);if(f.stolen){C.run.coins+=f.stolen;log(`훔쳐 간 코인 ${f.stolen}개를 되찾았다!`);f.stolen=0;}}
@@ -96,12 +95,12 @@ function checkOver(){if(C.over)return;if(C.hero.hp<=0){C.over='lose';return;}if(
    열기(파이리): 불꽃 기술을 쓸 때마다 +1(최대 10), 5 이상이면 불꽃 피해 +2, 턴 끝에 1 식음. 오버히트 등이 한꺼번에 소모
    자세(꼬부기): 껍질(받는 피해 ×0.5 · 주는 피해 ×0.6 · 막기 유지) ↔ 물살(주는 피해 ×1.5 · 받는 피해 ×1.25). 바꿀 때마다 전환 보너스
    정원(이상해씨): 화분 3칸에 씨앗을 심음. 내 턴 끝마다 씨앗 효과, 칸이 차 있는데 또 심으면 가장 오래된 씨앗이 개화 */
-const SEED={poison:{icon:'☠️',name:'독씨앗',tick:'무작위 적 독 3',bloom:'모든 적 독 6'},life:{icon:'💚',name:'생명씨앗',tick:'체력 1 회복 · 막기 2',bloom:'체력 4 회복 · 막기 8'},thorn:{icon:'🌵',name:'가시씨앗',tick:'무작위 적 피해 4',bloom:'무작위 적 피해 12'}};
+const SEED={poison:{icon:'☠️',name:'독씨앗',tick:'무작위 적 독 1',bloom:'모든 적 독 4'},life:{icon:'💚',name:'생명씨앗',tick:'체력 1 회복 · 막기 1',bloom:'체력 3 회복 · 막기 6'},thorn:{icon:'🌵',name:'가시씨앗',tick:'무작위 적 피해 2',bloom:'무작위 적 피해 6'}};
 const randFoe=()=>{const a=alive();return a.length?a[ri(a.length)]:null;};
 function seedTick(s,bloom){const h=C.hero,mul=bloom?1:1+(has('miracleseed')?1:0)*0;const bonus=(has('miracleseed')?1:0)+(s==='poison'&&has('blacksludge')?2:0);if(bloom&&has('grassyseed'))h.block+=4;
-  if(s==='poison'){if(bloom)alive().forEach(f=>f.st.poison+=6+bonus);else{const f=randFoe();if(f)f.st.poison+=3+bonus;}}
-  else if(s==='life'){const n=(bloom?4:1)+bonus;h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});h.block+=bloom?8:2;}
-  else if(s==='thorn'){const f=randFoe();if(f)hurtFoe(f,(bloom?12:4)+bonus);}}
+  if(s==='poison'){if(bloom)alive().forEach(f=>f.st.poison+=4+bonus);else{const f=randFoe();if(f)f.st.poison+=1+bonus;}}
+  else if(s==='life'){const n=(bloom?3:1)+bonus;h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});h.block+=bloom?6:1;}
+  else if(s==='thorn'){const f=randFoe();if(f)hurtFoe(f,(bloom?6:2)+bonus);}}
 function plant(s){const h=C.hero;if(h.seeds.length>=h.slots){const old=h.seeds.shift();log(`${SEED[old].name}이(가) 개화했다!`);fx('hero','🌸 개화!','heal',{kind:'bloom',s:old});seedTick(old,true);}h.seeds.push(s);fx('hero',SEED[s].icon,'info',{kind:'plant',s,slot:h.seeds.length-1});}
 function bloomAll(){const h=C.hero,list=h.seeds.splice(0);if(list.length)fx('hero','🌸 개화!','heal',{kind:'bloom',n:list.length});for(const s of list){seedTick(s,true);}if(list.length)log(`씨앗 ${list.length}개가 한꺼번에 개화했다!`);}
 function setStance(st){const h=C.hero;if(h.stance===st)return;h.stance=st;fx('hero',st==='shell'?'🐢 껍질!':st==='surge'?'🌊 물살!':'','info',{kind:'stance',s:st});log(st==='shell'?'껍질 자세!':st==='surge'?'물살 자세!':'자세를 풀었다');
@@ -158,7 +157,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
 function endTurn(){if(C.over)return;const h=C.hero;C.pearl=has('pearl')&&h.stance==='shell';
   // 방해 카드: 손에 남은 독침은 턴 끝에 피해, 혼란·졸음(덧없음)은 그대로 사라짐
   for(const raw of C.hand){const c=cardOf(raw);if(c.endDmg)hurtHero(c.endDmg);if(c.ethereal)C.exhaust.push(raw);else C.discard.push(raw);}C.hand=[];
-  if(h.st.burn>0){hurtHero(3,true);h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
+  if(h.st.burn>0){hurtHero(4,true);h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
   for(const sd of h.seeds)seedTick(sd,false);if(h.gimmick==='heat'&&h.heat>0)h.heat--;
   for(const f of alive())if(f.st.seed>0){const d=Math.min(f.hp,f.st.seed);f.hp-=d;h.hp=Math.min(h.maxHp,h.hp+d);fx('f'+C.foes.indexOf(f),'씨 -'+d,'dmg');if(f.hp<=0)log(`${f.name} 쓰러짐!`);}
   checkOver();if(C.over)return;
@@ -167,7 +166,7 @@ function endTurn(){if(C.over)return;const h=C.hero;C.pearl=has('pearl')&&h.stanc
     if(f.grounded){f.grounded=false;f.fly=f.tr.fly||0;log(`${f.name}이(가) 다시 날아올랐다.`);}
     else if(f.st.sleep>0){f.st.sleep--;log(`${f.name}은(는) 잠들어 있다.`);}
     else foeAct(f);
-    if(f.hp>0&&f.st.burn>0){hurtFoe(f,3);f.st.burn--;}
+    if(f.hp>0&&f.st.burn>0){hurtFoe(f,4);f.st.burn--;}
     checkOver();if(C.over)return;}
   for(const t of [h,...C.foes]){if(t.st.weak>0)t.st.weak--;if(t.st.vuln>0)t.st.vuln--;}
   for(const f of alive())nextIntent(f);

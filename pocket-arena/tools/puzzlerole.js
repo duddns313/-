@@ -1,5 +1,5 @@
 // "계산형 사람" 검사 (v28): 똑똑한 사람은 목표에서 거꾸로 계산하고, 카드마다 "그 상황에서 당연한 쓰임새"만 떠올린다.
-//  - 당연한 수(natural): 피해 → 상대/상대 포켓몬, 단단해지기 → 내 포켓몬, 얼림 → 가장 센 상대,
+//  - 당연한 수(natural): 공격은 모두 당연(단, 카운터·동귀어진이 붙은 상대를 치는 건 뜻밖), 피해 → 상대/상대 포켓몬, 단단해지기 → 내 포켓몬, 얼림 → 가장 센 상대,
 //    울부짖기 → 도발·가장 세거나 튼튼한 상대, 돌아와! → 이미 공격한(또는 신속·등장 효과가 있는) 내 포켓몬, 공격은 모두 당연.
 //  - 쓸모가 뻔한 특수 카드(파워트릭·흉내내기·도우미·대폭발·PP에이드)는 손에 든 순간 "이상하게 쓰라"는 신호라
 //    어디에 쓰든 당연한 수로 본다(사람이 바로 조각 맞추기를 한다는 플레이 기록, v27).
@@ -8,7 +8,10 @@
 const L=require('./puzzlelab.js'),PA=L.PA,T=require('./puzzletries.js');
 const TELEGRAPH=new Set(['powertrick','mimic','helpinghand','explosion','ether']);
 const unitOf=t=>{if(!t||!t.startsWith('u:'))return null;const f=PA.findUnit(+t.slice(2));return f||null;};
-function natural(a){const G=PA.G;if(a.type!=='play')return true;const card=G.me.hand[a.i];if(!card)return true;const id=card.id,c=PA.CARDS[id];
+function natural(a){const G=PA.G;
+  // 사람은 카운터·동귀어진이 붙은 상대를 일부러 치지 않는다(그게 정답이면 그게 깨달음)
+  if(a.type==='attack'){const f=unitOf(a.t);return !(f&&f.side==='ai'&&(PA.has(f.u,'counter')||PA.has(f.u,'dbond')));}
+  if(a.type!=='play')return true;const card=G.me.hand[a.i];if(!card)return true;const id=card.id,c=PA.CARDS[id];
   if(TELEGRAPH.has(id)||!a.t||c.type==='pokemon'||c.atk!=null)return true;
   const f=unitOf(a.t),face=a.t==='face:ai';const fx=(c.fx||c.bc||[]).map(e=>e.k);
   const foes=G.ai.board.filter(u=>PA.hpOf(u)>0&&!u.frozen);const maxA=Math.max(0,...foes.map(PA.atkOf)),maxH=Math.max(0,...foes.map(PA.hpOf));

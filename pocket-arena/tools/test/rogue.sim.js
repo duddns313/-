@@ -8,12 +8,15 @@ const RG=ctx.RG,N=+process.argv[2]||40;if(process.argv[3])Object.assign(RG.SCALE
 function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
   const inc=C.foes.filter(f=>f.hp>0&&f.intent&&f.intent.dmg).reduce((t,f)=>t+RG.dmgToHero(f,f.intent.dmg)*(f.intent.hits||1),0);
   const need=Math.max(0,inc-C.hero.block);let best=null,bv=0.5;
-  C.hand.forEach((raw,i)=>{if(!RG.canPlay(i))return;const c=RG.cardOf(raw);let v=0;const tgt=C.foes.filter(f=>f.hp>0).sort((a,b)=>a.hp-b.hp)[0];
-    for(const e of c.fx){if(e.k==='dmg'){const fs=c.target==='all'?C.foes.filter(f=>f.hp>0):[tgt];for(const f of fs){const d=Math.min(f.hp+f.block,RG.dmgToFoe(c,e.n,f)*(e.hits||1));v+=d;if(d>=f.hp+f.block)v+=6;}}
+  // 누구부터 칠까: 들어올 피해 · 도둑(훔친 코인·도망 직전) · 충전 중 · 감싸기 담당 · 쓰러뜨릴 수 있으면 우선
+  const live=C.foes.filter(f=>f.hp>0&&!f.fled);const prio=f=>{const m=f.intent||{};return (m.dmg?RG.dmgToHero(f,m.dmg)*(m.hits||1):0)+(f.stolen?8+f.stolen*0.4:0)+(m.escape?20:0)+(m.intent==='charge'?10:0)+(m.allyBlock?5:0)-(f.hp+f.block)*0.15;};
+  const tgtBest=live.sort((a,b)=>prio(b)-prio(a))[0];
+  C.hand.forEach((raw,i)=>{if(!RG.canPlay(i))return;const c=RG.cardOf(raw);let v=0;const tgt=tgtBest;
+    for(const e of c.fx){if(e.k==='dmg'){const fs=c.target==='all'?live:[tgt];for(const f of fs){if(!f)continue;let per=RG.dmgToFoe(c,e.n,f);if(f.fly>0)per=Math.floor(per/2);const d=Math.min(f.hp+f.block,per*(e.hits||1));v+=d;if(d>=f.hp+f.block)v+=6+prio(f)*0.5;if(f.tr&&f.tr.rage)v-=(e.hits||1)*1.5;if(f.fly>0)v+=Math.min(f.fly,e.hits||1)*2;}}
       if(e.k==='block')v+=Math.min(need,e.n+C.hero.st.def)*1.2+0.5;if(e.k==='draw')v+=e.n*1.5;if(e.k==='heal')v+=Math.min(e.n,C.hero.maxHp-C.hero.hp)*0.8;
       if(e.k==='foe'){const k=c.target==='all'?C.foes.filter(f=>f.hp>0).length:1;v+=((e.weak||0)*2+(e.vuln||0)*2.5+(e.poison||0)*1.2+(e.burn||0)*2.5+(e.seed||0)*2+(e.sleep||0)*6)*k;}
       if(e.k==='self')v+=C.turn<=3?((e.atk||0)*5+(e.def||0)*4+(e.regen||0)*4+(e.sun||0)*6+(e.blaze||0)*6):((e.atk||0)*2+(e.def||0)*1.5);
-      if(e.k==='blockToDmg')v+=C.hero.block;if(e.k==='poisonX')v+=(tgt?tgt.st.poison:0)*1.2;if(e.k==='energyNext')v+=3;if(e.k==='lifesteal')v+=2;if(e.k==='recoil')v-=e.n;if(e.k==='tired')v-=4;if(e.k==='cleanse')v+=C.hero.st.weak+C.hero.st.vuln+C.hero.st.poison;}
+      if(e.k==='blockToDmg')v+=C.hero.block;if(c.kind==='status')v+=3;if(e.k==='poisonX')v+=(tgt?tgt.st.poison:0)*1.2;if(e.k==='energyNext')v+=3;if(e.k==='lifesteal')v+=2;if(e.k==='recoil')v-=e.n;if(e.k==='tired')v-=4;if(e.k==='cleanse')v+=C.hero.st.weak+C.hero.st.vuln+C.hero.st.poison;}
     v=v/(c.cost||0.6);if(v>bv){bv=v;best=[i,C.foes.indexOf(tgt)];}});
   if(!best)break;RG.playCard(best[0],best[1]);}
   if(!C.over)RG.endTurn();}

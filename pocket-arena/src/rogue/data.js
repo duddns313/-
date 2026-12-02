@@ -62,43 +62,60 @@ const RG_STARTERS=[
    evo:[{dex:5,name:'리자드',hp:12},{dex:6,name:'리자몽',hp:15}],learn:['flamewheel','firespin','flamethrower','sunnyday','heatwave','overheat','blazeup','smokescreen']},
   {id:'squirtle',dex:7,name:'꼬부기',type:'물',hp:76,deck:['tackle','tackle','tackle','tackle','curl','curl','curl','withdraw','watergun','bubble'],
    evo:[{dex:8,name:'어니부기',hp:12},{dex:9,name:'거북왕',hp:15}],learn:['bubble','aquaring','waterpulse','rapidspin','surf','irondefense','hydropump','shellsmash']},
-  {id:'bulbasaur',dex:1,name:'이상해씨',type:'풀',hp:74,deck:['tackle','tackle','tackle','tackle','curl','curl','curl','curl','vinewhip','leechseed'],
+  {id:'bulbasaur',dex:1,name:'이상해씨',type:'풀',hp:80,deck:['tackle','tackle','tackle','tackle','curl','curl','curl','curl','vinewhip','leechseed'],
    evo:[{dex:2,name:'이상해풀',hp:12},{dex:3,name:'이상해꽃',hp:15}],learn:['razorleaf','poisonpowder','sleeppowder','megadrain','growth','toxic','solarbeam','synthesis']},
 ];
 const RG_NORMAL=['quickatk','growl','leer','doubleedge','protect','swordsdance','harden','bodyslam','recover','hyperbeam','focus','swift'];
-/* 적: 행동 패턴. intent: atk(공격) · def(막기) · buff(자기 강화) · debuff(나를 약하게) · atkdebuff
-   pattern: cycle(차례대로 반복) | {first, pick:[[행동,가중치]...], noRepeat:n(같은 행동 n번 연속 금지)} */
+/* 방해 카드: 적이 내 덱에 섞어 넣는다(전투 동안만). 손에서 쓸 수 없고 자리만 차지한다 */
+RG_CARDS.push(
+  {id:'confusion',name:'혼란',type:'노말',cost:0,kind:'status',r:'X',target:'self',unplayable:true,ethereal:true,fx:[],text:'쓸 수 없음 · 턴이 끝나면 사라짐'},
+  {id:'drowsy',name:'졸음',type:'노말',cost:0,kind:'status',r:'X',target:'self',unplayable:true,ethereal:true,fx:[],text:'쓸 수 없음 · 턴이 끝나면 사라짐'},
+  {id:'stingcard',name:'박힌 독침',type:'독',cost:0,kind:'status',r:'X',target:'self',unplayable:true,endDmg:2,fx:[],text:'쓸 수 없음 · 손에 남아 있으면 턴 끝에 피해 2'},
+  {id:'sticky',name:'끈적실',type:'벌레',cost:1,kind:'status',r:'X',target:'self',fx:[],text:'기력 1을 써서 떼어 냄(사라짐)'});
+for(const c of RG_CARDS.slice(-4))RG_CARD[c.id]=c;
+/* 적: 슬레이 더 스파이어처럼 "적마다 다른 질문"을 던진다 (docs/ROGUELIKE.md 3절)
+   역할: 공격수 · 약화 담당 · 수비수(동료 감싸기) · 충전형(기 모아 한 방) · 도둑(훔치고 도망) · 소환
+   특성(traits): fly 비행(피해 절반, 맞을 때마다 1↓, 0이면 추락해 한 턴 쉼) · curl 웅크리기(처음 맞으면 막기) · rage 분노(맞을 때마다 공격↑) · poisonSkin 독가시(때리면 나도 독) · thorns 가시 · phase 2단계(체력 비율에서 패턴 바뀜)
+   intent: atk · def · buff · debuff · atkdebuff · charge(기 모으기) · escape · summon · stun(추락)
+   pattern: cycle(차례대로) | {first, pick:[[행동,가중치]], noRepeat}. 같은 종이 여럿이면 stagger만큼 엇갈려 시작 */
 const RG_FOES={
-  rattata:{dex:19,name:'꼬렛',type:'노말',hp:[18,22],moves:{bite:{name:'물기',intent:'atk',dmg:6},tailwhip:{name:'꼬리흔들기',intent:'debuff',st:{vuln:1}},hyperfang:{name:'필살앞니',intent:'atk',dmg:9}},
-    pattern:{first:'bite',pick:[['bite',3],['tailwhip',1],['hyperfang',2]],noRepeat:2}},
-  pidgey:{dex:16,name:'구구',type:'비행',hp:[15,19],moves:{gust:{name:'바람일으키기',intent:'atk',dmg:5},sand:{name:'모래뿌리기',intent:'debuff',st:{weak:1}},qa:{name:'전광석화',intent:'atk',dmg:3,hits:2}},
-    pattern:{cycle:['sand','gust','qa','gust']}},
-  caterpie:{dex:10,name:'캐터피',type:'벌레',hp:[14,17],moves:{string:{name:'실뿜기',intent:'debuff',st:{weak:2}},tackle:{name:'몸통박치기',intent:'atk',dmg:5}},pattern:{cycle:['string','tackle','tackle']}},
-  weedle:{dex:13,name:'뿔충이',type:'벌레',hp:[14,18],moves:{sting:{name:'독침',intent:'atkdebuff',dmg:3,st:{poison:3}},string:{name:'실뿜기',intent:'debuff',st:{weak:1}}},pattern:{first:'sting',pick:[['sting',3],['string',1]],noRepeat:3}},
-  metapod:{dex:11,name:'단데기',type:'벌레',hp:[24,28],moves:{harden:{name:'단단해지기',intent:'def',block:9},tackle:{name:'몸통박치기',intent:'atk',dmg:7}},pattern:{cycle:['harden','tackle']}},
-  kakuna:{dex:14,name:'딱충이',type:'벌레',hp:[24,28],moves:{harden:{name:'단단해지기',intent:'def',block:9,selfst:{atk:1}},sting:{name:'독침',intent:'atkdebuff',dmg:4,st:{poison:2}}},pattern:{cycle:['harden','sting']}},
-  zubat:{dex:41,name:'주뱃',type:'독',hp:[16,20],moves:{leech:{name:'흡혈',intent:'atk',dmg:5,drain:true},sonic:{name:'초음파',intent:'debuff',st:{weak:1,vuln:1}}},pattern:{first:'leech',pick:[['leech',2],['sonic',1]],noRepeat:2}},
+  rattata:{dex:19,name:'꼬렛',type:'노말',hp:[18,22],stagger:2,moves:{bite:{name:'물기',intent:'atk',dmg:6},charge:{name:'기 모으기',intent:'charge'},hyperfang:{name:'필살앞니',intent:'atk',dmg:14}},
+    pattern:{cycle:['bite','bite','charge','hyperfang']}},
+  pidgey:{dex:16,name:'구구',type:'비행',hp:[14,17],traits:{fly:2},moves:{gust:{name:'바람일으키기',intent:'atk',dmg:5},sand:{name:'모래뿌리기',intent:'debuff',st:{weak:1}},qa:{name:'전광석화',intent:'atk',dmg:3,hits:2}},
+    pattern:{cycle:['sand','gust','qa']}},
+  caterpie:{dex:10,name:'캐터피',type:'벌레',hp:[13,16],moves:{string:{name:'실뿜기',intent:'debuff',st:{weak:1},addCards:{id:'sticky',n:1,to:'discard'}},tackle:{name:'몸통박치기',intent:'atk',dmg:5}},pattern:{cycle:['string','tackle','tackle']}},
+  weedle:{dex:13,name:'뿔충이',type:'벌레',hp:[14,18],traits:{poisonSkin:1},moves:{sting:{name:'독침',intent:'atkdebuff',dmg:4,st:{poison:2}},horn:{name:'뿔찌르기',intent:'atk',dmg:7}},pattern:{first:'sting',pick:[['sting',2],['horn',2]],noRepeat:2}},
+  metapod:{dex:11,name:'단데기',type:'벌레',hp:[22,26],traits:{curl:6},moves:{shield:{name:'감싸기',intent:'def',allyBlock:9},harden:{name:'단단해지기',intent:'def',block:10},tackle:{name:'몸통박치기',intent:'atk',dmg:6}},
+    pattern:{cycle:['shield','tackle','shield','harden']}},
+  kakuna:{dex:14,name:'딱충이',type:'벌레',hp:[22,26],traits:{curl:6},moves:{harden:{name:'단단해지기',intent:'buff',block:8,selfst:{atk:2}},sting:{name:'독침',intent:'atkdebuff',dmg:4,st:{poison:2},addCards:{id:'stingcard',n:1,to:'discard'}}},pattern:{cycle:['harden','sting','sting']}},
+  zubat:{dex:41,name:'주뱃',type:'독',hp:[15,18],traits:{fly:2},moves:{leech:{name:'흡혈',intent:'atk',dmg:5,drain:true},sonic:{name:'초음파',intent:'debuff',addCards:{id:'confusion',n:2,to:'discard'}}},
+    pattern:{first:'sonic',pick:[['leech',2],['sonic',1]],noRepeat:2}},
   ekans:{dex:23,name:'아보',type:'독',hp:[20,24],moves:{wrap:{name:'김밥말이',intent:'atkdebuff',dmg:4,st:{weak:1}},sting:{name:'독침',intent:'atkdebuff',dmg:3,st:{poison:4}},glare:{name:'뱀눈초리',intent:'debuff',st:{vuln:2}}},
     pattern:{cycle:['glare','wrap','sting']}},
-  // 강적(트레이너의 에이스)
-  beedrill:{dex:15,name:'독침붕',type:'벌레',hp:[48,52],elite:true,moves:{twin:{name:'더블니들',intent:'atkdebuff',dmg:4,hits:2,st:{poison:2}},fury:{name:'분노',intent:'buff',selfst:{atk:3}},pin:{name:'바늘미사일',intent:'atk',dmg:3,hits:4}},
-    pattern:{cycle:['twin','fury','pin','twin']}},
-  pidgeotto:{dex:17,name:'피죤',type:'비행',hp:[52,56],elite:true,moves:{wing:{name:'날개치기',intent:'atk',dmg:11},whirl:{name:'날려버리기',intent:'debuff',st:{weak:2},block:8},qa:{name:'전광석화',intent:'atk',dmg:4,hits:3}},
-    pattern:{first:'whirl',pick:[['wing',2],['qa',2],['whirl',1]],noRepeat:2}},
-  arbok:{dex:24,name:'로켓단의 아보크',type:'독',hp:[56,60],elite:true,moves:{glare:{name:'뱀눈초리',intent:'debuff',st:{vuln:2,weak:1}},crunch:{name:'깨물어부수기',intent:'atk',dmg:13},acid:{name:'용해액',intent:'atkdebuff',dmg:6,st:{poison:4}}},
+  rmeowth:{dex:52,name:'로켓단의 나옹',type:'노말',hp:[18,20],moves:{payday:{name:'고양이돈받기',intent:'atk',dmg:4,steal:12},smoke:{name:'연막',intent:'def',block:8},flee:{name:'도망치기',intent:'escape'}},
+    pattern:{cycle:['payday','payday','smoke','flee']}},
+  // 강적: 덱의 약점을 찌르는 시험
+  beedrill:{dex:15,name:'독침붕',type:'벌레',hp:[48,52],elite:true,traits:{rage:1},moves:{twin:{name:'더블니들',intent:'atkdebuff',dmg:4,hits:2,st:{poison:2}},pin:{name:'바늘미사일',intent:'atk',dmg:3,hits:3},charge:{name:'기 모으기',intent:'charge'},jab:{name:'독찌르기',intent:'atkdebuff',dmg:14,st:{poison:3}}},
+    pattern:{cycle:['twin','pin','charge','jab']}},
+  pidgeotto:{dex:17,name:'피죤',type:'비행',hp:[50,54],elite:true,traits:{fly:4},moves:{wing:{name:'날개치기',intent:'atk',dmg:11},whirl:{name:'날려버리기',intent:'debuff',block:8,addCards:{id:'confusion',n:2,to:'draw'}},qa:{name:'전광석화',intent:'atk',dmg:4,hits:3}},
+    pattern:{cycle:['whirl','wing','qa','wing']}},
+  arbok:{dex:24,name:'로켓단의 아보크',type:'독',hp:[44,48],elite:true,moves:{glare:{name:'뱀눈초리',intent:'debuff',st:{vuln:2,weak:1}},crunch:{name:'깨물어부수기',intent:'atk',dmg:12},acid:{name:'용해액',intent:'atkdebuff',dmg:6,st:{poison:4}}},
     pattern:{cycle:['glare','crunch','acid','crunch']}},
-  // 보스
-  butterfree:{dex:12,name:'숲의 주인 버터플',type:'벌레',hp:[118,118],boss:true,moves:{sleep:{name:'수면가루',intent:'debuff',st:{weak:2,vuln:1}},poison:{name:'독가루',intent:'debuff',st:{poison:5}},
-    gust:{name:'바람일으키기',intent:'atk',dmg:14},silver:{name:'은빛바람',intent:'atk',dmg:6,hits:2,selfst:{atk:1,def:1}},shield:{name:'방어',intent:'def',block:18}},
+  // 보스: 체력 반에서 2단계
+  butterfree:{dex:12,name:'숲의 주인 버터플',type:'벌레',hp:[118,118],boss:true,
+    traits:{phase:{at:0.5,block:15,text:'버터플이 날개를 크게 펼쳤다! 숲의 가루가 휘몰아친다!',pattern:{cycle:['summon','storm','silver','gale']}}},
+    moves:{sleep:{name:'수면가루',intent:'debuff',st:{weak:2},addCards:{id:'drowsy',n:2,to:'draw'}},poison:{name:'독가루',intent:'debuff',st:{poison:5}},
+    gust:{name:'바람일으키기',intent:'atk',dmg:14},silver:{name:'은빛바람',intent:'atk',dmg:6,hits:2,selfst:{atk:1}},shield:{name:'방어',intent:'def',block:16},
+    summon:{name:'동료 부르기',intent:'summon',summon:'caterpie',block:10},storm:{name:'가루폭풍',intent:'atkdebuff',dmg:5,hits:2,st:{poison:3},addCards:{id:'drowsy',n:1,to:'discard'}},gale:{name:'폭풍',intent:'atk',dmg:20}},
     pattern:{cycle:['sleep','gust','poison','silver','shield','gust']}},
 };
-/* 1장 상록숲: 만남(적 묶음) */
+/* 1장 상록숲: 만남은 역할을 섞어 "누구부터 칠까"를 고민하게 짠다 */
 const RG_ACT1={name:'상록숲',bg:'forest',
-  weak:[['rattata'],['pidgey','caterpie'],['weedle'],['caterpie','caterpie'],['zubat'],['ekans']],
-  strong:[['metapod','weedle'],['kakuna','pidgey'],['rattata','zubat'],['ekans','caterpie'],['pidgey','pidgey','caterpie']],
-  elite:[['beedrill'],['pidgeotto'],['arbok']],boss:['butterfree']};
+  weak:[['rattata'],['pidgey','pidgey'],['weedle'],['zubat'],['caterpie','caterpie']],
+  strong:[['metapod','weedle'],['kakuna','pidgey'],['rattata','rattata'],['ekans','caterpie'],['rmeowth','rattata'],['zubat','zubat'],['metapod','ekans']],
+  elite:[['beedrill'],['pidgeotto'],['arbok','rmeowth']],boss:['butterfree']};
 /* 만남 종류별 세기 배율 (rogue.sim.js로 맞춤) */
-const RG_SCALE={weak:{hp:2.0,dmg:1.4},strong:{hp:1.5,dmg:1.2},elite:{hp:1.35,dmg:1.12},boss:{hp:1.7,dmg:1.2}}; // 1장 클리어 약 20% (자동 플레이어)
+const RG_SCALE={weak:{hp:2.0,dmg:1.4},strong:{hp:1.5,dmg:1.2},elite:{hp:1.35,dmg:1.12},boss:{hp:1.35,dmg:1.05}}; // 1장 클리어 약 20% (자동 플레이어, v1.2 적 역할·특성 반영)
 /* 지닌 물건(유물): 강적·보스 보상, 상점 */
 const RG_RELICS={
   leftovers:{name:'먹다남은음식',icon:'🍎',text:'전투가 끝나면 체력 6 회복'},

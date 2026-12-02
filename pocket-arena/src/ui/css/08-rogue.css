@@ -37,3 +37,5 @@
 .rgstarters{display:flex;flex-direction:column;gap:8px}.rgstarter{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto auto;column-gap:10px;text-align:left;padding:8px;border-radius:14px;border:2px solid var(--tc);background:#fffaf0;font:inherit}
 .rgstarter img{grid-row:1/4;width:64px;height:64px;image-rendering:pixelated}.rgstarter small{font-size:11.5px;color:#5a4a2a}
 .rgbig{width:120px;height:120px;image-rendering:pixelated}
+.rgst.tr{background:#2b4a6a}.rgnode.t-boss img{width:52px;height:52px;image-rendering:pixelated}.rgnode.t-boss small{position:absolute;top:100%;white-space:nowrap;font-size:11px;color:#ffd0c4}
+.rgcard[data-ci] .rgc-kind:empty{display:none}

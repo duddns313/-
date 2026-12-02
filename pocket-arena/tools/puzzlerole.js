@@ -16,7 +16,7 @@ function natural(a){const G=PA.G;if(a.type!=='play')return true;const card=G.me.
   if(fx.includes('freeze'))return f&&f.side==='ai'&&PA.atkOf(f.u)===maxA;
   if(fx.includes('bounce')&&id==='roar')return f&&f.side==='ai'&&((f.u.kwX||[]).includes('taunt')||(PA.CARDS[f.u.id].kw||[]).includes('taunt')||PA.atkOf(f.u)===maxA||PA.hpOf(f.u)===maxH);
   if(id==='recall'){if(!f||f.side!=='me')return false;const u=f.u,kw=PA.CARDS[u.id].kw||[];return u.attacks===0||kw.includes('charge')||!!PA.CARDS[u.id].bc;}
-  if(fx.includes('buff')||fx.includes('shieldUp'))return f&&f.side==='me';
+  if(fx.includes('buff')||fx.includes('shieldUp')||fx.includes('giveKw')||fx.includes('atkFromLost'))return f&&f.side==='me';
   return true;}
 const isOddLabel=(spec)=>{// 정답 경로의 수를 다시 두며 당연한지 판정
   return path=>{PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const odd=[];

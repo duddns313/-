@@ -10,7 +10,10 @@ function neighbors(spec,W){const out=[],cp=()=>JSON.parse(JSON.stringify(spec)),
   for(const d of [-1,1]){const s=cp();s.me.mana+=d;if(s.me.mana>0)push(s);}
   const pool=W.handPool||[],fixed=new Set(W.fixedHand||[]);
   spec.me.hand.forEach((h,i)=>{if(fixed.has(h))return;{const s=cp();s.me.hand.splice(i,1);push(s);}for(const p of pool)if(p!==h){const s=cp();s.me.hand[i]=p;push(s);}});
-  for(const p of pool){const s=cp();s.me.hand.push(p);push(s);}
+  // 카드를 더할 땐 그 카드 값만큼 마나도 같이(안 그러면 늘 '안 쓰인 카드'로 떨어짐)
+  for(const p of pool){const s=cp();s.me.hand.push(p);push(s);const s2=cp();s2.me.hand.push(p);s2.me.mana+=PA.CARDS[p].cost;push(s2);}
+  // 상대를 하나 더하면서 그걸 처리할 카드도 하나 더(두 군데를 한 번에)
+  for(const f of W.foePool)for(const p of pool){const s=cp();s.ai.board.push(typeof f==='string'?{id:f}:{...f});if(s.ai.board.length>5)continue;s.me.hand.push(p);s.me.mana+=PA.CARDS[p].cost;push(s);}
   for(const d of W.deckPool||[[]]){const s=cp();s.me.deck=d.slice();push(s);}
   for(const f of W.foePool){const s=cp();s.ai.board.push(typeof f==='string'?{id:f}:{...f});if(s.ai.board.length<=5)push(s);}
   spec.ai.board.forEach((u,i)=>{const s=cp();s.ai.board.splice(i,1);if(s.ai.board.length)push(s);});

@@ -7,7 +7,7 @@
 'use strict';
 const PA=root.PA;
 let rnd=Math.random;
-function seedRG(s){let a=s>>>0;rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let RS=0;function seedRG(s){RS=s>>>0;rnd=()=>{RS=RS+0x6D2B79F5|0;let t=Math.imul(RS^RS>>>15,1|RS);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const typeEff=()=>1; // v1.9: 포켓몬 로드에는 타입 상성·자속 없음 (타입은 기술 분류·색만)
@@ -78,10 +78,10 @@ function dmgToFoe(card,base,f){const h=C.hero;let n=base+h.st.atk+(h.st.tempAtk|
   if(!HIT_K){if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='물'&&h.st.rain>0)n+=2;if(card.type==='불꽃'&&h.st.combo&&C.played>=2)n+=h.st.combo;if(card.kind==='atk'&&h.st.solarPower&&h.st.sun>0)n+=h.st.solarPower;if(card.kind==='atk'&&has('dragonscale')&&!C.atkUsed)n+=4;if(f.st&&f.st.burn>0&&has('magmarizer'))n+=2;if(card.kind==='atk'&&has('choiceband'))n+=3;
   if(h.gimmick==='heat'&&card.type==='불꽃'){if(h.heat>=5)n+=3;}}
   if(h.gimmick==='heat'&&card.type==='불꽃'&&h.hp<=h.maxHp*h.blazeAt)n*=1.5; // 맹화: 체력이 낮으면 불꽃 기술 ×1.5
-  if(C.noStance){}else if(h.stance==='surge')n*=1.5;else if(h.stance==='shell')n*=0.75;
+  if(C.noStance){}else if(h.stance==='surge')n*=1.3;else if(h.stance==='shell')n*=0.75;
   if(has('lifeorb'))n*=1.3;if(h.st.weak>0)n*=0.75;if(f.st.vuln>0)n*=1.5;return Math.max(0,Math.floor(n));}
 function dmgToHero(f,base){let n=Math.round(base*(f.dm||1))+f.st.atk;if(f.st.weak>0)n*=0.75;if(C.hero.st.vuln>0)n*=1.5;
-  if(C.hero.stance==='shell')n*=0.5;else if(C.hero.stance==='surge')n*=1.25;n=Math.floor(n);if(C.hero.st.magmaArmor&&C.hero.heat>=8)n-=C.hero.st.magmaArmor;return Math.max(0,n);}
+  if(C.hero.stance==='shell')n*=0.7;else if(C.hero.stance==='surge')n*=1.25;n=Math.floor(n);if(C.hero.st.magmaArmor&&C.hero.heat>=8)n-=C.hero.st.magmaArmor;return Math.max(0,n);}
 function hurtFoe(f,n,type,pierce){const b=pierce?0:Math.min(f.block,n);f.block-=b;n-=b;const tgt='f'+C.foes.indexOf(f);f.hp-=n;fx(tgt,n>0?'-'+n:'막음','dmg',{kind:'hit',n,type:type||'노말',eff:type?typeEff(type,f.type):1,blockedAll:n===0&&b>0});
   if(f.hp<=0){f.hp=0;fx(tgt,'','faint',{kind:'faint',dex:f.dex});log(`${f.name} 쓰러짐!`);if(f.stolen){C.run.coins+=f.stolen;log(`훔쳐 간 코인 ${f.stolen}개를 되찾았다!`);f.stolen=0;}}
   else{const ph=f.tr.phase;if(ph&&!f.phase2&&f.hp<=f.maxHp*ph.at){f.phase2=true;f.pi=0;f.block+=Math.round((ph.block||0)*(f.dm||1));log(ph.text);fx('f'+C.foes.indexOf(f),'2단계!','info');nextIntent(f);}}
@@ -102,15 +102,15 @@ function applySt(t,st){for(const [k,v] of Object.entries(st)){if(k==='seed')t.st
 function checkOver(){if(C.over)return;if(C.hero.hp<=0){C.over='lose';return;}if(!alive().length){C.over='win';}}
 /* ---------- 캐릭터 기믹 ----------
    열기(파이리): 불꽃 기술을 쓸 때마다 +1(최대 10), 5 이상이면 불꽃 피해 +2, 턴 끝에 1 식음. 오버히트 등이 한꺼번에 소모
-   자세(꼬부기): 껍질(받는 피해 ×0.5 · 주는 피해 ×0.75 · 막기 유지) ↔ 물살(주는 피해 ×1.5 · 받는 피해 ×1.25). 바꿀 때마다 전환 보너스
+   자세(꼬부기): 껍질(받는 피해 ×0.7 · 주는 피해 ×0.75 · 막기 유지) ↔ 물살(주는 피해 ×1.3 · 받는 피해 ×1.25). 바꿀 때마다 전환 보너스
    정원(이상해씨): 화분 3칸에 씨앗을 심음. 내 턴 끝마다 씨앗 효과, 칸이 차 있는데 또 심으면 가장 오래된 씨앗이 개화 */
-const SEED={poison:{icon:'☠️',name:'독씨앗',tick:'무작위 적 독 2',bloom:'모든 적 독 5'},life:{icon:'💚',name:'생명씨앗',tick:'체력 1 회복 · 막기 1',bloom:'체력 3 회복 · 막기 6'},thorn:{icon:'🌵',name:'가시씨앗',tick:'무작위 적 피해 3',bloom:'무작위 적 피해 8'}};
+const SEED={poison:{icon:'☠️',name:'독씨앗',tick:'무작위 적 독 2',bloom:'모든 적 독 5'},life:{icon:'💚',name:'생명씨앗',tick:'막기 1',bloom:'체력 1 회복 · 막기 4'},thorn:{icon:'🌵',name:'가시씨앗',tick:'무작위 적 피해 4',bloom:'무작위 적 피해 10'}};
 const randFoe=()=>{const a=alive();return a.length?a[ri(a.length)]:null;};
 const hasSt=f=>f&&['weak','vuln','poison','sleep','seed','burn'].some(k=>f.st[k]>0);
 function seedTick(s,bloom){if(bloom&&has('sunflower')&&C.hero.st.sun>0&&!C.sunTwice){C.sunTwice=true;seedTick(s,true);C.sunTwice=false;}const h=C.hero,mul=bloom?1:1+(has('miracleseed')?1:0)*0;const bonus=(has('miracleseed')?1:0)+(h.st.sun>0&&h.gimmick==='garden'&&s!=='life'?1:0)+(s==='poison'&&has('blacksludge')?2:0);if(bloom&&has('grassyseed'))h.block+=4;
   if(s==='poison'){if(bloom)alive().forEach(f=>f.st.poison+=5+bonus);else{const f=randFoe();if(f)f.st.poison+=(2+bonus)*(h.st.powderHell&&hasSt(f)?2:1);}}
-  else if(s==='life'){const n=(bloom?2:0)+bonus;if(n){h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});}h.block+=bloom?4:1;}
-  else if(s==='thorn'){const f=randFoe();if(f)hurtFoe(f,((bloom?8:3)+bonus)*(h.st.powderHell&&hasSt(f)?2:1));}}
+  else if(s==='life'){const n=(bloom?1:0)+bonus;if(n){h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});}h.block+=bloom?4:1;}
+  else if(s==='thorn'){const f=randFoe();if(f)hurtFoe(f,((bloom?10:4)+bonus)*(h.st.powderHell&&hasSt(f)?2:1));}}
 function plant(s){const h=C.hero;if(h.seeds.length>=h.slots){const old=h.seeds.shift();log(`${SEED[old].name}이(가) 개화했다!`);fx('hero','🌸 개화!','heal',{kind:'bloom',s:old});seedTick(old,true);}h.seeds.push(s);fx('hero',SEED[s].icon,'info',{kind:'plant',s,slot:h.seeds.length-1});}
 function bloomAll(){const h=C.hero,list=h.seeds.splice(0);if(list.length)fx('hero','🌸 개화!','heal',{kind:'bloom',n:list.length});for(const s of list){seedTick(s,true);}if(list.length)log(`씨앗 ${list.length}개가 한꺼번에 개화했다!`);}
 function setStance(st){const h=C.hero;if(h.stance===st)return;if(h.stance==='shell'&&!h.st.keepBlock)h.block=Math.floor(h.block/2);h.stance=st;fx('hero',st==='shell'?'🐢 껍질!':st==='surge'?'🌊 물살!':'','info',{kind:'stance',s:st});log(st==='shell'?'껍질 자세!':st==='surge'?'물살 자세!':'자세를 풀었다');
@@ -293,6 +293,6 @@ function relicChoice(run,minR){const own=new Set(run.relics);const g=(RG_STARTER
   const any=Object.keys(RG_RELICS).filter(ok);return any.length?pick(any):null;}
 function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);if(C.over==='win'){if(run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);if(run.relics.includes('luckyegg'))run.hp=Math.min(run.maxHp,run.hp+4);if(run.relics.includes('expshare'))run.coins+=8;}return C.over;}
 
-root.RG={GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,UNLOCK_XP:RG_UNLOCK_XP,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
+root.RG={rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,UNLOCK_XP:RG_UNLOCK_XP,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
   get C(){return C;},set C(v){C=v;},get SCALE(){return RG_SCALE;},CARDS:RG_CARDS,CARD:RG_CARD,STARTERS:RG_STARTERS,FOES:RG_FOES,ACT1:RG_ACT1,RELICS:RG_RELICS,NORMAL:RG_NORMAL};
 })(typeof window!=='undefined'?window:globalThis);

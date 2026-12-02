@@ -3,7 +3,7 @@
 //  2) 1장 전체(일반 6 · 강한 만남 4 · 강적 2 · 쉼터 2 · 보스)를 보상 고르기까지 자동으로 — 보스까지 깨는 비율
 const fs=require('fs'),vm=require('vm'),path=require('path');const ctx={console,Math,JSON,Date};ctx.globalThis=ctx;vm.createContext(ctx);
 for(const f of ['engine.js','rogue.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..',f),'utf8'),ctx);
-const RG=ctx.RG,N=+process.argv[2]||40;if(process.env.LOCKED)RG.setProgress(process.env.LOCKED.startsWith("{")?JSON.parse(process.env.LOCKED):{});/* LOCKED=1: 해금 전 상태로 */ if(process.argv[3])Object.assign(RG.SCALE,JSON.parse(process.argv[3]));
+const SMART=!!process.env.SMART;const RG=ctx.RG,N=+process.argv[2]||40;if(process.env.LOCKED)RG.setProgress(process.env.LOCKED.startsWith("{")?JSON.parse(process.env.LOCKED):{});/* LOCKED=1: 해금 전 상태로 */ if(process.argv[3])Object.assign(RG.SCALE,JSON.parse(process.argv[3]));
 // 사람 대신 두는 간단한 플레이어: 들어올 피해만큼 막고, 남는 기력으로 가장 아픈 곳을 친다
 function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
   const inc=C.foes.filter(f=>f.hp>0&&f.intent&&f.intent.dmg).reduce((t,f)=>t+RG.dmgToHero(f,f.intent.dmg)*(f.intent.hits||1),0);
@@ -46,7 +46,32 @@ function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
     v=v/(c.cost||0.6);if(v>bv){bv=v;best=[i,C.foes.indexOf(tgt)];}});
   if(!best)break;RG.playCard(best[0],best[1]);}
   if(!C.over)RG.endTurn();}
-function fight(run,foes,kind){RG.startCombat(run,foes,kind);for(let t=0;t<40&&!RG.C.over;t++)autoTurn();const r=RG.endCombat();return r;}
+/* SMART=1: 사람처럼 한 턴을 미리 짜 보는 플레이어 — 낼 수 있는 카드 순서를 탐색(복제한 전투에서 실제로 내 보고 적 턴까지 돌려 봄)해
+   "적 체력을 깎은 양 · 쓰러뜨림 · 내가 잃은 체력 · 남는 이득(독·화상·공격↑·열기 등)"으로 가장 좋은 순서를 고른다 */
+function cloneC(C){const run=C.run;C.run=null;C.fx=[];C.log=[];const c=JSON.parse(JSON.stringify(C));C.run=run;c.run={relics:run.relics,starter:run.starter,coins:run.coins,deck:run.deck};
+  if(C.powers)c.powers=new Set(C.powers);return c;}
+function stateValue(C,base){const h=C.hero;if(h.hp<=0)return -1e4;let v=0;
+  const foes=C.foes;for(const f of foes){const b=base.foes[f.uid];const lost=(b?b:f.maxHp)-Math.max(0,f.hp);v+=lost;if(f.hp<=0||f.fled)v+=12+(f.maxHp*0.15);
+    else{v+=(f.st.poison||0)*((f.st.poison||0)+1)/2*0.6+(f.st.burn||0)*2.5+(f.st.seed||0)*1.5+(f.st.weak||0)*1.5+(f.st.vuln||0)*2+(f.st.sleep||0)*4-(f.st.atk||0)*3-f.block*0.3;}}
+  if(C.over==='win')v+=200;
+  const hpLoss=base.hp-h.hp;v-=hpLoss*(h.hp<h.maxHp*0.35?3.2:2.2);
+  v+=(h.st.atk||0)*6+(h.st.def||0)*4+(h.st.regen||0)*3+(h.heat||0)*0.6+(h.st.rain||0)*1+(h.st.sun||0)*1+(h.seeds?h.seeds.length*2:0)+(h.slots||3)*1.5;
+  for(const k of ['combo','heatKeep','magmaArmor','keepBlock','rainDish','ripple','powderHell','chloro','solarPower','multiHit','guardAtk','corruption','leafArmor','switchBlock','switchDmg','switchEnergy','ingrain','autoSeed','blaze'])if(h.st[k])v+=4;
+  v+=Math.min(h.block,20)*0.2-(h.st.weak||0)*1-(h.st.vuln||0)*1.5-(h.st.poison||0)*1.5;return v;}
+function smartTurn(){const C0=RG.C;C0.foes.forEach((f,i)=>{if(f.uid==null)f.uid=i;});
+  const base={hp:C0.hero.hp,foes:Object.fromEntries(C0.foes.map(f=>[f.uid,Math.max(0,f.hp)]))};
+  const rs=RG.rngGet();let best=null,bestV=-Infinity,leaves=0;
+  function leaf(C,seq){leaves++;const c=cloneC(C);RG.C=c;RG.endTurn();const v=stateValue(c,base)-seq.length*0.01;if(v>bestV){bestV=v;best=seq;}RG.rngSet(rs);}
+  function dfs(C,seq,depth){if(leaves>90||depth>7||C.over){if(C.over){const v=stateValue(C,base);if(v>bestV){bestV=v;best=seq;}}else leaf(C,seq);return;}
+    RG.C=C;const opts=[],seen=new Set();C.hand.forEach((raw,i)=>{RG.C=C;if(!RG.canPlay(i))return;const c=RG.cardOf(raw);const key=raw.id+(raw.up?'+':'');if(seen.has(key))return;seen.add(key);
+      const tg=c.target==='foe'&&C.foes.filter(f=>f.hp>0&&!f.fled).length>1?C.foes.map((f,fi)=>f.hp>0&&!f.fled?fi:-1).filter(x=>x>=0):[C.foes.findIndex(f=>f.hp>0&&!f.fled)];
+      for(const fi of tg)opts.push([i,fi,key]);});
+    leaf(C,seq);if(!opts.length)return;
+    for(const [i,fi,key] of opts.slice(0,6)){const c=cloneC(C);RG.C=c;const ok=RG.playCard(i,fi);RG.rngSet(rs);if(!ok)continue;dfs(c,seq.concat([[key,fi]]),depth+1);if(leaves>90)break;}}
+  dfs(cloneC(C0),[],0);RG.C=C0;RG.rngSet(rs);
+  for(const [key,fi] of best||[]){if(C0.over)break;const i=C0.hand.findIndex(r=>r.id+(r.up?'+':'')===key);if(i<0||!RG.canPlay(i))break;RG.playCard(i,fi);}
+  if(!C0.over)RG.endTurn();}
+function fight(run,foes,kind){RG.startCombat(run,foes,kind);for(let t=0;t<40&&!RG.C.over;t++){if(SMART)smartTurn();else autoTurn();}const r=RG.endCombat();return r;}
 // 1) 만남별
 console.log('== 시작 덱으로 만남별 (승률 · 평균 잃는 체력)');
 for(const s of RG.STARTERS){const row=[];for(const [kind,list] of [['약',RG.ACT1.weak],['강',RG.ACT1.strong],['강적',RG.ACT1.elite.map(x=>x)],['보스',[RG.ACT1.boss]]]){let w=0,lost=0,n=0;
@@ -56,7 +81,10 @@ for(const s of RG.STARTERS){const row=[];for(const [kind,list] of [['약',RG.ACT
 console.log('== 1장 전체 (지도 평균 구성: 야생4·강한4·강적2·쉼터2·이벤트2·상점1·보물1·보스, 보상 자동)');
 // AXES=1: 축마다 그 축 카드를 우선하는 플레이어(맞지 않으면 건너뜀)로 따로 잰다
 let AXIS=null;
-const pickCard=(run,ch)=>{const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const ax=id=>RG.axOf(id,run.starter);
+const smartPick=(run,ch)=>{const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const ax=id=>RG.axOf(id,run.starter);const cnt={};for(const c of run.deck){const a=ax(c.id);if(a)cnt[a]=(cnt[a]||0)+1;}
+  const score=id=>{const c=RG.CARD[id];return {C:1,U:2.2,R:3.5}[c.r]+(c.kind==='atk'&&run.deck.filter(x=>RG.CARD[x.id].kind==='atk'&&RG.CARD[x.id].r!=='S').length<4?1.5:0)+(ax(id)?Math.min(3,(cnt[ax(id)]||0)*0.8):0)+(c.kind==='power'&&run.deck.some(x=>x.id===id)?-4:0)+(AXIS&&ax(id)===AXIS?4:0);};
+  const b=ch.slice().sort((a,b)=>score(b)-score(a))[0];if(!b)return;if(run.deck.length>=14&&score(b)<2.5)return;if(run.deck.length<24)run.deck.push({id:b,up:false});};
+const pickCard=(run,ch)=>{if(SMART)return smartPick(run,ch);const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const ax=id=>RG.axOf(id,run.starter);
   const score=id=>{const c=RG.CARD[id];return {C:1,U:2,R:3}[c.r]+(c.kind==='atk'?1:0)+(own.includes(id)?1.5:0)+(AXIS&&ax(id)===AXIS?5:0);};
   const b=ch.sort((a,b)=>score(b)-score(a))[0];if(!b||run.deck.length>=22)return;run.deck.push({id:b,up:false});};
 const byCard={}; // CARDS=1: 기술별로 덱에 있을 때의 클리어율

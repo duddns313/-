@@ -241,7 +241,8 @@ async function rgRunFx(q,seq){for(const e of q){const el=rgEl(e.target),{x,y}=rg
       case 'fbuff':floatText(x,y-30,e.text,'info',0);break;
       default:if(e.text&&e.cls==='info')floatText(x,y-30,e.text,'info',0);}}}
 function rgShake(p){if(REDUCED)return;const g=$('#rogue');g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.5}px,0)`},{transform:'none'}],{duration:260});}
-function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=run.curEnc||{},res=RG.endCombat();run.inCombat=null;run.curEnc=null;
+function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=run.curEnc||{},res=RG.endCombat();
+  (run.flog||(run.flog=[])).push({f:run.floor,k:enc.kind||node.type,foes:enc.foes,hp:run.hp,t:C.turn}); // 테스트용 기록: 층·종류·적·남은 체력·턴 수run.inCombat=null;run.curEnc=null;
   if(res!=='win'){rgEnd(false);return;}
   if((enc.kind||node.type)==='elite')run.elites=(run.elites||0)+1;
   if(node.type==='boss')return rgBossWin();
@@ -326,7 +327,7 @@ function rgApply(fx){const run=RGS().run,out=[];
 function rgBlessing(){const run=RGS().run,opts=RG.blessings(run);
   const R=rgShow(`${rgTop(run)}<div class="rgreward rgevent"><h2>✨ 뮤가 나타났다</h2><img class="rgevimg" src="${spr(151)}" alt=""><p class="rgevtext">작고 분홍빛인 포켓몬이 ${run.name} 주위를 맴돈다. 무언가를 건네주려는 것 같다.</p>
     <div class="rgchoices">${opts.map((o,i)=>`<button type="button" class="rgchoice" data-b="${i}">${o.label}<small>${o.desc}</small></button>`).join('')}</div></div>`);rgBindTop(R);SND.cry(151);
-  R.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{run.blessed=true;save();rgDoEvent(opts[+b.dataset.b].fx,'✨ 뮤의 축복');});}
+  R.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{run.blessed=true;run.bless=opts[+b.dataset.b].id;save();rgDoEvent(opts[+b.dataset.b].fx,'✨ 뮤의 축복');});}
 function rgRest(){const run=RGS().run,heal=Math.round(run.maxHp*0.3);
   const R=rgShow(`${rgTop(run)}<div class="rgreward"><h2>🏥 포켓몬센터</h2>
     <div class="rgchoices"><button type="button" class="rgchoice" id="rgHeal">❤️ 쉬기<small>체력 +${heal}</small></button>
@@ -339,6 +340,8 @@ function rgBossWin(){const run=RGS().run,ev=RG.evolve(run);save();
   const lines=ev?[{evolve:[ev.from,ev.to],text:`${RG.STARTERS.find(s=>s.id===run.starter).name}의 모습이…!`},{who:ev.name,img:'mon:'+ev.to,text:`${ev.name}(으)로 진화했다! 최대 체력 +${ev.hp}`}]:[];
   playScene(lines,{bg:'forest'},()=>rgEnd(true));}
 function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(win)r.stats.clears++;r.run=null;
+  /* 판 기록(최근 15판): 밸런스 점검 때 실제 플레이와 시뮬레이터를 비교하려고 남긴다 */
+  (r.history||(r.history=[])).push({t:Date.now(),s:run.starter,win:!!win,floor:run.floor,hp:run.hp,max:run.maxHp,deck:run.deck.map(c=>c.id+(c.up?'+':'')),relics:run.relics,bless:run.bless||null,coins:run.coins,fights:run.flog||[]});if(r.history.length>15)r.history.shift();
   const sc=RG.runScore(run,win),X=RGXP(),before=X[run.starter]||0,after=before+sc.total;X[run.starter]=after;save();rgSyncLocks();if(silent)return;
   const lv0=RG.lvOf(before),lv1=RG.lvOf(after),news=RG.UNLOCKS[run.starter].slice(lv0,lv1),g0=rgGauge(run.starter,before);
   const R=rgShow(`<div class="rgreward rgend"><h2>${win?'🌲 상록숲 돌파!':'쓰러졌다…'}</h2>${rgMonImg(run,'rgbig')}<p>${run.name} · ${run.floor}층 · 기술 ${run.deck.length}장 · 지닌 물건 ${run.relics.length}개</p>

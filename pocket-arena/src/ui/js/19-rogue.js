@@ -33,7 +33,8 @@ function rgExit(){const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('bat
 const RG_DUMMY={type:'',st:{vuln:0},fly:0};
 function rgNum(v,base){return `<em class="${v>base?'up':v<base?'down':''}">${v}</em>`;}
 function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&&C.hero;for(const e of c.fx){switch(e.k){
-  case 'dmg':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`${c.target==='all'?'모두 ':''}피해 ${rgNum(v,e.n)}${e.hits>1?`×${e.hits}`:''}`);break;}
+  case 'dmg':{const mh=e.hits>1?(C?h.st.multiHit||0:0):0,v=C?RG.dmgToFoe(c,e.n+mh,RG_DUMMY):e.n,v2=C&&e.hits>1?RG.dmgToFoe(c,e.n+mh,RG_DUMMY,1):v;
+    out.push(`${c.target==='all'?'모두 ':''}피해 ${e.hits>1&&v2!==v?`${rgNum(v,e.n)}+${rgNum(v2,e.n)}×${e.hits-1}`:`${rgNum(v,e.n)}${e.hits>1?`×${e.hits}`:''}`}`);break;}
   case 'block':{const v=C?Math.floor((e.n+h.st.def)*(h.st.frail>0?0.75:1)):e.n;out.push(`막기 ${rgNum(v,e.n)}`);break;}case 'draw':out.push(`${e.n}장 뽑기`);break;
   case 'heal':out.push(`체력 ${e.n} 회복`);break;case 'blockToDmg':out.push(C?`피해 ${rgNum(h.block,h.block)} · 막기만큼`:'막기만큼 피해');break;case 'poisonX':out.push(`상대 독 ×${e.n}`);break;case 'lifesteal':out.push('준 피해의 ⅓ 회복');break;
   case 'heat':out.push(`🔥 열기 +${e.n}`);break;
@@ -91,7 +92,7 @@ function rgCardHTML(raw,i,opts={}){const c=RG.cardOf(raw),col=TYPE_COLOR[c.type]
 function rgAxChip(id,sid){sid=sid||(RGS().run&&RGS().run.starter);const a=sid&&RG.axOf(id,sid),d=a&&RG.AXES[sid][a];return d?`<span class="rgc-ax">${d[0]} ${d[1]}</span>`:'';}
 /* 고른 카드가 각 상대에게 줄 피해 미리 보기 (취약·비행·여러 번 반영) */
 function rgPreview(f){const C=RG.C;if(RGsel==null||!C.hand[RGsel]||f.hp<=0||f.fled)return '';const c=RG.cardOf(C.hand[RGsel]);let tot=0,any=false;
-  for(const e of c.fx)if(e.k==='dmg'){any=true;let per=RG.dmgToFoe(c,e.n,f);let fly=f.fly;for(let k=0;k<(e.hits||1);k++){tot+=fly>0?Math.floor(per/2):per;if(fly>0)fly--;}}else if(e.k==='blockToDmg'){any=true;tot+=RG.dmgToFoe(c,C.hero.block,f);}
+  for(const e of c.fx)if(e.k==='dmg'){any=true;const mh=(e.hits||1)>1?C.hero.st.multiHit||0:0;let fly=f.fly;for(let k=0;k<(e.hits||1);k++){const per=RG.dmgToFoe(c,e.n+mh,f,k);tot+=fly>0?Math.floor(per/2):per;if(fly>0)fly--;}}else if(e.k==='blockToDmg'){any=true;tot+=RG.dmgToFoe(c,C.hero.block,f);}
   if(!any||(c.target!=='foe'&&c.target!=='all'))return '';const eff=1;
   return `<div class="rgpred">예상 -${tot}${eff>1?' <b>효과 굉장!</b>':eff<1?' <i>효과 별로</i>':''}</div>`;}
 const RG_TRAIT={fly:['🪶','비행','받는 피해 절반. 맞을 때마다 1씩 줄고, 0이 되면 떨어져서 한 턴 쉬어요. 여러 번 때리는 기술이 좋아요.'],curl:['🐚','웅크리기','처음 맞으면 막기를 얻어요. 약한 공격으로 먼저 벗겨 내요.'],

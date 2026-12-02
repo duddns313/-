@@ -6,7 +6,7 @@ let TAB='battle',timerId=null;
 const cardConcept=PA.cardConcept;
 /* 실제 시각에 따라 낮 · 저녁 · 밤 */
 function timeOfDay(){const h=new Date().getHours();return h>=6&&h<17?'day':h>=17&&h<20?'eve':'night';}
-function showHome(tab){
+function showHome(tab){{const rg=$('#rogue');if(rg){rg.hidden=true;rg.innerHTML='';}}
   G=null;if(tab)TAB=tab;
   if(CLOUD.pending){const s=CLOUD.pending;CLOUD.pending=null;adoptSave(s);return;}
   $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;document.body.classList.remove('battle');SND.stopBgm();
@@ -97,7 +97,7 @@ function viewBattle(){
       <div class="badgecase">${KANTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE)?' on':''}" title="챔피언">🏆</span></div>
       ${johtoOpen?`<div class="badgecase johto">${JOHTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE_J)?' on':''}" title="성도 챔피언">🏆</span></div>`:''}
     </section>
-    ${advEntryHTML()}${labEntryHTML()}
+    ${advEntryHTML()}${labEntryHTML()}${rogueEntryHTML()}
     ${next?`<section class="next" style="--c:${conceptColor(next.g.concept)}">
       <div class="eb">다음 도전 · ${next.g.title}</div><h2>${next.g.name}</h2>
       <div class="meta">★${next.lv} ${PA.LEVELS[next.lv-1].n} · ${next.g.league?'🏆 5연전':`${nc.icon} ${nc.name}`}<br>${cl(next.g)<next.lv?(next.g.league?`처음 제패하면 🎫 팩 ${LEAGUE_TIX(next.lv)}개${next.lv>=3?' + 🌟전설 카드':''}`:`처음 깨면 🎫 팩 ${GYM_TIX(next.lv)}개 + 🪙${GYM_COIN(next.lv)}`):''}</div>
@@ -122,6 +122,7 @@ function viewBattle(){
   V.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();});
   V.querySelector('#hPartner').onclick=partnerSheet;
   V.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>advSheet(b.dataset.adv));
+  V.querySelectorAll('[data-rogue]').forEach(b=>b.onclick=rogueHome);
   const gymClick=b=>b.onclick=()=>{const g=nodeById(b.dataset.node);if(!openNode(g)){const prev=ROUTE[ROUTE.indexOf(g)-1];toast(prev.league?'먼저 🏆포켓몬 리그를 제패해야 해요.':`먼저 ${prev.name} 관장을 ★1 이상으로 이겨야 도전할 수 있어요.`);return;}if(g.league)leagueSheet(g.league);else levelSheet(g);};
   V.querySelectorAll('[data-node]').forEach(gymClick);
   V.querySelector('#mapZoom').onclick=()=>{

@@ -29,7 +29,8 @@
     "src/ui/css/04-layer.css",
     "src/ui/css/05-playmat.css",
     "src/ui/css/06-field.css",
-    "src/ui/css/07-home-screen.css"
+    "src/ui/css/07-home-screen.css",
+    "src/ui/css/08-rogue.css"
    ],
    "/*@JS*/": [
     "src/ui/js/00-prelude.js",
@@ -50,6 +51,7 @@
     "src/ui/js/15-pack-reveal.js",
     "src/ui/js/16-dex.js",
     "src/ui/js/17-deck-editor.js",
+    "src/ui/js/19-rogue.js",
     "src/ui/js/18-first-run.js"
    ]
   }

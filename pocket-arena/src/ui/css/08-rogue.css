@@ -1,0 +1,39 @@
+/* ===== 포켓몬 로드 (로그라이크) ===== */
+#rogue{position:fixed;inset:0;overflow-y:auto;background:linear-gradient(180deg,#123b2a,#0b2219);color:#f4f1e6;z-index:5;padding-bottom:20px}
+.advent.rogue .ae-eb{color:#b9f5a8}.advent.rogue{box-shadow:0 0 0 3px #e4f7d8,0 0 0 6px #2f6b3a}
+.rgtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0b1f17ee;font-size:13px;border-bottom:1px solid #ffffff22}
+.rgtop img{width:34px;height:34px;image-rendering:pixelated}.rgtop b{font-size:14px}.rgtop span{white-space:nowrap}
+.rgtop button{margin-left:auto;background:#ffffff1a;color:#fff;border:1px solid #ffffff33;border-radius:999px;padding:5px 10px;font:inherit;font-size:12px}.rgtop .rgquit{margin-left:0}
+.rgmap{position:relative;margin:8px 10px}.rgmap svg{position:absolute;inset:0}.rgmap line{stroke:#ffffff33;stroke-width:2.5;stroke-dasharray:5 6}.rgmap line.on{stroke:#ffd86b;stroke-dasharray:none}
+.rgnode{position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;border:2px solid #ffffff44;background:#1d4a36;font-size:20px;display:grid;place-items:center;opacity:.55;padding:0}
+.rgnode.can{opacity:1;border-color:#ffd86b;box-shadow:0 0 0 4px #ffd86b44;animation:rgpulse 1.2s infinite}.rgnode.done{opacity:.9;background:#3b5f4c}.rgnode.here{border-color:#fff}
+.rgnode.t-boss{width:60px;height:60px;font-size:30px;background:#5a2a2a}.rgnode.t-elite{background:#4a2a4a}.rgnode.t-rest{background:#2a4a5a}
+@keyframes rgpulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
+.rglegend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:11.5px;opacity:.8;padding:4px 12px}
+.rgfield{padding:10px 10px 0}.rgfoes{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:190px}
+.rgfoe{position:relative;flex:1 1 0;max-width:150px;background:#ffffff10;border-radius:14px;padding:6px;text-align:center;border:2px solid transparent}
+.rgfoe.tgt{border-color:#ff7a5c;box-shadow:0 0 0 3px #ff7a5c55;cursor:pointer}.rgfoe.dead{opacity:.25}
+.rgfoe img{width:84px;height:84px;image-rendering:pixelated}.rgfoe img.elite{width:96px;height:96px}.rgfoe img.boss{width:112px;height:112px}
+.rgfoe b{display:block;font-size:12.5px}.rgintent{min-height:34px;font-size:15px;font-weight:bold;color:#ffd0c4}.rgintent small{display:block;font-size:10.5px;font-weight:normal;opacity:.8}
+.rgbar{position:relative;height:16px;background:#00000055;border-radius:8px;overflow:hidden;margin:4px 0}.rgbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#4cd964,#2fb24a)}
+.rgbar span{position:relative;font-size:11px;line-height:16px;text-shadow:0 1px 2px #000}
+.rgsts{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:18px}.rgst{font-style:normal;font-size:11px;background:#00000055;border-radius:6px;padding:1px 4px}.rgst.neg{color:#ff9b8a}
+.rghero{position:relative;display:flex;align-items:center;gap:10px;margin:10px 0 4px;background:#ffffff10;border-radius:14px;padding:6px 10px}
+.rghero img{width:80px;height:80px;image-rendering:pixelated;transform:scaleX(-1)}.rgh-info{flex:1}.rgh-info .rgsts{justify-content:flex-start}
+.rgpop{position:absolute;left:50%;top:30%;transform:translateX(-50%);pointer-events:none;display:flex;gap:4px;opacity:0}.rgpop i{font-style:normal;font-weight:bold;font-size:20px;color:#ffeb7a;text-shadow:0 2px 3px #000}
+.rgpop i.heal{color:#8ff0a6}.rgpop.go{animation:rgpop 1s ease-out}@keyframes rgpop{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-40px)}}
+.rgctl{display:flex;align-items:center;gap:10px;padding:6px 12px}.rgenergy{width:58px;height:58px;border-radius:50%;background:radial-gradient(#ffe066,#e0a400);color:#3a2a00;display:grid;place-items:center;font-size:12px;line-height:1;box-shadow:0 0 12px #ffd86b88}
+.rgenergy b{font-size:22px}.rgpile{font-size:12px;opacity:.8;flex:1}.rgend{min-width:96px}
+.rghand{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 4px;scroll-snap-type:x mandatory}
+.rgcard{flex:0 0 31%;min-height:128px;scroll-snap-align:start;position:relative;text-align:left;border-radius:12px;border:2px solid var(--tc);background:linear-gradient(180deg,#fffaf0,#f0e6cf);color:#2a2418;padding:22px 7px 7px;font:inherit;display:flex;flex-direction:column;gap:3px;box-shadow:0 3px 0 #0005}
+.rgcard.sel{transform:translateY(-10px);box-shadow:0 0 0 3px #ffd86b,0 6px 0 #0005}.rgcard.dim{filter:grayscale(.7);opacity:.6}
+.rgc-cost{position:absolute;left:6px;top:4px;width:22px;height:22px;border-radius:50%;background:#e0a400;color:#fff;font-weight:bold;display:grid;place-items:center;font-size:13px}
+.rgc-name{font-size:13px;margin-left:24px;margin-top:-18px;line-height:1.2}.rgc-kind{font-size:10.5px;color:var(--tc);font-weight:bold}.rgc-text{font-size:11.5px;line-height:1.35}
+.rghint{text-align:center;font-size:12px;opacity:.75;margin:4px 12px}.rghint.warn{color:#ffb4a8;opacity:1}
+.rgreward{padding:16px;text-align:center}.rgreward h2{margin:8px 0}.rgrw{background:#ffffff14;border-radius:10px;padding:8px;margin:6px 0}
+.rggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.rggrid .rgcard{flex:none}
+.rgchoices{display:flex;flex-direction:column;gap:10px;margin:14px 0}.rgchoice{padding:14px;border-radius:14px;border:2px solid #ffffff44;background:#ffffff14;color:#fff;font:inherit;font-size:16px;display:flex;flex-direction:column;gap:4px}.rgchoice small{opacity:.8;font-size:12px}
+.rgsheet .rggrid .rgcard{min-height:118px}.rgrelics div{display:flex;flex-direction:column;text-align:left;margin:4px 0}.rgrelics small{opacity:.8}
+.rgstarters{display:flex;flex-direction:column;gap:8px}.rgstarter{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto auto;column-gap:10px;text-align:left;padding:8px;border-radius:14px;border:2px solid var(--tc);background:#fffaf0;font:inherit}
+.rgstarter img{grid-row:1/4;width:64px;height:64px;image-rendering:pixelated}.rgstarter small{font-size:11.5px;color:#5a4a2a}
+.rgbig{width:120px;height:120px;image-rendering:pixelated}

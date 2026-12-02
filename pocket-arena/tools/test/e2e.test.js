@@ -20,5 +20,12 @@ let pw;try{pw=require('playwright');}catch(e){pw=require('/opt/node22/lib/node_m
         const a=st.type==='play'?{type:'play',i:st.i,t:T(st.t)}:{type:'attack',uid:G().me.board[st.from].uid,t:T(st.t)};A.act(()=>PA.doAction('me',a));await sl(120);}
       await sl(300);return G()?G().over:null;},[ch,i,sol.steps]);
     ok(res==="win",`${ch}:${s.id} ${s.name} — 정답대로 풀면 성공 (${res})`);await p.waitForTimeout(1800);}
+  // 로그라이크: 시작 포켓몬 → 지도 → 전투(카드 쓰기·턴 끝) → 끝까지 오류 없이
+  const rg=await p.evaluate(async()=>{const A=window.__arena,RG=window.RG,sl=ms=>new Promise(r=>setTimeout(r,ms));document.querySelectorAll('#layer>*').forEach(e=>e.remove());
+    const st=A.RGS();st.run=RG.newRun('bulbasaur',77);A.rgMap();await sl(200);const can=document.querySelector('.rgnode.can');if(!can)return 'no-map';can.click();await sl(400);
+    for(let t=0;t<25&&RG.C&&!RG.C.over;t++){for(let k=0;k<6;k++){const i=RG.C.hand.findIndex((c,j)=>RG.canPlay(j));if(i<0||RG.C.over)break;document.querySelectorAll('.rghand [data-ci]')[i].click();await sl(50);const f=document.querySelector('.rgfoe.tgt');if(f){f.click();await sl(50);}}
+      if(RG.C.over)break;document.querySelector('.rgend').click();await sl(900);}
+    await sl(600);const h=document.querySelector('#rogue h2');st.run=null;return h?h.textContent:'none';});
+  ok(/승리|쓰러졌다/.test(rg),`로그라이크 첫 전투가 끝까지 진행됨 (${rg})`);
   ok(!errs.length,`퍼즐 중 오류 없음${errs.length?': '+errs.slice(-1)[0]:''}`);ok(!bad.length,`없는 파일 요청 없음${bad.length?': '+bad[0]:''}`);
   await b.close();srv.close();console.log(fail?`화면 테스트 실패 ${fail}건`:'화면 테스트 통과');process.exitCode=fail?1:0;})().catch(e=>{console.error(e);process.exit(1);});

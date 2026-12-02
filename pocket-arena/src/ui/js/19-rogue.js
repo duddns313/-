@@ -3,7 +3,7 @@
    규칙은 rogue.js(RG). 한 판은 SAVE.rogue.run 에 노드마다 저장(전투 중에 나가면 그 전투를 처음부터)
    ============================================================ */
 const RGS=()=>SAVE.rogue||(SAVE.rogue={run:null,stats:{runs:0,clears:0,best:0}});
-const RG_ST={rain:['비바라기','🌧️'],switchEnergy:['파도의 기세','⚡'],ingrain:['뿌리박기','🌾'],autoSeed:['그래스필드','🌿'],switchBlock:['자세 바꿀 때 막기','🔄'],switchDmg:['자세 바꿀 때 피해','💥'],atk:['공격↑','⚔️'],def:['방어↑','🛡️'],weak:['공격↓','🔻'],vuln:['방어↓','💔'],poison:['독','☠️'],burn:['화상','🔥'],seed:['씨뿌리기','🌱'],sleep:['잠듦','💤'],regen:['아쿠아링','💧'],sun:['쾌청','☀️'],blaze:['맹화','🔆']};
+const RG_ST={combo:['불꽃 연무','🌫️'],heatKeep:['불씨 보관','🏺'],magmaArmor:['마그마 갑옷','🪨'],counter:['카운터','↩️'],keepBlock:['거북이 요새','🏯'],rainDish:['젖은접시','🍽️'],ripple:['물결','〰️'],powderHell:['가루 지옥','😵'],chloro:['엽록소','🍃'],solarPower:['솔라파워','🔆'],multiHit:['덩굴 뻗기','🌿'],rain:['비','🌧️'],switchEnergy:['파도의 기세','⚡'],ingrain:['뿌리박기','🌾'],autoSeed:['그래스필드','🌿'],switchBlock:['자세 바꿀 때 막기','🔄'],switchDmg:['자세 바꿀 때 피해','💥'],atk:['공격↑','⚔️'],def:['방어↑','🛡️'],weak:['공격↓','🔻'],vuln:['방어↓','💔'],poison:['독','☠️'],burn:['화상','🔥'],seed:['씨뿌리기','🌱'],sleep:['잠듦','💤'],regen:['아쿠아링','💧'],sun:['쾌청','☀️'],blaze:['맹화','🔆']};
 let RGmapSel=null;
 const RG_NODE_INFO={weak:'야생 포켓몬과 싸워요. 이기면 코인과 새 기술을 골라요.',strong:'더 강한 야생 포켓몬 무리와 싸워요. 그만큼 보상도 좋아요.',elite:'아주 강한 포켓몬과 싸워요. 이기면 지닌 물건도 하나 얻어요.',event:'무슨 일이 생길지 몰라요. 대부분 이벤트지만 가끔 전투·상점·보물이 나와요.',shop:'코인으로 기술과 지닌 물건을 사거나, 필요 없는 기술을 지울 수 있어요.',rest:'푹 쉬어서 체력을 회복하거나, 기술 하나를 강화해요.',treasure:'지닌 물건 하나를 얻어요.',boss:'1막의 마지막 상대예요. 이기면 진화해요!'};
 const RG_NODE={weak:['🐾','야생'],strong:['⚔️','강한 야생'],elite:['😈','강적'],event:['❓','이벤트'],shop:['🛒','상점'],rest:['🏥','포켓몬센터'],treasure:['🎁','보물'],boss:['👑','보스']};
@@ -35,7 +35,7 @@ function rgNum(v,base){return `<em class="${v>base?'up':v<base?'down':''}">${v}<
 function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&&C.hero;for(const e of c.fx){switch(e.k){
   case 'dmg':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`${c.target==='all'?'모두 ':''}피해 ${rgNum(v,e.n)}${e.hits>1?`×${e.hits}`:''}`);break;}
   case 'block':{const v=C?e.n+h.st.def:e.n;out.push(`막기 ${rgNum(v,e.n)}`);break;}case 'draw':out.push(`${e.n}장 뽑기`);break;
-  case 'heal':out.push(`체력 ${e.n} 회복`);break;case 'blockToDmg':out.push(C?`피해 ${rgNum(h.block,h.block)} · 막기만큼`:'막기만큼 피해');break;case 'poisonX':out.push(`상대 독 ×${e.n}`);break;case 'lifesteal':out.push('준 피해만큼 회복');break;
+  case 'heal':out.push(`체력 ${e.n} 회복`);break;case 'blockToDmg':out.push(C?`피해 ${rgNum(h.block,h.block)} · 막기만큼`:'막기만큼 피해');break;case 'poisonX':out.push(`상대 독 ×${e.n}`);break;case 'lifesteal':out.push('준 피해의 ⅓ 회복');break;
   case 'heat':out.push(`🔥 열기 +${e.n}`);break;
   case 'heatBlast':out.push(C?`피해 ${rgNum(RG.dmgToFoe(c,e.n+h.heat*e.per,RG_DUMMY),e.n)} · 열기 소모`:`피해 ${e.n}+열기×${e.per} · 열기 소모`);break;
   case 'dmgBurn':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 화상이면 +${e.bonus}`);break;}
@@ -52,18 +52,40 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'dmgHp':{const base=e.n+(C?Math.floor(e.max*h.hp/h.maxHp):e.max);const v=C?RG.dmgToFoe(c,base,RG_DUMMY):base;out.push(`모두 피해 ${rgNum(v,e.n+e.max)} · 체력이 많을수록 셈`);break;}
   case 'stanceSwap':out.push('🐢↔🌊 자세 바꾸기');break;
   case 'dmgLow':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 체력 절반 이하 적에게 ×2`);break;}
-  case 'hitsPerSeed':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)}×${C?h.seeds.length+1:'(씨앗+1)'}`);break;}
+  case 'hitsPerSeed':{const v=C?RG.dmgToFoe(c,e.n+(h.st.multiHit||0),RG_DUMMY):e.n,p=1+(e.plus||0);out.push(`피해 ${rgNum(v,e.n)}×${C?h.seeds.length+p:`(씨앗+${p})`}`);break;}
+  case 'hitsSlots':{const v=C?RG.dmgToFoe(c,e.n+(h.st.multiHit||0),RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)}×${C?h.slots:'화분 칸 수'}`);break;}
+  case 'dmgPerPlayed':{const b=e.n+(C?e.per*(C.played||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`${c.target==='all'?'모두 ':''}피해 ${rgNum(v,e.n)} · 이번 턴 앞서 쓴 기술마다 +${e.per}`);break;}
+  case 'comboBonus':out.push(`앞서 기술을 ${e.min}장 이상 썼으면 기력 +${e.energy} · ${e.draw}장 뽑기`);break;
+  case 'dmgHeat':{const b=e.n+(C?h.heat*e.per:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`모두 피해 ${rgNum(v,e.n)} · 열기마다 +${e.per} (열기 그대로)`);break;}
+  case 'pierce':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`${c.target==='all'?'모두 ':''}막기 무시 피해 ${rgNum(v,e.n)}`);break;}
+  case 'dmgIfAtk':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 공격↑이 있으면 2번`);break;}
+  case 'rampage':{const b=e.n+(C&&C.rampage?(C.rampage[c.id]||0)*e.inc:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 이번 전투에서 쓸 때마다 +${e.inc}`);break;}
+  case 'blockIfShell':out.push(`🐢껍질이면 막기 +${e.n}`);break;
+  case 'blockToDmgAll':out.push(C?`모두 피해 ${h.block} · 내 막기만큼, 막기 0`:'모두에게 내 막기만큼 피해 · 막기 0');break;
+  case 'dmgBlocked':{const b=e.n+(C?C.blockedLast||0:0);out.push(`피해 ${C?rgNum(b,e.n):e.n} + 지난 적 턴에 막아 낸 피해`);break;}
+  case 'blockRain':out.push(C?`막기 +${(h.st.rain||0)*e.per} (비만큼)`:'비만큼 막기');break;
+  case 'dmgRain':{const b=e.n+(C?(h.st.rain||0)*e.per:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`모두 피해 ${rgNum(v,e.n)} · 비마다 +${e.per}`);break;}
+  case 'rainX':out.push(`비 ×${e.n}`);break;
+  case 'discardRand':out.push(`손에서 무작위 ${e.n}장 버리기`);break;
+  case 'dmgPerDiscard':{const b=e.n+(C?(C.discarded||0)*e.per:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 이번 전투에 버린 카드마다 +${e.per}`);break;}
+  case 'dmgStorm':{const b=e.n+(C?(h.st.rain||0)+(C.discarded||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`모두 피해 ${rgNum(v,e.n)} · +비 +버린 카드 수`);break;}
+  case 'dmgPerStatus':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 적의 나쁜 상태 하나마다 +${e.per}`);break;}
+  case 'dmgIfPoison':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 독 걸린 적에게 ×2`);break;}
+  case 'growth':out.push(`내 공격↑ +${e.atk} · 방어↑ +${e.def} (☀️햇빛이면 두 배)`);break;
+  case 'healSun':out.push(`체력 ${e.n} 회복 (☀️햇빛이면 두 배)`);break;
   case 'metronome':out.push('무작위 고급·희귀 기술 하나를 공짜로 사용');break;
   case 'dmgToBlock':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 준 피해만큼 막기 · 🐢껍질이면 ×2`);break;}
   case 'recoil':out.push(`나도 ${e.n} 피해`);break;case 'tired':out.push('다음 턴 기력 -2');break;case 'energyNext':out.push(`다음 턴 기력 +${e.n}`);break;case 'cleanse':out.push('내 나쁜 상태 지움');break;
-  case 'foe':case 'self':for(const [k,v] of Object.entries(e))if(k==='rain')out.push(`물 기술 피해 +${v}`);else if(k==='switchEnergy')out.push(`자세를 바꾸면 기력 +${v} (턴마다 한 번)`);else if(k==='ingrain')out.push(`매 턴 시작에 막기 ${v}`);else if(k!=='k'&&RG_ST[k])out.push(`${e.k==='self'?'내 ':c.target==='all'?'모두 ':''}${RG_ST[k][0]} ${v>0&&e.k==='self'?'+':''}${v}`);break;}}
-  if(c.exhaust&&c.kind!=='power')out.push('<small>소멸</small>');return out.join('<br>');}
+  case 'foe':case 'self':for(const [k,v] of Object.entries(e))if(e.k==='self'&&RG_SELFTXT[k])out.push(RG_SELFTXT[k](v));else if(k==='rain')out.push(`물 기술 피해 +${v}`);else if(k==='switchEnergy')out.push(`자세를 바꾸면 기력 +${v} (턴마다 한 번)`);else if(k==='ingrain')out.push(`매 턴 시작에 막기 ${v}`);else if(k!=='k'&&RG_ST[k])out.push(`${e.k==='self'?'내 ':c.target==='all'?'모두 ':''}${RG_ST[k][0]} ${v>0&&e.k==='self'?'+':''}${v}`);break;}}
+  if(c.sunFree)out.push('☀️햇빛이면 기력 0');if(c.exhaust&&c.kind!=='power')out.push('<small>소멸</small>');return out.join('<br>');}
+const RG_SELFTXT={rain:v=>`🌧️ 비 +${v}`,combo:v=>`특성: 한 턴의 세 번째 기술부터 불꽃 피해 +${v}`,heatKeep:()=>'특성: 열기가 식지 않음',magmaArmor:v=>`특성: 열기 8 이상이면 받는 피해 -${v}`,counter:v=>`이번 적 턴에 나를 때린 적에게 피해 ${v}`,keepBlock:()=>'특성: 막기가 다음 턴까지 남음',rainDish:()=>'특성: 턴 끝마다 비만큼 막기',ripple:v=>`특성: 카드를 버릴 때마다 막기 ${v}`,powderHell:()=>'특성: 나쁜 상태 걸린 적에게 씨앗 효과 ×2',chloro:v=>`특성: ☀️햇빛이면 매 턴 ${v}장 더 뽑기`,solarPower:v=>`특성: ☀️햇빛이면 공격 피해 +${v}`,multiHit:v=>`특성: 여러 번 때리는 기술은 한 번마다 피해 +${v}`,sun:()=>RGS().run&&RGS().run.starter==='charmander'?'☀️ 햇빛: 불꽃 기술마다 열기 +1 더':'☀️ 햇빛'};
 const RG_KIND={atk:['⚔️','공격'],def:['🛡️','방어'],skill:['✨','변화'],power:['🌟','특성'],status:['🚫','방해']};
 function rgCardHTML(raw,i,opts={}){const c=RG.cardOf(raw),col=TYPE_COLOR[c.type]||'#888',k=RG_KIND[c.kind]||['',''];
   const txt=rgFxText(c,opts.hand),live=!opts.hand||RGsel===i;const rar={C:'일반',U:'고급',R:'희귀'}[c.r];
   return `<button type="button" class="rgcard k-${c.kind} r-${c.r}${opts.dim?' dim':''}${RGsel===i&&opts.hand?' sel':''}${c.up?' upg':''}" ${i!=null?`data-ci="${i}"`:''} style="--tc:${col}">
     <span class="rgc-head"><span class="rgc-cost">${c.unplayable?'—':c.cost}</span><b class="rgc-name">${c.name}</b>${rar?`<i class="gem g-${c.r}" title="${rar}">◆</i>`:''}</span>
-    <span class="rgc-kind">${k[0]} ${c.type} · ${k[1]}</span><span class="rgc-text">${live?rgLink(txt):txt}</span></button>`;}
+    <span class="rgc-kind">${k[0]} ${c.type} · ${k[1]}</span><span class="rgc-text">${live?rgLink(txt):txt}</span>${rgAxChip(c.id,opts.sid)}</button>`;}
+function rgAxChip(id,sid){sid=sid||(RGS().run&&RGS().run.starter);const a=sid&&RG.axOf(id,sid),d=a&&RG.AXES[sid][a];return d?`<span class="rgc-ax">${d[0]} ${d[1]}</span>`:'';}
 /* 고른 카드가 각 상대에게 줄 피해 미리 보기 (방어↓·비행·여러 번 반영) */
 function rgPreview(f){const C=RG.C;if(RGsel==null||!C.hand[RGsel]||f.hp<=0||f.fled)return '';const c=RG.cardOf(C.hand[RGsel]);let tot=0,any=false;
   for(const e of c.fx)if(e.k==='dmg'){any=true;let per=RG.dmgToFoe(c,e.n,f);let fly=f.fly;for(let k=0;k<(e.hits||1);k++){tot+=fly>0?Math.floor(per/2):per;if(fly>0)fly--;}}else if(e.k==='blockToDmg'){any=true;tot+=RG.dmgToFoe(c,C.hero.block,f);}
@@ -83,10 +105,10 @@ function rgGimmick(h){
   if(h.gimmick==='stance')return `<div class="rggim"><span>자세</span><b class="stance s-${h.stance}" data-kw="${h.stance==='surge'?'surge':h.stance==='shell'?'shell':'switch'}">${h.stance==='shell'?'🐢 껍질':h.stance==='surge'?'🌊 물살':'기본'}</b></div>`;
   if(h.gimmick==='garden')return `<div class="rggim"><span data-kw="garden">🌱 화분</span>${Array.from({length:h.slots},(_,i)=>`<i class="pot">${h.seeds[i]?RG.SEED[h.seeds[i]].icon:''}</i>`).join('')}</div>`;
   return '';}
-const RG_STKW={rain:'rain',switchEnergy:'switch',ingrain:'ingrain',atk:'atk',def:'def',weak:'weak',vuln:'vuln',poison:'poison',burn:'burn',seed:'leech',sleep:'sleep',regen:'regen',sun:'sun',switchBlock:'switch',switchDmg:'switch',autoSeed:'garden'};
+const RG_STKW={combo:'combo',heatKeep:'heatkeep',magmaArmor:'magmaarmor',counter:'counter',keepBlock:'keepblock',rainDish:'raindish',ripple:'discard',powderHell:'powderhell',chloro:'chloro',solarPower:'solarpower',multiHit:'multihit',rain:'rain',switchEnergy:'switch',ingrain:'ingrain',atk:'atk',def:'def',weak:'weak',vuln:'vuln',poison:'poison',burn:'burn',seed:'leech',sleep:'sleep',regen:'regen',sun:'sun',switchBlock:'switch',switchDmg:'switch',autoSeed:'garden'};
 function rgStatus(t){return Object.entries(t.st).filter(([k,v])=>v&&RG_ST[k]).map(([k,v])=>`<i class="rgst${(k==='atk'||k==='def')&&v<0?' neg':''}" ${RG_STKW[k]?`data-kw="${RG_STKW[k]}"`:''}>${RG_ST[k][1]}${v}</i>`).join('');}
 function rgBar(hp,max,block){return `<div class="rgbar"><i style="width:${Math.max(0,hp/max*100)}%"></i><span>${Math.max(0,hp)}/${max}${block?` · 🛡️${block}`:''}</span></div>`;}
-function rgTop(run){return `<div class="rgtop"><img src="${spr(run.dex)}" alt=""><b>${run.name}</b><span>❤️ ${run.hp}/${run.maxHp}</span><span>🪙 ${run.coins}</span><span>${run.relics.map(r=>RG.RELICS[r].icon).join('')}</span><button type="button" class="rgbook">📖</button><button type="button" class="rgdeck">🃏 ${run.deck.length}</button><button type="button" class="rgquit">✕</button></div>`;}
+function rgTop(run){return `<div class="rgtop">${rgMonImg(run)}<b>${run.name}</b><span>❤️ ${run.hp}/${run.maxHp}</span><span>🪙 ${run.coins}</span><span>${run.relics.map(r=>RG.RELICS[r].icon).join('')}</span><button type="button" class="rgbook">📖</button><button type="button" class="rgdeck">🃏 ${run.deck.length}</button><button type="button" class="rgquit">✕</button></div>`;}
 function rgRelicHTML(r,bare){const x=RG.RELICS[r],rar={C:'일반',U:'고급',R:'희귀'}[x.r]||'';const inner=`<b>${x.icon} ${x.name} <i class="gem g-${x.r}">◆${rar}</i></b><small>${rgLink(x.text)}</small>`;return bare?inner:`<div class="rgrel r-${x.r}">${inner}</div>`;}
 function rgBindTop(R){const g=R.querySelector('.rgbook');if(g)g.onclick=rgEncyclopedia;const d=R.querySelector('.rgdeck');if(d)d.onclick=()=>rgDeckView(RGS().run);const q=R.querySelector('.rgquit');if(q)q.onclick=()=>{save();rgExit();};}
 function rgDeckView(run,pickUp){const sorted=run.deck.map((c,i)=>[c,i]).sort((a,b)=>RG.CARD[a[0].id].cost-RG.CARD[b[0].id].cost);
@@ -113,20 +135,26 @@ function rogueHome(){const r=RGS();
 const RGXP=()=>{const r=RGS();return r.xp||(r.xp=Object.fromEntries(RG.STARTERS.map(x=>[x.id,r.stats.runs>0?RG.UNLOCK_XP[0]:0])));}; // 이미 도전해 본 사람은 Lv1부터
 function rgSyncLocks(){RG.setProgress(RGXP());}
 function rgGauge(sid,xp){if(xp==null)xp=RGXP()[sid]||0;const T=RG.UNLOCK_XP,lv=RG.lvOf(xp),prev=lv?T[lv-1]:0,next=T[lv];return {xp,lv,max:T.length,next,pct:next?Math.round((xp-prev)/(next-prev)*100):100};}
-function rgUnlockLabel(u){return [...(u.cards||[]).map(id=>'🃏 '+RG.CARD[id].name),...(u.relics||[]).map(id=>RG.RELICS[id].icon+' '+RG.RELICS[id].name)].join(' · ');}
+function rgUnlockLabel(u){return [...(u.cards||[]).map(id=>'🃏 '+RG.CARD[id].name),...(u.relics||[]).map(id=>RG.RELICS[id].icon+' '+RG.RELICS[id].name),...(u.shiny?['✨ 이로치']:[]),...(u.bless?['🎁 시작 축복']:[])].join(' · ');}
 function rgGaugeHTML(sid,xp,startPct){const g=rgGauge(sid,xp),u=RG.UNLOCKS[sid][g.lv];return `<div class="rggauge"><div class="rgg-top"><b>🔓 해금 Lv ${g.lv}/${g.max}</b><span>${g.next?`${g.xp} / ${g.next}점`:'모두 열었어요!'}</span></div><div class="rgg-bar"><i style="width:${startPct??g.pct}%" data-to="${g.pct}"></i></div>${u?`<small>다음 해금: ${rgUnlockLabel(u)}</small>`:''}</div>`;}
-function rgUnlockItems(u,locked){return `<div class="rggrid">${(u.cards||[]).map(id=>rgCardHTML({id,up:false},null,{dim:locked})).join('')}</div>${(u.relics||[]).map(id=>rgRelicHTML(id)).join('')}`;}
+function rgUnlockItems(u,locked,sid){const st=RG.STARTERS.find(x=>x.id===sid),b=u.bless&&RG.BLESS.find(x=>x.id===u.bless);
+  return `${u.cards?`<div class="rggrid">${u.cards.map(id=>rgCardHTML({id,up:false},null,{dim:locked,sid})).join('')}</div>`:''}${(u.relics||[]).map(id=>rgRelicHTML(id)).join('')}
+  ${u.shiny?`<div class="rgshinyrow"><img class="shiny s-${sid}" src="${spr(st.dex)}" alt=""><div><b>✨ 이로치 ${st.name}</b><small>색이 다른 모습으로 함께 오를 수 있어요</small>${!locked?`<button type="button" class="btn" data-shiny="${sid}">${rgShinyOn(sid)?'이로치 끄기':'이로치로 하기'}</button>`:''}</div></div>`:''}
+  ${b?`<div class="rgrel r-R"><b>🎁 시작 축복 「${b.label}」</b><small>${b.desc} — 뮤의 축복에 하나 더 나와요</small></div>`:''}`;}
+const rgShinyOn=sid=>{const r=RGS();return RG.lvOf(RGXP()[sid]||0)>=RG.UNLOCK_XP.length&&!(r.shinyOff||{})[sid];};
+const rgMonImg=(run,cls='')=>`<img class="${cls}${run.shiny?` shiny s-${run.starter}`:''}" src="${spr(run.dex)}" alt="">`;
 function rgUnlockSheet(sid){rgSyncLocks();const S=RG.STARTERS,cur=sid||S[0].id,g=rgGauge(cur),T=RG.UNLOCK_XP;
   const L=openLayer(`<div class="sheet rgsheet"><h3>🔓 해금 목록</h3><div class="rgutabs">${S.map(s=>`<button type="button" class="${s.id===cur?'on':''}" data-u="${s.id}"><img src="${spr(s.dex)}" alt="">${s.name} <small>Lv${rgGauge(s.id).lv}</small></button>`).join('')}</div>
     ${rgGaugeHTML(cur)}<p class="muted">판이 끝나면 <b>오른 층×5 · 강적 ×15 · 보스 50</b>점이 그 포켓몬의 게이지에 쌓여요. 열린 기술·물건은 보상과 상점에 섞여 나와요.</p>
-    ${RG.UNLOCKS[cur].map((u,i)=>`<div class="rgulv${i<g.lv?' open':''}"><b>${i<g.lv?'✅':'🔒'} Lv ${i+1} <small>${T[i]}점</small></b>${rgUnlockItems(u,i>=g.lv)}</div>`).join('')}
+    <div class="rgaxlist">${Object.values(RG.AXES[cur]).map((a,i)=>`<span class="${i>=3?'new':''}">${a[0]} ${a[1]}</span>`).join('')}</div>
+    ${RG.UNLOCKS[cur].map((u,i)=>`<div class="rgulv${i<g.lv?' open':''}"><b>${i<g.lv?'✅':'🔒'} Lv ${i+1} <small>${T[i]}점</small></b>${rgUnlockItems(u,i>=g.lv,cur)}</div>`).join('')}
     <div class="btns"><button type="button" class="btn" id="rgUback">돌아가기</button></div></div>`);
-  fixImgs(L);L.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>rgUnlockSheet(b.dataset.u));L.querySelector('#rgUback').onclick=rgStarterPick;}
+  fixImgs(L);L.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>rgUnlockSheet(b.dataset.u));L.querySelectorAll('[data-shiny]').forEach(b=>b.onclick=()=>{const r=RGS(),o=r.shinyOff||(r.shinyOff={});o[b.dataset.shiny]=!o[b.dataset.shiny];save();rgUnlockSheet(cur);});L.querySelector('#rgUback').onclick=rgStarterPick;}
 function rgStarterPick(){rgSyncLocks();const L=openLayer(`<div class="sheet rgsheet"><h3>함께 오를 포켓몬</h3><p class="muted">기술 덱 10장으로 시작해요. 이기면 기술을 하나씩 배우고, 보스를 쓰러뜨리면 진화해요.</p>
-  <div class="rgstarters">${RG.STARTERS.map(s=>`<button type="button" class="rgstarter" data-s="${s.id}" style="--tc:${TYPE_COLOR[s.type]}"><img src="${spr(s.dex)}" alt=""><b>${s.name}</b><small>${s.type} · 체력 ${s.hp}</small><small class="gim">${s.gimText}</small><small>덱 방향: ${s.paths.map(p=>p.split(' — ')[0]).join(' · ')}</small>${rgGaugeHTML(s.id)}</button>`).join('')}</div>
+  <div class="rgstarters">${RG.STARTERS.map(s=>`<button type="button" class="rgstarter" data-s="${s.id}" style="--tc:${TYPE_COLOR[s.type]}"><img${rgShinyOn(s.id)?` class="shiny s-${s.id}"`:''} src="${spr(s.dex)}" alt=""><b>${s.name}</b><small>${s.type} · 체력 ${s.hp}</small><small class="gim">${s.gimText}</small><small class="rgaxes">${Object.values(RG.AXES[s.id]).map(a=>a.join('')).join(' · ')}</small>${rgGaugeHTML(s.id)}</button>`).join('')}</div>
   <div class="btns"><button type="button" class="btn" data-close>닫기</button><button type="button" class="btn" id="rgUnl">🔓 해금 목록</button></div></div>`);
   L.querySelector('#rgUnl').onclick=()=>rgUnlockSheet();
-  L.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{closeLayer();const r=RGS();r.run=RG.newRun(b.dataset.s,Date.now()%1e9);r.stats.runs++;save();SND.cry(r.run.dex);rgBlessing();});}
+  L.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{closeLayer();const r=RGS();r.run=RG.newRun(b.dataset.s,Date.now()%1e9);r.run.shiny=rgShinyOn(b.dataset.s);r.stats.runs++;save();SND.cry(r.run.dex);rgBlessing();});}
 function rgResume(){rgSyncLocks();const run=RGS().run;RG.seedRG((run.seed||1)+run.visited.length*7919);if(!run.blessed)return rgBlessing();if(run.ev&&run.ev.node===run.pos)return rgEvent();if(run.inCombat!=null){const n=run.map.nodes[run.inCombat];rgFight(n);}else rgMap();}
 /* ---------- 지도 ---------- */
 function rgMap(){const run=RGS().run,m=run.map,reach=new Set(RG.reachable(run)),vis=new Set(run.visited);
@@ -154,7 +182,7 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
   const foes=C.foes.map((f,i)=>`<div class="rgfoe${f.hp<=0||f.fled?' dead':''}${RGsel!=null&&RG.cardOf(C.hand[RGsel]).target==='foe'&&f.hp>0&&!f.fled?' tgt':''}" data-fi="${i}"><div class="rgintent">${f.hp>0&&!f.fled?`${RG.intentText(f)}<small>${f.intent?f.intent.name:''}</small>`:''}</div>
     <img src="${spr(f.dex)}" alt="" class="${f.elite?'elite':''}${f.boss?' boss':''}"><b>${f.name}<small style="color:${TYPE_COLOR[f.type]}"> ${f.type}</small></b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block)}<div class="rgsts">${rgTraits(f)}${rgStatus(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`).join('');
   const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield"><div class="rgfoes">${foes}</div>
-    <div class="rghero"><img src="${spr(run.dex)}" alt=""><div class="rgh-info"><b>${h.name} <small style="color:${TYPE_COLOR[h.type]}">${h.type}</small></b>${rgBar(h.hp,h.maxHp,h.block)}${rgGimmick(h)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
+    <div class="rghero">${rgMonImg(run)}<div class="rgh-info"><b>${h.name} <small style="color:${TYPE_COLOR[h.type]}">${h.type}</small></b>${rgBar(h.hp,h.maxHp,h.block)}${rgGimmick(h)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
     <div class="rgdock"><div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">뽑을 카드<b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">버린 카드<b>${C.discard.length}</b></button><button type="button" class="btn go rgend" ${RGbusy?'disabled':''}>턴 끝</button></div>
     <p class="rghint">${rgSelHint()}</p>
     <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div></div></div>`);
@@ -291,7 +319,7 @@ function rgApply(fx){const run=RGS().run,out=[];
   if(fx.wheel){const r=Math.floor(RG.rnd()*5);const opts=[{coins:80},{hpPct:1},{relic:1},{curse:'curse_dizzy'},{hp:-10}];out.push('🎡 룰렛이 멈췄다!',...rgApply(opts[r]));}
   return out;}
 /* 판 시작: 뮤의 축복 */
-function rgBlessing(){const run=RGS().run,opts=RG.blessings();
+function rgBlessing(){const run=RGS().run,opts=RG.blessings(run);
   const R=rgShow(`${rgTop(run)}<div class="rgreward rgevent"><h2>✨ 뮤가 나타났다</h2><img class="rgevimg" src="${spr(151)}" alt=""><p class="rgevtext">작고 분홍빛인 포켓몬이 ${run.name} 주위를 맴돈다. 무언가를 건네주려는 것 같다.</p>
     <div class="rgchoices">${opts.map((o,i)=>`<button type="button" class="rgchoice" data-b="${i}">${o.label}<small>${o.desc}</small></button>`).join('')}</div></div>`);rgBindTop(R);SND.cry(151);
   R.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{run.blessed=true;save();rgDoEvent(opts[+b.dataset.b].fx,'✨ 뮤의 축복');});}
@@ -309,9 +337,9 @@ function rgBossWin(){const run=RGS().run,ev=RG.evolve(run);save();
 function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(win)r.stats.clears++;r.run=null;
   const sc=RG.runScore(run,win),X=RGXP(),before=X[run.starter]||0,after=before+sc.total;X[run.starter]=after;save();rgSyncLocks();if(silent)return;
   const lv0=RG.lvOf(before),lv1=RG.lvOf(after),news=RG.UNLOCKS[run.starter].slice(lv0,lv1),g0=rgGauge(run.starter,before);
-  const R=rgShow(`<div class="rgreward rgend"><h2>${win?'🌲 상록숲 돌파!':'쓰러졌다…'}</h2><img src="${spr(run.dex)}" alt="" class="rgbig"><p>${run.name} · ${run.floor}층 · 기술 ${run.deck.length}장 · 지닌 물건 ${run.relics.length}개</p>
+  const R=rgShow(`<div class="rgreward rgend"><h2>${win?'🌲 상록숲 돌파!':'쓰러졌다…'}</h2>${rgMonImg(run,'rgbig')}<p>${run.name} · ${run.floor}층 · 기술 ${run.deck.length}장 · 지닌 물건 ${run.relics.length}개</p>
     <div class="rgscore"><h3>탐험 점수 <b>+${sc.total}</b></h3>${sc.parts.filter(([,n])=>n).map(([k,n])=>`<p><span>${k}</span><b>+${n}</b></p>`).join('')}<div class="rggwrap">${rgGaugeHTML(run.starter,before,g0.pct)}</div></div>
-    <div class="rgunlocked" hidden>${news.map(u=>`<h3>🔓 새로 열렸어요!</h3><p class="muted">${rgUnlockLabel(u)} — 이제 보상과 상점에 나와요</p>${rgUnlockItems(u,false)}`).join('')}</div>
+    <div class="rgunlocked" hidden>${news.map(u=>`<h3>🔓 새로 열렸어요!</h3><p class="muted">${rgUnlockLabel(u)} — 이제 보상과 상점에 나와요</p>${rgUnlockItems(u,false,run.starter)}`).join('')}</div>
     <p class="muted">${win?'1장 클리어! 다음 장(달맞이산)은 곧 열려요.':'적의 다음 행동을 잘 읽고, 막을 땐 막고 몰아칠 땐 몰아쳐요.'}</p>
     <div class="btns"><button type="button" class="btn" id="rgOut">나가기</button><button type="button" class="btn go" id="rgAgain">다시 도전</button></div></div>`);
   if(win)confetti(40);R.querySelector('#rgOut').onclick=rgExit;R.querySelector('#rgAgain').onclick=()=>{rgExit();rgStarterPick();};

@@ -125,3 +125,9 @@ u.kw{text-decoration:underline dotted;text-underline-offset:2px;text-decoration-
 .rgulv{margin:10px 0;padding:8px;border-radius:12px;border:2px dashed #0002}.rgulv.open{border:2px solid #7cc36a;background:#eefbe8}.rgulv>b{display:block;margin-bottom:6px}.rgulv>b small{color:#8a7a5a;font-weight:600}
 .rgulv:not(.open) .rgrel{opacity:.6}
 .rgstarter img{grid-row:1/5}.rgulv .rgrel small,.rgunlocked .rgrel small{display:block;margin-top:2px}.rgulv .rgrel,.rgunlocked .rgrel{margin:6px 0}
+/* v2.0 축 표시 · 이로치 */
+.rgc-ax{display:block;margin-top:auto;padding-top:3px;font-size:10px;font-weight:700;color:#6a5a3a;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rgaxlist{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.rgaxlist span{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#0000000d}.rgaxlist span.new{background:#fff3c4;border:1px solid #ffb300}
+.rgstarter small.rgaxes{grid-column:2;line-height:1.5}
+img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}img.shiny.s-squirtle{filter:hue-rotate(-40deg) saturate(.85) brightness(1.12)}img.shiny.s-bulbasaur{filter:hue-rotate(-45deg) saturate(1.3)}
+.rgshinyrow{display:flex;gap:10px;align-items:center;margin:6px 0}.rgshinyrow img{width:64px;height:64px;image-rendering:pixelated}.rgshinyrow small{display:block;font-size:11.5px;color:#6a5a3a;margin:2px 0 6px}

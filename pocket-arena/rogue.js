@@ -35,7 +35,7 @@ const RG_CARDS=[
   {id:'smokescreen',name:'연막',type:'노말',cost:0,kind:'skill',r:'C',target:'all',fx:[{k:'foe',weak:1}],up:{fx:[{k:'foe',weak:2}]}},
   {id:'flamethrower',name:'화염방사',type:'불꽃',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:18},{k:'foe',burn:2}],up:{fx:[{k:'dmg',n:24},{k:'foe',burn:3}]}},
   {id:'heatwave',name:'열풍',type:'불꽃',cost:2,kind:'atk',r:'U',target:'all',fx:[{k:'dmg',n:11},{k:'foe',burn:2}],up:{fx:[{k:'dmg',n:15},{k:'foe',burn:2}]}},
-  {id:'sunnyday',name:'쾌청',type:'불꽃',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',sun:1}],up:{cost:0}},
+  {id:'sunnyday',name:'쾌청',type:'불꽃',cost:1,kind:'skill',r:'U',target:'self',fx:[{k:'self',sun:5}],up:{cost:0}},
   {id:'overheat',name:'오버히트',type:'불꽃',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'heatBlast',n:8,per:3}],up:{fx:[{k:'heatBlast',n:11,per:4}]}},
   {id:'inferno',name:'연옥',type:'불꽃',cost:2,kind:'skill',r:'R',target:'all',exhaust:true,fx:[{k:'burnX',n:2}],up:{cost:1}},
   {id:'blazeup',name:'맹화 각성',type:'불꽃',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'blazeUp'},{k:'self',atk:1}],up:{cost:1}},
@@ -61,7 +61,7 @@ const RG_CARDS=[
   {id:'plantpoison',name:'독씨앗 심기',type:'독',cost:1,kind:'skill',r:'S',target:'self',fx:[{k:'plant',s:'poison'},{k:'block',n:3}],up:{fx:[{k:'plant',s:'poison'},{k:'block',n:6}]}},
   {id:'plantthorn',name:'가시씨앗 심기',type:'풀',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'plant',s:'thorn'},{k:'dmg',n:4}],up:{fx:[{k:'plant',s:'thorn'},{k:'dmg',n:6}]}},
   {id:'plantlife',name:'생명씨앗 심기',type:'풀',cost:1,kind:'skill',r:'C',target:'self',fx:[{k:'plant',s:'life'},{k:'draw',n:1}],up:{fx:[{k:'plant',s:'life'},{k:'draw',n:2}]}},
-  {id:'leechseed',name:'씨뿌리기',type:'풀',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',seed:4}],up:{fx:[{k:'foe',seed:6}]}},
+  {id:'leechseed',name:'씨뿌리기',type:'풀',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',seed:3}],up:{fx:[{k:'foe',seed:5}]}},
   {id:'razorleaf',name:'잎날가르기',type:'풀',cost:1,kind:'atk',r:'C',target:'all',fx:[{k:'dmg',n:4}],up:{fx:[{k:'dmg',n:7}]}},
   {id:'poisonpowder',name:'독가루',type:'독',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',poison:6}],up:{fx:[{k:'foe',poison:9}]}},
   {id:'megadrain',name:'메가드레인',type:'풀',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:5},{k:'lifesteal'}],up:{fx:[{k:'dmg',n:8},{k:'lifesteal'}]}},
@@ -125,11 +125,11 @@ const RG_CARDS=[
   {id:'retaliate',name:'되갚기',type:'물',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgBlocked',n:7}],up:{fx:[{k:'dmgBlocked',n:10}]}},
   {id:'fortress',name:'거북이 요새',type:'물',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',keepBlock:1}],up:{cost:1}},
   // 꼬부기 🌧️비: 비를 쌓으면 물 기술이 세지고(젖은접시로 회복·막기)
-  {id:'raindrop',name:'빗방울',type:'물',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'self',rain:1},{k:'draw',n:1}],up:{fx:[{k:'self',rain:2},{k:'draw',n:1}]}},
-  {id:'raindance',name:'비바라기',type:'물',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',rain:2}],up:{fx:[{k:'self',rain:3}]}},
+  {id:'raindrop',name:'빗방울',type:'물',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'self',rain:2},{k:'draw',n:1}],up:{fx:[{k:'self',rain:3},{k:'draw',n:1}]}},
+  {id:'raindance',name:'비바라기',type:'물',cost:1,kind:'skill',r:'U',target:'self',fx:[{k:'self',rain:4}],up:{cost:0}},
   {id:'raindish',name:'젖은접시',type:'물',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',rainDish:1}],up:{cost:0}},
   {id:'stormshell',name:'폭풍 껍질',type:'물',cost:1,kind:'def',r:'U',target:'self',fx:[{k:'block',n:5},{k:'blockRain',per:1},{k:'stance',s:'shell'}],up:{fx:[{k:'block',n:8},{k:'blockRain',per:1},{k:'stance',s:'shell'}]}},
-  {id:'tidalwave',name:'해일',type:'물',cost:2,kind:'atk',r:'U',target:'all',fx:[{k:'dmgRain',n:6,per:1}],up:{fx:[{k:'dmgRain',n:9,per:1}]}},
+  {id:'tidalwave',name:'해일',type:'물',cost:2,kind:'atk',r:'U',target:'all',fx:[{k:'dmgRain',n:6,per:2}],up:{fx:[{k:'dmgRain',n:9,per:2}]}},
   {id:'downpour',name:'폭우',type:'물',cost:1,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'rainX',n:2}],up:{cost:0}},
   // 꼬부기 🏄파도타기: 뽑고 버리며 덱을 빨리 돌림 → 버린 카드 수만큼
   {id:'flipturn',name:'퀵턴',type:'물',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:6},{k:'stanceSwap'},{k:'draw',n:1}],up:{fx:[{k:'dmg',n:9},{k:'stanceSwap'},{k:'draw',n:1}]}},
@@ -148,7 +148,7 @@ const RG_CARDS=[
   {id:'venoshock',name:'베놈쇼크',type:'독',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgIfPoison',n:7}],up:{fx:[{k:'dmgIfPoison',n:10}]}},
   {id:'powderhell',name:'가루 지옥',type:'풀',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',powderHell:1}],up:{cost:1}},
   // 이상해씨 ☀️햇빛(엽록소): 햇빛이 있으면 더 뽑고, 솔라블레이드가 공짜, 성장이 두 배
-  {id:'sunbask',name:'햇살 받기',type:'풀',cost:1,kind:'skill',r:'C',target:'self',fx:[{k:'self',sun:1},{k:'block',n:5},{k:'draw',n:1}],up:{fx:[{k:'self',sun:1},{k:'block',n:8},{k:'draw',n:1}]}},
+  {id:'sunbask',name:'햇살 받기',type:'풀',cost:1,kind:'skill',r:'C',target:'self',fx:[{k:'self',sun:3},{k:'block',n:5},{k:'draw',n:1}],up:{fx:[{k:'self',sun:3},{k:'block',n:8},{k:'draw',n:1}]}},
   {id:'chlorophyll',name:'엽록소',type:'풀',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',chloro:1}],up:{cost:0}},
   {id:'solarblade',name:'솔라블레이드',type:'풀',cost:2,kind:'atk',r:'U',target:'foe',sunFree:true,fx:[{k:'dmg',n:14}],up:{fx:[{k:'dmg',n:19}]}},
   {id:'morningsun',name:'아침햇살',type:'풀',cost:1,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'healSun',n:5}],up:{fx:[{k:'healSun',n:7}]}},
@@ -172,7 +172,7 @@ const RG_STARTERS=[
    paths:['화상 퍼뜨리기 — 도깨비불·회오리불꽃·불꽃엄니·연옥','열기 폭발 — 불씨 모으기·쾌청·오버히트','맹화 — 플레어드라이브·맹화 각성(체력을 내주고 강해짐)'],
    evo:[{dex:5,name:'리자드',hp:12},{dex:6,name:'리자몽',hp:15}],learn:['flamewheel','willowisp','firespin','firefang','flamethrower','heatwave','sunnyday','overheat','inferno','blazeup','flareblitz','smokescreen','nitrocharge','blastburn','incinerate','doubleedge','swordsdance','finalflame','rage']},
   {id:'squirtle',dex:7,name:'꼬부기',type:'물',hp:86,gimmick:'stance',deck:['tackle','tackle','tackle','tackle','curl','curl','curl','withdraw','watergun','surgestance'],
-   gimText:'🐢 껍질 자세: 받는 피해 ×0.5 · 주는 피해 ×0.6 · 막기가 다음 턴까지 남아요. 🌊 물살 자세: 주는 피해 ×1.5 · 받는 피해 ×1.25. 상대의 다음 행동을 보고 바꿔요.',
+   gimText:'🐢 껍질 자세: 받는 피해 ×0.5 · 주는 피해 ×0.75 · 막기의 절반이 다음 턴까지 남아요(껍질을 열면 절반이 사라짐). 🌊 물살 자세: 주는 피해 ×1.5 · 받는 피해 ×1.25. 상대의 다음 행동을 보고 바꿔요.',
    paths:['철벽 껍질 — 껍질에숨기·철벽·소용돌이(껍질이면 막기)','자세 전환 — 껍질 달인·웨이브태클(바꿀 때마다 막기/피해)','물살 연타 — 물살 가르기·물수리검·아쿠아제트·껍질깨기'],
    evo:[{dex:8,name:'어니부기',hp:12},{dex:9,name:'거북왕',hp:15}],learn:['bubble','aquajet','watershuriken','riptide','rapidspin','aquaring','shellmaster','surf','irondefense','wavecrash','hydropump','shellsmash','aquatail','razorshell','waterpulse','protect','shelter','guardshot','shelltraining','splashguard']},
   {id:'bulbasaur',dex:1,name:'이상해씨',type:'풀',hp:84,gimmick:'garden',deck:['vineswing','vineswing','vineswing','vineswing','curl','curl','curl','vinewhip','plantpoison','plantthorn'],
@@ -384,14 +384,14 @@ const RG_RELICS={
   flamebody:{r:'R',name:'불꽃몸',icon:'♨️',for:'heat',text:'나를 공격한 적에게 화상 2'},
   rockyhelmet:{r:'U',name:'울퉁불퉁멧',icon:'⛑️',for:'stance',text:'껍질 자세일 때 나를 공격한 적에게 피해 5'},
   shellmirror:{r:'R',name:'등껍질 거울',icon:'🪞',for:'stance',text:'막기로 막아 낸 피해의 절반을 때린 적에게 돌려줌'},
-  damprock:{r:'U',name:'축축한바위',icon:'🪨',for:'stance',text:'전투를 비 2로 시작'},
-  waterorb:{r:'R',name:'물의 구슬',icon:'🔵',for:'stance',text:'턴을 시작할 때 비가 5 이상이면 기력 +1'},
+  damprock:{r:'U',name:'축축한바위',icon:'🪨',for:'stance',text:'전투를 비 4턴으로 시작'},
+  waterorb:{r:'R',name:'물의 구슬',icon:'🔵',for:'stance',text:'비가 오는 동안 턴을 시작할 때 기력 +1'},
   pearl:{r:'U',name:'진주',icon:'🦪',for:'stance',text:'껍질 자세로 턴을 마치면 다음 턴 카드 1장 더 뽑음'},
   conch:{r:'R',name:'소라나팔',icon:'🐚',for:'stance',text:'카드를 버릴 때마다 무작위 적 피해 3'},
   wavebell:{r:'U',name:'파도방울',icon:'🔔',for:'stance',text:'물살 자세에서 공격 기술을 쓰면 막기 3'},
   powderpouch:{r:'U',name:'가루 주머니',icon:'👛',for:'garden',text:'적에게 상태를 걸 때마다 막기 2'},
   poisonflower:{r:'R',name:'독꽃가루',icon:'🌺',for:'garden',text:'전투 시작 때 모든 적에게 독 3 · 약화 1'},
-  sunstone:{r:'U',name:'태양의돌',icon:'🌞',for:'garden',text:'전투를 햇빛으로 시작'},
+  sunstone:{r:'U',name:'태양의돌',icon:'🌞',for:'garden',text:'전투를 햇빛 4턴으로 시작'},
   sunflower:{r:'R',name:'태양의 꽃',icon:'🌻',for:'garden',text:'햇빛이 있으면 개화 효과가 두 번'},
   vineglove:{r:'U',name:'넝쿨 장갑',icon:'🧤',for:'garden',text:'여러 번 때리는 기술은 한 번 더 때림'},
   thornyvine:{r:'R',name:'가시덩굴',icon:'🥀',for:'garden',text:'여러 번 때리는 기술로 때릴 때마다 독 1'},
@@ -403,9 +403,9 @@ const RG_RELICS={
 const RG_GLOSSARY={
   heat:{cat:'파이리',icon:'🔥',name:'열기',aka:['열기 소모'],text:'파이리의 기믹. 불꽃 기술을 쓸 때마다 열기 +1 (최대 10). 열기가 5 이상이면 불꽃 기술 피해 +3. 내 턴이 끝날 때마다 1씩 식어요. 「오버히트」처럼 열기를 한꺼번에 쓰는 기술도 있어요. 관련: [[맹화]] · [[쾌청]]'},
   blaze:{cat:'파이리',icon:'🔆',name:'맹화',text:'파이리의 꼬리불 특성. 체력이 최대 체력의 ⅓ 이하가 되면 불꽃 기술 피해 ×1.5. 「맹화 각성」이나 「불꽃구슬」을 가지면 ½부터 켜져요. 체력을 일부러 내주는 [[반동]] 기술과 잘 맞아요.'},
-  sun:{cat:'기본',icon:'☀️',name:'햇빛',aka:['쾌청','☀️햇빛'],text:'「쾌청」·「햇살 받기」로 내리쬐는 햇빛(전투 내내). 파이리는 불꽃 기술마다 [[열기]]가 1 더 오르고, 이상해씨는 [[엽록소]]·솔라블레이드·성장·아침햇살이 강해져요.'},
+  sun:{cat:'기본',icon:'☀️',name:'햇빛',aka:['쾌청','☀️햇빛','☀️ 햇빛'],text:'날씨. 숫자는 남은 턴 수(턴이 끝날 때마다 1 줄어요, 최대 8). 햇빛이 드는 동안 파이리는 불꽃 기술마다 [[열기]] +1 더, 이상해씨는 독씨앗·가시씨앗 효과 +1. [[엽록소]]·솔라블레이드·성장·아침햇살도 강해져요.'},
   recoil:{cat:'기본',icon:'💥',name:'반동',aka:['나도'],text:'기술을 쓴 대가로 나도 피해를 입어요. [[막기]]로 막을 수 없어요.'},
-  shell:{cat:'꼬부기',icon:'🐢',name:'껍질 자세',aka:['🐢 껍질 자세','껍질 자세','🐢막기','🐢 껍질'],text:'꼬부기의 자세. 받는 피해 ×0.5 · 주는 피해 ×0.6 · [[막기]]가 다음 턴까지 사라지지 않아요. 상대가 크게 공격할 때 들어가요. 반대: [[물살 자세]] · 바꿀 때 보너스: [[자세 전환]]'},
+  shell:{cat:'꼬부기',icon:'🐢',name:'껍질 자세',aka:['🐢 껍질 자세','껍질 자세','🐢막기','🐢 껍질'],text:'꼬부기의 자세. 받는 피해 ×0.5 · 주는 피해 ×0.75 · [[막기]]의 절반이 다음 턴까지 남아요. 다른 자세로 바꾸면 막기가 절반으로 줄어요. 상대가 크게 공격할 때 들어가요. 반대: [[물살 자세]] · 바꿀 때 보너스: [[자세 전환]]'},
   surge:{cat:'꼬부기',icon:'🌊',name:'물살 자세',aka:['🌊 물살 자세','🌊2회','🌊 물살'],text:'꼬부기의 자세. 주는 피해 ×1.5 · 받는 피해 ×1.25. 상대가 약할 때 몰아칠 때 써요. 반대: [[껍질 자세]] · 바꿀 때 보너스: [[자세 전환]]'},
   switch:{cat:'꼬부기',icon:'🔄',name:'자세 전환',aka:['자세 바꿀 때 막기','자세 바꿀 때 피해','자세를 바꿀 때'],text:'[[껍질 자세]] ↔ [[물살 자세]]를 바꾸는 것. 「껍질 달인」은 바꿀 때마다 막기, 「웨이브태클」은 바꿀 때마다 무작위 적에게 피해, 「조개갑옷」은 바꿀 때마다 카드 1장을 뽑아요. 자주 바꿀수록 이득.'},
   garden:{cat:'이상해씨',icon:'🌱',name:'화분',aka:['씨앗 정원','화분'],text:'이상해씨의 기믹. 화분(기본 3칸)에 씨앗을 심으면 내 턴이 끝날 때마다 씨앗마다 효과가 나요. 칸이 다 찬 상태에서 또 심으면 가장 오래된 씨앗이 [[개화]]해요. 씨앗: [[독씨앗]] · [[생명씨앗]] · [[가시씨앗]]'},
@@ -428,7 +428,7 @@ const RG_GLOSSARY={
   burn:{cat:'상태',icon:'🔥',name:'화상',text:'자기 턴이 끝날 때 피해 4를 받고 1 줄어요. 「연옥」은 화상을 두 배로, 「불꽃엄니」는 화상 걸린 적에게 추가 피해.'},
   leech:{cat:'상태',icon:'🌱',name:'씨뿌리기',text:'적에게 심는 기생 씨앗. 내 턴이 끝날 때마다 그 적에게 수치만큼 피해를 주고 그 절반만큼 내가 회복해요. 그 뒤 수치가 1 줄어요. 쌓이지 않고 더 큰 값으로 바뀌어요.'},
   sleep:{cat:'상태',icon:'💤',name:'잠듦',text:'다음 행동을 한 번 건너뛰어요.'},
-  rain:{cat:'꼬부기',icon:'🌧️',name:'비',aka:['비바라기','🌧️ 비'],text:'물 기술이 적을 때릴 때마다 피해가 비의 수치만큼 늘어요(여러 번 때리면 매번). 빗방울·비바라기로 쌓이고(최대 10), 「해일」·「젖은접시」가 비를 써요.'},
+  rain:{cat:'꼬부기',icon:'🌧️',name:'비',aka:['비바라기','🌧️ 비'],text:'날씨. 숫자는 남은 턴 수(턴이 끝날 때마다 1 줄어요, 최대 8). 비가 오는 동안 물 기술이 때릴 때마다 피해 +2. 「해일」·「폭풍 껍질」은 남은 비가 많을수록 강하고, 「젖은접시」는 비가 오면 회복해요.'},
   ingrain:{cat:'이상해씨',icon:'🌾',name:'뿌리박기',text:'특성. 매 턴 시작할 때 수치만큼 [[막기]]를 얻어요.'},
   axis:{cat:'기본',icon:'🧭',name:'덱 방향',aka:['덱 방향','축'],text:'카드 아래 작은 표시(예: ✨ 불티 연타)는 그 카드가 어느 방향의 덱과 맞물리는지 알려 줘요. 포켓몬마다 기본 방향 3개와 [[해금]]으로 열리는 방향 3개. 한 방향을 모아도, 두 방향을 섞어도 돼요.'},
   combo:{cat:'파이리',icon:'🌫️',name:'불꽃 연무',text:'특성. 한 턴에 세 번째로 쓰는 기술부터 불꽃 피해가 수치만큼 늘어요. 기력 0인 「불티」나 기력을 주는 「불꽃춤」과 잘 맞아요.'},
@@ -437,7 +437,7 @@ const RG_GLOSSARY={
   pierce:{cat:'파이리',icon:'🐉',name:'막기 무시',aka:['막기 무시 피해'],text:'적의 [[막기]]를 무시하고 바로 체력을 깎는 피해. 「용의분노」·「용성군」. 「용의이빨」을 지니면 +3.'},
   counter:{cat:'꼬부기',icon:'↩️',name:'카운터',text:'이번 적 턴에 나를 공격한 적에게 수치만큼 되받아쳐요. 내 다음 턴이 오면 사라져요.'},
   keepblock:{cat:'꼬부기',icon:'🏯',name:'거북이 요새',text:'특성. 자세와 상관없이 [[막기]]가 다음 턴까지 남아요. 「아쿠아브레이크」로 쌓인 막기를 한꺼번에 피해로.'},
-  raindish:{cat:'꼬부기',icon:'🍽️',name:'젖은접시',text:'특성(꼬부기의 숨은 특성). 내 턴이 끝날 때마다 [[비]]만큼 [[막기]]를 얻어요.'},
+  raindish:{cat:'꼬부기',icon:'🍽️',name:'젖은접시',text:'특성(꼬부기의 숨은 특성). [[비]]가 오는 동안 내 턴이 끝날 때마다 체력 2 회복.'},
   discard:{cat:'꼬부기',icon:'〰️',name:'버리기',aka:['버린 카드','물결'],text:'「물결 읽기」 등으로 손의 카드를 무작위로 버려요(버린 더미로). 이번 전투에서 버린 카드 수는 「역류」·「폭풍 해일」이 써요. 특성 「물결」은 버릴 때마다 막기.'},
   powderhell:{cat:'이상해씨',icon:'😵',name:'가루 지옥',text:'특성. 나쁜 상태(약화·취약·독·잠듦·씨뿌리기·화상)가 걸린 적에게는 독씨앗·가시씨앗 효과가 두 배.'},
   chloro:{cat:'이상해씨',icon:'🍃',name:'엽록소',text:'특성(이상해씨의 숨은 특성). [[햇빛]]이 있으면 매 턴 카드를 수치만큼 더 뽑아요.'},
@@ -515,7 +515,7 @@ function startCombat(run,foeIds,kind){
   C={run,hero,foes:foeIds.map((id,i)=>makeFoe(id,kind||'weak',foeIds.slice(0,i).filter(x=>x===id).length)),draw:shuffle(run.deck.map(c=>({...c}))),hand:[],discard:[],exhaust:[],energy:0,maxEnergy:3,turn:0,over:null,log:[],fx:[],
      energyNext:0,tired:0,banded:false};
   if(has('brightpowder'))hero.block=6;if(has('hardshell'))hero.stance='shell';if(has('bigroot'))hero.seeds.push('life');
-  if(has('blackbelt'))hero.st.atk+=1;if(has('potset'))hero.slots+=1;if(has('damprock'))hero.st.rain+=2;if(has('sunstone'))hero.st.sun=1;if(has('dragonscale'))hero.st.atk+=1;if(has('seedpouch'))for(let k=0;k<2;k++)hero.seeds.push(pick(['poison','life','thorn']));if(has('flameorb'))hero.blazeAt=0.5;hero.heatMax=(has('flameorb')?15:10)+(has('magmaheart')?5:0);
+  if(has('blackbelt'))hero.st.atk+=1;if(has('potset'))hero.slots+=1;if(has('damprock'))hero.st.rain+=4;if(has('sunstone'))hero.st.sun+=4;if(has('dragonscale'))hero.st.atk+=1;if(has('seedpouch'))for(let k=0;k<2;k++)hero.seeds.push(pick(['poison','life','thorn']));if(has('flameorb'))hero.blazeAt=0.5;hero.heatMax=(has('flameorb')?15:10)+(has('magmaheart')?5:0);
   if(run.easyFights>0){run.easyFights--;C.foes.forEach(f=>{f.hp=Math.max(1,Math.round(f.hp*0.6));f.maxHp=f.hp;});}
   if(has('poisonflower'))C.foes.forEach(f=>applySt(f,{poison:3,weak:1}));
   C.foes.forEach(nextIntent);startTurn();return C;}
@@ -533,9 +533,9 @@ const alive=()=>C.foes.filter(f=>f.hp>0&&!f.fled);
 const log=t=>{C.log.push(t);if(C.log.length>60)C.log.shift();};
 const fx=(target,text,cls,extra)=>C.fx.push({target,text,cls,...(extra||{})}); // 화면 연출 큐: kind = hit·faint·hurt·blocked·block·heal·stance·plant·bloom·heat·lunge·debuff·fbuff
 function drawN(n){for(let i=0;i<n;i++){if(!C.draw.length){if(!C.discard.length)break;C.draw=shuffle(C.discard);C.discard=[];}if(C.hand.length>=10)break;C.hand.push(C.draw.pop());}}
-function startTurn(){C.turn++;const h=C.hero;if(!(C.turn===1&&has('brightpowder'))&&h.stance!=='shell'&&!h.st.keepBlock)h.block=0; // 껍질 자세면 막기가 다음 턴까지 남는다
+function startTurn(){C.turn++;const h=C.hero;if(!(C.turn===1&&has('brightpowder'))&&!h.st.keepBlock)h.block=h.stance==='shell'?Math.floor(h.block/2):0; // 껍질 자세면 막기가 다음 턴까지 남는다
   C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;C.swE=false;C.played=0;C.kinds={};C.hbUsed=false;h.st.rageBlock=0;C.atkUsed=false;h.st.counter=0;C.blockedLast=C.blockedNow||0;C.blockedNow=0;
-  if(has('waterorb')&&(h.st.rain||0)>=5)C.energy+=1;
+  if(has('waterorb')&&(h.st.rain||0)>0)C.energy+=1;
   if(h.st.ingrain)h.block+=h.st.ingrain;if(has('firestone')&&h.heat>=7)C.energy+=1;
   if(h.st.poison>0){hurtHero(h.st.poison,true);h.st.poison--;}
   drawN(5+(C.turn===1&&has('quickclaw')?2:0)-(has('choiceband')?1:0)+(C.pearl?1:0)+(h.st.chloro&&h.st.sun>0?h.st.chloro:0));C.pearl=false;
@@ -543,10 +543,10 @@ function startTurn(){C.turn++;const h=C.hero;if(!(C.turn===1&&has('brightpowder'
   if(h.st.autoSeed){for(let k=0;k<h.st.autoSeed;k++)plant(pick(['poison','life','thorn']));}checkOver();}
 /* 피해 계산 */
 function dmgToFoe(card,base,f){const h=C.hero;let n=base+h.st.atk+(h.st.tempAtk||0);
-  if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='물')n+=h.st.rain||0;if(card.type==='불꽃'&&h.st.combo&&C.played>=2)n+=h.st.combo;if(card.kind==='atk'&&h.st.solarPower&&h.st.sun>0)n+=h.st.solarPower;if(card.kind==='atk'&&has('dragonscale')&&!C.atkUsed)n+=4;if(f.st&&f.st.burn>0&&has('magmarizer'))n+=2;if(card.kind==='atk'&&has('choiceband'))n+=3;
+  if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='물'&&h.st.rain>0)n+=2;if(card.type==='불꽃'&&h.st.combo&&C.played>=2)n+=h.st.combo;if(card.kind==='atk'&&h.st.solarPower&&h.st.sun>0)n+=h.st.solarPower;if(card.kind==='atk'&&has('dragonscale')&&!C.atkUsed)n+=4;if(f.st&&f.st.burn>0&&has('magmarizer'))n+=2;if(card.kind==='atk'&&has('choiceband'))n+=3;
   if(h.gimmick==='heat'&&card.type==='불꽃'){if(h.heat>=5)n+=3;}
   if(h.gimmick==='heat'&&card.type==='불꽃'&&h.hp<=h.maxHp*h.blazeAt)n*=1.5; // 맹화: 체력이 낮으면 불꽃 기술 ×1.5
-  if(C.noStance){}else if(h.stance==='surge')n*=1.5;else if(h.stance==='shell')n*=0.6;
+  if(C.noStance){}else if(h.stance==='surge')n*=1.5;else if(h.stance==='shell')n*=0.75;
   if(has('lifeorb'))n*=1.3;if(h.st.weak>0)n*=0.75;if(f.st.vuln>0)n*=1.5;return Math.max(0,Math.floor(n));}
 function dmgToHero(f,base){let n=Math.round(base*(f.dm||1))+f.st.atk;if(f.st.weak>0)n*=0.75;if(C.hero.st.vuln>0)n*=1.5;
   if(C.hero.stance==='shell')n*=0.5;else if(C.hero.stance==='surge')n*=1.25;n=Math.floor(n);if(C.hero.st.magmaArmor&&C.hero.heat>=8)n-=C.hero.st.magmaArmor;return Math.max(0,n);}
@@ -570,18 +570,18 @@ function applySt(t,st){for(const [k,v] of Object.entries(st)){if(k==='seed')t.st
 function checkOver(){if(C.over)return;if(C.hero.hp<=0){C.over='lose';return;}if(!alive().length){C.over='win';}}
 /* ---------- 캐릭터 기믹 ----------
    열기(파이리): 불꽃 기술을 쓸 때마다 +1(최대 10), 5 이상이면 불꽃 피해 +2, 턴 끝에 1 식음. 오버히트 등이 한꺼번에 소모
-   자세(꼬부기): 껍질(받는 피해 ×0.5 · 주는 피해 ×0.6 · 막기 유지) ↔ 물살(주는 피해 ×1.5 · 받는 피해 ×1.25). 바꿀 때마다 전환 보너스
+   자세(꼬부기): 껍질(받는 피해 ×0.5 · 주는 피해 ×0.75 · 막기 유지) ↔ 물살(주는 피해 ×1.5 · 받는 피해 ×1.25). 바꿀 때마다 전환 보너스
    정원(이상해씨): 화분 3칸에 씨앗을 심음. 내 턴 끝마다 씨앗 효과, 칸이 차 있는데 또 심으면 가장 오래된 씨앗이 개화 */
 const SEED={poison:{icon:'☠️',name:'독씨앗',tick:'무작위 적 독 2',bloom:'모든 적 독 5'},life:{icon:'💚',name:'생명씨앗',tick:'체력 1 회복 · 막기 1',bloom:'체력 3 회복 · 막기 6'},thorn:{icon:'🌵',name:'가시씨앗',tick:'무작위 적 피해 3',bloom:'무작위 적 피해 8'}};
 const randFoe=()=>{const a=alive();return a.length?a[ri(a.length)]:null;};
 const hasSt=f=>f&&['weak','vuln','poison','sleep','seed','burn'].some(k=>f.st[k]>0);
-function seedTick(s,bloom){if(bloom&&has('sunflower')&&C.hero.st.sun>0&&!C.sunTwice){C.sunTwice=true;seedTick(s,true);C.sunTwice=false;}const h=C.hero,mul=bloom?1:1+(has('miracleseed')?1:0)*0;const bonus=(has('miracleseed')?1:0)+(s==='poison'&&has('blacksludge')?2:0);if(bloom&&has('grassyseed'))h.block+=4;
+function seedTick(s,bloom){if(bloom&&has('sunflower')&&C.hero.st.sun>0&&!C.sunTwice){C.sunTwice=true;seedTick(s,true);C.sunTwice=false;}const h=C.hero,mul=bloom?1:1+(has('miracleseed')?1:0)*0;const bonus=(has('miracleseed')?1:0)+(h.st.sun>0&&h.gimmick==='garden'&&s!=='life'?1:0)+(s==='poison'&&has('blacksludge')?2:0);if(bloom&&has('grassyseed'))h.block+=4;
   if(s==='poison'){if(bloom)alive().forEach(f=>f.st.poison+=5+bonus);else{const f=randFoe();if(f)f.st.poison+=(2+bonus)*(h.st.powderHell&&hasSt(f)?2:1);}}
-  else if(s==='life'){const n=(bloom?2:0)+bonus;if(n){h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});}h.block+=bloom?5:1;}
+  else if(s==='life'){const n=(bloom?2:0)+bonus;if(n){h.hp=Math.min(h.maxHp,h.hp+n);fx('hero','+'+n,'heal',{kind:'heal'});}h.block+=bloom?4:1;}
   else if(s==='thorn'){const f=randFoe();if(f)hurtFoe(f,((bloom?8:3)+bonus)*(h.st.powderHell&&hasSt(f)?2:1));}}
 function plant(s){const h=C.hero;if(h.seeds.length>=h.slots){const old=h.seeds.shift();log(`${SEED[old].name}이(가) 개화했다!`);fx('hero','🌸 개화!','heal',{kind:'bloom',s:old});seedTick(old,true);}h.seeds.push(s);fx('hero',SEED[s].icon,'info',{kind:'plant',s,slot:h.seeds.length-1});}
 function bloomAll(){const h=C.hero,list=h.seeds.splice(0);if(list.length)fx('hero','🌸 개화!','heal',{kind:'bloom',n:list.length});for(const s of list){seedTick(s,true);}if(list.length)log(`씨앗 ${list.length}개가 한꺼번에 개화했다!`);}
-function setStance(st){const h=C.hero;if(h.stance===st)return;h.stance=st;fx('hero',st==='shell'?'🐢 껍질!':st==='surge'?'🌊 물살!':'','info',{kind:'stance',s:st});log(st==='shell'?'껍질 자세!':st==='surge'?'물살 자세!':'자세를 풀었다');
+function setStance(st){const h=C.hero;if(h.stance===st)return;if(h.stance==='shell'&&!h.st.keepBlock)h.block=Math.floor(h.block/2);h.stance=st;fx('hero',st==='shell'?'🐢 껍질!':st==='surge'?'🌊 물살!':'','info',{kind:'stance',s:st});log(st==='shell'?'껍질 자세!':st==='surge'?'물살 자세!':'자세를 풀었다');
   if(h.st.switchBlock)h.block+=h.st.switchBlock;if(has('shellarmor'))drawN(1);if(h.st.switchEnergy&&!C.swE){C.swE=true;C.energy+=h.st.switchEnergy;fx('hero','⚡+'+h.st.switchEnergy,'info');}if(h.st.switchDmg){const f=randFoe();if(f)hurtFoe(f,h.st.switchDmg);}}
 /* 버리기(파도타기): 손에서 무작위로 버림 · 버린 수는 전투 내내 셈 */
 function discardRand(n){for(let k=0;k<n&&C.hand.length;k++){const raw=C.hand.splice(ri(C.hand.length),1)[0];C.discard.push(raw);C.discarded=(C.discarded||0)+1;
@@ -607,7 +607,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
       case 'draw':drawN(e.n);break;
       case 'heal':h.hp=Math.min(h.maxHp,h.hp+e.n);fx('hero','+'+e.n,'heal',{kind:'heal'});break;
       case 'foe':for(const f of targets){const st=Object.fromEntries(Object.entries(e).filter(([k])=>k!=='k'));if(st.burn&&has('charcoal'))st.burn+=1;if(st.poison&&has('poisonbarb'))st.poison+=1;applySt(f,st);}if(has('powderpouch')&&targets.length){h.block+=2;}break;
-      case 'self':for(const [k,v] of Object.entries(e))if(k!=='k')h.st[k]=(h.st[k]||0)+v;if(h.st.rain>10)h.st.rain=10;if(h.st.sun>1)h.st.sun=1;break; // 공격↑·방어↑는 음수도 가능(오버히트·껍질깨기)
+      case 'self':for(const [k,v] of Object.entries(e))if(k!=='k')h.st[k]=(h.st[k]||0)+v;if(h.st.rain>8)h.st.rain=8;if(h.st.sun>8)h.st.sun=8;break; // 공격↑·방어↑는 음수도 가능(오버히트·껍질깨기)
       case 'blockToDmg':C.noStance=true;for(const f of targets)dealt+=hitFoe(c,h.block,f);C.noStance=false;break;
       case 'poisonX':for(const f of targets)f.st.poison*=e.n;break;
       case 'lifesteal':{const n=Math.ceil(dealt/3);h.hp=Math.min(h.maxHp,h.hp+n);break;} // 준 피해의 ⅓ 회복 (회복이 판 전체를 지배하지 않게)
@@ -646,7 +646,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
       case 'dmgBlocked':C.noStance=true;for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+(C.blockedLast||0),f);C.noStance=false;break;
       case 'blockRain':{const b=(h.st.rain||0)*e.per;if(b){h.block+=b;fx('hero','+'+b,'block',{kind:'block'});}break;}
       case 'dmgRain':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+(h.st.rain||0)*e.per,f);break;
-      case 'rainX':h.st.rain=Math.min(10,(h.st.rain||0)*e.n);break;
+      case 'rainX':h.st.rain=Math.min(8,(h.st.rain||0)*e.n);break;
       case 'discardRand':discardRand(e.n);break;
       case 'dmgPerDiscard':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+(C.discarded||0)*e.per,f);break;
       case 'dmgStorm':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+(h.st.rain||0)+(C.discarded||0),f);break;
@@ -677,7 +677,7 @@ function endTurn(){if(C.over)return;const h=C.hero;C.pearl=has('pearl')&&h.stanc
   // 방해 카드: 손에 남은 독침은 턴 끝에 피해, 혼란·졸음(덧없음)은 그대로 사라짐
   for(const raw of C.hand){const c=cardOf(raw);if(c.endDmg)hurtHero(c.endDmg);if(c.ethereal||raw.temp)exhaustCard(raw);else C.discard.push(raw);}C.hand=[];
   if(h.st.burn>0){hurtHero(4,true);h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
-  for(const sd of h.seeds)seedTick(sd,false);if(h.gimmick==='heat'&&h.heat>0&&!h.st.heatKeep)h.heat--;if(h.st.rainDish&&h.st.rain>0){h.block+=h.st.rain;fx('hero','+'+h.st.rain,'block',{kind:'block'});}
+  for(const sd of h.seeds)seedTick(sd,false);if(h.gimmick==='heat'&&h.heat>0&&!h.st.heatKeep)h.heat--;if(h.st.rainDish&&h.st.rain>0){h.hp=Math.min(h.maxHp,h.hp+2);fx('hero','+2','heal',{kind:'heal'});}
   for(const f of alive())if(f.st.seed>0){const d=Math.min(f.hp,f.st.seed);f.hp-=d;f.st.seed--;h.hp=Math.min(h.maxHp,h.hp+Math.ceil(d/2));fx('f'+C.foes.indexOf(f),'씨 -'+d,'dmg');if(f.hp<=0)log(`${f.name} 쓰러짐!`);}
   checkOver();if(C.over)return;
   for(const f of alive()){f.block=0;
@@ -687,7 +687,7 @@ function endTurn(){if(C.over)return;const h=C.hero;C.pearl=has('pearl')&&h.stanc
     else foeAct(f);
     if(f.hp>0&&f.st.burn>0){hurtFoe(f,4);f.st.burn--;}
     checkOver();if(C.over)return;}
-  for(const t of [h,...C.foes]){if(t.st.weak>0)t.st.weak--;if(t.st.vuln>0)t.st.vuln--;if(t.st.frail>0)t.st.frail--;}h.st.tempAtk=0;
+  for(const t of [h,...C.foes]){if(t.st.weak>0)t.st.weak--;if(t.st.vuln>0)t.st.vuln--;if(t.st.frail>0)t.st.frail--;}if(h.st.rain>0)h.st.rain--;if(h.st.sun>0)h.st.sun--;h.st.tempAtk=0;
   for(const f of alive())nextIntent(f);
   startTurn();}
 function foeAct(f){const m=f.intent,h=C.hero;log(`${f.name}의 ${m.name}!`);const ft='f'+C.foes.indexOf(f);fx(ft,m.name,'info',{kind:'lunge',atk:!!m.dmg});

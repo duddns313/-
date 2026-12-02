@@ -16,15 +16,24 @@ function neighbors(spec,W){const out=[],cp=()=>JSON.parse(JSON.stringify(spec)),
   spec.ai.board.forEach((u,i)=>{const s=cp();s.ai.board.splice(i,1);if(s.ai.board.length)push(s);});
   return out.filter(s=>!W.fix||W.fix(s)!==false);}
 async function stage(st,ch){const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'pset-'));const wr=(name,R)=>{const f=path.join(tmp,name+'.js');fs.writeFileSync(f,'module.exports='+serialize(R));return f;};
-  log(`[${st.id}] 넓게 훑기`);let best=await M.run(wr('wide',st.wide),m=>log(`[${st.id}]`,m));
-  for(let round=1;round<=2;round++){const seeds=best.slice(0,3);if(!seeds.length)break;const list=[];const seen=new Set();
-    for(const o of seeds)for(const s of neighbors(o.spec,st.wide)){const k=JSON.stringify(s);if(!seen.has(k)){seen.add(k);list.push(s);}}
+  // 1) 핵심 찾기: 손패 1~2장·상대 1~3마리의 작은 판에서 "막힘 + 뜻밖의 수"가 있는 판을 모은다(작아서 빠르고 잘 나옴)
+  const core={...st.wide,handSize:st.coreHand||[1,2],foeSizes:st.coreFoes||[1,2,3],minSteps:1,minTries:0,budgetSec:st.coreSec||60};
+  log(`[${st.id}] 핵심 찾기`);let best=await M.run(wr('core',core),()=>{});log(`[${st.id}] 핵심 ${best.length}개`);
+  // 2) 키우기: 핵심에서 카드·상대를 하나씩 더하거나 수치를 ±1 하며, 막힘과 뜻밖의 수를 지킨 채 단계를 늘린다(빔 탐색)
+  const target=st.wide.minSteps||6;const expanded=new Set(),tried=new Set();
+  for(let round=1;round<=(st.rounds||8);round++){const seeds=[];const keys=new Set();
+    // 아직 키워 보지 않은 판 중 점수 높은 것부터(같은 판을 또 키우지 않음)
+    for(const o of best){const k=JSON.stringify(o.spec);if(expanded.has(k)||keys.has(k))continue;keys.add(k);expanded.add(k);seeds.push(o);if(seeds.length>=(st.beam||5))break;}
+    if(!seeds.length)break;const list=[];const seen=new Set();
+    for(const o of seeds)for(const s of neighbors(o.spec,st.wide)){const k=JSON.stringify(s);if(!seen.has(k)&&!tried.has(k)){seen.add(k);tried.add(k);list.push(s);}}
     const lf=path.join(tmp,`list${round}.json`);fs.writeFileSync(lf,JSON.stringify(list));
-    log(`[${st.id}] 좁히기 ${round}: 이웃 판 ${list.length}개`);
-    const got=await M.run(wr('narrow'+round,{...st.wide,listFile:lf,budgetSec:st.narrowSec||90,fix:undefined}),m=>log(`[${st.id}]`,m));
-    best=[...best,...got].sort((a,b)=>b.score-a.score);}
+    const got=await M.run(wr('grow'+round,{...st.wide,listFile:lf,budgetSec:st.roundSec||45,minSteps:1,minTries:0,fix:undefined}),()=>{});
+    best=[...best,...got].sort((a,b)=>b.score-a.score);const b=best[0];
+    log(`[${st.id}] 키우기 ${round}: 이웃 ${list.length} → 통과 ${got.length} · 최고 단계 ${b.steps} 막힘 ${b.catch.short} 뜻밖 ${b.odd.length} 함정 ${b.near}`);
+    if(b.steps>=target+2&&b.near>=2)break;}
+  best=best.filter(o=>o.steps>=Math.max(1,target-1));
   // 등급 판정은 상위 몇 개에 대해서만, 통과하는 첫 판을 쓴다
-  for(const o of best.slice(0,4)){const rep=C.check(o.spec,st.tier);o.rep=rep;if(rep.ok){log(`[${st.id}] ${st.tier} 합격`);return draft(st,o);}}
+  for(const o of best.slice(0,3)){const rep=C.check(o.spec,st.tier);o.rep=rep;if(rep.ok){log(`[${st.id}] ${st.tier} 합격`);return draft(st,o);}}
   if(best[0]){log(`[${st.id}] ${st.tier} 미달 — 가장 나은 판을 초안으로`);return draft(st,best[0]);}
   log(`[${st.id}] 후보 없음`);return {id:st.id,tier:st.tier,none:true};}
 function draft(st,o){const tr=T.triesByKey(o.spec,o.path.filter(x=>x!=='[턴 종료]')).filter(t=>t.short>=1&&t.short<=2);

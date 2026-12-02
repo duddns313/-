@@ -15,7 +15,7 @@ function* specsRaw(R){const fixed=R.fixedHand||[];
 // 같은 순서로 훑으면 앞쪽만 보게 되므로 정해진 씨앗으로 섞는다
 function specs(R){if(R.list)return R.list;const all=[...specsRaw(R)];let a=R.seed||7;const rnd=()=>{a=(a*1103515245+12345)&0x7fffffff;return a/0x7fffffff;};
   for(let i=all.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[all[i],all[j]]=[all[j],all[i]];}return all;}
-function score(o){return (o.catch.short>=1&&o.catch.short<=2?10:o.catch.short>0?4:0)+o.odd.length*5+o.near+o.steps*0.3;}
+function score(o){return (o.catch.short>=1&&o.catch.short<=2?10:o.catch.short>0?4:0)+o.odd.length*5+o.near+o.steps*1.2;}
 function evaluate(spec,R,L,Role,T,PA){
   const r=L.solve(spec,{maxNodes:R.maxNodes||40000,maxSols:300});if(r.strategies.length!==1)return null;
   const p=r.strategies[0].path,steps=p.filter(x=>x!=='[턴 종료]').length;if(steps<(R.minSteps||6))return null;

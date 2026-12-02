@@ -2,7 +2,7 @@
 const TG=['powertrick','mimic','helpinghand','explosion','ether'];
 const oneTelegraph=s=>s.me.hand.filter(x=>['powertrick','mimic','helpinghand','explosion','ether'].includes(x)).length<=1;
 module.exports={chapter:'forest',stages:[
- {id:'p1',tier:'T4',narrowSec:80,wide:{
+ {id:'p1',tier:'T4',coreHand:[0,1,2],coreFoes:[1,2],coreSec:60,wide:{
   base:{foe:'구구 떼',goal:{type:'clear',keep:[['caterpie','metapod']]},seed:1,me:{board:[{id:'pikachu'},{id:'caterpie'}],hand:[],deck:[]},ai:{board:[]}},
   fixedHand:['metapod'],handPool:['recall','quickattack','gust','harden','stringshot','roar','powertrick'],handSize:[2,3],deckPool:[[],['quickattack'],['gust']],
   foePool:['pidgey',{id:'pidgey',hp:3},{id:'pidgey',atk:3},'flock_pidgeotto','spearow'],foeSizes:[3,4],mana:[3,4,5,6],foeHp:[30],

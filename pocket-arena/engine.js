@@ -1417,7 +1417,10 @@ function aiNextAction(side){
 /* 배틀연구소 (v29): 이야기 없이 머리만 쓰는 퍼즐 모음. 출연 제한이 없고 원작 기술 카드로 함정을 만든다.
    일격(이번 턴에 트레이너를 쓰러뜨림) · 정리(상대 포켓몬을 모두 쓰러뜨림) · 생존(상대 턴을 버팀) */
 const LAB={id:'lab',lab:true,name:'배틀연구소',icon:'🔬',bg:'city',field:['city','#9aa7b8',500/753],
- blurb:'이야기 없이 머리만 쓰는 퍼즐. 카드를 "늘 쓰던 방식"으로만 쓰면 꼭 1~2가 모자라요.',intro:[],stages:[]};
+ blurb:'이야기 없이 머리만 쓰는 퍼즐. 카드를 "늘 쓰던 방식"으로만 쓰면 꼭 1~2가 모자라요.',intro:[],stages:[
+/*LAB_STAGES_BEGIN*/
+/*LAB_STAGES_END*/
+]};
 const ADVENTURE=[
  {id:'forest',num:1,name:'상록숲',icon:'🌲',bg:'forest',field:['forest','#6dba79',500/753],
   blurb:'햇빛도 잘 들지 않는 깊은 숲. 캐터피를 만나고, 독침붕 떼와 로켓단을 지나, 숲의 끝에서 기다리는 소년과 겨룬다.',

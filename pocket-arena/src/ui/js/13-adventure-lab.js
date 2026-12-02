@@ -21,7 +21,7 @@ function labSheet(){const ch=LAB;
   const rows=ch.stages.map((s,i)=>{const done=stDone(ch,s)&&!stNew(ch,s),k=LAB_KIND[s.spec.goal.type],st=pStat(ch,s);
     return `<button type="button" class="advst${done?' done':''}" data-st="${i}"><span class="ai">${k[0]}</span><span class="at"><b>${s.name}</b><small>${k[1]} · ${'★'.repeat(s.tier==='T5'?5:4)} · ${done?`✓ 클리어${st.fails?` (실패 ${st.fails})`:''}`:advRw(s.reward||{})}</small></span>${done?'<span class="ok">✓</span>':''}</button>`;}).join('');
   const L=openLayer(`<div class="sheet advsheet"><div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>🔬 고난도 퍼즐 · 순서 상관없이 도전</small><h3>${ch.icon} ${ch.name}</h3></div>
-    <p class="muted" style="line-height:1.5">${ch.blurb}<br>⚡ 일격: 이번 턴에 트레이너를 쓰러뜨려요 · 🧹 정리: 상대 포켓몬을 모두 쓰러뜨려요 · 🛡️ 생존: 상대 턴을 버텨요</p><div class="advlist">${rows}</div>
+    <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>startStage(ch,+b.dataset.st));}
 function advSheet(id){const ch=chOf(id);if(ch.lab)return labSheet();
@@ -88,7 +88,7 @@ function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
   PA.aiMulligan('ai');advHud(ch,s);render();
   showMulligan(first,()=>{if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}});}
 function advHud(ch,s){let h=$('#advHud');if(!h){h=document.createElement('div');h.id='advHud';$('#game').prepend(h);}
-  h.hidden=false;h.innerHTML=`<div class="ah-goal"><b>${s.icon} ${s.name}</b><span>${s.goal}</span>${s.kind==='puzzle'&&s.spec.me.deck&&s.spec.me.deck.length?`<span class="ah-deck">🂠 내 덱(뽑는 순서): ${s.spec.me.deck.map(id=>PA.CARDS[id].name).join(' → ')}</span>`:''}${s.kind==='puzzle'&&s.spec.goal.type==='survive'?'<span class="ah-deck">⚔ 상대는 공격력이 높은 포켓몬부터 차례로 공격해요</span>':''}</div><div class="ah-btns">${s.kind==='puzzle'?'<button type="button" id="ahRetry">↺ 다시</button><button type="button" id="ahHint">💡 힌트</button>':''}<button type="button" id="ahQuit">나가기</button></div>`;
+  h.hidden=false;h.innerHTML=`<div class="ah-goal"><b>${s.icon} ${s.name}</b><span>${s.goal}</span>${s.kind==='puzzle'&&s.spec.me.deck&&s.spec.me.deck.length?`<span class="ah-deck">🂠 덱: ${s.spec.me.deck.map(id=>PA.CARDS[id].name).join(' → ')}</span>`:''}</div><div class="ah-btns">${s.kind==='puzzle'?'<button type="button" id="ahRetry">↺ 다시</button><button type="button" id="ahHint">💡 힌트</button>':''}<button type="button" id="ahQuit">나가기</button></div>`;
   const r=h.querySelector('#ahRetry');if(r)r.onclick=()=>{if(G&&G.busy)return;if(G&&G.puzzle&&!G.over)recordPuzzle('retry');closeLayer();startPuzzle(ch,chOf(ch.id).stages.indexOf(s));};
   const hb=h.querySelector('#ahHint');if(hb)hb.onclick=showHint;
   h.querySelector('#ahQuit').onclick=()=>{if(G&&G.busy)return;advExit(ch.id);};}

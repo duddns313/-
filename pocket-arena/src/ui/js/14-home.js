@@ -178,7 +178,7 @@ function viewPacks(){
     </div>
     <div class="panel"><h2 class="sec">나올 확률 (1~4번째 장)</h2>
       <div class="rates">${[['C','70%'],['U','21%'],['R','6.4%'],['E','2%'],['L','0.6%']].map(([r,p])=>`<div style="--rc:var(--r-${r})">${RARITY[r].m}<br>${RARITY[r].n}<br>${p}</div>`).join('')}</div>
-      <p class="hint" style="margin:8px 0 0;line-height:1.5"><b style="color:var(--cream);font-weight:normal">카드팩 5종:</b> 관동 팩은 1세대, 성도 팩은 2세대 카드만 나와요. 리자몽 · 거북왕 · 이상해꽃 팩은 1·2세대 카드 중 맡은 컨셉 카드가 75%, 나머지 25%는 아무 컨셉에서나 나와요. ⭐핵심 카드는 희귀·영웅 등급이에요.<br>5번째 장: 희귀 80% · 영웅 16% · 전설 4%. 전설 없이 ${ECON.pity}팩을 열면 다음 팩에 전설 확정 (지금 ${SAVE.pity}/${ECON.pity}).<br>덱에 넣을 수 있는 수(2장, 전설은 1장)를 넘는 카드는 자동으로 ✨가루로 바뀌어요. 가루로 원하는 카드를 만들 수 있어요.</p></div>`;
+      <details class="hint packinfo" style="margin:8px 0 0;line-height:1.5"><summary>ℹ️ 팩 정보</summary><b style="color:var(--cream);font-weight:normal">카드팩 5종:</b> 관동 팩은 1세대, 성도 팩은 2세대 카드만 나와요. 리자몽 · 거북왕 · 이상해꽃 팩은 1·2세대 카드 중 맡은 컨셉 카드가 75%, 나머지 25%는 아무 컨셉에서나 나와요. ⭐핵심 카드는 희귀·영웅 등급이에요.<br>5번째 장: 희귀 80% · 영웅 16% · 전설 4%. 전설 없이 ${ECON.pity}팩을 열면 다음 팩에 전설 확정 (지금 ${SAVE.pity}/${ECON.pity}).<br>덱에 넣을 수 있는 수(2장, 전설은 1장)를 넘는 카드는 자동으로 ✨가루로 바뀌어요. 가루로 원하는 카드를 만들 수 있어요.</details></div>`;
   const go=kind=>{
     if(kind==='free'){refreshFree();if(SAVE.freeReady<=0)return;if(SAVE.freeReady===ECON.freeMax)SAVE.freeClock=Date.now();SAVE.freeReady--;}
     else if(kind==='ticket'){if(SAVE.tickets<=0)return;SAVE.tickets--;}

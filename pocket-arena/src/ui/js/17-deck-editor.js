@@ -35,7 +35,7 @@ function renderEditor(){
   const pct=Math.min(100,list.length/30*100);
   // 카드 추가 탭
   const addTab=`<div class="echips">${[['all','전체'],...CONCEPTS.map(c=>[c.id,c.icon+' '+c.name])].map(([k,n])=>`<button type="button" class="chipbtn${(ED.concept||'all')===k?' on':''}" data-ec="${k}">${n}</button>`).join('')}</div>
-    <div class="dexbar"><input id="eQ" type="search" placeholder="이름 찾기 (자음도 돼요)" value="${esc(ED.q)}" aria-label="카드 찾기" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="seg mini">${[['all','전체'],['pokemon','포켓몬'],['trainer','그 외'],['core','⭐']].map(([k,n])=>`<button type="button" data-ek="${k}" class="${ED.kind===k?'on':''}">${n}</button>`).join('')}</div></div>
+    <div class="dexbar"><input id="eQ" type="search" placeholder="이름 찾기" value="${esc(ED.q)}" aria-label="카드 찾기" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><div class="seg mini">${[['all','전체'],['pokemon','포켓몬'],['trainer','그 외'],['core','⭐']].map(([k,n])=>`<button type="button" data-ek="${k}" class="${ED.kind===k?'on':''}">${n}</button>`).join('')}</div></div>
     ${costChips(ED.cost||null,'data-ecost')}
     <p class="hint" style="text-align:center;margin:2px 0 6px">카드를 <b>한 번 누르면 1장 추가</b> · 꾹 누르면 자세히</p>
     <div class="cgrid" id="ePool">${edPoolHTML()}</div>`;

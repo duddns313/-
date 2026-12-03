@@ -9,7 +9,7 @@ function timeOfDay(){const h=new Date().getHours();return h>=6&&h<17?'day':h>=17
 function showHome(tab){{const rg=$('#rogue');if(rg){rg.hidden=true;rg.innerHTML='';}}
   G=null;if(tab)TAB=tab;
   if(CLOUD.pending){const s=CLOUD.pending;CLOUD.pending=null;adoptSave(s);return;}
-  $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;document.body.classList.remove('battle');SND.stopBgm();
+  $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;document.body.classList.remove('battle');SND.stopBgm();SND.music('town');
   document.body.dataset.tab=TAB;document.body.dataset.tod=timeOfDay();
   refreshFree();refreshWonder();ensureDaily();save();
   $('#cCoin').textContent=SAVE.coins;$('#cDust').textContent=SAVE.dust;

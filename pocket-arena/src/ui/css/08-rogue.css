@@ -187,3 +187,4 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .rgcombat .rgfoe img.boss{width:80px;height:80px}
 .rgbossgim{flex-direction:row!important;gap:4px;flex-wrap:wrap;justify-content:center;padding:2px 6px!important}
 .rgcombat .rgfield{gap:4px;padding:4px 8px 0}.rgcombat .rgintent{min-height:26px}
+.sndbtn.off,.rgmus.off{opacity:.45;text-decoration:line-through}

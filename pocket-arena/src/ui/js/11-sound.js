@@ -20,6 +20,33 @@ const SND=(()=>{
   function noise(d,{vol=.15,at=0,hp=600}={}){const c=ctx();if(!c||!on())return;const n=c.createBuffer(1,Math.floor(c.sampleRate*d),c.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);
     const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=n;f.type='highpass';f.frequency.value=hp;g.gain.value=vol;s.connect(f).connect(g).connect(c.destination);s.start(c.currentTime+at);}
   const notes=(list,step=.09,o={})=>list.forEach((f,i)=>tone(f,step*1.6,{...o,at:i*step}));
+  /* ---------- 배경음: 직접 만든 8비트 곡(파일 없음). 홈=마을, 포켓몬 로드 지도=모험길, 전투=배틀 ----------
+     곡은 [음, 8분음표 길이] 목록. 리드(사각파) · 베이스(삼각파) · 하이햇(잡음) 세 줄 */
+  const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+  const hz=n=>{if(n==='-')return 0;const m=n.match(/^([A-G]#?)(\d)$/);return 440*Math.pow(2,(NOTE[m[1]]+(+m[2]+1)*12-69)/12);};
+  const seq=str=>str.trim().split(/\s+/).map(t=>{const [n,l]=t.split(':');return [n,+(l||1)];});
+  const bassOf=(roots,pat)=>roots.split(' ').flatMap(r=>pat.map(k=>[k==='r'?r+'2':k==='f'?fifth(r)+'2':k==='o'?r+'3':'-',1]));
+  const fifth=r=>({C:'G',D:'A',E:'B',F:'C',G:'D',A:'E',B:'F#','F#':'C#','C#':'G#'}[r]||r);
+  const SONGS={
+    town:{bpm:112,lead:seq(`E5:2 G5:2 C6:2 B5 A5  A5:3 G5 E5:2 C5:2  F5:2 A5:2 C6:2 A5:2  G5:4 D5:2 B4:2
+      E5:2 G5:2 C6:2 D6 C6  B5:3 A5 E5:4  D5:2 F5:2 A5:2 C6:2  B5:2 G5:2 D5:2 G4:2`),bass:bassOf('C A F G C A D G',['r','f','o','f','r','f','o','f']),hat:[0,0,1,0,0,0,1,0]},
+    route:{bpm:138,lead:seq(`D5 F#5 A5:2 F#5 A5 D6:2  B5:2 A5 F#5 D5:4  G5 B5 D6:2 B5 G5 E5:2  A5:3 G5 F#5:2 E5:2
+      D5 F#5 A5:2 B5 A5 F#5:2  B5:2 D6:2 F#6:2 E6:2  D6:2 B5:2 G5:2 B5:2  A5:4 A4:2 C#5:2`),bass:bassOf('D B G A D B G A',['r','o','f','o','r','o','f','o']),hat:[1,0,1,1,1,0,1,1]},
+    battle:{bpm:168,lead:seq(`E5 E5 G5 E5 B5:2 A5 G5  G5 G5 E5 G5 C6:2 B5 A5  A5 A5 F#5 A5 D6:2 C6 B5  B5:2 D#5:2 F#5:2 B5:2
+      E6:2 D6 B5 G5:2 B5:2  C6:2 B5 G5 E5:2 G5:2  D6:2 C6 A5 F#5:2 A5:2  B5:3 A5 G5:2 F#5:2`),bass:bassOf('E C D B E C D B',['r','r','o','r','r','r','o','f']),hat:[1,1,1,1,1,1,1,1]},
+  };
+  let mus=null; // {name,timer,tracks}
+  const musicOn=()=>on()&&SAVE.music!==false;
+  function stopMusic(){if(mus){clearInterval(mus.timer);mus=null;}}
+  function startMusic(name){const c=ctx();const S=SONGS[name];if(!c||!S)return;stopMusic();const step=60/S.bpm/2;
+    const tracks=[{list:S.lead,type:'square',vol:.035,i:0,t:0},{list:S.bass,type:'triangle',vol:.06,i:0,t:0},{hat:S.hat,i:0,t:0}];const t0=c.currentTime+.1;tracks.forEach(tr=>tr.t=t0);
+    mus={name,tracks,timer:setInterval(()=>{if(!musicOn()){stopMusic();return;}if(c.state!=='running')return;const until=c.currentTime+.25;
+      for(const tr of tracks){while(tr.t<until){if(tr.hat){if(tr.hat[tr.i%tr.hat.length])noise(.04,{vol:.025,at:Math.max(0,tr.t-c.currentTime),hp:7000});tr.t+=step;tr.i++;continue;}
+        const [n,l]=tr.list[tr.i%tr.list.length],f=hz(n),d=l*step;if(f){const o=c.createOscillator(),g=c.createGain(),at=Math.max(tr.t,c.currentTime);o.type=tr.type;o.frequency.value=f;
+          g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(tr.vol,at+.01);g.gain.setValueAtTime(tr.vol,at+d*.75);g.gain.linearRampToValueAtTime(0,at+d*.95);o.connect(g).connect(c.destination);o.start(at);o.stop(at+d);}
+        tr.t+=d;tr.i++;}}},60)};}
+  let want=null; // 지금 화면이 원하는 곡 (소리가 꺼져 있다가 켜지면 이어서 틂)
+  window.addEventListener('pointerdown',()=>{if(want&&!mus&&musicOn()&&!bgm)setTimeout(()=>startMusic(want),50);},{passive:true});
   return{
     cry:dex=>playCry(dex),
     faint:dex=>playCry(dex,{vol:.4,rate:.72}),
@@ -33,12 +60,17 @@ const SND=(()=>{
     sparkle:()=>notes([1568,2093,1760,2349,2637],.05,{type:'triangle',vol:.05}),
     win:()=>notes([523,523,523,659,784,659,784,1047],.13,{vol:.07}),
     lose:()=>notes([392,370,349,330],.22,{type:'triangle',vol:.07}),
-    bgm(name){this.stopBgm();if(!on())return;bgm=new Audio(`bgm/${name}.mp3`);bgm.loop=true;bgm.volume=.32;bgm.play().catch(()=>{});},
+    /* 배경음: 화면이 바뀔 때 music('town'|'route'|'battle'|null) */
+    music(name){want=name;if(!name||!musicOn()||bgm){stopMusic();return;}if(mus&&mus.name===name)return;startMusic(name);},
+    musicOn,
+    toggleMusic(){SAVE.music=SAVE.music===false;save();if(musicOn()&&want&&!bgm)startMusic(want);else stopMusic();return musicOn();},
+    bgm(name){this.stopBgm();stopMusic();if(!on())return;bgm=new Audio(`bgm/${name}.mp3`);bgm.loop=true;bgm.volume=.32;bgm.play().catch(()=>{});},
     stopBgm(){if(bgm){bgm.pause();bgm=null;}},
-    toggle(){SAVE.mute=!SAVE.mute;save();if(SAVE.mute)this.stopBgm();else if(G&&!G.over)this.bgm((G.gymRef||G.gym).role==='champ'?'rival':'gym');return !SAVE.mute;}
+    toggle(){SAVE.mute=!SAVE.mute;save();if(SAVE.mute){this.stopBgm();stopMusic();}else if(want&&musicOn()&&!(G&&!G.over))startMusic(want);if(SAVE.mute)this.stopBgm();else if(G&&!G.over)this.bgm((G.gymRef||G.gym).role==='champ'?'rival':'gym');return !SAVE.mute;}
   };
 })();
 const sndIcon=()=>SAVE.mute?'🔇':'🔊';
+const musIcon=()=>SAVE.music===false||SAVE.mute?'🎵̸':'🎵';
 /* 필드 포켓몬의 도감 번호 (쓰러진 포켓몬 소리용, 그리기 전에 기억) */
 function boardDex(){const m={};if(G)for(const s of ['me','ai'])for(const u of G[s].board)m['u:'+u.uid]=CARDS[u.id].dex;return m;}
 function snapshotRects(){const m={};document.querySelectorAll('#game [data-t]').forEach(el=>{m[el.dataset.t]=el.getBoundingClientRect();});return m;}

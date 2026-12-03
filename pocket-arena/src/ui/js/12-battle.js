@@ -330,7 +330,7 @@ $('#btnSkill').onclick=()=>{
   SND.card();act(()=>PA.useSkill('me'));
 };
 $('#btnLog').onclick=showLog;
-{const sync=()=>{$('#cSnd').textContent=sndIcon();$('#btnSnd').textContent=sndIcon();};$('#cSnd').onclick=()=>{SND.toggle();sync();};$('#btnSnd').onclick=()=>{SND.toggle();sync();};sync();}$('#btnMenu').onclick=showMenu;$('#btnQuit').onclick=confirmQuit;
+{const sync=()=>{$('#cSnd').textContent=sndIcon();$('#btnSnd').textContent=sndIcon();$('#cMus').textContent=musIcon();$('#cMus').classList.toggle('off',!SND.musicOn());};$('#cSnd').onclick=()=>{SND.toggle();sync();};$('#btnSnd').onclick=()=>{SND.toggle();sync();};$('#cMus').onclick=()=>{SND.toggleMusic();sync();};sync();}$('#btnMenu').onclick=showMenu;$('#btnQuit').onclick=confirmQuit;
 $('#btnStadium').onclick=()=>{if(G&&G.stadium)battleDetail(CARDS[G.stadium]);};
 $('#btnEnd').onclick=()=>{if(G.turn!=='me'||G.busy||G.over)return;G.sel=null;G.pending=null;
   if(G.puzzle&&G.puzzle.type!=='survive'){G.failWhy='이번 턴 안에 끝내야 해요.';G.over='lose';render();showResult();return;}

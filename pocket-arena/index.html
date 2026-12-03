@@ -986,11 +986,12 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .rgcombat .rgfoe img.boss{width:80px;height:80px}
 .rgbossgim{flex-direction:row!important;gap:4px;flex-wrap:wrap;justify-content:center;padding:2px 6px!important}
 .rgcombat .rgfield{gap:4px;padding:4px 8px 0}.rgcombat .rgintent{min-height:26px}
+.sndbtn.off,.rgmus.off{opacity:.45;text-decoration:line-through}
 </style>
 
 <div id="home" hidden>
   <div class="topbar"><div class="logo">포켓 아레나</div>
-    <button type="button" id="cSnd" class="cur sndbtn" aria-label="소리 켜고 끄기">🔊</button><span id="cCloud" class="cur" hidden></span><div class="cur" title="코인">🪙 <span id="cCoin">0</span></div><div class="cur" title="가루">✨ <span id="cDust">0</span></div></div>
+    <button type="button" id="cSnd" class="cur sndbtn" aria-label="소리 켜고 끄기">🔊</button><button type="button" id="cMus" class="cur sndbtn" aria-label="배경음 켜고 끄기">🎵</button><span id="cCloud" class="cur" hidden></span><div class="cur" title="코인">🪙 <span id="cCoin">0</span></div><div class="cur" title="가루">✨ <span id="cDust">0</span></div></div>
   <div id="view"></div>
   <nav class="tabs" id="tabs">
     <button type="button" data-tab="battle"><span class="ti">⚔️</span>대전</button>
@@ -1451,6 +1452,33 @@ const SND=(()=>{
   function noise(d,{vol=.15,at=0,hp=600}={}){const c=ctx();if(!c||!on())return;const n=c.createBuffer(1,Math.floor(c.sampleRate*d),c.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);
     const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=n;f.type='highpass';f.frequency.value=hp;g.gain.value=vol;s.connect(f).connect(g).connect(c.destination);s.start(c.currentTime+at);}
   const notes=(list,step=.09,o={})=>list.forEach((f,i)=>tone(f,step*1.6,{...o,at:i*step}));
+  /* ---------- 배경음: 직접 만든 8비트 곡(파일 없음). 홈=마을, 포켓몬 로드 지도=모험길, 전투=배틀 ----------
+     곡은 [음, 8분음표 길이] 목록. 리드(사각파) · 베이스(삼각파) · 하이햇(잡음) 세 줄 */
+  const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+  const hz=n=>{if(n==='-')return 0;const m=n.match(/^([A-G]#?)(\d)$/);return 440*Math.pow(2,(NOTE[m[1]]+(+m[2]+1)*12-69)/12);};
+  const seq=str=>str.trim().split(/\s+/).map(t=>{const [n,l]=t.split(':');return [n,+(l||1)];});
+  const bassOf=(roots,pat)=>roots.split(' ').flatMap(r=>pat.map(k=>[k==='r'?r+'2':k==='f'?fifth(r)+'2':k==='o'?r+'3':'-',1]));
+  const fifth=r=>({C:'G',D:'A',E:'B',F:'C',G:'D',A:'E',B:'F#','F#':'C#','C#':'G#'}[r]||r);
+  const SONGS={
+    town:{bpm:112,lead:seq(`E5:2 G5:2 C6:2 B5 A5  A5:3 G5 E5:2 C5:2  F5:2 A5:2 C6:2 A5:2  G5:4 D5:2 B4:2
+      E5:2 G5:2 C6:2 D6 C6  B5:3 A5 E5:4  D5:2 F5:2 A5:2 C6:2  B5:2 G5:2 D5:2 G4:2`),bass:bassOf('C A F G C A D G',['r','f','o','f','r','f','o','f']),hat:[0,0,1,0,0,0,1,0]},
+    route:{bpm:138,lead:seq(`D5 F#5 A5:2 F#5 A5 D6:2  B5:2 A5 F#5 D5:4  G5 B5 D6:2 B5 G5 E5:2  A5:3 G5 F#5:2 E5:2
+      D5 F#5 A5:2 B5 A5 F#5:2  B5:2 D6:2 F#6:2 E6:2  D6:2 B5:2 G5:2 B5:2  A5:4 A4:2 C#5:2`),bass:bassOf('D B G A D B G A',['r','o','f','o','r','o','f','o']),hat:[1,0,1,1,1,0,1,1]},
+    battle:{bpm:168,lead:seq(`E5 E5 G5 E5 B5:2 A5 G5  G5 G5 E5 G5 C6:2 B5 A5  A5 A5 F#5 A5 D6:2 C6 B5  B5:2 D#5:2 F#5:2 B5:2
+      E6:2 D6 B5 G5:2 B5:2  C6:2 B5 G5 E5:2 G5:2  D6:2 C6 A5 F#5:2 A5:2  B5:3 A5 G5:2 F#5:2`),bass:bassOf('E C D B E C D B',['r','r','o','r','r','r','o','f']),hat:[1,1,1,1,1,1,1,1]},
+  };
+  let mus=null; // {name,timer,tracks}
+  const musicOn=()=>on()&&SAVE.music!==false;
+  function stopMusic(){if(mus){clearInterval(mus.timer);mus=null;}}
+  function startMusic(name){const c=ctx();const S=SONGS[name];if(!c||!S)return;stopMusic();const step=60/S.bpm/2;
+    const tracks=[{list:S.lead,type:'square',vol:.035,i:0,t:0},{list:S.bass,type:'triangle',vol:.06,i:0,t:0},{hat:S.hat,i:0,t:0}];const t0=c.currentTime+.1;tracks.forEach(tr=>tr.t=t0);
+    mus={name,tracks,timer:setInterval(()=>{if(!musicOn()){stopMusic();return;}if(c.state!=='running')return;const until=c.currentTime+.25;
+      for(const tr of tracks){while(tr.t<until){if(tr.hat){if(tr.hat[tr.i%tr.hat.length])noise(.04,{vol:.025,at:Math.max(0,tr.t-c.currentTime),hp:7000});tr.t+=step;tr.i++;continue;}
+        const [n,l]=tr.list[tr.i%tr.list.length],f=hz(n),d=l*step;if(f){const o=c.createOscillator(),g=c.createGain(),at=Math.max(tr.t,c.currentTime);o.type=tr.type;o.frequency.value=f;
+          g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(tr.vol,at+.01);g.gain.setValueAtTime(tr.vol,at+d*.75);g.gain.linearRampToValueAtTime(0,at+d*.95);o.connect(g).connect(c.destination);o.start(at);o.stop(at+d);}
+        tr.t+=d;tr.i++;}}},60)};}
+  let want=null; // 지금 화면이 원하는 곡 (소리가 꺼져 있다가 켜지면 이어서 틂)
+  window.addEventListener('pointerdown',()=>{if(want&&!mus&&musicOn()&&!bgm)setTimeout(()=>startMusic(want),50);},{passive:true});
   return{
     cry:dex=>playCry(dex),
     faint:dex=>playCry(dex,{vol:.4,rate:.72}),
@@ -1464,12 +1492,17 @@ const SND=(()=>{
     sparkle:()=>notes([1568,2093,1760,2349,2637],.05,{type:'triangle',vol:.05}),
     win:()=>notes([523,523,523,659,784,659,784,1047],.13,{vol:.07}),
     lose:()=>notes([392,370,349,330],.22,{type:'triangle',vol:.07}),
-    bgm(name){this.stopBgm();if(!on())return;bgm=new Audio(`bgm/${name}.mp3`);bgm.loop=true;bgm.volume=.32;bgm.play().catch(()=>{});},
+    /* 배경음: 화면이 바뀔 때 music('town'|'route'|'battle'|null) */
+    music(name){want=name;if(!name||!musicOn()||bgm){stopMusic();return;}if(mus&&mus.name===name)return;startMusic(name);},
+    musicOn,
+    toggleMusic(){SAVE.music=SAVE.music===false;save();if(musicOn()&&want&&!bgm)startMusic(want);else stopMusic();return musicOn();},
+    bgm(name){this.stopBgm();stopMusic();if(!on())return;bgm=new Audio(`bgm/${name}.mp3`);bgm.loop=true;bgm.volume=.32;bgm.play().catch(()=>{});},
     stopBgm(){if(bgm){bgm.pause();bgm=null;}},
-    toggle(){SAVE.mute=!SAVE.mute;save();if(SAVE.mute)this.stopBgm();else if(G&&!G.over)this.bgm((G.gymRef||G.gym).role==='champ'?'rival':'gym');return !SAVE.mute;}
+    toggle(){SAVE.mute=!SAVE.mute;save();if(SAVE.mute){this.stopBgm();stopMusic();}else if(want&&musicOn()&&!(G&&!G.over))startMusic(want);if(SAVE.mute)this.stopBgm();else if(G&&!G.over)this.bgm((G.gymRef||G.gym).role==='champ'?'rival':'gym');return !SAVE.mute;}
   };
 })();
 const sndIcon=()=>SAVE.mute?'🔇':'🔊';
+const musIcon=()=>SAVE.music===false||SAVE.mute?'🎵̸':'🎵';
 /* 필드 포켓몬의 도감 번호 (쓰러진 포켓몬 소리용, 그리기 전에 기억) */
 function boardDex(){const m={};if(G)for(const s of ['me','ai'])for(const u of G[s].board)m['u:'+u.uid]=CARDS[u.id].dex;return m;}
 function snapshotRects(){const m={};document.querySelectorAll('#game [data-t]').forEach(el=>{m[el.dataset.t]=el.getBoundingClientRect();});return m;}
@@ -1805,7 +1838,7 @@ $('#btnSkill').onclick=()=>{
   SND.card();act(()=>PA.useSkill('me'));
 };
 $('#btnLog').onclick=showLog;
-{const sync=()=>{$('#cSnd').textContent=sndIcon();$('#btnSnd').textContent=sndIcon();};$('#cSnd').onclick=()=>{SND.toggle();sync();};$('#btnSnd').onclick=()=>{SND.toggle();sync();};sync();}$('#btnMenu').onclick=showMenu;$('#btnQuit').onclick=confirmQuit;
+{const sync=()=>{$('#cSnd').textContent=sndIcon();$('#btnSnd').textContent=sndIcon();$('#cMus').textContent=musIcon();$('#cMus').classList.toggle('off',!SND.musicOn());};$('#cSnd').onclick=()=>{SND.toggle();sync();};$('#btnSnd').onclick=()=>{SND.toggle();sync();};$('#cMus').onclick=()=>{SND.toggleMusic();sync();};sync();}$('#btnMenu').onclick=showMenu;$('#btnQuit').onclick=confirmQuit;
 $('#btnStadium').onclick=()=>{if(G&&G.stadium)battleDetail(CARDS[G.stadium]);};
 $('#btnEnd').onclick=()=>{if(G.turn!=='me'||G.busy||G.over)return;G.sel=null;G.pending=null;
   if(G.puzzle&&G.puzzle.type!=='survive'){G.failWhy='이번 턴 안에 끝내야 해요.';G.over='lose';render();showResult();return;}
@@ -2068,7 +2101,7 @@ function timeOfDay(){const h=new Date().getHours();return h>=6&&h<17?'day':h>=17
 function showHome(tab){{const rg=$('#rogue');if(rg){rg.hidden=true;rg.innerHTML='';}}
   G=null;if(tab)TAB=tab;
   if(CLOUD.pending){const s=CLOUD.pending;CLOUD.pending=null;adoptSave(s);return;}
-  $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;document.body.classList.remove('battle');SND.stopBgm();
+  $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;document.body.classList.remove('battle');SND.stopBgm();SND.music('town');
   document.body.dataset.tab=TAB;document.body.dataset.tod=timeOfDay();
   refreshFree();refreshWonder();ensureDaily();save();
   $('#cCoin').textContent=SAVE.coins;$('#cDust').textContent=SAVE.dust;
@@ -2759,7 +2792,7 @@ function rgEncyclopedia(){RGgl=[];const order=['기본','상태','파이리','�
 // 로그라이크 화면과 겹창 어디서든 용어를 누르면(카드 버튼보다 먼저) 사전
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-kw]');if(!t||!(t.closest('#rogue')||t.closest('#layer')))return;e.preventDefault();e.stopPropagation();
   if(t.classList.contains('kwbtn'))RGgl=[];else if(!t.closest('.rggloss'))RGgl=[];rgGlossary(t.dataset.kw);},true);
-function rgShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.scrollTop=0;return R;}
+function rgShow(html){SND.music(html.includes('class="rgcombat"')?'battle':'route');const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.scrollTop=0;return R;}
 function rgExit(){const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
 /* 카드 글자 */
 /* 카드 글자: live면 지금 상태(공격↑·약화·손상·지닌 물건·방어↑)가 반영된 숫자를 굵게, 기본보다 크면 초록·작으면 빨강 */
@@ -2845,9 +2878,9 @@ function rgGimmick(h){
 const RG_STKW={chill:'gim_chill',rageBlock:'rage',guardAtk:'guardatk',corruption:'corruption',leafArmor:'leafarmor',frail:'frail',tempAtk:'tempatk',combo:'combo',heatKeep:'heatkeep',magmaArmor:'magmaarmor',counter:'counter',keepBlock:'keepblock',rainDish:'raindish',ripple:'discard',powderHell:'powderhell',chloro:'chloro',solarPower:'solarpower',multiHit:'multihit',rain:'rain',switchEnergy:'switch',ingrain:'ingrain',atk:'atk',def:'def',weak:'weak',vuln:'vuln',poison:'poison',burn:'burn',seed:'leech',sleep:'sleep',regen:'regen',sun:'sun',switchBlock:'switch',switchDmg:'switch',autoSeed:'garden'};
 function rgStatus(t){return Object.entries(t.st).filter(([k,v])=>v&&RG_ST[k]).map(([k,v])=>`<i class="rgst${(k==='atk'||k==='def')&&v<0?' neg':''}" ${RG_STKW[k]?`data-kw="${RG_STKW[k]}"`:''}>${RG_ST[k][1]}${v}</i>`).join('');}
 function rgBar(hp,max,block){return `<div class="rgbar"><i style="width:${Math.max(0,hp/max*100)}%"></i><span>${Math.max(0,hp)}/${max}${block?` · 🛡️${block}`:''}</span></div>`;}
-function rgTop(run){return `<div class="rgtop">${rgMonImg(run)}<b>${run.name}</b><span>❤️ ${run.hp}/${run.maxHp}</span><span>🪙 ${run.coins}</span><span>${run.relics.map(r=>RG.RELICS[r].icon).join('')}</span><button type="button" class="rgbook">📖</button><button type="button" class="rgdeck">🃏 ${run.deck.length}</button><button type="button" class="rgquit">✕</button></div>`;}
+function rgTop(run){return `<div class="rgtop">${rgMonImg(run)}<b>${run.name}</b><span>❤️ ${run.hp}/${run.maxHp}</span><span>🪙 ${run.coins}</span><span>${run.relics.map(r=>RG.RELICS[r].icon).join('')}</span><button type="button" class="rgmus${SND.musicOn()?'':' off'}" aria-label="배경음">🎵</button><button type="button" class="rgbook">📖</button><button type="button" class="rgdeck">🃏 ${run.deck.length}</button><button type="button" class="rgquit">✕</button></div>`;}
 function rgRelicHTML(r,bare){const x=RG.RELICS[r],rar={C:'일반',U:'고급',R:'희귀'}[x.r]||'';const inner=`<b>${x.icon} ${x.name} <i class="gem g-${x.r}">◆${rar}</i></b><small>${rgLink(x.text)}</small>`;return bare?inner:`<div class="rgrel r-${x.r}">${inner}</div>`;}
-function rgBindTop(R){const g=R.querySelector('.rgbook');if(g)g.onclick=rgEncyclopedia;const d=R.querySelector('.rgdeck');if(d)d.onclick=()=>rgDeckView(RGS().run);const q=R.querySelector('.rgquit');if(q)q.onclick=()=>{save();rgExit();};}
+function rgBindTop(R){const mb=R.querySelector('.rgmus');if(mb)mb.onclick=()=>{SND.toggleMusic();mb.classList.toggle('off',!SND.musicOn());const c=$('#cMus');if(c){c.textContent=musIcon();c.classList.toggle('off',!SND.musicOn());}};const g=R.querySelector('.rgbook');if(g)g.onclick=rgEncyclopedia;const d=R.querySelector('.rgdeck');if(d)d.onclick=()=>rgDeckView(RGS().run);const q=R.querySelector('.rgquit');if(q)q.onclick=()=>{save();rgExit();};}
 function rgDeckView(run,pickUp){const sorted=run.deck.map((c,i)=>[c,i]).sort((a,b)=>RG.CARD[a[0].id].cost-RG.CARD[b[0].id].cost);
   const L=openLayer(`<div class="sheet rgsheet"><h3>${pickUp?'강화할 기술 고르기':'내 기술 덱'} (${run.deck.length}장)</h3><div class="rggrid">${sorted.map(([c,i])=>rgCardHTML(c,i,{dim:pickUp&&(c.up||!RG.CARD[c.id].up)})).join('')}</div>
     ${run.relics.length?`<h4>${rgLink('지닌 물건')}</h4><div class="rgrelics">${run.relics.map(r=>rgRelicHTML(r)).join('')}</div>`:''}
@@ -3138,6 +3171,6 @@ function firstRun(){
 // 정지 그림 묶음을 받은 뒤 첫 화면을 그린다(깨진 그림이 잠깐 보이지 않게). 늦으면 1.5초 뒤 그냥 시작
 Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toast(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
-window.__arena={get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
+window.__arena={SND,get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();
 </script>

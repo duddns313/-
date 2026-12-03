@@ -61,7 +61,7 @@ const RG_CARDS=[
   {id:'plantpoison',name:'독씨앗 심기',type:'독',cost:1,kind:'skill',r:'S',target:'self',fx:[{k:'plant',s:'poison'},{k:'block',n:3}],up:{fx:[{k:'plant',s:'poison'},{k:'block',n:6}]}},
   {id:'plantthorn',name:'가시씨앗 심기',type:'풀',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'plant',s:'thorn'},{k:'dmg',n:4}],up:{fx:[{k:'plant',s:'thorn'},{k:'dmg',n:6}]}},
   {id:'plantlife',name:'생명씨앗 심기',type:'풀',cost:1,kind:'skill',r:'C',target:'self',fx:[{k:'plant',s:'life'},{k:'draw',n:1}],up:{fx:[{k:'plant',s:'life'},{k:'draw',n:2}]}},
-  {id:'leechseed',name:'씨뿌리기',type:'풀',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',seed:3}],up:{fx:[{k:'foe',seed:5}]}},
+  {id:'leechseed',name:'씨뿌리기',type:'풀',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',seed:3}],up:{fx:[{k:'foe',seed:4}]}},
   {id:'razorleaf',name:'잎날가르기',type:'풀',cost:1,kind:'atk',r:'C',target:'all',fx:[{k:'dmg',n:4}],up:{fx:[{k:'dmg',n:7}]}},
   {id:'poisonpowder',name:'독가루',type:'독',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',poison:5}],up:{fx:[{k:'foe',poison:7}]}},
   {id:'megadrain',name:'메가드레인',type:'풀',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:5},{k:'lifesteal'}],up:{fx:[{k:'dmg',n:8},{k:'lifesteal'}]}},
@@ -265,6 +265,47 @@ const RG_EVENTS=[
     {label:'물을 마신다',desc:'체력 8 회복',fx:{hp:8}},{label:'잠수해서 연습한다',desc:'무작위 기술 2장 강화',cond:{gimmick:'stance'},fx:{upgrade:2}},{label:'건져 올린다',desc:'체력 -6 · 50%: 지닌 물건',fx:{hp:-6,chance:[0.5,{relic:1},{coins:20}]}}]}}},
   {id:'flowers',pool:'act1',title:'이상해꽃의 꽃밭',img:'mon:3',stages:{start:{text:'거대한 이상해꽃이 꽃밭 한가운데서 햇볕을 쬐고 있다. 달콤한 향기가 퍼진다.',choices:[
     {label:'향기를 맡는다',desc:'체력 12 회복',fx:{hp:12}},{label:'씨앗을 나눠 받는다',desc:'「큰뿌리」',cond:{gimmick:'garden'},fx:{relicId:'bigroot'}},{label:'꿀을 모은다',desc:'코인 +30 · 저주 「악몽」',fx:{coins:30,curse:'curse_nightmare'}}]}}},
+  // ---- 2·3막: 지역마다 그곳다운 사건 (v3.2) ----
+  {id:'r_generator',pool:'map',map:'powerplant',title:'멈춘 발전기',img:'mon:81',stages:{start:{text:'낡은 발전기가 멈춰 있다. 코일 몇 마리가 주변을 맴돌며 전기가 다시 흐르기를 기다린다.',choices:[
+    {label:'몸으로 전기를 흘린다',desc:'체력 -10 · 무작위 기술 2장 강화',fx:{hp:-10,upgrade:2}},
+    {label:'부품을 뜯어 간다',desc:'50%: 지닌 물건 · 50%: 찌리리공 무리와 싸움(이기면 코인 +60)',fx:{chance:[0.5,{relic:1},{fight:['voltorb','voltorb','magnemite'],after:{coins:60}}]}},
+    {label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'r_grave',pool:'map',map:'tower',title:'이름 없는 무덤',img:'mon:104',stages:{start:{text:'탑 꼭대기, 향이 꺼진 작은 무덤 앞에서 탕구리가 혼자 울고 있다. 차가운 기운이 등 뒤를 스친다.',choices:[
+    {label:'향을 피워 준다',desc:'코인 -30 · 최대 체력 +4 · 기술(저주 포함) 1장 지우기',cond:{coins:30},fx:{coins:-30,maxHp:4,remove:1}},
+    {label:'제물을 챙긴다',desc:'지닌 물건 · 저주 「악몽」',fx:{relic:1,curse:'curse_nightmare'}},
+    {label:'조용히 기도한다',desc:'체력 15 회복',fx:{hp:15}}]}}},
+  {id:'r_slots',pool:'map',map:'rocket',title:'게임코너 슬롯머신',img:'mon:52',stages:{start:{text:'아지트 지하의 게임코너. 낡은 슬롯머신이 번쩍인다. 안쪽에는 로켓단 금고가 보인다.',choices:[
+    {label:'한 판 돌린다',desc:'코인 -30 · 40%: 코인 +100',cond:{coins:30},fx:{coins:-30,chance:[0.4,{coins:100},{}]}},
+    {label:'금고를 연다',desc:'강적 로켓단 간부와 싸움 → 이기면 코인 +80 · 희귀 기술',fx:{fight:['weezing','arbok'],after:{coins:80,card:'R'}}},
+    {label:'나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'r_ice',pool:'map',map:'seafoam',title:'얼음 속의 그림자',img:'mon:87',stages:{start:{text:'두꺼운 얼음벽 속에 무언가 갇혀 있다. 깨려면 몸이 꽁꽁 얼 것 같다. 옆 웅덩이에서는 쥬레곤이 헤엄친다.',choices:[
+    {label:'얼음을 깬다',desc:'체력 -12 · 희귀 기술 3장 중 1장',fx:{hp:-12,card:'R'}},
+    {label:'쥬레곤과 헤엄친다',desc:'체력 20 회복',fx:{hp:20}},
+    {label:'찬물에서 수련한다',desc:'무작위 기술 3장 강화',cond:{gimmick:'stance'},fx:{upgrade:3}}]}}},
+  {id:'r_forge',pool:'map',map:'volcano',title:'용암 옆 대장간',img:'mon:126',stages:{start:{text:'부글부글 끓는 용암 옆에 오래된 대장간이 있다. 이 불이라면 기술을 단단히 벼릴 수 있을 것 같다.',choices:[
+    {label:'불 속에서 단련한다',desc:'체력 -15 · 무작위 기술 1장 강화 · 기술 1장을 골라 강화',fx:{hp:-15,upgrade:1,upgradePick:1}},
+    {label:'꼬리불에 용암을 머금는다',desc:'「용암 심장」',cond:{gimmick:'heat'},fx:{relicId:'magmaheart'}},
+    {label:'온천에 몸을 담근다',desc:'체력 30% 회복',fx:{hpPct:0.3}}]}}},
+  {id:'r_rival',pool:'map',map:'victory',title:'수련 중인 트레이너',img:'mon:68',stages:{start:{text:'"거기 너! 여기까지 왔으면 실력이 있겠군. 한판 붙자!" 근육질 트레이너가 괴력몬과 길을 막는다.',choices:[
+    {label:'승부한다',desc:'강적 괴력몬 → 이기면 지닌 물건 · 코인 +60',fx:{fight:['machamp'],after:{relic:1,coins:60}}},
+    {label:'함께 수련한다',desc:'체력 -8 · 최대 체력 +8',fx:{hp:-8,maxHp:8}},
+    {label:'바위길로 돌아간다',desc:'체력 -5',fx:{hp:-5}}]}}},
+  {id:'r_safari',pool:'map',map:'safari',title:'사파리볼 세 개',img:'mon:115',stages:{start:{text:'관리인이 사파리볼을 건넨다. "던져 봐! 뭐가 걸릴지는 나도 몰라." 저쪽 풀숲에서 뿔카노가 콧김을 내뿜는다.',choices:[
+    {label:'볼을 던진다',desc:'지닌 물건 · 고급 기술 · 코인 +60 중 하나',fx:{chance:[0.34,{relic:1},{chance:[0.5,{card:'U'},{coins:60}]}]}},
+    {label:'먹이를 뿌린다',desc:'코인 -25 · 다음 2번의 전투에서 적 체력 -40%',cond:{coins:25},fx:{coins:-25,easyFights:2}},
+    {label:'돌을 던진다',desc:'뿔카노·켄타로스와 싸움 → 이기면 고급 기술',fx:{fight:['rhyhorn','tauros'],after:{card:'U'}}}]}}},
+  {id:'r_presence',pool:'map',map:'cerulean',title:'동굴 깊은 곳의 기척',img:'mon:150',stages:{start:{text:'동굴 가장 깊은 곳에서 엄청난 기운이 느껴진다. 무언가가 이쪽을 시험하는 것 같다…',choices:[
+    {label:'기운에 맞선다',desc:'최대 체력 -6 · 희귀 기술 3장 중 1장 · 무작위 기술 1장 강화',fx:{maxHp:-6,upgrade:1,card:'R'}},
+    {label:'마음을 비운다',desc:'기술 1장 지우기',fx:{remove:1}},
+    {label:'돌아선다',desc:'체력 10 회복',fx:{hp:10}}]}}},
+  // 2·3막 어디서나
+  {id:'l_daycare',pool:'late',title:'키우미집',img:'mon:113',stages:{start:{text:'"잠깐 맡겨 주면 우리가 단련시켜 줄게요!" 키우미집 할머니가 손짓한다.',choices:[
+    {label:'맡긴다',desc:'코인 -40 · 최대 체력 +5 · 기술 1장을 골라 강화',cond:{coins:40},fx:{coins:-40,maxHp:5,upgradePick:1}},
+    {label:'구경만 한다',desc:'체력 8 회복',fx:{hp:8}}]}}},
+  {id:'l_peddler',pool:'late',title:'떠돌이 상인',img:'mon:53',stages:{start:{text:'커다란 짐을 진 상인이 손을 흔든다. "좋은 물건 있어요~ 쓰던 기술도 사 드려요!"',choices:[
+    {label:'물건을 산다',desc:'코인 -70 · 지닌 물건',cond:{coins:70},fx:{coins:-70,relic:1}},
+    {label:'기술을 판다',desc:'기술 1장 지우기 · 코인 +40',fx:{coins:40,remove:1}},
+    {label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
   // 사당: 드물게, 한 판에 한 번
   {id:'s_upgrade',pool:'shrine',title:'기술 연습장',img:'tr:oak',stages:{start:{text:'"어서 오렴. 하나쯤은 제대로 가르쳐 주마."',choices:[{label:'배운다',desc:'기술 1장을 골라 강화',fx:{upgradePick:1}},{label:'사양한다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'s_purify',pool:'shrine',title:'정화의 샘',img:'item:super-potion',stages:{start:{text:'맑은 샘물이 솟는다. 마음속 잡념이 씻겨 내려가는 것 같다.',choices:[{label:'몸을 씻는다',desc:'기술(저주 포함) 1장 지우기',fx:{remove:1}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
@@ -449,6 +490,18 @@ const RG_MAPS={
 };
 const RG_ACTS=[null,['forest','route','mtmoon','coast'],['powerplant','tower','rocket','seafoam'],['volcano','victory','safari','cerulean']];
 /* 막 배율(1막 기준 수치에 곱함) · 막이 바뀌면 체력 전부 회복 · 보스를 쓰러뜨리면 진화(1·2막)와 희귀 물건 */
+/* 도전 단계(슬더슬 승천): 그 포켓몬으로 3막을 깨면 다음 단계가 열린다. 효과는 누적 */
+const RG_ASC=[null,
+  {icon:'😈',t:'강적이 더 자주 나와요'},
+  {icon:'⚔️',t:'야생·강한 만남의 적 피해 +10%'},
+  {icon:'😈',t:'강적의 체력·피해 +10%'},
+  {icon:'👑',t:'보스의 체력·피해 +10%'},
+  {icon:'🏥',t:'포켓몬센터 회복 30% → 20%'},
+  {icon:'💔',t:'최대 체력 −8로 시작'},
+  {icon:'🛡️',t:'야생·강한 만남의 적 체력 +10%'},
+  {icon:'🌄',t:'막이 바뀔 때 잃은 체력의 절반만 회복'},
+  {icon:'👻',t:'시작 덱에 저주 「악몽」'},
+  {icon:'🔥',t:'모든 적 피해 +5% · 보스 체력 +10% 더'}];
 const RG_ACT_MUL={1:{hp:1.05,dmg:1.03},2:{hp:1.45,dmg:1.28},3:{hp:1.47,dmg:1.35}};
 
 const RG_ACT1=RG_MAPS.forest; // 예전 이름(호환)
@@ -458,7 +511,8 @@ const RG_SCALE={weak:{hp:1.85,dmg:1.62},strong:{hp:1.47,dmg:1.49},elite:{hp:1.29
 /* 해금 게이지(v2.0): 판이 끝나면 탐험 점수(오른 층×5 + 강적 ×15 + 보스 50)가 그 포켓몬의 게이지에 쌓인다.
    포켓몬마다 새 축 3개, 1~8단계는 축마다 하나씩(기반 → 보상 → 물건 → 연결 → 보상 → 희귀 → 희귀 물건),
    9단계는 축을 잇는 희귀, 10단계는 이로치(색다른 모습)와 시작 축복 하나 추가 */
-const RG_UNLOCK_XP=[30,80,150,240,350,480,630,800,1000,1250];
+const RG_UNLOCK_XP=[40,120,230,370,540,740,980,1260,1580,2000]; // v3.2: 3막 점수에 맞춰 늘림 (Lv10 ≈ 포켓몬마다 10~12판)
+const RG_UNLOCK_XP_V1=[30,80,150,240,350,480,630,800,1000,1250];
 const RG_UNLOCKS={
   charmander:[{cards:['spark','heatguard','dragonrage']},{cards:['fierydance','stoke','dragonbreath']},{cards:['flamehaze','heatkeep','dragondance']},
     {relics:['phoenixfeather','firestone','dragonfang']},{cards:['flurry','eruption','dragonclaw']},{cards:['blazetempo','magmaarmor','outrage']},

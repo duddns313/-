@@ -88,18 +88,18 @@ const pickCard=(run,ch)=>{if(SMART)return smartPick(run,ch);const own=RG.STARTER
   const score=id=>{const c=RG.CARD[id];return {C:1,U:2,R:3}[c.r]+(c.kind==='atk'?1:0)+(own.includes(id)?1.5:0)+(AXIS&&ax(id)===AXIS?5:0);};
   const b=ch.sort((a,b)=>score(b)-score(a))[0];if(!b||run.deck.length>=22)return;run.deck.push({id:b,up:false});};
 const byCard={}; // CARDS=1: 기술별로 덱에 있을 때의 클리어율
-const CONF=[];for(const s of RG.STARTERS){CONF.push([s,null]);if(process.env.AXES)for(const a of Object.keys(RG.AXES[s.id]))CONF.push([s,a]);}
+const CONF=[];for(const s of RG.STARTERS){if(process.env.STARTER&&!process.env.STARTER.split(',').includes(s.id))continue;CONF.push([s,null]);if(process.env.AXES)for(const a of Object.keys(RG.AXES[s.id]))CONF.push([s,a]);}
 const NACT=+process.env.ACTS||3; // ACTS=1이면 1막만
 // START=2(또는 3): 그 앞 막은 거의 무조건 통과하게 약하게 해서(덱·물건은 그대로 자람) 그 막만 따로 잰다 → '그 막에 도착했을 때 깰 확률'
 const START=+process.env.START||1;const MUL0=JSON.parse(JSON.stringify(RG.ACT_MUL));
 for(const [s,axis] of CONF){AXIS=axis;let clear=0,reach=0,hpAtBoss=0;const actClear=[0,0,0,0],actReach=[0,0,0,0];const byMap={};
-  for(let i=0;i<N;i++){const run=RG.newRun(s.id,5000+i);let alive=true;
+  for(let i=0;i<N;i++){const run=RG.newRun(s.id,5000+i,+process.env.ASC||0);let alive=true;
     // 뮤의 축복(3개 중 하나): 평균적으로 최대 체력 +8 정도의 가치로 본다
     {const b=RG.blessings()[0].fx;if(b.maxHp){run.maxHp+=b.maxHp;run.hp+=b.maxHp;}else if(b.remove){const k=run.deck.findIndex(c=>['tackle','scratch','vineswing'].includes(c.id));if(k>=0)run.deck.splice(k,1);}else if(b.relic){for(let r=0;r<b.relic;r++){const rl=RG.relicChoice(run);if(rl)run.relics.push(rl);}}else if(b.coins)run.coins+=b.coins;else if(b.easyFights)run.easyFights=3;else if(b.upgrade){const c=run.deck.filter(c=>!c.up&&RG.CARD[c.id].up);for(let k=0;k<2&&c.length;k++)c.splice(0,1)[0].up=true;}else if(b.card){pickCard(run,RG.cardChoices(run,'boss'));}if(b.curse)run.deck.push({id:b.curse,up:false});}
     // 실제 지도의 평균 구성: 야생 4 · 강한 4 · 강적 2 · 쉼터 2 · 이벤트 2 · 상점 1 · 보물 1 · 보스
-    const plan=['w','w','ev','w','s','rest','ev','s','shop','e','treasure','s','w','s','rest','e','boss'];
+    const plan=['w','w','ev','w','s','rest','ev','s','shop','e','treasure','s','w','s','rest','e','boss'];if((+process.env.ASC||0)>=1)plan[11]='e'; // 도전 1+: 강적이 더 자주
     for(let act=1;act<=NACT&&alive;act++){for(const k of [1,2,3])RG.ACT_MUL[k]=k<START?{hp:0.25,dmg:0.2}:MUL0[k];run.mapId=RG.ACTS[act][Math.floor(RG.rnd()*4)];{const fm=(process.env.FORCE||'').split(',').find(id=>RG.MAPS[id]&&RG.MAPS[id].act===act);if(fm)run.mapId=fm;}const M=RG.MAPS[run.mapId];
-    for(const step of plan){if(step==='rest'){if(run.hp<run.maxHp*0.5)run.hp=Math.min(run.maxHp,run.hp+Math.round(run.maxHp*0.3));else{const c=run.deck.find(c=>!c.up&&RG.CARD[c.id].up&&RG.CARD[c.id].r!=='S')||run.deck.find(c=>!c.up&&RG.CARD[c.id].up);if(c)c.up=true;}continue;}
+    for(const step of plan){if(step==='rest'){if(run.hp<run.maxHp*0.5)run.hp=Math.min(run.maxHp,run.hp+RG.restHeal(run));else{const c=run.deck.find(c=>!c.up&&RG.CARD[c.id].up&&RG.CARD[c.id].r!=='S')||run.deck.find(c=>!c.up&&RG.CARD[c.id].up);if(c)c.up=true;}continue;}
       if(step==='treasure'){const rl=RG.relicChoice(run);if(rl)run.relics.push(rl);continue;}
       if(step==='ev'&&RG.rnd()<0.12){const r=fight(run,M.weak[Math.floor(RG.rnd()*M.weak.length)],'weak');if(r!=='win'){alive=false;break;}pickCard(run,RG.cardChoices(run,'normal'));continue;}
       if(step==='ev'){const r=RG.rnd();if(r<0.1)run.deck.push({id:'curse_dizzy',up:false});if(r<0.3)run.hp=Math.min(run.maxHp,run.hp+12);else if(r<0.55){const c=run.deck.filter(c=>!c.up&&RG.CARD[c.id].up);for(let k=0;k<2&&c.length;k++)c.splice(Math.floor(RG.rnd()*c.length),1)[0].up=true;}else if(r<0.75)run.coins+=40;else{const b=run.deck.findIndex(c=>['tackle','scratch','vineswing'].includes(c.id)||c.id==='curl');if(b>=0)run.deck.splice(b,1);}continue;}

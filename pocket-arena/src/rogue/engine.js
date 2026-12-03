@@ -23,17 +23,20 @@ function cardOf(c){const b=RG_CARD[c.id];let o;if(!c.up||!b.up)o={...b,up:!!c.up
 /* ---------- 도전(런) ---------- */
 /* ---------- 막 · 지역 ---------- */
 function mapChoices(run){const L=RG_ACTS[run.act||1].slice();return shuffle(L).slice(0,2);}
-function nextAct(run){run.act=(run.act||1)+1;run.mapId=null;run.map=genMap();run.pos=null;run.visited=[];run.floor=0;run.hp=run.maxHp;run.q=null;run.events=[];return run;}
-function newRun(starterId,seed){seedRG(seed||Date.now());const s=RG_STARTERS.find(x=>x.id===starterId);
-  const run={v:1,seed:seed||0,starter:s.id,dex:s.dex,name:s.name,type:s.type,hp:s.hp,maxHp:s.hp,evo:0,deck:s.deck.map(id=>({id,up:false})),relics:[],coins:99,act:1,mapId:null,bosses:0,floor:0,log:[],pos:null,visited:[]};
-  run.map=genMap();return run;}
+function nextAct(run){run.act=(run.act||1)+1;run.mapId=null;run.map=genMap(run.asc);run.pos=null;run.visited=[];run.floor=0;run.hp=(run.asc||0)>=8?Math.min(run.maxHp,run.hp+Math.ceil((run.maxHp-run.hp)/2)):run.maxHp;run.q=null;run.events=[];return run;}
+function newRun(starterId,seed,asc){asc=Math.max(0,Math.min(10,asc|0));seedRG(seed||Date.now());const s=RG_STARTERS.find(x=>x.id===starterId);
+  const run={v:1,seed:seed||0,starter:s.id,dex:s.dex,name:s.name,type:s.type,hp:s.hp,maxHp:s.hp,evo:0,deck:s.deck.map(id=>({id,up:false})),relics:[],coins:99,act:1,mapId:null,bosses:0,floor:0,log:[],pos:null,visited:[],asc};
+  if(asc>=6){run.maxHp-=8;run.hp-=8;}if(asc>=9)run.deck.push({id:'curse_nightmare',up:false});
+  run.map=genMap(asc);return run;}
 
 /* ---------- 전투 ---------- */
 let C=null;
 // 만남 종류(약·강·강적·보스)마다 체력·피해 배율(RG_SCALE)로 세기를 맞춘다 — tools/test/rogue.sim.js로 조정
 // 같은 종이 여럿이면 패턴을 엇갈려 시작(stagger) — 모두 같은 행동을 하면 "앞에서부터 때리기"만 남는다
-let CUR_ACT=1;
-function makeFoe(id,kind,same=0){const f=RG_FOES[id],s0=(RG_SCALE[kind]||{hp:1,dmg:1}),am=RG_ACT_MUL[CUR_ACT]||RG_ACT_MUL[1],sc={hp:s0.hp*am.hp,dmg:s0.dmg*am.dmg};const hp=Math.round((f.hp[0]+ri(f.hp[1]-f.hp[0]+1))*sc.hp);const tr=f.traits||{};
+let CUR_ACT=1,CUR_ASC=0;
+/* 도전 단계 배율 */
+function ascMul(kind,a){let hp=1,dmg=1;const small=kind==='weak'||kind==='strong';if(small&&a>=2)dmg*=1.1;if(small&&a>=7)hp*=1.1;if(kind==='elite'&&a>=3){hp*=1.1;dmg*=1.1;}if(kind==='boss'&&a>=4){hp*=1.1;dmg*=1.1;}if(a>=10){dmg*=1.05;if(kind==='boss')hp*=1.1;}return {hp,dmg};}
+function makeFoe(id,kind,same=0){const f=RG_FOES[id],s0=(RG_SCALE[kind]||{hp:1,dmg:1}),am=RG_ACT_MUL[CUR_ACT]||RG_ACT_MUL[1],aa=ascMul(kind,CUR_ASC),sc={hp:s0.hp*am.hp*aa.hp,dmg:s0.dmg*am.dmg*aa.dmg};const hp=Math.round((f.hp[0]+ri(f.hp[1]-f.hp[0]+1))*sc.hp);const tr=f.traits||{};
   return {id,dex:f.dex,name:f.name,type:f.type,hp,maxHp:hp,block:0,st:ST0(),intent:null,last:[],elite:!!f.elite,boss:!!f.boss,pi:same*(f.stagger||1),same,dm:sc.dmg,kind,
     tr,fly:tr.fly||0,curlUsed:false,stolen:0,phase2:false,grounded:false,fled:false,gim:f.gim||null,veil:0,moon:1,turnDmg:0,skipNext:false};}
 function nextIntent(f){if(f.skipNext){f.skipNext=false;f.pi++;f.intent={key:'_stun',name:'집게가 빠져 허둥지둥',intent:'stun'};return;}const def=RG_FOES[f.id],P=f.phase2&&def.traits&&def.traits.phase?def.traits.phase.pattern:def.pattern;let key;
@@ -43,7 +46,7 @@ function nextIntent(f){if(f.skipNext){f.skipNext=false;f.pi++;f.intent={key:'_st
   else{const nr=P.noRepeat||99;let opts=P.pick.filter(([k])=>!(f.last.length>=nr-1&&f.last.slice(-(nr-1)).every(x=>x===k)));if(!opts.length)opts=P.pick;
     const tot=opts.reduce((t,[,w])=>t+w,0);let r=rnd()*tot;for(const [k,w] of opts){r-=w;if(r<0){key=k;break;}}key=key||opts[0][0];}
   f.last.push(key);if(f.last.length>4)f.last.shift();f.intent={key,...def.moves[key]};}
-function startCombat(run,foeIds,kind){CUR_ACT=run.act||1;
+function startCombat(run,foeIds,kind){CUR_ACT=run.act||1;CUR_ASC=run.asc||0;
   const g=(RG_STARTERS.find(x=>x.id===run.starter)||{}).gimmick;
   const hero={dex:run.dex,name:run.name,type:run.type,hp:run.hp,maxHp:run.maxHp,block:0,st:ST0(),gimmick:g,heat:has2(run,'heatrock')?3:0,stance:'none',seeds:[],slots:3,blazeAt:1/3};
   C={run,hero,foes:foeIds.map((id,i)=>makeFoe(id,kind||'weak',foeIds.slice(0,i).filter(x=>x===id).length)),draw:shuffle(run.deck.map(c=>({...c}))),hand:[],discard:[],exhaust:[],energy:0,maxEnergy:3,turn:0,over:null,log:[],fx:[],
@@ -61,7 +64,8 @@ const lvOf=xp=>RG_UNLOCK_XP.filter(t=>xp>=t).length;
 function setProgress(xpMap){LOCKED={};for(const [sid,levels] of Object.entries(RG_UNLOCKS)){const lv=lvOf((xpMap||{})[sid]||0),L=lockedFor(sid);levels.forEach((u,i)=>{if(i>=lv){[...(u.cards||[]),...(u.relics||[])].forEach(id=>L.add(id));if(u.bless)L.add(u.bless);}});}}
 const learnOf=s=>s.learn.filter(id=>!lockedFor(s.id).has(id));
 /* 탐험 점수: 오른 층×5 · 강적 ×15 · 보스 50 */
-function runScore(run,win){const fl=((run.act||1)-1)*16+(run.floor||0);const parts=[['오른 층',fl*5],['강적',(run.elites||0)*15],['보스',(run.bosses||0)*50]];return {parts,total:parts.reduce((t,[,n])=>t+n,0)};}
+function runScore(run,win){const fl=((run.act||1)-1)*16+(run.floor||0);const parts=[['오른 층',fl*5],['강적',(run.elites||0)*15],['보스',(run.bosses||0)*50]];const base=parts.reduce((t,[,n])=>t+n,0);if(run.asc)parts.push([`🔥 도전 ${run.asc}단계 (+${run.asc*10}%)`,Math.round(base*run.asc*0.1)]);return {parts,total:parts.reduce((t,[,n])=>t+n,0)};}
+const restHeal=run=>Math.round(run.maxHp*((run.asc||0)>=5?0.2:0.3));
 const has2=(run,r)=>run.relics.includes(r);
 const alive=()=>C.foes.filter(f=>f.hp>0&&!f.fled);
 const log=t=>{C.log.push(t);if(C.log.length>60)C.log.shift();};
@@ -224,7 +228,7 @@ function endTurn(){if(C.over)return;const h=C.hero;C.pearl=has('pearl')&&h.stanc
   for(const raw of C.hand){const c=cardOf(raw);if(c.endDmg)hurtHero(c.endDmg);if(c.ethereal||raw.temp)exhaustCard(raw);else C.discard.push(raw);}C.hand=[];
   if(h.st.burn>0){hurtHero(4,true);h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
   for(const sd of h.seeds)seedTick(sd,false);if(h.gimmick==='heat'&&h.heat>0&&!h.st.heatKeep)h.heat--;if(h.st.rainDish&&h.st.rain>0){h.hp=Math.min(h.maxHp,h.hp+2);fx('hero','+2','heal',{kind:'heal'});}
-  for(const f of alive())if(f.st.seed>0){const d=Math.min(f.hp,f.st.seed);f.hp-=d;f.st.seed--;h.hp=Math.min(h.maxHp,h.hp+Math.ceil(d/2));fx('f'+C.foes.indexOf(f),'씨 -'+d,'dmg');if(f.hp<=0)log(`${f.name} 쓰러짐!`);}
+  for(const f of alive())if(f.st.seed>0){const d=Math.min(f.hp,f.st.seed);f.hp-=d;f.st.seed--;h.hp=Math.min(h.maxHp,h.hp+Math.floor(d/2));fx('f'+C.foes.indexOf(f),'씨 -'+d,'dmg');if(f.hp<=0)log(`${f.name} 쓰러짐!`);}
   checkOver();if(C.over)return;
   for(const f of alive()){f.block=0;
     if(f.st.poison>0){hurtFoe(f,f.st.poison);f.st.poison--;if(f.hp<=0)continue;}
@@ -258,13 +262,13 @@ function intentText(f){const m=f.intent;if(!m)return '';const parts=[];if(m.inte
   if(m.selfKO)parts.push('💥자폭');if(m.reflect)parts.push('🪞반사');if(m.steal)parts.push('💰훔치기');if(m.escape)parts.push('🏃도망');if(m.summon)parts.push('📣부르기');if(m.addCards)parts.push(`🃏${RG_CARD[m.addCards.id].name}×${m.addCards.n}`);return parts.join(' ');}
 
 /* ---------- 지도: 15층 갈림길 + 보스. 길 6개를 아래에서 위로 그어(옆 칸으로만 이동) 겹친 칸이 노드가 된다 ---------- */
-function genMap(){const F=15,W=5,nodes={},edges=new Set();const key=(f,c)=>f+':'+c;
+function genMap(asc=0){const F=15,W=5,nodes={},edges=new Set();const key=(f,c)=>f+':'+c;
   for(let p=0;p<6;p++){let c=p<2?(p===0?1:3):ri(W);for(let f=0;f<F;f++){nodes[key(f,c)]=nodes[key(f,c)]||{f,c};if(f<F-1){const nc=Math.max(0,Math.min(W-1,c+ri(3)-1));
       // 길이 서로 엇갈려 지나가지 않게: 이미 반대로 엇갈린 선이 있으면 곧게
       const cross=nc!==c&&edges.has(key(f,nc)+'>'+key(f+1,c));const n2=cross?c:nc;edges.add(key(f,c)+'>'+key(f+1,n2));c=n2;}}}
   const list=Object.values(nodes).sort((a,b)=>a.f-b.f||a.c-b.c);list.forEach((n,i)=>{n.id=i;});const idOf={};list.forEach(n=>idOf[key(n.f,n.c)]=n.id);
   const E=[...edges].map(e=>e.split('>').map(k=>idOf[k]));
-  const weights=f=>f<2?[['weak',100]]:f<5?[['weak',38],['strong',22],['event',28],['rest',6],['shop',6]]:[['weak',16],['strong',26],['elite',16],['rest',12],['event',22],['shop',8]];
+  const weights=f=>f<2?[['weak',100]]:f<5?[['weak',38],['strong',22],['event',28],['rest',6],['shop',6]]:[['weak',16],['strong',26],['elite',asc>=1?26:16],['rest',12],['event',22],['shop',8]];
   for(const n of list){if(n.f===0){n.type='weak';continue;}if(n.f===F-1){n.type='rest';continue;}if(n.f===7){n.type='treasure';continue;}
     let w=weights(n.f).filter(([t,x])=>x>0&&!(t==='rest'&&n.f===F-2));
     // 같은 줄기에서 강적·쉼터가 연달아 나오지 않게
@@ -290,7 +294,10 @@ function resolveUnknown(run){const q=run.q||(run.q={m:0.1,s:0.03,t:0.02});const 
   q.m=type==='fight'?0.1:q.m+0.1;q.s=type==='shop'?0.03:q.s+0.03;q.t=type==='treasure'?0.02:q.t+0.02;
   return type==='event'?{type,ev:pickEvent(run)}:{type};}
 function pickEvent(run){const seen=run.events||(run.events=[]);const ok=e=>!seen.includes(e.id);
-  let pool=rnd()<0.25?RG_EVENTS.filter(e=>e.pool==='shrine'&&ok(e)):[];if(!pool.length)pool=RG_EVENTS.filter(e=>e.pool==='act1'&&ok(e));if(!pool.length)pool=RG_EVENTS.filter(e=>e.pool==='act1');
+  const late=(run.act||1)>=2,here=late?RG_EVENTS.filter(e=>e.pool==='map'&&e.map===run.mapId&&ok(e)):[];
+  // 2·3막: 그 지역 사건이 먼저(60%), 아니면 사당 · 2·3막 공용 — 1막 숲 사건은 다 떨어졌을 때만
+  let pool=here.length&&rnd()<0.6?here:rnd()<0.25?RG_EVENTS.filter(e=>e.pool==='shrine'&&ok(e)):[];
+  if(!pool.length)pool=RG_EVENTS.filter(e=>e.pool===(late?'late':'act1')&&ok(e));if(!pool.length&&late)pool=here;if(!pool.length)pool=RG_EVENTS.filter(e=>e.pool==='act1'&&ok(e));if(!pool.length)pool=RG_EVENTS.filter(e=>e.pool==='act1');
   const e=pick(pool);seen.push(e.id);return e;}
 function transformCard(run,idx){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=learnOf(s).filter(id=>RG_CARD[id].r!=='S'&&id!==run.deck[idx].id);const n=pick(pool);run.deck[idx]={id:n,up:false};return n;}
 function blessings(run){const base=shuffle(RG_BLESS.filter(b=>!b.starter)).slice(0,3);const own=run&&RG_BLESS.find(b=>b.starter===run.starter&&!lockedFor(run.starter).has(b.id));return own?[...base,own]:base;}
@@ -307,6 +314,6 @@ function relicChoice(run,minR){const own=new Set(run.relics);const g=(RG_STARTER
   const any=Object.keys(RG_RELICS).filter(ok);return any.length?pick(any):null;}
 function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);if(C.over==='win'){if(run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);if(run.relics.includes('luckyegg'))run.hp=Math.min(run.maxHp,run.hp+4);if(run.relics.includes('expshare'))run.coins+=8;}return C.over;}
 
-root.RG={GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,UNLOCK_XP:RG_UNLOCK_XP,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
+root.RG={ASC:RG_ASC,restHeal,GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,UNLOCK_XP:RG_UNLOCK_XP,UNLOCK_XP_V1:RG_UNLOCK_XP_V1,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
   get C(){return C;},set C(v){C=v;},get SCALE(){return RG_SCALE;},CARDS:RG_CARDS,CARD:RG_CARD,STARTERS:RG_STARTERS,FOES:RG_FOES,ACT1:RG_ACT1,RELICS:RG_RELICS,NORMAL:RG_NORMAL};
 })(typeof window!=='undefined'?window:globalThis);

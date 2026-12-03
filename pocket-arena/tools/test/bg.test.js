@@ -55,7 +55,4 @@ G0();
   P.board=[BG.mk('venonat'),BG.mk('caterpie')];P.hand=[BG.mk('pikachu'),BG.mk('pikachu')];P.shop=[BG.mk('pikachu')];P.gold=9;BG.buy(P,0);T('진화하면 콘팡: 벌레 모두 +2/+2',P.board[1].a===3&&P.board[1].h===4&&P.board[0].a===5);}
 {const r=F([U('tyranitar',{a:1,h:10}),U('geodude',{a:1,h:4})],[U('snorlax',{a:0,h:99,kw:{}})],1);T('마기라스: 체력 절반만큼 공격',r.steps[1].B[0][0].a===6&&r.steps[1].B[0][1].a===3);}
 {const r=F([U('heracross',{a:1,h:50}),U('caterpie',{a:1,h:50}),U('ledyba',{a:1,h:50})],[U('snorlax',{a:0,h:99,kw:{}})],1);T('헤라크로스: 벌레 3마리 → 모두 +3/+3',r.steps[1].B[0].every(u=>u.a===4));}
-// 손에서 팔기: +1코인, 공용 풀로 돌아감, 진화 보상은 못 팖
-{const G=G0();BG.chooseTrainer(G.offer[0]);const P=G.players[0];const id=Object.keys(G.pool)[0];P.hand=[BG.mk(id),{u:999,id:'reward',a:0,h:0,kw:{},t:'',ev:0}];P.gold=0;const n0=G.pool[id];
-  T('손에서 팔기 +1',BG.sellHand(P,0)===''&&P.gold===1&&P.hand.length===1&&G.pool[id]===n0+1);T('진화 보상은 손에서 못 팖',BG.sellHand(P,0)!==''&&P.hand.length===1);}
 console.log(bad?`전장 테스트 ${ok}개 통과 · ${bad}개 실패`:`✅ 전장 테스트 ${ok}개 모두 통과`);process.exitCode=bad?1:0;

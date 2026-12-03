@@ -13,20 +13,22 @@ const BG_TYPES={
   grass:{name:'풀',icon:'🌱',color:'#7ac74c',desc:'쓰러지면 새 포켓몬이 나와요'},
   elec:{name:'전기',icon:'⚡',color:'#e8c21a',desc:'코인을 벌고 합체해요'},
   ghost:{name:'고스트',icon:'👻',color:'#735797',desc:'되살아나고 전투 시작에 방해해요'},
-  dragon:{name:'드래곤',icon:'🐉',color:'#6f35fc',desc:'싸울수록 커져요'}
+  dragon:{name:'드래곤',icon:'🐉',color:'#6f35fc',desc:'싸울수록 커져요'},
+  rock:{name:'바위·땅',icon:'🪨',color:'#b6a136',desc:'맞을수록 단단해져요'},
+  bug:{name:'벌레',icon:'🐛',color:'#a6b91a',desc:'떼 지어 강해지고 진화를 좋아해요'}
 };
 const BG_KW={taunt:['막아서기','🛡️','적은 막아서기 포켓몬부터 공격해야 해요.'],shield:['방어막','💠','처음 받는 피해를 한 번 막아요.'],poison:['맹독','☠️','이 포켓몬에게 피해를 입은 포켓몬은 바로 쓰러져요.'],
   wf:['연속공격','💨','한 차례에 두 번 공격해요.'],cleave:['휩쓸기','🌀','공격할 때 대상의 양옆도 함께 피해를 입어요.'],reborn:['기사회생','✨','처음 쓰러지면 체력 1로 다시 일어나요.'],mag:['합체','🧲','낼 때 내 전기 포켓몬과 합쳐질 수 있어요(능력치·효과를 더함).']};
 /* 수치 표기: n 공통 수치, a/h 공격/체력 */
 const BG_CARDS=[
   // ---- 🔥 불꽃: 공격력 키우기 ----
-  {id:'charmander',name:'파이리',dex:4,evo:['리자드',5],t:'fire',tier:1,a:3,h:1,fx:{end:[{k:'buff',to:'randOther',type:'fire',a:1}]},text:'턴 끝: 다른 불꽃 포켓몬 하나 공격 +1'},
+  {id:'charmander',name:'파이리',dex:4,evo:['리자드',5],t:'fire',tier:1,a:3,h:1,fx:{end:[{k:'buff',to:'randOther',type:'fire',a:1,h:1}]},text:'턴 끝: 다른 불꽃 포켓몬 하나 +1/+1'},
   {id:'vulpix',name:'식스테일',dex:37,evo:['나인테일',38],t:'fire',tier:1,a:2,h:2,fx:{dr:[{k:'buff',to:'rand',a:2}]},text:'쓰러지면: 내 포켓몬 하나 공격 +2'},
   {id:'cyndaquil',name:'브케인',dex:155,evo:['마그케인',156],t:'fire',tier:2,a:2,h:3,fx:{play:[{k:'buff',to:'right',a:3}]},text:'등장: 오른쪽 포켓몬 공격 +3'},
   {id:'ponyta',name:'포니타',dex:77,evo:['날쌩마',78],t:'fire',tier:2,a:3,h:3,fx:{playType:{type:'fire',fx:[{k:'buff',to:'self',a:1,h:1}]}},text:'다른 불꽃 포켓몬을 낼 때마다 +1/+1'},
-  {id:'growlithe',name:'가디',dex:58,evo:['윈디',59],t:'fire',tier:3,a:3,h:4,fx:{play:[{k:'buff',to:'allOther',type:'fire',a:2}]},text:'등장: 다른 불꽃 포켓몬 모두 공격 +2'},
-  {id:'magmar',name:'마그마',dex:126,t:'fire',tier:4,a:5,h:4,fx:{atk:[{k:'buff',to:'allOther',type:'fire',a:1,perm:0}]},text:'공격할 때마다 다른 불꽃 포켓몬 모두 공격 +1 (이번 전투)'},
-  {id:'typhlosion',name:'블레이범',dex:157,t:'fire',tier:5,a:6,h:6,fx:{end:[{k:'buff',to:'all',type:'fire',a:2}]},text:'턴 끝: 내 불꽃 포켓몬 모두 공격 +2'},
+  {id:'growlithe',name:'가디',dex:58,evo:['윈디',59],t:'fire',tier:3,a:3,h:4,fx:{play:[{k:'buff',to:'allOther',type:'fire',a:2,h:1}]},text:'등장: 다른 불꽃 포켓몬 모두 +2/+1'},
+  {id:'magmar',name:'마그마',dex:126,t:'fire',tier:4,a:5,h:4,fx:{atk:[{k:'buff',to:'allOther',type:'fire',a:2,perm:0}]},text:'공격할 때마다 다른 불꽃 포켓몬 모두 공격 +2 (이번 전투)'},
+  {id:'typhlosion',name:'블레이범',dex:157,t:'fire',tier:5,a:6,h:6,fx:{end:[{k:'buff',to:'all',type:'fire',a:2,h:1}]},text:'턴 끝: 내 불꽃 포켓몬 모두 +2/+1'},
   {id:'moltres',name:'파이어',dex:146,t:'fire',tier:6,a:6,h:8,fx:{soc:[{k:'doubleAtk',type:'fire'}]},text:'전투 시작: 내 불꽃 포켓몬 모두 공격 2배'},
   // ---- 💧 물: 체력·막아서기·방어막 ----
   {id:'squirtle',name:'꼬부기',dex:7,evo:['어니부기',8],t:'water',tier:1,a:1,h:4,kw:['taunt'],text:'막아서기'},
@@ -38,12 +40,12 @@ const BG_CARDS=[
   {id:'lapras',name:'라프라스',dex:131,t:'water',tier:5,a:5,h:8,kw:['taunt'],fx:{soc:[{k:'kw',to:'all',type:'water',kw:'shield'}]},text:'막아서기 · 전투 시작: 내 물 포켓몬 모두 방어막'},
   {id:'suicune',name:'스이쿤',dex:245,t:'water',tier:6,a:6,h:12,fx:{end:[{k:'buff',to:'all',a:1,h:3}]},text:'턴 끝: 내 포켓몬 모두 +1/+3'},
   // ---- 🌱 풀: 쓰러지면 소환 ----
-  {id:'caterpie',name:'캐터피',dex:10,evo:['단데기',11],t:'grass',tier:1,a:2,h:1,fx:{dr:[{k:'summon',id:'sprout',n:1}]},text:'쓰러지면: 통통코(1/1) 소환'},
+  {id:'chikorita',name:'치코리타',dex:152,evo:['베이리프',153],t:'grass',tier:1,a:2,h:1,fx:{dr:[{k:'summon',id:'sprout',n:1}]},text:'쓰러지면: 통통코(1/1) 소환'},
   {id:'bulbasaur',name:'이상해씨',dex:1,evo:['이상해풀',2],t:'grass',tier:1,a:1,h:3,fx:{dr:[{k:'buff',to:'rand',a:1,h:1,perm:1}]},text:'쓰러지면: 내 포켓몬 하나 +1/+1 (계속)'},
-  {id:'paras',name:'파라스',dex:46,evo:['파라섹트',47],t:'grass',tier:2,a:2,h:3,fx:{avenge:{n:2,fx:[{k:'buff',to:'all',type:'grass',a:1,h:1,perm:0}]}},text:'원수 갚기(2): 내 풀 포켓몬 모두 +1/+1 (이번 전투)'},
+  {id:'paras',name:'파라스',dex:46,evo:['파라섹트',47],t:'grass',tier:2,a:2,h:3,fx:{avenge:{n:1,fx:[{k:'buff',to:'all',type:'grass',a:1,h:1,perm:0}]}},text:'원수 갚기(1): 내 풀 포켓몬 모두 +1/+1 (이번 전투)'},
   {id:'exeggcute',name:'아라리',dex:102,evo:['나시',103],t:'grass',tier:3,a:2,h:2,fx:{dr:[{k:'summon',id:'sprout2',n:2}]},text:'쓰러지면: 통통코(2/2) 2마리 소환'},
   {id:'oddish',name:'뚜벅쵸',dex:43,evo:['냄새꼬',44],t:'grass',tier:3,a:3,h:3,fx:{play:[{k:'giveDr',to:'adj',dr:'sprout'}]},text:'등장: 양옆 포켓몬에게 "쓰러지면: 통통코(1/1) 소환" 붙이기'},
-  {id:'vileplume',name:'라플레시아',dex:45,t:'grass',tier:4,a:4,h:5,fx:{dr:[{k:'buff',to:'all',a:2,h:2,perm:0}]},text:'쓰러지면: 내 포켓몬 모두 +2/+2 (이번 전투)'},
+  {id:'vileplume',name:'라플레시아',dex:45,t:'grass',tier:4,a:4,h:5,fx:{dr:[{k:'buff',to:'all',a:3,h:3,perm:0}]},text:'쓰러지면: 내 포켓몬 모두 +3/+3 (이번 전투)'},
   {id:'meganium',name:'메가니움',dex:154,t:'grass',tier:5,a:5,h:7,fx:{aura:[{k:'drTwice'}]},text:'내 "쓰러지면" 효과가 두 번 발동'},
   {id:'celebi',name:'세레비',dex:251,t:'grass',tier:6,a:6,h:6,fx:{dr:[{k:'copyBest'}]},text:'쓰러지면: 내 가장 센 포켓몬과 똑같은 포켓몬 소환'},
   // ---- ⚡ 전기: 코인·합체 ----
@@ -52,25 +54,45 @@ const BG_CARDS=[
   {id:'voltorb',name:'찌리리공',dex:100,evo:['붐볼',101],t:'elec',tier:2,a:3,h:2,fx:{dr:[{k:'dmgAll',n:1}]},text:'쓰러지면: 적 포켓몬 모두에게 피해 1'},
   {id:'mareep',name:'메리프',dex:179,evo:['보송송',180],t:'elec',tier:2,a:2,h:3,fx:{play:[{k:'shopBuff',type:'elec',a:1,h:1}]},text:'등장: 이번 판 상점의 전기 포켓몬 +1/+1'},
   {id:'elekid',name:'에레키드',dex:239,evo:['에레브',125],t:'elec',tier:3,a:3,h:4,fx:{playType:{type:'elec',fx:[{k:'goldNow',n:1,once:1}]}},text:'다른 전기 포켓몬을 낼 때 코인 +1 (턴마다 한 번)'},
-  {id:'jolteon',name:'쥬피썬더',dex:135,t:'elec',tier:4,a:4,h:4,kw:['wf'],fx:{end:[{k:'freeRoll',n:1}]},text:'연속공격 · 턴 끝: 다음 턴 새로고침 1번 무료'},
+  {id:'jolteon',name:'쥬피썬더',dex:135,t:'elec',tier:4,a:4,h:6,kw:['wf'],fx:{end:[{k:'freeRoll',n:1}]},text:'연속공격 · 턴 끝: 다음 턴 새로고침 1번 무료'},
   {id:'raikou',name:'라이코',dex:243,t:'elec',tier:5,a:5,h:5,fx:{play:[{k:'buff',to:'allOther',type:'elec',a:2,h:2},{k:'shopBuff',type:'elec',a:1,h:1}]},text:'등장: 다른 전기 포켓몬 모두 +2/+2 · 상점의 전기 포켓몬 +1/+1'},
-  {id:'zapdos',name:'썬더',dex:145,t:'elec',tier:6,a:6,h:6,kw:['mag','shield','wf'],text:'합체 · 방어막 · 연속공격'},
+  {id:'zapdos',name:'썬더',dex:145,t:'elec',tier:6,a:7,h:8,kw:['mag','shield','wf'],text:'합체 · 방어막 · 연속공격'},
   // ---- 👻 고스트·에스퍼: 되살아나기·방해 ----
-  {id:'gastly',name:'고오스',dex:92,evo:['고우스트',93],t:'ghost',tier:1,a:2,h:1,kw:['reborn'],text:'기사회생'},
-  {id:'abra',name:'캐이시',dex:63,evo:['윤겔라',64],t:'ghost',tier:1,a:1,h:3,fx:{soc:[{k:'debuff',to:'randFoe',a:2}]},text:'전투 시작: 적 하나 공격 -2'},
-  {id:'drowzee',name:'슬리프',dex:96,evo:['슬리퍼',97],t:'ghost',tier:2,a:2,h:4,fx:{soc:[{k:'debuff',to:'topFoe',a:3}]},text:'전투 시작: 공격이 가장 높은 적 공격 -3'},
-  {id:'misdreavus',name:'무우마',dex:200,t:'ghost',tier:3,a:3,h:3,kw:['reborn'],fx:{reborn:[{k:'buff',to:'self',a:3,perm:0}]},text:'기사회생 · 되살아나면 공격 +3'},
-  {id:'haunter2',name:'팬텀',dex:94,t:'ghost',tier:4,a:5,h:4,fx:{dr:[{k:'dmgRand',n:5}]},text:'쓰러지면: 적 하나에게 피해 5'},
-  {id:'espeon',name:'에브이',dex:196,t:'ghost',tier:5,a:5,h:6,fx:{soc:[{k:'debuff',to:'randFoe',a:4,times:2}]},text:'전투 시작: 적 둘 공격 -4'},
-  {id:'mewtwo',name:'뮤츠',dex:150,t:'ghost',tier:6,a:8,h:8,fx:{soc:[{k:'zeroTop'}]},text:'전투 시작: 공격이 가장 높은 적의 공격 0'},
+  {id:'gastly',name:'고오스',dex:92,evo:['고우스트',93],t:'ghost',tier:1,a:2,h:2,kw:['reborn'],text:'기사회생'},
+  {id:'abra',name:'캐이시',dex:63,evo:['윤겔라',64],t:'ghost',tier:1,a:1,h:3,fx:{soc:[{k:'debuff',to:'randFoe',a:3}]},text:'전투 시작: 적 하나 공격 -3'},
+  {id:'drowzee',name:'슬리프',dex:96,evo:['슬리퍼',97],t:'ghost',tier:2,a:3,h:4,fx:{soc:[{k:'debuff',to:'topFoe',a:3}]},text:'전투 시작: 공격이 가장 높은 적 공격 -3'},
+  {id:'misdreavus',name:'무우마',dex:200,t:'ghost',tier:3,a:4,h:3,kw:['reborn'],fx:{reborn:[{k:'buff',to:'self',a:3,perm:0}]},text:'기사회생 · 되살아나면 공격 +3'},
+  {id:'haunter2',name:'팬텀',dex:94,t:'ghost',tier:4,a:5,h:4,fx:{dr:[{k:'dmgRand',n:6}]},text:'쓰러지면: 적 하나에게 피해 6'},
+  {id:'espeon',name:'에브이',dex:196,t:'ghost',tier:5,a:6,h:7,fx:{soc:[{k:'debuff',to:'randFoe',a:4,times:2}]},text:'전투 시작: 적 둘 공격 -4'},
+  {id:'mewtwo',name:'뮤츠',dex:150,t:'ghost',tier:6,a:8,h:10,fx:{soc:[{k:'zeroTop'}]},text:'전투 시작: 공격이 가장 높은 적의 공격 0'},
   // ---- 🐉 드래곤: 싸울수록 성장 ----
   {id:'dratini',name:'미뇽',dex:147,evo:['신뇽',148],t:'dragon',tier:1,a:1,h:3,fx:{kill:[{k:'buff',to:'self',a:1,h:1,perm:1}]},text:'적을 쓰러뜨리면 +1/+1 (계속)'},
   {id:'magikarp',name:'잉어킹',dex:129,evo:['갸라도스',130],t:'dragon',tier:1,a:1,h:2,fx:{end:[{k:'buff',to:'self',a:1}]},text:'턴 끝: 공격 +1'},
-  {id:'horsea',name:'쏘드라',dex:116,evo:['시드라',117],t:'dragon',tier:2,a:2,h:4,fx:{atk:[{k:'buff',to:'self',a:2,perm:0}]},text:'공격할 때마다 공격 +2 (이번 전투)'},
+  {id:'horsea',name:'쏘드라',dex:116,evo:['시드라',117],t:'dragon',tier:2,a:2,h:4,fx:{atk:[{k:'buff',to:'self',a:1,perm:0}]},text:'공격할 때마다 공격 +1 (이번 전투)'},
   {id:'aerodactyl',name:'프테라',dex:142,t:'dragon',tier:3,a:3,h:4,kw:['wf'],fx:{kill:[{k:'buff',to:'self',a:1,perm:1}]},text:'연속공격 · 적을 쓰러뜨리면 공격 +1 (계속)'},
-  {id:'gyarados',name:'갸라도스',dex:130,t:'dragon',tier:4,a:5,h:6,fx:{end:[{k:'buff',to:'all',type:'dragon',a:1,h:1}]},text:'턴 끝: 내 드래곤 포켓몬 모두 +1/+1'},
-  {id:'kingdra',name:'킹드라',dex:230,t:'dragon',tier:5,a:6,h:7,fx:{kill:[{k:'buff',to:'allOther',type:'dragon',a:2,h:2,perm:1}]},text:'적을 쓰러뜨리면 다른 드래곤 포켓몬 모두 +2/+2 (계속)'},
-  {id:'dragonite',name:'망나뇽',dex:149,t:'dragon',tier:6,a:8,h:9,kw:['cleave'],fx:{kill:[{k:'buff',to:'self',a:2,h:2,perm:1}]},text:'휩쓸기 · 적을 쓰러뜨리면 +2/+2 (계속)'},
+  {id:'gyarados',name:'갸라도스',dex:130,t:'dragon',tier:4,a:5,h:6,fx:{end:[{k:'buff',to:'all',type:'dragon',a:1}]},text:'턴 끝: 내 드래곤 포켓몬 모두 공격 +1'},
+  {id:'kingdra',name:'킹드라',dex:230,t:'dragon',tier:5,a:6,h:7,fx:{kill:[{k:'buff',to:'allOther',type:'dragon',a:1,h:1,perm:1}]},text:'적을 쓰러뜨리면 다른 드래곤 포켓몬 모두 +1/+1 (계속)'},
+  {id:'dragonite',name:'망나뇽',dex:149,t:'dragon',tier:6,a:7,h:8,kw:['cleave'],fx:{kill:[{k:'buff',to:'self',a:2,h:2,perm:1}]},text:'휩쓸기 · 적을 쓰러뜨리면 +2/+2 (계속)'},
+  // ---- 🪨 바위·땅: 맞을수록 단단 ----
+  {id:'geodude',name:'꼬마돌',dex:74,evo:['데구리',75],t:'rock',tier:1,a:1,h:2,fx:{hurt:[{k:'buff',to:'self',h:1}]},text:'맞고 버틸 때마다 체력 +1 (계속)'},
+  {id:'sandshrew',name:'모래두지',dex:27,evo:['고지',28],t:'rock',tier:1,a:2,h:3,fx:{end:[{k:'buff',to:'randOther',type:'rock',h:2}]},text:'턴 끝: 다른 바위·땅 포켓몬 하나 체력 +2'},
+  {id:'diglett',name:'디그다',dex:50,evo:['닥트리오',51],t:'rock',tier:2,a:3,h:2,fx:{soc:[{k:'dmgRand',n:2}]},text:'전투 시작: 적 하나에게 피해 2'},
+  {id:'rhyhorn',name:'뿔카노',dex:111,evo:['코뿔리',112],t:'rock',tier:2,a:2,h:4,kw:['taunt'],fx:{play:[{k:'buff',to:'adj',h:2}]},text:'막아서기 · 등장: 양옆 포켓몬 체력 +2'},
+  {id:'cubone',name:'탕구리',dex:104,evo:['텅구리',105],t:'rock',tier:3,a:3,h:4,fx:{avenge:{n:1,fx:[{k:'buff',to:'all',type:'rock',a:1,perm:0}]}},text:'원수 갚기(1): 내 바위·땅 포켓몬 모두 공격 +1 (이번 전투)'},
+  {id:'onix',name:'롱스톤',dex:95,evo:['강철톤',208],t:'rock',tier:3,a:2,h:7,kw:['taunt'],fx:{end:[{k:'buff',to:'self',h:2}]},text:'막아서기 · 턴 끝: 체력 +2'},
+  {id:'golem',name:'딱구리',dex:76,t:'rock',tier:4,a:4,h:6,fx:{dr:[{k:'dmgAll',n:2}]},text:'쓰러지면: 적 모두에게 피해 2'},
+  {id:'donphan',name:'코리갑',dex:232,t:'rock',tier:5,a:5,h:6,kw:['cleave'],fx:{hurt:[{k:'buff',to:'self',h:1}]},text:'휩쓸기 · 맞고 버틸 때마다 체력 +1 (계속)'},
+  {id:'tyranitar',name:'마기라스',dex:248,t:'rock',tier:6,a:5,h:8,fx:{soc:[{k:'atkFromHp',type:'rock'}]},text:'전투 시작: 내 바위·땅 포켓몬 모두 공격 + (체력의 절반)'},
+  // ---- 🐛 벌레: 떼 짓기 · 진화 ----
+  {id:'caterpie',name:'캐터피',dex:10,evo:['단데기',11],t:'bug',tier:1,a:1,h:2,fx:{playType:{type:'bug',fx:[{k:'buff',to:'self',a:1,h:1}]}},text:'다른 벌레 포켓몬을 낼 때마다 +1/+1'},
+  {id:'ledyba',name:'레디바',dex:165,evo:['레디안',166],t:'bug',tier:1,a:2,h:1,fx:{sell:[{k:'buff',to:'all',type:'bug',a:1,h:1}]},text:'팔면: 내 벌레 포켓몬 모두 +1/+1'},
+  {id:'weedle',name:'뿔충이',dex:13,evo:['딱충이',14],t:'bug',tier:2,a:1,h:1,kw:['poison'],text:'맹독'},
+  {id:'spinarak',name:'페이검',dex:167,evo:['아리아도스',168],t:'bug',tier:2,a:2,h:3,fx:{dr:[{k:'summon',id:'spinlet',n:1}]},text:'쓰러지면: 아기 페이검(1/1 맹독) 소환'},
+  {id:'venonat',name:'콘팡',dex:48,evo:['도나리',49],t:'bug',tier:3,a:3,h:3,fx:{evo:[{k:'buff',to:'all',type:'bug',a:2,h:2}]},text:'내가 진화시킬 때마다 내 벌레 포켓몬 모두 +2/+2'},
+  {id:'scyther',name:'스라크',dex:123,evo:['핫삼',212],t:'bug',tier:3,a:3,h:3,fx:{play:[{k:'buffPerType',type:'bug',a:1,h:1}]},text:'등장: 다른 벌레 포켓몬 수만큼 +1/+1'},
+  {id:'pinsir',name:'쁘사이저',dex:127,t:'bug',tier:4,a:5,h:5,fx:{atk:[{k:'buff',to:'allOther',type:'bug',a:1,h:1,perm:0}]},text:'공격할 때마다 다른 벌레 포켓몬 모두 +1/+1 (이번 전투)'},
+  {id:'forretress',name:'쏘콘',dex:205,t:'bug',tier:5,a:4,h:8,kw:['taunt'],fx:{dr:[{k:'dmgAll',n:3}]},text:'막아서기 · 쓰러지면: 적 모두에게 피해 3'},
+  {id:'heracross',name:'헤라크로스',dex:214,t:'bug',tier:6,a:7,h:7,fx:{soc:[{k:'swarm',type:'bug'}]},text:'전투 시작: 내 벌레 포켓몬 수만큼 벌레 모두 +N/+N (이번 전투)'},
   // ---- 노말: 어느 진에나 ----
   {id:'rattata',name:'꼬렛',dex:19,evo:['레트라',20],tier:1,a:2,h:2,fx:{dr:[{k:'summon',id:'rattling',n:1}]},text:'쓰러지면: 아기 꼬렛(1/1) 소환'},
   {id:'eevee',name:'이브이',dex:133,tier:1,a:2,h:3,fx:{play:[{k:'becomeMajor'}]},text:'등장: 내 진에 가장 많은 타입이 돼요'},
@@ -84,6 +106,7 @@ const BG_CARDS=[
   {id:'sprout',name:'통통코',dex:187,t:'grass',tier:1,a:1,h:1,token:true,text:''},
   {id:'sprout2',name:'통통코',dex:187,t:'grass',tier:1,a:2,h:2,token:true,text:''},
   {id:'rattling',name:'아기 꼬렛',dex:19,tier:1,a:1,h:1,token:true,text:''},
+  {id:'spinlet',name:'아기 페이검',dex:167,t:'bug',tier:1,a:1,h:1,kw:['poison'],token:true,text:'맹독'},
   {id:'reward',name:'진화 보상',dex:0,tier:0,a:0,h:0,token:true,spell:true,text:'한 등급 위 포켓몬 3마리 중 하나를 골라요'}
 ];
 const BG_CARD=Object.fromEntries(BG_CARDS.map(c=>[c.id,c]));
@@ -100,6 +123,8 @@ const BG_TRAINERS=[
   {id:'koga',name:'독수',img:'tr:koga',armor:8,power:{cost:1,kind:'now',fx:[{k:'nextPoison'}]},text:'(1코인) 다음 전투 시작에 내 무작위 포켓몬 하나 맹독'},
   {id:'sabrina',name:'초련',img:'tr:sabrina',armor:7,power:{cost:3,kind:'now',fx:[{k:'discoverNow'}]},text:'(3코인) 지금 상점 등급 포켓몬 3마리 중 하나를 골라 손으로'},
   {id:'blaine',name:'강연',img:'tr:blaine',armor:6,power:{cost:0,kind:'now',fx:[{k:'buff',to:'randN',n:1,a:1}]},text:'(0코인) 내 무작위 포켓몬 하나 공격 +1'},
+  {id:'bugsy',name:'호일',img:'tr:bugsy',armor:9,req:'bug',unlock:{games:2},power:{kind:'passive',fx:[]},text:'(늘) 진화할 때마다 코인 +3'},
+  {id:'clair',name:'이향',img:'tr:clair',armor:7,req:'dragon',unlock:{top4:1},power:{cost:2,kind:'now',fx:[{k:'buff',to:'all',type:'dragon',a:1,h:1}]},text:'(2코인) 내 드래곤 포켓몬 모두 +1/+1'},
   {id:'giovanni',name:'비주기',img:'tr:giovanni',armor:0,hp:48,power:{kind:'passive',fx:[]},text:'(늘) 체력 48로 시작 · 능력 없음'}
 ];
 /* AI 성격 — 사람 공략(레벨 곡선·체력을 자원으로)에서 가져온 것 */

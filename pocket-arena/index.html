@@ -1077,7 +1077,7 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .bgt-pair{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:bold;background:#ffd54f;color:#3a2600;border-radius:6px;padding:0 4px;white-space:nowrap}
 .bgt.pair2{animation:bgglow 1s infinite alternate}@keyframes bgglow{to{box-shadow:0 0 0 3px #ffd54f,0 0 14px #ffd54f}}
 .bgt.magok{box-shadow:0 0 0 3px #e8c21a}
-.bgshopcards .bgt{width:auto;height:96px;flex:none}.bgshopcards .bgt img{width:56px;height:56px;margin-top:4px}
+.bgshopcards .bgt{width:auto;height:108px;flex:none}.bgshopcards .bgt img{width:54px;height:54px;margin-top:4px}
 .bgt.reward{--tc:#ffd54f;background:linear-gradient(180deg,#ffdf7a,#d69b00);color:#3a2600}.bgt.reward .bgt-img{font-size:26px;margin-top:8px}
 .bgslot{flex:0 0 16px;align-self:stretch;border:2px dashed #ffd54f;border-radius:8px;background:#ffd54f22;color:#ffd54f;font:inherit;font-size:13px;padding:0;animation:bgglow 1s infinite alternate}
 .bgboard.placing .bgt{flex-basis:44px;width:44px}.bgboard.placing .bgt img{width:38px;height:38px}
@@ -1124,6 +1124,36 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 /* 홈 타일: 두 칸 차지 */
 .mtile.wide{grid-column:1/-1;min-height:74px;flex-direction:row;align-items:center;gap:12px}.mtile.wide .mt-icon{font-size:30px}.mtile.wide b{margin-top:0}.mtile.wide .mt-txt{display:flex;flex-direction:column;gap:2px}
 .mtile .mt-new{position:absolute;top:8px;right:10px;font-size:10.5px;font-weight:bold;background:#ff4d3d;color:#fff;border-radius:6px;padding:1px 6px}
+
+/* v2: 효과 시점 배지 · 움직임 · 진화 연출 · 보상 */
+.bgt-trig{font-size:9.5px;line-height:1.2;color:#ffe9a8;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92%}
+.bgt-ti{position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);font-size:9px;line-height:1;letter-spacing:-1px;z-index:1}
+.bgl s{position:absolute;top:1px;left:3px;text-decoration:none;font-size:9px;color:#ffd54f}
+.bgrow.none{min-height:32px}.bghand .bgempty{padding:4px 0}
+.bgact #bgPow.passive{opacity:.8}.bgact #bgPow.used{opacity:.5}.bgact #bgPow.ready{box-shadow:inset 0 0 0 2px #ffd54f}
+.bgshopbtn #bgUp.can{box-shadow:inset 0 0 0 2px #8ff0a6,0 0 10px #8ff0a655}
+.bglocks{display:flex;flex-direction:column;gap:6px;margin:4px 14px 14px}.bglocks div{display:flex;gap:10px;align-items:center;background:#ffffff0a;border-radius:12px;padding:6px 10px;font-size:12.5px;opacity:.75}
+.bglocks img{width:40px;height:40px;object-fit:contain;filter:grayscale(1) brightness(.6)}
+.bgevo{position:fixed;inset:0;z-index:66;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#5a4a10f2,#0c1230f7 60%);animation:bgfade .25s}
+@keyframes bgfade{from{opacity:0}}
+.bgevo-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-align:center}
+.bgevo-three{position:relative;width:200px;height:110px}.bgevo-three img{position:absolute;top:20px;width:72px;height:72px;image-rendering:pixelated;animation:bgmerge .7s ease-in forwards}
+.bgevo-three .e0{left:0}.bgevo-three .e1{left:64px;top:0}.bgevo-three .e2{left:128px}
+@keyframes bgmerge{70%{opacity:1}to{left:64px;top:20px;opacity:0;filter:brightness(3)}}
+.bgevo-new{position:absolute;top:0;width:120px;height:120px;image-rendering:pixelated;opacity:0;animation:bgborn2 .6s .6s cubic-bezier(.3,1.7,.5,1) forwards;filter:drop-shadow(0 0 16px #ffd54f)}
+@keyframes bgborn2{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.bgevo-in b{margin-top:14px;font-size:20px;text-shadow:0 2px 0 #000}.bgevo-in small{opacity:.85}
+.bgvs{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:14px;background:#0c1230dd;pointer-events:none;animation:bgfade .2s}
+.bgvs img{width:110px;height:110px;object-fit:contain}.bgvs img.l{animation:bgvsl .5s ease-out}.bgvs img.r{animation:bgvsr .5s ease-out}
+.bgvs b{font-size:44px;color:#ffd54f;text-shadow:0 3px 0 #a06c00;animation:bgborn2 .5s .2s backwards}
+@keyframes bgvsl{from{transform:translateX(-120px);opacity:0}}@keyframes bgvsr{from{transform:translateX(120px);opacity:0}}
+.bgt.glow{box-shadow:0 0 0 3px #ffd54f,0 0 14px #ffd54f}
+.bgf-who em{font-style:normal;font-weight:bold}
+.bgo-prize{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.bgo-prize span{background:#00000030;border-radius:999px;padding:4px 12px;font-size:14px}
+.bgo-big.gold .bgo-prize span{background:#ffffff66}
+.bgo-unlock{display:flex;gap:10px;align-items:center;margin:0 16px 12px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#2f7d4a,#1f5a6a);font-size:13px;line-height:1.4}.bgo-unlock img{width:50px;height:50px;object-fit:contain}
+.bgo-row{grid-template-columns:28px 34px auto 1fr}.bgo-row small{display:flex;justify-content:flex-end}.bgo-row small img{width:24px;height:24px;image-rendering:pixelated;margin-left:-4px}
+@media (prefers-reduced-motion:reduce){.bgevo-three img,.bgevo-new,.bgvs img,.bgvs b{animation:none;opacity:1}}
 </style>
 
 <div id="home" hidden>
@@ -1367,6 +1397,9 @@ const MISSIONS={
   hard:{text:()=>'★2 이상 관장 1번 이기기',goal:1,reward:{tickets:1},battle:r=>r.win&&r.level>=2?1:0},
   packs:{text:()=>'카드팩 2개 열기',goal:2,reward:{coins:40},event:'packs'},
   wonder:{text:()=>'골라 받기 1번 하기',goal:1,reward:{coins:30},event:'wonder'},
+  bg:{text:()=>'포켓몬 전장 1판 끝까지 하기',goal:1,reward:{coins:50},event:'bg'},
+  bgtop4:{text:()=>'포켓몬 전장에서 4등 안에 들기',goal:1,reward:{tickets:1},event:'bgtop4'},
+  bgevo:{text:()=>'포켓몬 전장에서 진화 3번 하기',goal:3,reward:{coins:50},event:'bgevo'},
 };
 const DAILY_BONUS={tickets:1,wonder:1};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
@@ -3345,13 +3378,15 @@ const bgTrOf=id=>BG.TRAINERS.find(x=>x.id===id)||BG.TRAINERS[0];
 const bgTrImg=id=>`trainers/${bgTrOf(id).img.slice(3)}.png`;
 const bgType=t=>BG.TYPES[t]||{name:'노말',icon:'⚪',color:'#a8a878'};
 const bgRo=w=>{const k=w.charCodeAt(w.length-1)-0xAC00;return k<0||k>11171||k%28===0||k%28===8?'로':'으로';};
+const BG_TRIG={play:['📣','등장'],dr:['💀','쓰러지면'],end:['⏳','턴 끝'],soc:['🔔','전투 시작'],atk:['🗡️','공격할 때'],hurt:['🛡️','맞으면'],kill:['🏆','쓰러뜨리면'],avenge:['😤','원수 갚기'],playType:['➕','같은 타입'],sell:['💰','팔면'],evo:['✨','진화 때'],aura:['🌟','늘'],reborn:['🔁','되살면']};
+const bgTrig=m=>{const f=BG.CARD[m.id].fx;return f?Object.keys(f).filter(k=>BG_TRIG[k]).map(k=>BG_TRIG[k]):[];};
 const bgKwList=m=>Array.isArray(m.kw)?m.kw:Object.keys(m.kw||{}).filter(k=>m.kw[k]);
 /* 포켓몬 한 칸: 그림 · 공격(노랑)/체력(빨강) · 등급 · 키워드 아이콘 */
 function bgTok(m,w,i,o){o=o||{};if(m.id==='reward')return `<button type="button" class="bgt reward${o.sel?' sel':''}" data-w="${w}" data-i="${i}"><span class="bgt-img">🎁</span><span class="bgt-nm">진화 보상</span></button>`;
   const c=BG.CARD[m.id],ty=bgType(m.t),kw=bgKwList(m).map(k=>BG.KW[k]?BG.KW[k][1]:'').join(''),tag=o.div?'div':'button';
   return `<${tag}${o.div?'':' type="button"'} class="bgt${m.ev?' ev':''}${o.sel?' sel':''}${o.pair?' pair'+o.pair:''}${o.mag?' magok':''}" style="--tc:${ty.color}" data-w="${w}" data-i="${i}" data-u="${m.u}">
     <span class="bgt-tier">${c.tier||1}</span>${kw?`<span class="bgt-kw">${kw}</span>`:''}
-    <img src="${spr(BG.dexOf(m))}" alt="">${o.name?`<span class="bgt-nm">${BG.nameOf(m)}</span>`:''}
+    <img src="${spr(BG.dexOf(m))}" alt="">${o.name?`<span class="bgt-nm">${BG.nameOf(m)}</span>`:''}${(()=>{const t=bgTrig(m);if(!t.length||o.notrig)return'';return o.name?`<span class="bgt-trig">${t.map(x=>x[0]+' '+x[1]).join(' · ')}</span>`:`<span class="bgt-ti">${t.map(x=>x[0]).join('')}</span>`;})()}
     <b class="bgt-a">${m.a}</b><b class="bgt-h">${m.h}</b>${o.pair===2?'<i class="bgt-pair">진화!</i>':o.pair===1?'<i class="bgt-pair">2/3</i>':''}${o.mag?'<i class="bgt-pair">🧲 합체</i>':''}</${tag}>`;}
 function bgInfoHTML(m){if(m.id==='reward')return `<b>🎁 진화 보상</b><p>내면 지금 상점 등급보다 <b>한 등급 위</b> 포켓몬 3마리 중 하나를 골라요. 등급을 올린 다음에 쓰면 더 좋은 포켓몬이 나와요.</p>`;
   const c=BG.CARD[m.id],ty=bgType(m.t);const kws=bgKwList(m).filter(k=>BG.KW[k]);
@@ -3380,9 +3415,13 @@ function bgRules(){openLayer(`<div class="sheet bgrules"><h3>🏟️ 포켓몬 �
   <li>✨ 같은 포켓몬 3마리 → <b>진화</b>(능력치·효과 2배) + 🎁 진화 보상(한 등급 위 포켓몬 하나 고르기).</li>
   <li>⚔️ 전투는 저절로: 포켓몬이 많은 쪽이 먼저, 왼쪽부터 차례로 무작위 적을 공격해요. 전투 중에 얻은 강화는 끝나면 사라져요.</li>
   <li>진 쪽은 <b>이긴 쪽 상점 등급 + 남은 포켓몬 등급 합</b>만큼 체력을 잃어요(첫 탈락자가 나오기 전엔 최대 15).</li>
-  <li>판마다 타입 6개 중 5개만 나와요. 한 타입을 모으면 서로 강해져요.</li></ul>
+  <li>판마다 타입 8개 중 5개만 나와요. 한 타입을 모으면 서로 강해져요.</li>
+  <li>🎁 끝나면 순위대로 코인을 받아요(1등은 카드팩도!). 많이 하면 새 트레이너가 열려요.</li></ul>
   <div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}
-function bgNew(){const g=BG.newGame({seed:(Date.now()^Math.floor(Math.random()*1e9))>>>0,ai:{samples:8}});BGS().game=g;save();bgTrainerPick();}
+const bgUnlocked=()=>{const st=BGS().stats;return BG.TRAINERS.filter(t=>!t.unlock||(st.games>=(t.unlock.games||0)&&st.top4>=(t.unlock.top4||0))).map(t=>t.id);};
+const bgLockText=t=>t.unlock.games?`${t.unlock.games}판 하면 열려요`:`4등 안에 ${t.unlock.top4}번 들면 열려요`;
+const BG_PRIZE=[0,100,70,55,45,25,20,15,10];
+function bgNew(){const g=BG.newGame({seed:(Date.now()^Math.floor(Math.random()*1e9))>>>0,ai:{samples:8},unlocked:bgUnlocked()});BGS().game=g;save();bgTrainerPick();}
 function bgContinue(){const g=BG.use(BGS().game);if(g.over)return bgOver();if(g.phase==='pick')return bgTrainerPick();if(g.phase==='combat'){BG.startRound();save();}bgRecruit();}
 
 /* ---------- 트레이너 고르기 ---------- */
@@ -3390,15 +3429,17 @@ function bgTrainerPick(){const g=BG.use(BGS().game);
   const R=bgShow(`<div class="bg bgpick"><div class="bgtop"><button type="button" class="bgbtn" id="bgX">← 나가기</button><b>트레이너를 골라요</b></div>
     <div class="bgtypes">이번 판 타입 ${g.types.map(t=>`<span style="--tc:${BG.TYPES[t].color}">${BG.TYPES[t].icon} ${BG.TYPES[t].name}</span>`).join('')}<span style="--tc:#a8a878">⚪ 노말</span></div>
     <div class="bgtr-list">${g.offer.map(id=>{const t=bgTrOf(id);return `<button type="button" class="bgtr" data-tr="${id}"><img src="${bgTrImg(id)}" alt=""><div><b>${t.name}</b><p>${t.text}</p><small>❤️ ${t.hp||BG.RULES.hp}${t.armor?` · 🛡️ 방어도 ${t.armor}`:''}</small></div></button>`;}).join('')}</div>
-    <p class="bghint">방어도는 체력보다 먼저 깎여요. 능력이 셀수록 방어도가 적어요.</p></div>`);
-  R.querySelector('#bgX').onclick=bgHome;R.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{BG.chooseTrainer(b.dataset.tr);save();SND.card&&SND.card();bgRecruit();});}
+    <p class="bghint">방어도는 체력보다 먼저 깎여요. 능력이 셀수록 방어도가 적어요.</p>
+    ${(()=>{const un=bgUnlocked(),L=BG.TRAINERS.filter(t=>!un.includes(t.id));return L.length?`<div class="bglocks">${L.map(t=>`<div><img src="${bgTrImg(t.id)}" alt=""><span><b>🔒 ${t.name}</b> ${bgLockText(t)}</span></div>`).join('')}</div>`:'';})()}</div>`);
+  R.querySelector('#bgX').onclick=bgHome;R.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{BG.chooseTrainer(b.dataset.tr);save();SND.card&&SND.card();bgRecruit();bgRoundBanner();});}
+function bgRoundBanner(){const g=BG.G;if(typeof banner==='function')banner(`${g.round}라운드`);}
 
 /* ---------- 상점 단계 ---------- */
 function bgCopies(P,id){return[...P.hand,...P.board].filter(x=>x.id===id&&!x.ev).length;}
 function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   const sel=BGsel,sm=sel?(sel.w==='s'?P.shop:sel.w==='b'?P.board:P.hand)[sel.i]:null;if(sel&&!sm)BGsel=null;
   const tr=bgTrOf(P.tr),pc=BG.powerCost(P),cost=BG.buyCost(P);
-  const lobby=g.players.slice().sort((a,b)=>(a.dead-b.dead)||(a.dead?a.place-b.place:(b.hp+b.armor)-(a.hp+a.armor))).map(Q=>`<button type="button" class="bgl${Q.i===0?' me':''}${Q.dead?' dead':''}${Q.i===P.lastOpp?' last':''}" data-pl="${Q.i}"><img src="${bgTrImg(Q.tr)}" alt=""><b>${Q.dead?Q.place+'등':Q.hp}</b>${Q.armor&&!Q.dead?`<i>+${Q.armor}</i>`:''}</button>`).join('');
+  const lobby=g.players.slice().sort((a,b)=>(a.dead-b.dead)||(a.dead?a.place-b.place:(b.hp+b.armor)-(a.hp+a.armor))).map(Q=>`<button type="button" class="bgl${Q.i===0?' me':''}${Q.dead?' dead':''}${Q.i===P.lastOpp?' last':''}" data-pl="${Q.i}"><img src="${bgTrImg(Q.tr)}" alt=""><b>${Q.dead?Q.place+'등':Q.hp}</b>${Q.armor&&!Q.dead?`<i>+${Q.armor}</i>`:''}${Q.dead?'':`<s>${Q.tier}</s>`}</button>`).join('');
   const placing=BGplace!=null,pm=placing?P.hand[BGplace]:null;
   const boardHTML=placing&&pm&&pm.id!=='reward'?(()=>{let s='';const mag=pm.kw&&pm.kw.mag;
       for(let j=0;j<=P.board.length;j++){if(P.board.length<BG.RULES.boardMax)s+=`<button type="button" class="bgslot" data-slot="${j}">＋</button>`;if(j<P.board.length)s+=bgTok(P.board[j],'b',j,{mag:mag&&P.board[j].t==='elec'});}return s;})()
@@ -3409,12 +3450,12 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
     <div class="bglobby">${lobby}</div>
     <section class="bgsec bgshop${P.frozen?' frozen':''}"><div class="bgsec-h"><b>상점 ${'⭐'.repeat(P.tier)}</b><span class="bgtypes mini">${g.types.map(t=>BG.TYPES[t].icon).join('')}</span></div>
       <div class="bgshopcards">${P.shop.map((m,j)=>{const c=bgCopies(P,m.id);return bgTok(m,'s',j,{name:1,sel:sel&&sel.w==='s'&&sel.i===j,pair:c>=2?2:c===1?1:0});}).join('')||'<p class="bgempty">비었어요 — 새로고침!</p>'}</div>
-      <div class="bgshopbtn"><button type="button" id="bgUp"${P.tier>=6?' disabled':''}>⬆️ ${P.tier>=6?'최고 등급':`${P.tier+1}등급 <i>🪙${P.upCost}</i>`}</button>
+      <div class="bgshopbtn"><button type="button" id="bgUp"${P.tier>=6?' disabled':''} class="${P.tier<6&&P.gold>=P.upCost?'can':''}">⬆️ ${P.tier>=6?'최고 등급':`${P.tier+1}등급 <i>🪙${P.upCost}</i>`}</button>
         <button type="button" id="bgRoll">🔄 새로고침 <i>${P.freeRolls?'무료':'🪙1'}</i></button><button type="button" id="bgFrz" class="${P.frozen?'on':''}">❄️ ${P.frozen?'얼림':'얼리기'}</button></div></section>
     <section class="bgsec bgboard${placing?' placing':''}"><div class="bgsec-h"><b>내 진 ${P.board.length}/7</b><span>${placing?'놓을 자리(＋)를 눌러요':'왼쪽부터 공격해요'}</span></div><div class="bgrow">${boardHTML}</div></section>
-    <section class="bgsec bghand"><div class="bgsec-h"><b>손 ${P.hand.length}/10</b></div><div class="bgrow scroll">${P.hand.map((m,j)=>bgTok(m,'h',j,{sel:(sel&&sel.w==='h'&&sel.i===j)||BGplace===j})).join('')||'<p class="bgempty">-</p>'}</div></section>
+    <section class="bgsec bghand"><div class="bgsec-h"><b>손 ${P.hand.length}/10</b></div><div class="bgrow scroll${P.hand.length?'':' none'}">${P.hand.map((m,j)=>bgTok(m,'h',j,{sel:(sel&&sel.w==='h'&&sel.i===j)||BGplace===j})).join('')||'<p class="bgempty">산 포켓몬은 여기로 와요</p>'}</div></section>
     <div class="bgdock"><div class="bginfo" id="bgInfo"></div>
-      <div class="bgact"><button type="button" id="bgPow"${pc==null?' disabled':''}><img src="${bgTrImg(P.tr)}" alt=""><span>${pc==null?'늘 켜짐':P.powerUsed?'사용함':`능력 🪙${pc}`}</span></button><button type="button" id="bgGo">⚔️ 전투!</button></div></div></div>`);
+      <div class="bgact"><button type="button" id="bgPow" class="${pc==null?'passive':P.powerUsed||P.gold<pc?'used':'ready'}"><img src="${bgTrImg(P.tr)}" alt=""><span>${pc==null?'늘 켜짐':P.powerUsed?'사용함':`능력 🪙${pc}`}</span></button><button type="button" id="bgGo">⚔️ 전투!</button></div></div></div>`);
   // 정보 칸
   const info=R.querySelector('#bgInfo');
   if(placing)info.innerHTML=`<p class="bgi-tip">${pm.kw&&pm.kw.mag&&P.board.some(x=>x.t==='elec')?'＋ 자리에 놓거나, 🧲 전기 포켓몬을 눌러 합체해요.':'＋ 자리를 눌러 놓아요. 등장 효과는 자리에 따라 달라져요.'}</p><div class="bgi-btns"><button type="button" id="bgCancel">취소</button></div>`;
@@ -3424,7 +3465,10 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   else info.innerHTML=`<p class="bgi-tip">${msg||`포켓몬을 누르면 설명이 나와요. <b>${tr.name}</b>: ${tr.text}`}</p>`;
   // 묶기
   const redo=m=>bgRecruit(m),err=e=>{if(e){bgRecruit('⚠️ '+e);return true;}return false;};
-  const act=(fn)=>{const t0=P.triples;const e=fn();if(err(e))return;save();if(P.triples>t0){const ev=P.hand.find(x=>x.ev&&!x.rewarded);SND.sparkle&&SND.sparkle();bgPop(`✨ 진화! ${ev?BG.nameOf(ev):''}`);}if(P.pend)return bgDiscover();redo();};
+  const act=(fn,kind)=>{const t0=P.triples,g0=P.gold,tier0=P.tier,rects=bgRects(),ids=new Set([...P.hand,...P.board].map(m=>m.id));const e=fn();if(err(e))return;save();
+    redo();bgFlip(rects,kind);bgCoinFx(P.gold-g0);if(P.tier>tier0){SND.sparkle&&SND.sparkle();bgPop(`⭐ 상점 ${P.tier}등급!`);}
+    if(P.triples>t0){const ev=P.hand.filter(x=>x.ev&&!x.rewarded).pop();if(ev)bgEvoShow(ev);}
+    if(P.pend)setTimeout(bgDiscover,P.triples>t0?1500:250);};
   R.querySelector('#bgX').onclick=()=>{BGsel=null;BGplace=null;bgHome();};R.querySelector('#bgHelp').onclick=bgRules;
   R.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>bgPeek(+b.dataset.pl));
   R.querySelectorAll('.bgt[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w,i=+b.dataset.i;
@@ -3433,24 +3477,39 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   R.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{const hi=BGplace;BGplace=null;BGsel=null;act(()=>BG.play(P,hi,+b.dataset.slot));});
   const on=(id,f)=>{const b=R.querySelector(id);if(b)b.onclick=f;};
   on('#bgCancel',()=>{BGplace=null;redo();});
-  on('#bgBuy',()=>{BGsel=null;act(()=>BG.buy(P,sel.i));});
-  on('#bgSell',()=>{BGsel=null;act(()=>BG.sell(P,sel.i));});
+  on('#bgBuy',()=>{BGsel=null;SND.card&&SND.card();act(()=>BG.buy(P,sel.i));});
+  on('#bgSell',()=>{BGsel=null;act(()=>BG.sell(P,sel.i),'sell');});
   on('#bgL',()=>{BG.move(P,sel.i,sel.i-1);BGsel={w:'b',i:sel.i-1};save();redo();});
   on('#bgR',()=>{BG.move(P,sel.i,sel.i+1);BGsel={w:'b',i:sel.i+1};save();redo();});
   on('#bgPlay',()=>{const m=P.hand[sel.i];BGsel=null;
     if(m.id==='reward'||(!P.board.length&&!(m.kw&&m.kw.mag))||(P.board.length>=BG.RULES.boardMax&&!(m.kw&&m.kw.mag&&P.board.some(x=>x.t==='elec'))))return act(()=>BG.play(P,sel.i,P.board.length));
     BGplace=sel.i;redo();});
   on('#bgUp',()=>act(()=>BG.up(P)));
-  on('#bgRoll',()=>{BGsel=null;act(()=>BG.roll(P));});
+  on('#bgRoll',()=>{BGsel=null;act(()=>BG.roll(P),'roll');});
   on('#bgFrz',()=>act(()=>BG.freeze(P)));
-  on('#bgPow',()=>{if(tr.power.kind==='target')return redo('내 진의 포켓몬을 먼저 누른 다음 "능력 쓰기"를 눌러요.');act(()=>BG.power(P));});
+  on('#bgPow',()=>{if(pc==null)return redo(`<b>${tr.name}</b>: ${tr.text}`);if(tr.power.kind==='target')return redo('내 진의 포켓몬을 먼저 누른 다음 "능력 쓰기"를 눌러요.');act(()=>BG.power(P));});
   on('#bgPowT',()=>{const i=sel.i;BGsel=null;act(()=>BG.power(P,i));});
   on('#bgGo',bgFight);}
+/* 움직임: 같은 포켓몬(data-u)이 자리를 옮기면 원래 자리에서 날아온다 */
+function bgRects(){const m=new Map();document.querySelectorAll('#rogue .bgt[data-u]').forEach(e=>m.set(e.dataset.u,e.getBoundingClientRect()));return m;}
+function bgFlip(before,kind){if(REDUCED)return;let k=0;
+  document.querySelectorAll('#rogue .bgt[data-u]').forEach(e=>{const r0=before.get(e.dataset.u),r1=e.getBoundingClientRect();
+    if(r0){const dx=r0.left-r1.left,dy=r0.top-r1.top;if(Math.abs(dx)+Math.abs(dy)>4)e.animate([{transform:`translate(${dx}px,${dy}px) scale(${r0.width/r1.width})`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.3,.5,1)'});}
+    else if(e.closest('.bgshopcards'))e.animate([{transform:'rotateY(90deg) scale(.8)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:70*k++,fill:'backwards',easing:'ease-out'});});
+  if(kind==='sell')before.forEach((r,u)=>{if(!document.querySelector(`#rogue .bgt[data-u="${u}"]`)){floatText(r.left+r.width/2,r.top+r.height/2,'+🪙1','info strong',0);particles(r.left+r.width/2,r.top+r.height/2,'#ffd54f',10,50);}});}
+function bgCoinFx(d){if(!d)return;const g=document.querySelector('#rogue .bggold');if(!g)return;const r=g.getBoundingClientRect();g.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:300});
+  floatText(r.left+r.width/2,r.top+r.height+6,(d>0?'+':'')+d,d>0?'heal':'dmg',0,15);}
+/* 진화 연출: 세 마리가 모여 반짝 → 진화한 모습 */
+function bgEvoShow(e){const c=BG.CARD[e.id],from=c.dex,to=BG.dexOf(e);SND.sparkle&&SND.sparkle();
+  const d=document.createElement('div');d.className='bgevo';d.innerHTML=`<div class="bgevo-in"><div class="bgevo-three">${[0,1,2].map(i=>`<img class="e${i}" src="${spr(from)}" alt="">`).join('')}</div><img class="bgevo-new" src="${spr(to)}" alt=""><b>✨ 진화! ${c.name} → ${BG.nameOf(e)}</b><small>능력치·효과 2배 · 내면 🎁 진화 보상</small></div>`;
+  document.body.appendChild(d);fixImgs();const r=d.querySelector('.bgevo-new').getBoundingClientRect();
+  setTimeout(()=>{particles(r.left+r.width/2,r.top+r.height/2,'#ffd54f',26,120);typeof ring==='function'&&ring(r.left+r.width/2,r.top+r.height/2,'#ffd54f',180);},650);
+  const close=()=>d.remove();d.onclick=close;setTimeout(close,1900);}
 function bgPop(text){const d=document.createElement('div');d.className='bgpop';d.textContent=text;document.body.appendChild(d);setTimeout(()=>d.remove(),1600);}
 /* 진화 보상 · 초련 능력: 3마리 중 하나 고르기 */
 function bgDiscover(){const P=bgMe();if(!P.pend)return bgRecruit();const pd=P.pend;
   const L=openLayer(`<div class="sheet bgdisc"><h3>${pd.why==='evo'?'🎁 진화 보상':'🔮 하나 골라요'} · ${pd.tier}등급</h3><div class="bgdisc-list">${pd.opts.map((id,j)=>{const m=BG.mk(id);return `<button type="button" class="bgdc" data-d="${j}">${bgTok(m,'d',j,{name:1,div:1})}<div class="bgdc-t">${bgInfoHTML(m)}</div></button>`;}).join('')}</div></div>`,'lock');
-  fixImgs();L.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const t0=P.triples;BG.pickDiscover(P,+b.dataset.d);closeLayer();save();SND.sparkle&&SND.sparkle();if(P.triples>t0)bgPop('✨ 진화!');bgRecruit('골랐어요! 손에서 낼 수 있어요.');});}
+  fixImgs();L.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const t0=P.triples;BG.pickDiscover(P,+b.dataset.d);closeLayer();save();SND.card&&SND.card();bgRecruit('골랐어요! 손에서 낼 수 있어요.');if(P.triples>t0){const ev=P.hand.filter(x=>x.ev&&!x.rewarded).pop();if(ev)bgEvoShow(ev);}});}
 /* 다른 트레이너 진 보기 */
 function bgPeek(i){const g=BG.G,Q=g.players[i],t=bgTrOf(Q.tr);
   openLayer(`<div class="sheet bgpeek"><div class="bgpeek-h"><img src="${bgTrImg(Q.tr)}" alt=""><div><b>${Q.name}${i===0?' (나)':''}</b><small>❤️ ${Q.hp}${Q.armor?` 🛡️${Q.armor}`:''} · 상점 ${'⭐'.repeat(Q.tier)}${Q.dead?` · ${Q.place}등 탈락`:''}</small></div></div>
@@ -3462,50 +3521,78 @@ function bgPeek(i){const g=BG.G,Q=g.players[i],t=bgTrOf(Q.tr);
 function bgAsk(text,yes){const L=openLayer(`<div class="sheet"><p>${text}</p><div class="btns"><button type="button" class="btn" data-close>아니요</button><button type="button" class="btn go" id="bgYes">네</button></div></div>`);L.querySelector('#bgYes').onclick=()=>{closeLayer();yes();};}
 function bgFight(){if(BGbusy)return;const P=bgMe();if(P.pend)return bgDiscover();
   if(P.hand.some(m=>m.id!=='reward')&&P.board.length<BG.RULES.boardMax)return bgAsk('손에 낼 수 있는 포켓몬이 있어요. 그래도 전투할까요?',bgFightGo);bgFightGo();}
-async function bgFightGo(){if(BGbusy)return;const P=bgMe();BGbusy=true;BGsel=null;BGplace=null;const g=BG.G;const hp0=P.hp,ar0=P.armor;
+async function bgFightGo(){if(BGbusy)return;const P=bgMe();BGbusy=true;BGsel=null;BGplace=null;const g=BG.G;
+  const pre=g.players.map(Q=>Q.hp+Q.armor);
   const res=BG.endRecruit();save();const mine=res.find(r=>r.a===0||r.b===0);
   const flip=mine.b===0,oi=flip?mine.a:mine.b,opp=oi>=0?g.players[oi]:null;
-  await bgPlay(mine,flip,opp);
-  const won=mine.win===-1?0:mine.win===(flip?1:0)?1:-1,lost=hp0+ar0-P.hp-P.armor;
+  const won=mine.win===-1?0:mine.win===(flip?1:0)?1:-1,lost=pre[0]-P.hp-P.armor;
+  await bgPlay(mine,flip,opp,{won,pre,oi});
   const box=$('#bgFres');if(!box)return;
   box.innerHTML=`<b class="${won>0?'win':won<0?'lose':''}">${won>0?`이겼어요! ${opp?opp.name:'유령'}에게 ${mine.dmg} 피해`:won<0?`졌어요… 체력 -${lost}`:'비겼어요'}</b>
-    ${g.over?'':`<small>남은 트레이너 ${BG.alive().length}명</small>`}<button type="button" class="bgbig" id="bgNext">${g.over?'결과 보기':'다음 라운드 ▶'}</button>`;
+    ${g.over?'':`<small>남은 트레이너 ${BG.alive().length}명${BG.alive().length<8?` · 탈락: ${g.players.filter(Q=>Q.dead).sort((a,b)=>a.place-b.place).map(Q=>Q.name).join(', ')}`:''}</small>`}<button type="button" class="bgbig" id="bgNext">${g.over?'결과 보기':'다음 라운드 ▶'}</button>`;
   box.hidden=false;(won>0?SND.win:won<0?SND.lose:SND.turn)();
-  box.querySelector('#bgNext').onclick=()=>{BGbusy=false;if(g.over)return bgOver();BG.startRound();save();bgRecruit();};}
-async function bgPlay(r,flip,opp){const g=BG.G,P=bgMe();const S=r.steps||[];
+  box.querySelector('#bgNext').onclick=()=>{BGbusy=false;if(g.over)return bgOver();BG.startRound();save();bgRecruit();bgRoundBanner();};}
+const bgC=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r};};
+async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
+  const oppHp=opp?o.pre[o.oi]:0;
   const R=bgShow(`<div class="bg bgfight"><div class="bgtop"><span class="bgr">${g.round}라운드 전투</span><button type="button" class="bgbtn" id="bgSpd">${BGspeed}배속</button><button type="button" class="bgbtn" id="bgSkip">넘기기 ⏭</button></div>
-    <div class="bgf-who"><img src="${opp?bgTrImg(opp.tr):'trainers/agatha.png'}" alt=""><b>${opp?opp.name:'유령 '+(r.ghost||'')}</b>${opp?`<span>❤️ ${opp.hp} · ${'⭐'.repeat(opp.tier)}</span>`:''}</div>
+    <div class="bgf-who foe"><img src="${opp?bgTrImg(opp.tr):'trainers/agatha.png'}" alt=""><b>${opp?opp.name:'유령 '+(r.ghost||'')}</b>${opp?`<span>❤️ <em>${oppHp}</em> · ${'⭐'.repeat(opp.tier)}</span>`:''}</div>
     <div class="bgf-row" id="bgF1"></div><div class="bgf-mid" id="bgFmsg"></div><div class="bgf-row" id="bgF0"></div>
-    <div class="bgf-who me"><img src="${bgTrImg(P.tr)}" alt=""><b>나 · ${P.name}</b><span>❤️ ${P.hp}</span></div>
+    <div class="bgf-who me"><img src="${bgTrImg(P.tr)}" alt=""><b>나 · ${P.name}</b><span>❤️ <em>${o.pre[0]}</em></span></div>
+    <div class="bgvs"><img class="l" src="${bgTrImg(P.tr)}" alt=""><b>VS</b><img class="r" src="${opp?bgTrImg(opp.tr):'trainers/agatha.png'}" alt=""></div>
     <div class="bgf-res" id="bgFres" hidden></div></div>`,'battle');
   let skip=false;R.querySelector('#bgSkip').onclick=()=>{skip=true;};
   R.querySelector('#bgSpd').onclick=e=>{BGspeed=BGspeed===1?2:BGspeed===2?4:1;e.target.textContent=BGspeed+'배속';};
-  const sides=B=>flip?[B[1],B[0]]:B;const T=ms=>bgWait(ms/BGspeed);
+  const sides=B=>flip?[B[1],B[0]]:B;const T=ms=>skip?Promise.resolve():bgWait(ms/BGspeed);
   const draw=B=>{const [m,f]=sides(B);R.querySelector('#bgF0').innerHTML=m.map((u,j)=>bgTok(u,'f',j)).join('');R.querySelector('#bgF1').innerHTML=f.map((u,j)=>bgTok(u,'f',j)).join('');fixImgs();};
   const el=u=>R.querySelector(`.bgt[data-u="${u}"]`);const msg=t=>{const m=R.querySelector('#bgFmsg');if(m)m.textContent=t;};
-  if(!S.length){msg('');return;}
-  draw(S[0].B);const meFirst=(S[0].first===0)!==flip;msg(meFirst?'내 포켓몬이 먼저 공격해요':'상대가 먼저 공격해요');await T(900);
+  const vs=R.querySelector('.bgvs');if(!S.length){vs.remove();msg('');return;}
+  draw(S[0].B);await T(1500);vs.remove();
+  const meFirst=(S[0].first===0)!==flip;msg(meFirst?'내 포켓몬이 먼저 공격해요':'상대가 먼저 공격해요');await T(700);
   for(let k=1;k<S.length&&!skip;k++){const st=S[k],prev=S[k-1];if(!R.isConnected)return;
-    if(st.k==='soc'){if(JSON.stringify(st.B)!==JSON.stringify(prev.B)){msg('전투 시작 효과!');SND.sparkle&&SND.sparkle();}}
-    if(st.k==='atk'){const a=el(st.a),t=el(st.t);if(a&&t&&!REDUCED){const ra=a.getBoundingClientRect(),rt=t.getBoundingClientRect();
-        await a.animate([{transform:'none'},{transform:`translate(${(rt.left-ra.left)*.75}px,${(rt.top-ra.top)*.75}px) scale(1.08)`},{transform:'none'}],{duration:420/BGspeed,easing:'ease-in-out'}).finished.catch(()=>{});}
-      SND.hit&&SND.hit(Math.min(8,(prev.B.flat().find(u=>u.u===st.a)||{a:1}).a));msg('');}
-    // 피해 숫자 · 쓰러짐
     const before=new Map(prev.B.flat().map(u=>[String(u.u),u])),after=new Map(st.B.flat().map(u=>[String(u.u),u]));
-    before.forEach((u,id)=>{const e=el(id);if(!e)return;const n=after.get(id);const r2=e.getBoundingClientRect();
-      if(!n){e.classList.add('faint');}else if(n.h<u.h)floatText(r2.left+r2.width/2,r2.top+10,'-'+(u.h-n.h),'dmg',0,16);});
-    await T(180);draw(st.B);
-    after.forEach((u,id)=>{const o=before.get(id),e=el(id);if(!e)return;if(!o)e.classList.add('born');else if(u.a>o.a||u.h>o.h)e.classList.add('buff');else if(u.h<o.h)e.classList.add('hurt');});
-    await T(st.k==='atk'?420:700);}
-  draw(S[S.length-1].B);msg('');}
+    if(st.k==='soc'){if(JSON.stringify(st.B)!==JSON.stringify(prev.B)){msg('🔔 전투 시작 효과!');SND.sparkle&&SND.sparkle();
+        before.forEach((u,id)=>{const e=el(id);if(e&&BG.CARD[u.id].fx&&BG.CARD[u.id].fx.soc){e.classList.add('glow');const c=bgC(e);particles(c.x,c.y,bgType(u.t).color,12,60);}});await T(500);}}
+    let att=null;
+    if(st.k==='atk'){const a=el(st.a),t=el(st.t);att=before.get(String(st.a));
+      if(a&&t&&!REDUCED){const ra=a.getBoundingClientRect(),rt=t.getBoundingClientRect();a.style.zIndex=5;
+        await a.animate([{transform:'none'},{transform:`translate(${(rt.left-ra.left)*.8}px,${(rt.top-ra.top)*.8}px) scale(1.12)`,offset:.55},{transform:'none'}],{duration:440/BGspeed,easing:'ease-in'}).finished.catch(()=>{});}
+      const hits=(st.cl||[st.t]).map(u=>el(u)).filter(Boolean);
+      hits.forEach(h=>{const c=bgC(h);particles(c.x,c.y,att?bgType(att.t).color:'#fff',att&&att.a>=6?16:9,att&&att.a>=6?70:45);h.classList.add('hurt');});
+      SND.hit&&SND.hit(Math.min(8,att?att.a:1));msg('');}
+    // 피해 숫자 · 방어막 · 맹독 · 쓰러짐 (지우기 전 자리에서)
+    let faint=null;
+    before.forEach((u,id)=>{const e=el(id);if(!e)return;const n=after.get(id);const c=bgC(e);
+      if(u.kw.includes('shield')&&(!n||!n.kw.includes('shield'))){floatText(c.x,c.y-10,'💠','info',0,22);typeof ring==='function'&&ring(c.x,c.y,'#8fd3ff',90);}
+      if(!n){e.classList.add('faint');if(att&&att.kw.includes('poison')&&String(st.t)===id)floatText(c.x,c.y,'☠️','info',0,22);faint=faint||u;}
+      else if(n.h<u.h)floatText(c.x,c.r.top+8,'-'+(u.h-n.h),'dmg',0,17);});
+    if(faint&&BGspeed<4&&SND.faint)SND.faint(BG.dexOf(faint));
+    await T(220);draw(st.B);
+    after.forEach((u,id)=>{const o2=before.get(id),e=el(id);if(!e)return;if(!o2){e.classList.add('born');}else if(u.a>o2.a||u.h>o2.h){e.classList.add('buff');}});
+    await T(st.k==='atk'?380:600);}
+  draw(S[S.length-1].B);msg('');
+  // 끝: 남은 포켓몬이 진 쪽 트레이너에게 달려가 피해
+  if(o.won!==0&&r.dmg>0){const mineWin=o.won>0,row=R.querySelector(mineWin?'#bgF0':'#bgF1'),tgt=R.querySelector(mineWin?'.bgf-who.foe img':'.bgf-who.me img');
+    if(tgt&&row){const ct=bgC(tgt);msg(mineWin?'공격!':'아야!');
+      for(const e of row.querySelectorAll('.bgt')){if(skip||REDUCED)break;const r0=e.getBoundingClientRect();e.animate([{transform:'none'},{transform:`translate(${ct.x-r0.left-r0.width/2}px,${ct.y-r0.top-r0.height/2}px) scale(.8)`,opacity:.6},{transform:'none'}],{duration:380/BGspeed});await T(110);}
+      await T(250);floatText(ct.x,ct.y,'-'+r.dmg,'huge',0,34);particles(ct.x,ct.y,'#ff6b5a',22,90);SND.face&&SND.face();
+      tgt.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});
+      if(!mineWin&&typeof flash==='function')flash('hurt');
+      const em=tgt.parentElement.querySelector('em');if(em)em.textContent=mineWin?(opp?opp.hp:''):P.hp;await T(500);}}
+  msg('');}
 
-/* ---------- 결과 ---------- */
-function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.finishAi();const P=bgMe(),S=BGS();
-  if(!g.recorded){g.recorded=1;const st=S.stats;st.games++;if(P.place===1)st.first++;if(P.place<=4)st.top4++;st.best=st.best?Math.min(st.best,P.place):P.place;
-    (S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,20);}
-  const rows=g.players.slice().sort((a,b)=>a.place-b.place).map(Q=>`<div class="bgo-row${Q.i===0?' me':''}"><b>${Q.place}</b><img src="${bgTrImg(Q.tr)}" alt=""><span>${Q.name}${Q.i===0?' (나)':''}</span></div>`).join('');
+/* ---------- 결과 · 보상 ---------- */
+function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.finishAi();const P=bgMe(),S=BGS();let prize=g.prize,newTr=[];
+  if(!g.recorded){g.recorded=1;const before=bgUnlocked();const st=S.stats;st.games++;if(P.place===1)st.first++;if(P.place<=4)st.top4++;st.best=st.best?Math.min(st.best,P.place):P.place;
+    (S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,20);
+    prize=g.prize={coins:BG_PRIZE[P.place]||10,tickets:P.place===1?1:0};giveReward(prize);
+    if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);}
+    newTr=bgUnlocked().filter(id=>!before.includes(id));}
+  const rows=g.players.slice().sort((a,b)=>a.place-b.place).map(Q=>`<div class="bgo-row${Q.i===0?' me':''}"><b>${Q.place}</b><img src="${bgTrImg(Q.tr)}" alt=""><span>${Q.name}${Q.i===0?' (나)':''}</span><small>${Q.board.slice(0,7).map(m=>`<img src="${spr(BG.dexOf(m))}" alt="">`).join('')}</small></div>`).join('');
   const R=bgShow(`<div class="bg bgover"><div class="bgtop"><b>🏟️ 결과</b></div>
-    <div class="bgo-big ${P.place===1?'gold':P.place<=4?'top':''}"><span>${P.place===1?'🏆':P.place<=4?'🎖️':'🥲'}</span><b>${P.place}등</b><small>${P.place===1?'끝까지 살아남았어요!':P.place<=4?'4등 안에 들었어요!':'다음엔 더 잘할 수 있어요'}</small></div>
+    <div class="bgo-big ${P.place===1?'gold':P.place<=4?'top':''}"><span>${P.place===1?'🏆':P.place<=4?'🎖️':'🥲'}</span><b>${P.place}등</b><small>${P.place===1?'끝까지 살아남았어요!':P.place<=4?'4등 안에 들었어요!':'다음엔 더 잘할 수 있어요'}</small>
+      ${prize?`<div class="bgo-prize">${prize.coins?`<span>🪙 +${prize.coins}</span>`:''}${prize.tickets?`<span>🎫 카드팩 +${prize.tickets}</span>`:''}${P.triples?`<span>✨ 진화 ${P.triples}번</span>`:''}</div>`:''}</div>
+    ${newTr.map(id=>`<div class="bgo-unlock"><img src="${bgTrImg(id)}" alt=""><span><b>🔓 새 트레이너: ${bgTrOf(id).name}</b><br>${bgTrOf(id).text}</span></div>`).join('')}
     <div class="bgo-list">${rows}</div><div class="bgh-btns"><button type="button" class="bgbig" id="bgAgain">한 판 더</button><button type="button" class="bgbig sub" id="bgX">나가기</button></div></div>`);
   S.game=null;save();if(P.place<=4)typeof confetti==='function'&&confetti(P.place===1?80:30);(P.place<=4?SND.win:SND.lose)();
   R.querySelector('#bgAgain').onclick=bgNew;R.querySelector('#bgX').onclick=bgHome;}

@@ -12,6 +12,9 @@ const MISSIONS={
   hard:{text:()=>'★2 이상 관장 1번 이기기',goal:1,reward:{tickets:1},battle:r=>r.win&&r.level>=2?1:0},
   packs:{text:()=>'카드팩 2개 열기',goal:2,reward:{coins:40},event:'packs'},
   wonder:{text:()=>'골라 받기 1번 하기',goal:1,reward:{coins:30},event:'wonder'},
+  bg:{text:()=>'포켓몬 전장 1판 끝까지 하기',goal:1,reward:{coins:50},event:'bg'},
+  bgtop4:{text:()=>'포켓몬 전장에서 4등 안에 들기',goal:1,reward:{tickets:1},event:'bgtop4'},
+  bgevo:{text:()=>'포켓몬 전장에서 진화 3번 하기',goal:3,reward:{coins:50},event:'bgevo'},
 };
 const DAILY_BONUS={tickets:1,wonder:1};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};

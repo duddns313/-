@@ -16,7 +16,7 @@ G0();
 // 기사회생
 {const r=F([U('gastly',{a:1,h:1})],[U('chansey',{a:1,h:3,kw:{}})],3);const re=r.steps.some(s=>s.B[0].some(u=>u.id==='gastly'&&u.h===1&&!u.kw.includes('reborn')));T('기사회생: 체력 1로 다시',re);}
 // 쓰러지면 소환은 그 자리에
-{const r=F([U('pikachu',{a:1,h:9}),U('caterpie',{a:1,h:1}),U('rattata',{a:1,h:9})],[U('snorlax',{a:9,h:99,kw:{taunt:1}})],5);
+{const r=F([U('pikachu',{a:1,h:9}),U('chikorita',{a:1,h:1}),U('rattata',{a:1,h:9})],[U('snorlax',{a:9,h:99,kw:{taunt:1}})],5);
   const st=r.steps.find(x=>x.k==='atk'&&x.B[0].some(u=>u.id==='sprout'));T('쓰러진 자리에 통통코',st&&st.B[0].findIndex(u=>u.id==='sprout')===st.B[0].findIndex(u=>u.id==='pikachu')+1);}
 // 피해 = 상점 등급 + 남은 포켓몬 등급
 {const r=F([U('snorlax',{a:10,h:99}),U('rattata',{a:0,h:5})],[U('pikachu',{a:1,h:1})],1,3,1);T('피해 공식 3+5+1=9',r.win===0&&r.dmg===9);}
@@ -50,4 +50,9 @@ G0();
 // 같은 씨앗이면 같은 결과
 {const run=()=>{const G=BG.newGame({seed:7,allAi:true,ai:{samples:4}});BG.chooseTrainer(G.offer[1]);let s=0;while(!G.over&&s++<60){BG.endRecruit();if(!G.over)BG.startRound();}return G.players.map(P=>P.place).join();};
   T('같은 씨앗 → 같은 판',run()===run());}
+// 새 타입: 벌레 팔면 강화 · 진화 때 콘팡 · 마기라스
+{const G=G0();BG.chooseTrainer(G.offer[0]);const P=G.players[0];P.board=[BG.mk('caterpie'),BG.mk('ledyba')];P.hand=[];BG.sell(P,1);T('레디바 팔면 벌레 +1/+1',P.board[0].a===2&&P.board[0].h===3);
+  P.board=[BG.mk('venonat'),BG.mk('caterpie')];P.hand=[BG.mk('pikachu'),BG.mk('pikachu')];P.shop=[BG.mk('pikachu')];P.gold=9;BG.buy(P,0);T('진화하면 콘팡: 벌레 모두 +2/+2',P.board[1].a===3&&P.board[1].h===4&&P.board[0].a===5);}
+{const r=F([U('tyranitar',{a:1,h:10}),U('geodude',{a:1,h:4})],[U('snorlax',{a:0,h:99,kw:{}})],1);T('마기라스: 체력 절반만큼 공격',r.steps[1].B[0][0].a===6&&r.steps[1].B[0][1].a===3);}
+{const r=F([U('heracross',{a:1,h:50}),U('caterpie',{a:1,h:50}),U('ledyba',{a:1,h:50})],[U('snorlax',{a:0,h:99,kw:{}})],1);T('헤라크로스: 벌레 3마리 → 모두 +3/+3',r.steps[1].B[0].every(u=>u.a===4));}
 console.log(bad?`전장 테스트 ${ok}개 통과 · ${bad}개 실패`:`✅ 전장 테스트 ${ok}개 모두 통과`);process.exitCode=bad?1:0;

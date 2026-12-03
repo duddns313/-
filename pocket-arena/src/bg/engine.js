@@ -65,6 +65,9 @@ function doFx(list,k,ctx){const P=ctx.P;
     case 'rollBuff':if(P){roll(P,true);(e.all?P.shop:P.shop.length?[pickR(P.shop,rnd)]:[]).forEach(x=>{x.a+=e.a;x.h+=e.h;});}break;
     case 'discoverNow':if(P)discover(P,P.tier,'power');break;
     case 'nextPoison':if(P)P.poisonNext=1;break;
+    case 'buffPerType':{const n=ctx.ally.filter(x=>x!==ctx.self&&x.h>0&&x.t===e.type).length;addStats(ctx.self,e.a*n*k,e.h*n*k,ctx,false);break;}
+    case 'swarm':{const L=ctx.ally.filter(x=>x.h>0&&x.t===e.type);const n=L.length*k;L.forEach(x=>{x.a+=n;x.h+=n;});break;}
+    case 'atkFromHp':ctx.ally.filter(x=>x.h>0&&x.t===e.type).forEach(x=>x.a+=Math.floor(x.h*(k>1?1:.5)));break;
   }}}
 function summon(ctx,id,copy){if(ctx.cb)return ctx.cb.summon(ctx,id,copy);const P=ctx.P;if(!P||P.board.length>=R.boardMax)return;
   const m=copy?{...copy,kw:{...copy.kw},u:++G.uid,nc:1}:mk(id);m.nc=1;const i=P.board.indexOf(ctx.self);P.board.splice(i<0?P.board.length:i+1,0,m);}
@@ -126,7 +129,8 @@ function newGame(opt){opt=opt||{};const seed=(opt.seed||Date.now())>>>0;
   G={v:1,seed,rs:seed,round:0,uid:0,phase:'pick',types:[],pool:{},players:[],ghost:null,deadN:0,over:false,log:[],ai:opt.ai||{samples:12}};
   const tk=Object.keys(BG_TYPES);G.types=shuffleR(tk.slice(),rnd).slice(0,R.typesPerGame);
   BG_CARDS.forEach(c=>{if(!c.token&&(!c.t||G.types.includes(c.t)))G.pool[c.id]=R.copies[c.tier];});
-  const trs=shuffleR(BG_TRAINERS.map(t=>t.id),rnd);G.offer=trs.slice(0,3);G.trOrder=trs;
+  const ok=BG_TRAINERS.filter(t=>!t.req||G.types.includes(t.req));const trs=shuffleR(ok.map(t=>t.id),rnd);
+  const mine=opt.unlocked?trs.filter(id=>{const t=BG_TRAINERS.find(x=>x.id===id);return!t.unlock||opt.unlocked.includes(id);}):trs;G.offer=mine.slice(0,3);G.trOrder=trs;
   const sty=BG_STYLES.map(s=>s.id);
   for(let i=0;i<R.players;i++)G.players.push({i,name:'',tr:'',hp:R.hp,armor:0,tier:1,upCost:R.upBase[2],gold:0,goldNext:0,freeRolls:0,shop:[],frozen:false,board:[],hand:[],
     dead:false,place:0,ai:opt.allAi?true:i>0,style:sty[(i+Math.floor(rnd()*4))%sty.length],opp:[],shopBuff:{},buys:0,powerUsed:false,pend:null,poisonNext:0,triples:0,lastDmg:0,lastOpp:-1});
@@ -173,7 +177,8 @@ function checkTriple(P){for(let loop=0;loop<4;loop++){const cnt={};[...P.hand,..
     for(const L of [P.hand,P.board])for(let j=L.length-1;j>=0&&got.length<3;j--)if(L[j].id===id&&!L[j].ev)got.push(L.splice(j,1)[0]);
     const e=mk(id);e.ev=1;e.a=c.a*2+got.reduce((n,x)=>n+x.a-c.a,0);e.h=c.h*2+got.reduce((n,x)=>n+x.h-c.h,0);
     got.forEach(x=>{Object.keys(x.kw).forEach(k=>{if(x.kw[k])e.kw[k]=1;});if(x.mg)(e.mg||(e.mg=[])).push(...x.mg);if(x.dr)(e.dr||(e.dr=[])).push(...x.dr);if(x.t&&x.t!==c.t)e.t=x.t;});
-    if(got.every(x=>x.nc))e.nc=1;P.hand.push(e);P.triples++;}}
+    if(got.every(x=>x.nc))e.nc=1;P.hand.push(e);P.triples++;if(P.tr==='bugsy')P.gold+=3;
+    P.board.slice().forEach(x=>fxOf(x,'evo').forEach(([L,k])=>doFx(L,k,{self:x,ally:P.board,P,rng:rnd})));}}
 function discover(P,tier,why){const ids=Object.keys(G.pool).filter(id=>G.pool[id]>0&&CARD[id].tier===tier);const opts=shuffleR(ids,rnd).slice(0,3);
   if(!opts.length)return;P.pend={opts,why,tier};if(P.ai)pickDiscover(P,aiBestOf(P,opts));}
 function pickDiscover(P,j){if(!P.pend)return;const id=P.pend.opts[j]||P.pend.opts[0];P.pend=null;if(G.pool[id]>0)G.pool[id]--;if(P.hand.length<R.handMax){P.hand.push(mk(id));checkTriple(P);}}
@@ -240,7 +245,7 @@ function aiTurn(P){const t=BG_TRAINERS.find(x=>x.id===P.tr);let leveled=false;
     break;}
   if(t&&!P.powerUsed&&t.power.kind!=='passive'&&P.gold>=t.power.cost){
     if(t.id==='brock'&&P.board.length){const b=P.board.reduce((p,q,i)=>q.a+q.h>P.board[p].a+P.board[p].h?i:p,0);power(P,b);}
-    else if(t.id==='koga'||(t.id==='sabrina'&&P.hand.length<R.handMax))power(P);
+    else if(t.id==='koga'||(t.id==='sabrina'&&P.hand.length<R.handMax)||(t.id==='clair'&&P.board.some(x=>x.t==='dragon')))power(P);
     if(P.pend)pickDiscover(P,aiBestOf(P,P.pend.opts));aiPlayHand(P);}
   if(!leveled&&wantLevel(P)&&P.gold>=P.upCost)up(P);
   // 진화 짝이 상점에 있는데 코인이 없으면 얼려 둔다

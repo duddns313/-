@@ -219,6 +219,8 @@ async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
 function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.finishAi();const P=bgMe(),S=BGS();let prize=g.prize,newTr=[];
   if(!g.recorded){g.recorded=1;const before=bgUnlocked();const st=S.stats;st.games++;if(P.place===1)st.first++;if(P.place<=4)st.top4++;st.best=st.best?Math.min(st.best,P.place):P.place;
     (S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,20);
+    /* 분석용 자세한 기록: 마지막 3판만 */
+    (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
     prize=g.prize={coins:BG_PRIZE[P.place]||10,tickets:P.place===1?1:0};giveReward(prize);
     if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);}
     newTr=bgUnlocked().filter(id=>!before.includes(id));}

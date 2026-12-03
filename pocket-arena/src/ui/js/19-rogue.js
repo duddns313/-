@@ -298,6 +298,7 @@ function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=r
   (run.flog||(run.flog=[])).push({f:run.floor,k:enc.kind||node.type,foes:enc.foes,hp:run.hp,t:C.turn}); /* 테스트용 기록: 층·종류·적·남은 체력·턴 수 */
   run.inCombat=null;run.curEnc=null;
   if(res!=='win'){rgEnd(false);return;}
+  missionEvent('rgwin',1);if((enc.kind||node.type)==='elite')missionEvent('rgelite',1);if(node.type==='boss')missionEvent('rgboss',1);
   if((enc.kind||node.type)==='elite')run.elites=(run.elites||0)+1;
   if(node.type==='boss')return rgBossWin();
   if(node.type==='event'){const a=enc.after||{};const lines=rgApply(a);const ch=a.card?RG.cardChoices(run,a.card==='R'?'boss':a.card==='U'?'elite':'normal'):RG.cardChoices(run,'normal');save();return rgReward('❓ 이겼다!',lines,ch,rgMap);}

@@ -149,7 +149,7 @@ function collectionDetail(id,after){
     <div class="btns"><button type="button" class="btn" id="cDis" ${n>0?'':'disabled'}>갈기 (✨+${gain})</button></div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{const o=craftOpts(c,n,mx).find(x=>x.f===b.dataset.cf);if(!o||!o.ok)return;
-    SAVE.dust-=o.cost;if(n<mx)SAVE.collection[id]=n+1;const f=o.f?o.f:rollFin(c);if(f){addFin(id,f);if(o.f){SAVE.finShow=SAVE.finShow||{};SAVE.finShow[id]=f;}}save();refresh();collectionDetail(id,after);
+    SAVE.dust-=o.cost;if(n<mx)SAVE.collection[id]=n+1;missionEvent('craft',1);const f=o.f?o.f:rollFin(c);if(f){addFin(id,f);if(o.f){SAVE.finShow=SAVE.finShow||{};SAVE.finShow[id]=f;}}save();refresh();collectionDetail(id,after);
     if(f)setTimeout(()=>finBurst(document.querySelector('#layer .dtop .cf'),f),350);
     const cf=document.querySelector('#layer .dtop .cf');if(cf){const r=cf.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;cf.classList.add('crafted');ring(x,y,RCOLOR[c.r],200);particles(x,y,RCOLOR[c.r],18+rankOf(c)*6,100);particles(x,y,'#fff',8,60);floatText(x,r.top,'✨ 만들었어요!','info rare',0,20);if(rankOf(c)>=3)flash(rankOf(c)===4?'legend':'epic');}});
   L.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>{SAVE.finShow=SAVE.finShow||{};if(b.dataset.fin)SAVE.finShow[id]=b.dataset.fin;else delete SAVE.finShow[id];save();refresh();collectionDetail(id,after);});

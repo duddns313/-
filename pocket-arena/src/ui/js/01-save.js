@@ -7,7 +7,7 @@ const SAVE_KEY='pocket-arena-v2',OLD_KEY='pocket-arena-v1';
    높은 별의 첫 클리어·승리 코인을 줄였다. 매일 무료 팩·미션은 그대로 */
 const GYM_TIX=lv=>[0,1,1,2,2][lv],GYM_COIN=lv=>30*lv,WIN_COIN=lv=>10+5*lv,LEAGUE_TIX=lv=>lv,LEAGUE_COIN=lv=>60*lv;
 const ECON={pack:100,clearCoin:50,win:20,lose:15,start:300,freeEvery:6*3600*1000,freeMax:2,pity:30};
-const CRAFT={C:30,U:80,R:200,E:500,L:1000},DUST={C:5,U:15,R:40,E:100,L:250};
+const CRAFT={C:30,U:80,R:200,E:500,L:1000},DUST={C:5,U:15,R:40,E:100,L:250},DUPCOIN={C:2,U:5,R:10,E:25,L:50};
 function load(){
   let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){}
   if(s&&s.collection){if(!s.clears){s.clears={};for(const k in s.badges||{})if(s.badges[k])s.clears[k]=1;}if(!s.pack)s.pack='char';return s;}

@@ -259,7 +259,7 @@ function wonderPick(i){
       el.insertAdjacentHTML('afterbegin',`<div class="rays" style="--rc:${RCOLOR[c.r]}"></div>`);
       if(r.fin)el.querySelector('.fr').innerHTML=`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}</span>`+cardFace(c,{w:100,fin:r.fin});
       el.classList.add('picked');flipCard(el,c,r.isNew).then(()=>{if(r.fin)finBurst(el,r.fin);});
-      title.innerHTML=`${c.core&&r.isNew?'⭐ 핵심 카드! ':''}<b style="color:var(--gold);font-weight:normal">${c.name}</b>${r.isNew?' — 새 카드!':r.dust?` — 중복이라 ✨가루 +${r.dust}`:J.eul(c.name).slice(c.name.length)+' 받았어요'}`;
+      title.innerHTML=`${c.core&&r.isNew?'⭐ 핵심 카드! ':''}<b style="color:var(--gold);font-weight:normal">${c.name}</b>${r.isNew?' — 새 카드!':r.dust?` — 중복이라 ✨가루 +${r.dust}${r.coin?` · 🪙 +${r.coin}`:''}`:J.eul(c.name).slice(c.name.length)+' 받았어요'}`;
       setTimeout(()=>{slots.forEach(x=>{if(x!==el){x.classList.add('open','missed');}});
         slots.forEach((x,j)=>{x.onclick=null;holdable(x,()=>peekCard(o.cards[order[j]]),()=>peekCard(o.cards[order[j]]));});
         title.insertAdjacentHTML('beforeend','<br><span class="hint">카드를 누르면 능력을 볼 수 있어요</span>');

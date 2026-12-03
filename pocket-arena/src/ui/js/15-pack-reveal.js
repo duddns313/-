@@ -46,7 +46,7 @@ function revealMany(res,pid,n){
   const hot=r=>rankOf(CARDS[r.id])>=2||r.fin||(r.isNew&&CARDS[r.id].core);
   const hi=res.filter(hot).sort((a,b)=>rankOf(CARDS[a.id])-rankOf(CARDS[b.id])||(a.fin?1:0)-(b.fin?1:0));
   const rest=res.filter(r=>!hot(r)).sort((a,b)=>rankOf(CARDS[b.id])-rankOf(CARDS[a.id])||(b.isNew?1:0)-(a.isNew?1:0));
-  const tag=(r,c)=>r.fin?`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}${r.isNew?' · NEW':''}</span>`:c.core&&r.isNew?'<span class="tag core">⭐ 핵심 NEW</span>':r.isNew?'<span class="tag">NEW</span>':r.dust?`<span class="tag dust">✨+${r.dust}</span>`:'';
+  const tag=(r,c)=>r.fin?`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}${r.isNew?' · NEW':''}</span>`:c.core&&r.isNew?'<span class="tag core">⭐ 핵심 NEW</span>':r.isNew?'<span class="tag">NEW</span>':r.dust?`<span class="tag dust">✨+${r.dust}${r.coin?` 🪙+${r.coin}`:''}</span>`:'';
   L.innerHTML=`<div class="opening many"><div class="sum">${pk.name} ×${n}</div>
     <div class="stage" style="--g:${bc}">${packArtHTML(pk)}<b class="xn">×${n}</b></div>
     <div class="row" hidden>${hi.map((r,i)=>{const c=CARDS[r.id];return `<div class="flip glow-${c.r}" data-i="${i}"><div class="rays" style="--rc:${RCOLOR[c.r]}"></div><div class="in"><div class="bk"></div><div class="fr">${tag(r,c)}${cardFace(c,{w:100,fin:r.fin})}</div></div></div>`;}).join('')}</div>
@@ -57,8 +57,8 @@ function revealMany(res,pid,n){
   L.querySelectorAll('.mc').forEach(el=>holdable(el,()=>peekCard(el.dataset.id),()=>peekCard(el.dataset.id)));
   const finish=()=>{if(done)return;done=true;restbox.hidden=false;
     if(!REDUCED)restbox.querySelectorAll('.mc').forEach((el,k)=>el.animate([{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:Math.min(k*25,700),easing:'cubic-bezier(.2,1.4,.4,1)',fill:'backwards'}));
-    const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),fins=res.filter(r=>r.fin),cnt={};res.forEach(r=>{const k=CARDS[r.id].r;cnt[k]=(cnt[k]||0)+1;});
-    sum.innerHTML=`${n}팩 · ${res.length}장 · 새 카드 <b>${news}</b>장${fins.length?` · ${fins.map(r=>finOf(r.fin).i).join('')} 포일 ${fins.length}장`:''}<br><span class="rc">${[...RORDER].reverse().filter(k=>cnt[k]).map(k=>`<i style="color:${RCOLOR[k]}">${RARITY[k].m}${RARITY[k].n} ${cnt[k]}</i>`).join(' ')}</span>${dust?`<br>중복 카드는 ✨가루 +${dust}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
+    const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),dcoin=res.reduce((s,r)=>s+(r.coin||0),0),fins=res.filter(r=>r.fin),cnt={};res.forEach(r=>{const k=CARDS[r.id].r;cnt[k]=(cnt[k]||0)+1;});
+    sum.innerHTML=`${n}팩 · ${res.length}장 · 새 카드 <b>${news}</b>장${fins.length?` · ${fins.map(r=>finOf(r.fin).i).join('')} 포일 ${fins.length}장`:''}<br><span class="rc">${[...RORDER].reverse().filter(k=>cnt[k]).map(k=>`<i style="color:${RCOLOR[k]}">${RARITY[k].m}${RARITY[k].n} ${cnt[k]}</i>`).join(' ')}</span>${dust?`<br>중복 카드는 ✨가루 +${dust}${dcoin?` · 🪙 +${dcoin}`:''}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
     all.hidden=false;all.disabled=false;all.textContent='확인';all.onclick=()=>{closeLayer();showHome('packs');};
     if(SAVE.tickets>=2){const m=document.createElement('button');m.type='button';m.className='wide red';const k=Math.min(10,SAVE.tickets);m.textContent=`🎫 ${k}팩 더 (${packOf(SAVE.pack).name})`;
       m.onclick=()=>{const k=Math.min(10,SAVE.tickets);if(k<2)return;SAVE.tickets-=k;const rr=[];for(let i=0;i<k;i++)rr.push(...openPack(SAVE.pack));revealMany(rr,SAVE.pack,k);};all.after(m);}
@@ -83,15 +83,15 @@ function revealPack(res,pid){
   const best=res.reduce((m,r)=>Math.max(m,rankOf(CARDS[r.id])),0),bc=RCOLOR[RORDER[best]];
   L.innerHTML=`<div class="opening"><div class="sum">${pk.name}</div>
     <div class="stage" style="--g:${bc}">${packArtHTML(pk)}</div>
-    <div class="row" hidden>${res.map((r,i)=>{const c=CARDS[r.id];return `<div class="flip glow-${c.r}" data-i="${i}"><div class="rays" style="--rc:${RCOLOR[c.r]}"></div><div class="in"><div class="bk"></div><div class="fr">${r.fin?`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}${r.isNew?' · NEW':''}</span>`:c.core&&r.isNew?'<span class="tag core">⭐ 핵심 NEW</span>':r.isNew?'<span class="tag">NEW</span>':r.dust?`<span class="tag dust">✨+${r.dust}</span>`:''}${cardFace(c,{w:100,fin:r.fin})}</div></div></div>`;}).join('')}</div>
+    <div class="row" hidden>${res.map((r,i)=>{const c=CARDS[r.id];return `<div class="flip glow-${c.r}" data-i="${i}"><div class="rays" style="--rc:${RCOLOR[c.r]}"></div><div class="in"><div class="bk"></div><div class="fr">${r.fin?`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}${r.isNew?' · NEW':''}</span>`:c.core&&r.isNew?'<span class="tag core">⭐ 핵심 NEW</span>':r.isNew?'<span class="tag">NEW</span>':r.dust?`<span class="tag dust">✨+${r.dust}${r.coin?` 🪙+${r.coin}`:''}</span>`:''}${cardFace(c,{w:100,fin:r.fin})}</div></div></div>`;}).join('')}</div>
     <button type="button" class="wide" id="flipAll" hidden>모두 뒤집기</button></div>`;
   const stage=L.querySelector('.stage'),pack=stage.querySelector('.pack'),row=L.querySelector('.row'),all=L.querySelector('#flipAll'),sum=L.querySelector('.sum');
   const flips=[...L.querySelectorAll('.flip')];
   let opened=0,torn=false;
   const finish=()=>{
-    const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),cores=res.filter(r=>r.isNew&&CARDS[r.id].core).length,fins=res.filter(r=>r.fin);
+    const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),dcoin=res.reduce((s,r)=>s+(r.coin||0),0),cores=res.filter(r=>r.isNew&&CARDS[r.id].core).length,fins=res.filter(r=>r.fin);
     const top=res.map(r=>CARDS[r.id]).sort((a,b)=>rankOf(b)-rankOf(a))[0];
-    sum.innerHTML=`최고: <b style="color:${RCOLOR[top.r]};font-weight:normal">${RARITY[top.r].m} ${top.name}</b><br>새 카드 ${news}장${cores?` (⭐핵심 ${cores}장!)`:''}${fins.length?` · ${fins.map(r=>finOf(r.fin).i).join('')} 포일 ${fins.length}장`:''}${dust?` · 중복 카드는 ✨가루 +${dust}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
+    sum.innerHTML=`최고: <b style="color:${RCOLOR[top.r]};font-weight:normal">${RARITY[top.r].m} ${top.name}</b><br>새 카드 ${news}장${cores?` (⭐핵심 ${cores}장!)`:''}${fins.length?` · ${fins.map(r=>finOf(r.fin).i).join('')} 포일 ${fins.length}장`:''}${dust?` · 중복 카드는 ✨가루 +${dust}${dcoin?` · 🪙 +${dcoin}`:''}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
     all.textContent='확인';all.onclick=()=>{closeLayer();showHome('packs');};
     if(SAVE.tickets>0){const m=document.createElement('button');m.type='button';m.className='wide red';m.textContent=`🎫 한 팩 더 (${packOf(SAVE.pack).name}, 티켓 ${SAVE.tickets}개)`;
       m.onclick=()=>{if(SAVE.tickets<=0)return;SAVE.tickets--;revealPack(openPack(SAVE.pack),SAVE.pack);};all.before(m);}

@@ -222,7 +222,11 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
     /* 분석용 자세한 기록: 마지막 3판만 */
     (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
     prize=g.prize={coins:BG_PRIZE[P.place]||10,tickets:P.place===1?1:0};giveReward(prize);
-    if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);}
+    if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);
+      if(P.place===1)missionEvent('bgfirst',1);if(P.tier>=6||(g.my||[]).some(r=>r.tier>=6||r.acts.includes('u6')))missionEvent('bgtier6',1);
+      const my=g.my||[];missionEvent('bgbuy',my.reduce((n,r)=>n+r.acts.filter(a=>a.startsWith('b:')).length,0));
+      const lastB=(my.filter(r=>r.board).slice(-1)[0]||{}).board||P.board.map(m=>m.id),tc={};lastB.forEach(x=>{const c=BG.CARD[(typeof x==='string'?x.split(' ')[0]:x).replace('*','')];if(c&&c.t)tc[c.t]=(tc[c.t]||0)+1;});
+      if(Object.values(tc).some(n=>n>=5))missionEvent('bgtype',1);}
     newTr=bgUnlocked().filter(id=>!before.includes(id));}
   const rows=g.players.slice().sort((a,b)=>a.place-b.place).map(Q=>`<div class="bgo-row${Q.i===0?' me':''}"><b>${Q.place}</b><img src="${bgTrImg(Q.tr)}" alt=""><span>${Q.name}${Q.i===0?' (나)':''}</span><small>${Q.board.slice(0,7).map(m=>`<img src="${spr(BG.dexOf(m))}" alt="">`).join('')}</small></div>`).join('');
   const R=bgShow(`<div class="bg bgover"><div class="bgtop"><b>🏟️ 결과</b></div>

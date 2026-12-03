@@ -1220,7 +1220,7 @@ const SAVE_KEY='pocket-arena-v2',OLD_KEY='pocket-arena-v1';
    높은 별의 첫 클리어·승리 코인을 줄였다. 매일 무료 팩·미션은 그대로 */
 const GYM_TIX=lv=>[0,1,1,2,2][lv],GYM_COIN=lv=>30*lv,WIN_COIN=lv=>10+5*lv,LEAGUE_TIX=lv=>lv,LEAGUE_COIN=lv=>60*lv;
 const ECON={pack:100,clearCoin:50,win:20,lose:15,start:300,freeEvery:6*3600*1000,freeMax:2,pity:30};
-const CRAFT={C:30,U:80,R:200,E:500,L:1000},DUST={C:5,U:15,R:40,E:100,L:250};
+const CRAFT={C:30,U:80,R:200,E:500,L:1000},DUST={C:5,U:15,R:40,E:100,L:250},DUPCOIN={C:2,U:5,R:10,E:25,L:50};
 function load(){
   let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){}
   if(s&&s.collection){if(!s.clears){s.clears={};for(const k in s.badges||{})if(s.badges[k])s.clears[k]=1;}if(!s.pack)s.pack='char';return s;}
@@ -1297,8 +1297,9 @@ migrate();
 /* 카드 1장을 얻는다. 덱에 넣을 수 있는 수(2장, 전설 1장)를 넘으면 가루로 바꾼다 */
 function gainCard(id){
   const fin=rollFin(CARDS[id]),finNew=addFin(id,fin);
-  if(owned(id)<maxCopies(id)){const isNew=!owned(id);SAVE.collection[id]=owned(id)+1;return{id,isNew,dust:0,fin,finNew};}
-  const d=DUST[CARDS[id].r];SAVE.dust+=d;return{id,isNew:false,dust:d,fin,finNew};
+  if(owned(id)<maxCopies(id)){const isNew=!owned(id);SAVE.collection[id]=owned(id)+1;return{id,isNew,dust:0,coin:0,fin,finNew};}
+  /* 중복: 가루 + 코인 조금 */
+  const d=DUST[CARDS[id].r],co=DUPCOIN[CARDS[id].r]||0;SAVE.dust+=d;SAVE.coins+=co;return{id,isNew:false,dust:d,coin:co,fin,finNew};
 }
 /* ---------- 포일: 카드를 얻거나 만들 때 확률로 특별한 모습이 된다 (능력은 같음, 겉모습만) ----------
    한 장마다 굴림 (합계 2%, 팩 하나에 약 10%): 🥇골드 0.1% · 🌈레인보우 0.2% · 🎞️움직이는 0.5%(포켓몬만, 아니면 홀로) · ✨홀로 1.2% */
@@ -1387,26 +1388,44 @@ function deckCheck(list){
    일일 미션 (하스스톤 퀘스트처럼: 매일 3개, 하루 1번 바꾸기, 3개 다 깨면 보너스)
    ============================================================ */
 const MISSIONS={
-  win3:{text:()=>'대전에서 3번 이기기',goal:3,reward:{tickets:1},battle:r=>r.win?1:0},
-  concept:{text:m=>{const c=CONCEPTS.find(x=>x.id===m.p);return `${c.icon} ${c.name} 카드 12장 내기`;},goal:12,reward:{coins:60},battle:(r,m)=>r.played.filter(id=>PA.cardConcept(CARDS[id])===m.p).length},
-  evolve:{text:()=>'포켓몬 6번 진화시키기',goal:6,reward:{coins:50},battle:r=>r.stats.evolve},
-  kills:{text:()=>'상대 포켓몬 15마리 쓰러뜨리기',goal:15,reward:{coins:50},battle:r=>r.stats.kills},
-  face:{text:()=>'상대 트레이너에게 피해 60 주기',goal:60,reward:{coins:50},battle:r=>r.stats.faceDmg},
-  moves:{text:()=>'기술 카드 8장 쓰기',goal:8,reward:{coins:50},battle:r=>r.played.filter(id=>CARDS[id].kind==='move').length},
-  support:{text:()=>'서포터 카드 4장 쓰기',goal:4,reward:{coins:40},battle:r=>r.played.filter(id=>CARDS[id].kind==='supporter').length},
-  hard:{text:()=>'★2 이상 관장 1번 이기기',goal:1,reward:{tickets:1},battle:r=>r.win&&r.level>=2?1:0},
-  packs:{text:()=>'카드팩 2개 열기',goal:2,reward:{coins:40},event:'packs'},
-  wonder:{text:()=>'골라 받기 1번 하기',goal:1,reward:{coins:30},event:'wonder'},
-  bg:{text:()=>'포켓몬 전장 1판 끝까지 하기',goal:1,reward:{coins:50},event:'bg'},
-  bgtop4:{text:()=>'포켓몬 전장에서 4등 안에 들기',goal:1,reward:{tickets:1},event:'bgtop4'},
-  bgevo:{text:()=>'포켓몬 전장에서 진화 3번 하기',goal:3,reward:{coins:50},event:'bgevo'},
+  /* 대전 */
+  win3:{c:'battle',text:()=>'대전에서 3번 이기기',goal:3,reward:{tickets:1},battle:r=>r.win?1:0},
+  concept:{c:'battle',text:m=>{const c=CONCEPTS.find(x=>x.id===m.p);return `${c.icon} ${c.name} 카드 12장 내기`;},goal:12,reward:{coins:60},battle:(r,m)=>r.played.filter(id=>PA.cardConcept(CARDS[id])===m.p).length},
+  evolve:{c:'battle',text:()=>'포켓몬 6번 진화시키기',goal:6,reward:{coins:50},battle:r=>r.stats.evolve},
+  kills:{c:'battle',text:()=>'상대 포켓몬 15마리 쓰러뜨리기',goal:15,reward:{coins:50},battle:r=>r.stats.kills},
+  face:{c:'battle',text:()=>'상대 트레이너에게 피해 60 주기',goal:60,reward:{coins:50},battle:r=>r.stats.faceDmg},
+  moves:{c:'battle',text:()=>'기술 카드 8장 쓰기',goal:8,reward:{coins:50},battle:r=>r.played.filter(id=>CARDS[id].kind==='move').length},
+  support:{c:'battle',text:()=>'서포터 카드 4장 쓰기',goal:4,reward:{coins:40},battle:r=>r.played.filter(id=>CARDS[id].kind==='supporter').length},
+  hard:{c:'battle',text:()=>'★2 이상 관장 1번 이기기',goal:1,reward:{tickets:1},battle:r=>r.win&&r.level>=2?1:0},
+  legend:{c:'battle',text:()=>'전설 카드 2장 내기',goal:2,reward:{coins:50},battle:r=>r.played.filter(id=>CARDS[id].r==='L').length},
+  big:{c:'battle',text:()=>'기력 5 이상 카드 5장 내기',goal:5,reward:{coins:50},battle:r=>r.played.filter(id=>(CARDS[id].cost||0)>=5).length},
+  /* 포켓몬 전장 */
+  bg:{c:'bg',text:()=>'포켓몬 전장 1판 끝까지 하기',goal:1,reward:{coins:50},event:'bg'},
+  bgtop4:{c:'bg',text:()=>'포켓몬 전장에서 4등 안에 들기',goal:1,reward:{tickets:1},event:'bgtop4'},
+  bgevo:{c:'bg',text:()=>'포켓몬 전장에서 진화 3번 하기',goal:3,reward:{coins:50},event:'bgevo'},
+  bgfirst:{c:'bg',text:()=>'포켓몬 전장에서 1등 하기',goal:1,reward:{tickets:1,coins:30},event:'bgfirst'},
+  bgtier:{c:'bg',text:()=>'포켓몬 전장에서 6등급까지 올리기',goal:1,reward:{coins:50},event:'bgtier6'},
+  bgbuy:{c:'bg',text:()=>'포켓몬 전장에서 포켓몬 25마리 사기',goal:25,reward:{coins:40},event:'bgbuy'},
+  bgtype:{c:'bg',text:()=>'포켓몬 전장에서 같은 타입 5마리로 끝내기',goal:1,reward:{coins:60},event:'bgtype'},
+  /* 로그라이크 모험 */
+  rgwin:{c:'rogue',text:()=>'로그라이크 모험에서 전투 4번 이기기',goal:4,reward:{coins:50},event:'rgwin'},
+  rgelite:{c:'rogue',text:()=>'로그라이크 모험에서 강적 1번 이기기',goal:1,reward:{coins:60},event:'rgelite'},
+  rgboss:{c:'rogue',text:()=>'로그라이크 모험에서 보스 1번 이기기',goal:1,reward:{tickets:1},event:'rgboss'},
+  /* 모으기 · 퍼즐 */
+  packs:{c:'misc',text:()=>'카드팩 2개 열기',goal:2,reward:{coins:40},event:'packs'},
+  wonder:{c:'misc',text:()=>'골라 받기 1번 하기',goal:1,reward:{coins:30},event:'wonder'},
+  craft:{c:'misc',text:()=>'가루로 카드 1장 만들기',goal:1,reward:{coins:30},event:'craft'},
+  puzzle:{c:'misc',text:()=>'모험이나 연구소에서 퍼즐 1개 풀기',goal:1,reward:{coins:40},event:'puzzle'},
 };
 const DAILY_BONUS={tickets:1,wonder:1};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
 const rewardText=r=>[r.tickets?`🎫 팩 ${r.tickets}개`:'',r.coins?`🪙 ${r.coins}`:'',r.wonder?`🃏 골라 받기 ${r.wonder}번`:''].filter(Boolean).join(' + ');
 function giveReward(r){SAVE.tickets+=r.tickets||0;SAVE.coins+=r.coins||0;if(r.wonder)SAVE.wonder.energy+=r.wonder;}
+/* 같은 종류만 나오지 않게: 이미 뽑힌 종류(대전·전장·로그라이크·모으기)는 피해서 고른다 */
 function newMission(exclude){
-  const keys=Object.keys(MISSIONS).filter(k=>!exclude.includes(k));const k=pick(keys);
+  const used=exclude.map(k=>MISSIONS[k]&&MISSIONS[k].c);let keys=Object.keys(MISSIONS).filter(k=>!exclude.includes(k));
+  const fresh=keys.filter(k=>!used.includes(MISSIONS[k].c));if(fresh.length)keys=fresh;
+  const cats=[...new Set(keys.map(k=>MISSIONS[k].c))],cat=pick(cats);const k=pick(keys.filter(x=>MISSIONS[x].c===cat));
   const m={k,prog:0,claimed:false};
   if(k==='concept'){ // 가진 카드가 넉넉한 컨셉 중에서
     const ok=CONCEPTS.filter(c=>c.id!=='neutral'&&COLLECTIBLE.filter(x=>PA.cardConcept(x)===c.id).reduce((s,x)=>s+owned(x.id),0)>=10);
@@ -2092,7 +2111,7 @@ const stDone=(ch,s)=>!!(advSave()[ch.id]||{})[s.id];
 const stVer=(ch,s)=>{const v=(advSave()[ch.id]||{})[s.id];return !v?0:typeof v==='object'?v.v||1:1;};
 const stNew=(ch,s)=>stDone(ch,s)&&stVer(ch,s)<(s.ver||1);
 const stOpen=(ch,i)=>ch.lab||i===0||stDone(ch,ch.stages[i-1]);
-const advRw=r=>[r.dust?`✨가루 ${r.dust}`:'',r.tickets?`🎫 팩 ${r.tickets}개`:'',r.card?`🌟 ${CARDS[r.card].name}`:''].filter(Boolean).join(' + ');
+const advRw=r=>[r.dust?`✨가루 ${r.dust} + 🪙 ${Math.round(r.dust/2)}`:'',r.tickets?`🎫 팩 ${r.tickets}개`:'',r.card?`🌟 ${CARDS[r.card].name}`:''].filter(Boolean).join(' + ');
 function advEntryHTML(){const ch=ADV[0],n=ch.stages.filter(s=>stDone(ch,s)).length;
   return `<section class="advent" data-adv="${ch.id}" role="button" tabindex="0" style="--advbg:url(bg/${ch.bg}.png)"><div class="ae-in"><div class="ae-eb">📖 모험 · ${ch.num}장</div><h2>${ch.icon} ${ch.name}</h2><p>${ch.blurb}</p>
     <div class="ae-prog">${ch.stages.map(s=>`<i class="${stDone(ch,s)?'on':''}">${s.icon}</i>`).join('')}<span>${n}/${ch.stages.length}</span></div></div></section>`;}
@@ -2155,7 +2174,7 @@ function enterAdv(ch){closeLayer();$('#home').hidden=true;$('#editor').hidden=tr
 /* 퍼즐 기록: 시도·실패·힌트·걸린 시간·둔 수를 남겨 난이도를 실제 플레이로 맞춘다 (계정 저장소 puzzle-NNN) */
 const pStat=(ch,s)=>{const a=SAVE.advStat||(SAVE.advStat={}),k=ch.id+':'+s.id+':v'+(s.ver||1);return a[k]||(a[k]={tries:0,fails:0,hints:0,first:Date.now(),clearMs:0});};
 function recordPuzzle(result){if(!G||!G.adv||!G.puzzle)return;const ch=chOf(G.adv.ch),s=ch.stages[G.adv.i],st=pStat(ch,s);
-  if(result==='fail')st.fails++;if(result==='win'&&!st.clearMs)st.clearMs=Date.now()-st.first;save();
+  if(result==='win')missionEvent('puzzle',1);if(result==='fail')st.fails++;if(result==='win'&&!st.clearMs)st.clearMs=Date.now()-st.first;save();
   if(!CLOUD.db||!CLOUD.uid)return;const n=SAVE.plogN=(SAVE.plogN||0)+1;
   CLOUD.db.doc('data/users/'+CLOUD.uid+'/puzzle-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,ms:Date.now()-(G.adv.t0||Date.now()),hints:G.adv.hint||0,
     tries:st.tries,fails:st.fails,why:result==='fail'?(G.puzzle?failReason():''):'',played:G.me.played,log:(G.full||[]).join('\n').slice(-20000)}).catch(()=>{});}
@@ -2215,7 +2234,7 @@ function advResult(){const ch=chOf(G.adv.ch),i=G.adv.i,s=ch.stages[i],win=G.over
     const hb=L.querySelector('#arHint');if(hb)hb.onclick=()=>{closeLayer();startStage(ch,i);setTimeout(showHint,350);};return;}
   const first=!stDone(ch,s)||stNew(ch,s),rw=[],r=s.reward||{};let card=null;
   if(first){(advSave()[ch.id]=advSave()[ch.id]||{})[s.id]={v:s.ver||1,t:Date.now()};
-    if(r.dust){SAVE.dust+=r.dust;rw.push(`✨가루 +${r.dust}`);}
+    if(r.dust){const co=Math.round(r.dust/2);SAVE.dust+=r.dust;SAVE.coins+=co;rw.push(`✨가루 +${r.dust}`,`🪙 +${co}`);}
     if(r.tickets){SAVE.tickets+=r.tickets;rw.push(`🎫 카드팩 ${r.tickets}개`);}
     if(r.card&&owned(r.card)<1){card=r.card;if(owned(card)<maxCopies(card))SAVE.collection[card]=owned(card)+1;rw.push(`🌟 ${CARDS[card].name} (모험 전용 카드)`);}
     save();}
@@ -2527,7 +2546,7 @@ function wonderPick(i){
       el.insertAdjacentHTML('afterbegin',`<div class="rays" style="--rc:${RCOLOR[c.r]}"></div>`);
       if(r.fin)el.querySelector('.fr').innerHTML=`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}</span>`+cardFace(c,{w:100,fin:r.fin});
       el.classList.add('picked');flipCard(el,c,r.isNew).then(()=>{if(r.fin)finBurst(el,r.fin);});
-      title.innerHTML=`${c.core&&r.isNew?'⭐ 핵심 카드! ':''}<b style="color:var(--gold);font-weight:normal">${c.name}</b>${r.isNew?' — 새 카드!':r.dust?` — 중복이라 ✨가루 +${r.dust}`:J.eul(c.name).slice(c.name.length)+' 받았어요'}`;
+      title.innerHTML=`${c.core&&r.isNew?'⭐ 핵심 카드! ':''}<b style="color:var(--gold);font-weight:normal">${c.name}</b>${r.isNew?' — 새 카드!':r.dust?` — 중복이라 ✨가루 +${r.dust}${r.coin?` · 🪙 +${r.coin}`:''}`:J.eul(c.name).slice(c.name.length)+' 받았어요'}`;
       setTimeout(()=>{slots.forEach(x=>{if(x!==el){x.classList.add('open','missed');}});
         slots.forEach((x,j)=>{x.onclick=null;holdable(x,()=>peekCard(o.cards[order[j]]),()=>peekCard(o.cards[order[j]]));});
         title.insertAdjacentHTML('beforeend','<br><span class="hint">카드를 누르면 능력을 볼 수 있어요</span>');
@@ -2584,7 +2603,7 @@ function revealMany(res,pid,n){
   const hot=r=>rankOf(CARDS[r.id])>=2||r.fin||(r.isNew&&CARDS[r.id].core);
   const hi=res.filter(hot).sort((a,b)=>rankOf(CARDS[a.id])-rankOf(CARDS[b.id])||(a.fin?1:0)-(b.fin?1:0));
   const rest=res.filter(r=>!hot(r)).sort((a,b)=>rankOf(CARDS[b.id])-rankOf(CARDS[a.id])||(b.isNew?1:0)-(a.isNew?1:0));
-  const tag=(r,c)=>r.fin?`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}${r.isNew?' · NEW':''}</span>`:c.core&&r.isNew?'<span class="tag core">⭐ 핵심 NEW</span>':r.isNew?'<span class="tag">NEW</span>':r.dust?`<span class="tag dust">✨+${r.dust}</span>`:'';
+  const tag=(r,c)=>r.fin?`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}${r.isNew?' · NEW':''}</span>`:c.core&&r.isNew?'<span class="tag core">⭐ 핵심 NEW</span>':r.isNew?'<span class="tag">NEW</span>':r.dust?`<span class="tag dust">✨+${r.dust}${r.coin?` 🪙+${r.coin}`:''}</span>`:'';
   L.innerHTML=`<div class="opening many"><div class="sum">${pk.name} ×${n}</div>
     <div class="stage" style="--g:${bc}">${packArtHTML(pk)}<b class="xn">×${n}</b></div>
     <div class="row" hidden>${hi.map((r,i)=>{const c=CARDS[r.id];return `<div class="flip glow-${c.r}" data-i="${i}"><div class="rays" style="--rc:${RCOLOR[c.r]}"></div><div class="in"><div class="bk"></div><div class="fr">${tag(r,c)}${cardFace(c,{w:100,fin:r.fin})}</div></div></div>`;}).join('')}</div>
@@ -2595,8 +2614,8 @@ function revealMany(res,pid,n){
   L.querySelectorAll('.mc').forEach(el=>holdable(el,()=>peekCard(el.dataset.id),()=>peekCard(el.dataset.id)));
   const finish=()=>{if(done)return;done=true;restbox.hidden=false;
     if(!REDUCED)restbox.querySelectorAll('.mc').forEach((el,k)=>el.animate([{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:Math.min(k*25,700),easing:'cubic-bezier(.2,1.4,.4,1)',fill:'backwards'}));
-    const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),fins=res.filter(r=>r.fin),cnt={};res.forEach(r=>{const k=CARDS[r.id].r;cnt[k]=(cnt[k]||0)+1;});
-    sum.innerHTML=`${n}팩 · ${res.length}장 · 새 카드 <b>${news}</b>장${fins.length?` · ${fins.map(r=>finOf(r.fin).i).join('')} 포일 ${fins.length}장`:''}<br><span class="rc">${[...RORDER].reverse().filter(k=>cnt[k]).map(k=>`<i style="color:${RCOLOR[k]}">${RARITY[k].m}${RARITY[k].n} ${cnt[k]}</i>`).join(' ')}</span>${dust?`<br>중복 카드는 ✨가루 +${dust}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
+    const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),dcoin=res.reduce((s,r)=>s+(r.coin||0),0),fins=res.filter(r=>r.fin),cnt={};res.forEach(r=>{const k=CARDS[r.id].r;cnt[k]=(cnt[k]||0)+1;});
+    sum.innerHTML=`${n}팩 · ${res.length}장 · 새 카드 <b>${news}</b>장${fins.length?` · ${fins.map(r=>finOf(r.fin).i).join('')} 포일 ${fins.length}장`:''}<br><span class="rc">${[...RORDER].reverse().filter(k=>cnt[k]).map(k=>`<i style="color:${RCOLOR[k]}">${RARITY[k].m}${RARITY[k].n} ${cnt[k]}</i>`).join(' ')}</span>${dust?`<br>중복 카드는 ✨가루 +${dust}${dcoin?` · 🪙 +${dcoin}`:''}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
     all.hidden=false;all.disabled=false;all.textContent='확인';all.onclick=()=>{closeLayer();showHome('packs');};
     if(SAVE.tickets>=2){const m=document.createElement('button');m.type='button';m.className='wide red';const k=Math.min(10,SAVE.tickets);m.textContent=`🎫 ${k}팩 더 (${packOf(SAVE.pack).name})`;
       m.onclick=()=>{const k=Math.min(10,SAVE.tickets);if(k<2)return;SAVE.tickets-=k;const rr=[];for(let i=0;i<k;i++)rr.push(...openPack(SAVE.pack));revealMany(rr,SAVE.pack,k);};all.after(m);}
@@ -2621,15 +2640,15 @@ function revealPack(res,pid){
   const best=res.reduce((m,r)=>Math.max(m,rankOf(CARDS[r.id])),0),bc=RCOLOR[RORDER[best]];
   L.innerHTML=`<div class="opening"><div class="sum">${pk.name}</div>
     <div class="stage" style="--g:${bc}">${packArtHTML(pk)}</div>
-    <div class="row" hidden>${res.map((r,i)=>{const c=CARDS[r.id];return `<div class="flip glow-${c.r}" data-i="${i}"><div class="rays" style="--rc:${RCOLOR[c.r]}"></div><div class="in"><div class="bk"></div><div class="fr">${r.fin?`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}${r.isNew?' · NEW':''}</span>`:c.core&&r.isNew?'<span class="tag core">⭐ 핵심 NEW</span>':r.isNew?'<span class="tag">NEW</span>':r.dust?`<span class="tag dust">✨+${r.dust}</span>`:''}${cardFace(c,{w:100,fin:r.fin})}</div></div></div>`;}).join('')}</div>
+    <div class="row" hidden>${res.map((r,i)=>{const c=CARDS[r.id];return `<div class="flip glow-${c.r}" data-i="${i}"><div class="rays" style="--rc:${RCOLOR[c.r]}"></div><div class="in"><div class="bk"></div><div class="fr">${r.fin?`<span class="tag fintag">${finOf(r.fin).i} ${finOf(r.fin).n}${r.isNew?' · NEW':''}</span>`:c.core&&r.isNew?'<span class="tag core">⭐ 핵심 NEW</span>':r.isNew?'<span class="tag">NEW</span>':r.dust?`<span class="tag dust">✨+${r.dust}${r.coin?` 🪙+${r.coin}`:''}</span>`:''}${cardFace(c,{w:100,fin:r.fin})}</div></div></div>`;}).join('')}</div>
     <button type="button" class="wide" id="flipAll" hidden>모두 뒤집기</button></div>`;
   const stage=L.querySelector('.stage'),pack=stage.querySelector('.pack'),row=L.querySelector('.row'),all=L.querySelector('#flipAll'),sum=L.querySelector('.sum');
   const flips=[...L.querySelectorAll('.flip')];
   let opened=0,torn=false;
   const finish=()=>{
-    const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),cores=res.filter(r=>r.isNew&&CARDS[r.id].core).length,fins=res.filter(r=>r.fin);
+    const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),dcoin=res.reduce((s,r)=>s+(r.coin||0),0),cores=res.filter(r=>r.isNew&&CARDS[r.id].core).length,fins=res.filter(r=>r.fin);
     const top=res.map(r=>CARDS[r.id]).sort((a,b)=>rankOf(b)-rankOf(a))[0];
-    sum.innerHTML=`최고: <b style="color:${RCOLOR[top.r]};font-weight:normal">${RARITY[top.r].m} ${top.name}</b><br>새 카드 ${news}장${cores?` (⭐핵심 ${cores}장!)`:''}${fins.length?` · ${fins.map(r=>finOf(r.fin).i).join('')} 포일 ${fins.length}장`:''}${dust?` · 중복 카드는 ✨가루 +${dust}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
+    sum.innerHTML=`최고: <b style="color:${RCOLOR[top.r]};font-weight:normal">${RARITY[top.r].m} ${top.name}</b><br>새 카드 ${news}장${cores?` (⭐핵심 ${cores}장!)`:''}${fins.length?` · ${fins.map(r=>finOf(r.fin).i).join('')} 포일 ${fins.length}장`:''}${dust?` · 중복 카드는 ✨가루 +${dust}${dcoin?` · 🪙 +${dcoin}`:''}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
     all.textContent='확인';all.onclick=()=>{closeLayer();showHome('packs');};
     if(SAVE.tickets>0){const m=document.createElement('button');m.type='button';m.className='wide red';m.textContent=`🎫 한 팩 더 (${packOf(SAVE.pack).name}, 티켓 ${SAVE.tickets}개)`;
       m.onclick=()=>{if(SAVE.tickets<=0)return;SAVE.tickets--;revealPack(openPack(SAVE.pack),SAVE.pack);};all.before(m);}
@@ -2805,7 +2824,7 @@ function collectionDetail(id,after){
     <div class="btns"><button type="button" class="btn" id="cDis" ${n>0?'':'disabled'}>갈기 (✨+${gain})</button></div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{const o=craftOpts(c,n,mx).find(x=>x.f===b.dataset.cf);if(!o||!o.ok)return;
-    SAVE.dust-=o.cost;if(n<mx)SAVE.collection[id]=n+1;const f=o.f?o.f:rollFin(c);if(f){addFin(id,f);if(o.f){SAVE.finShow=SAVE.finShow||{};SAVE.finShow[id]=f;}}save();refresh();collectionDetail(id,after);
+    SAVE.dust-=o.cost;if(n<mx)SAVE.collection[id]=n+1;missionEvent('craft',1);const f=o.f?o.f:rollFin(c);if(f){addFin(id,f);if(o.f){SAVE.finShow=SAVE.finShow||{};SAVE.finShow[id]=f;}}save();refresh();collectionDetail(id,after);
     if(f)setTimeout(()=>finBurst(document.querySelector('#layer .dtop .cf'),f),350);
     const cf=document.querySelector('#layer .dtop .cf');if(cf){const r=cf.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;cf.classList.add('crafted');ring(x,y,RCOLOR[c.r],200);particles(x,y,RCOLOR[c.r],18+rankOf(c)*6,100);particles(x,y,'#fff',8,60);floatText(x,r.top,'✨ 만들었어요!','info rare',0,20);if(rankOf(c)>=3)flash(rankOf(c)===4?'legend':'epic');}});
   L.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>{SAVE.finShow=SAVE.finShow||{};if(b.dataset.fin)SAVE.finShow[id]=b.dataset.fin;else delete SAVE.finShow[id];save();refresh();collectionDetail(id,after);});
@@ -3243,6 +3262,7 @@ function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=r
   (run.flog||(run.flog=[])).push({f:run.floor,k:enc.kind||node.type,foes:enc.foes,hp:run.hp,t:C.turn}); /* 테스트용 기록: 층·종류·적·남은 체력·턴 수 */
   run.inCombat=null;run.curEnc=null;
   if(res!=='win'){rgEnd(false);return;}
+  missionEvent('rgwin',1);if((enc.kind||node.type)==='elite')missionEvent('rgelite',1);if(node.type==='boss')missionEvent('rgboss',1);
   if((enc.kind||node.type)==='elite')run.elites=(run.elites||0)+1;
   if(node.type==='boss')return rgBossWin();
   if(node.type==='event'){const a=enc.after||{};const lines=rgApply(a);const ch=a.card?RG.cardChoices(run,a.card==='R'?'boss':a.card==='U'?'elite':'normal'):RG.cardChoices(run,'normal');save();return rgReward('❓ 이겼다!',lines,ch,rgMap);}
@@ -3588,7 +3608,11 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
     /* 분석용 자세한 기록: 마지막 3판만 */
     (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
     prize=g.prize={coins:BG_PRIZE[P.place]||10,tickets:P.place===1?1:0};giveReward(prize);
-    if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);}
+    if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);
+      if(P.place===1)missionEvent('bgfirst',1);if(P.tier>=6||(g.my||[]).some(r=>r.tier>=6||r.acts.includes('u6')))missionEvent('bgtier6',1);
+      const my=g.my||[];missionEvent('bgbuy',my.reduce((n,r)=>n+r.acts.filter(a=>a.startsWith('b:')).length,0));
+      const lastB=(my.filter(r=>r.board).slice(-1)[0]||{}).board||P.board.map(m=>m.id),tc={};lastB.forEach(x=>{const c=BG.CARD[(typeof x==='string'?x.split(' ')[0]:x).replace('*','')];if(c&&c.t)tc[c.t]=(tc[c.t]||0)+1;});
+      if(Object.values(tc).some(n=>n>=5))missionEvent('bgtype',1);}
     newTr=bgUnlocked().filter(id=>!before.includes(id));}
   const rows=g.players.slice().sort((a,b)=>a.place-b.place).map(Q=>`<div class="bgo-row${Q.i===0?' me':''}"><b>${Q.place}</b><img src="${bgTrImg(Q.tr)}" alt=""><span>${Q.name}${Q.i===0?' (나)':''}</span><small>${Q.board.slice(0,7).map(m=>`<img src="${spr(BG.dexOf(m))}" alt="">`).join('')}</small></div>`).join('');
   const R=bgShow(`<div class="bg bgover"><div class="bgtop"><b>🏟️ 결과</b></div>
@@ -3619,6 +3643,6 @@ function firstRun(){
 // 정지 그림 묶음을 받은 뒤 첫 화면을 그린다(깨진 그림이 잠깐 보이지 않게). 늦으면 1.5초 뒤 그냥 시작
 Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toast(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
-window.__arena={SND,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
+window.__arena={SND,MISSIONS,ensureDaily,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();
 </script>

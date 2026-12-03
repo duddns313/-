@@ -9,7 +9,7 @@ const stDone=(ch,s)=>!!(advSave()[ch.id]||{})[s.id];
 const stVer=(ch,s)=>{const v=(advSave()[ch.id]||{})[s.id];return !v?0:typeof v==='object'?v.v||1:1;};
 const stNew=(ch,s)=>stDone(ch,s)&&stVer(ch,s)<(s.ver||1);
 const stOpen=(ch,i)=>ch.lab||i===0||stDone(ch,ch.stages[i-1]);
-const advRw=r=>[r.dust?`✨가루 ${r.dust}`:'',r.tickets?`🎫 팩 ${r.tickets}개`:'',r.card?`🌟 ${CARDS[r.card].name}`:''].filter(Boolean).join(' + ');
+const advRw=r=>[r.dust?`✨가루 ${r.dust} + 🪙 ${Math.round(r.dust/2)}`:'',r.tickets?`🎫 팩 ${r.tickets}개`:'',r.card?`🌟 ${CARDS[r.card].name}`:''].filter(Boolean).join(' + ');
 function advEntryHTML(){const ch=ADV[0],n=ch.stages.filter(s=>stDone(ch,s)).length;
   return `<section class="advent" data-adv="${ch.id}" role="button" tabindex="0" style="--advbg:url(bg/${ch.bg}.png)"><div class="ae-in"><div class="ae-eb">📖 모험 · ${ch.num}장</div><h2>${ch.icon} ${ch.name}</h2><p>${ch.blurb}</p>
     <div class="ae-prog">${ch.stages.map(s=>`<i class="${stDone(ch,s)?'on':''}">${s.icon}</i>`).join('')}<span>${n}/${ch.stages.length}</span></div></div></section>`;}
@@ -72,7 +72,7 @@ function enterAdv(ch){closeLayer();$('#home').hidden=true;$('#editor').hidden=tr
 /* 퍼즐 기록: 시도·실패·힌트·걸린 시간·둔 수를 남겨 난이도를 실제 플레이로 맞춘다 (계정 저장소 puzzle-NNN) */
 const pStat=(ch,s)=>{const a=SAVE.advStat||(SAVE.advStat={}),k=ch.id+':'+s.id+':v'+(s.ver||1);return a[k]||(a[k]={tries:0,fails:0,hints:0,first:Date.now(),clearMs:0});};
 function recordPuzzle(result){if(!G||!G.adv||!G.puzzle)return;const ch=chOf(G.adv.ch),s=ch.stages[G.adv.i],st=pStat(ch,s);
-  if(result==='fail')st.fails++;if(result==='win'&&!st.clearMs)st.clearMs=Date.now()-st.first;save();
+  if(result==='win')missionEvent('puzzle',1);if(result==='fail')st.fails++;if(result==='win'&&!st.clearMs)st.clearMs=Date.now()-st.first;save();
   if(!CLOUD.db||!CLOUD.uid)return;const n=SAVE.plogN=(SAVE.plogN||0)+1;
   CLOUD.db.doc('data/users/'+CLOUD.uid+'/puzzle-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,ms:Date.now()-(G.adv.t0||Date.now()),hints:G.adv.hint||0,
     tries:st.tries,fails:st.fails,why:result==='fail'?(G.puzzle?failReason():''):'',played:G.me.played,log:(G.full||[]).join('\n').slice(-20000)}).catch(()=>{});}
@@ -132,7 +132,7 @@ function advResult(){const ch=chOf(G.adv.ch),i=G.adv.i,s=ch.stages[i],win=G.over
     const hb=L.querySelector('#arHint');if(hb)hb.onclick=()=>{closeLayer();startStage(ch,i);setTimeout(showHint,350);};return;}
   const first=!stDone(ch,s)||stNew(ch,s),rw=[],r=s.reward||{};let card=null;
   if(first){(advSave()[ch.id]=advSave()[ch.id]||{})[s.id]={v:s.ver||1,t:Date.now()};
-    if(r.dust){SAVE.dust+=r.dust;rw.push(`✨가루 +${r.dust}`);}
+    if(r.dust){const co=Math.round(r.dust/2);SAVE.dust+=r.dust;SAVE.coins+=co;rw.push(`✨가루 +${r.dust}`,`🪙 +${co}`);}
     if(r.tickets){SAVE.tickets+=r.tickets;rw.push(`🎫 카드팩 ${r.tickets}개`);}
     if(r.card&&owned(r.card)<1){card=r.card;if(owned(card)<maxCopies(card))SAVE.collection[card]=owned(card)+1;rw.push(`🌟 ${CARDS[card].name} (모험 전용 카드)`);}
     save();}

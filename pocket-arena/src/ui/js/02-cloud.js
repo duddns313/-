@@ -64,6 +64,7 @@ migrate();
 /* 카드 1장을 얻는다. 덱에 넣을 수 있는 수(2장, 전설 1장)를 넘으면 가루로 바꾼다 */
 function gainCard(id){
   const fin=rollFin(CARDS[id]),finNew=addFin(id,fin);
-  if(owned(id)<maxCopies(id)){const isNew=!owned(id);SAVE.collection[id]=owned(id)+1;return{id,isNew,dust:0,fin,finNew};}
-  const d=DUST[CARDS[id].r];SAVE.dust+=d;return{id,isNew:false,dust:d,fin,finNew};
+  if(owned(id)<maxCopies(id)){const isNew=!owned(id);SAVE.collection[id]=owned(id)+1;return{id,isNew,dust:0,coin:0,fin,finNew};}
+  /* 중복: 가루 + 코인 조금 */
+  const d=DUST[CARDS[id].r],co=DUPCOIN[CARDS[id].r]||0;SAVE.dust+=d;SAVE.coins+=co;return{id,isNew:false,dust:d,coin:co,fin,finNew};
 }

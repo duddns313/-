@@ -7,7 +7,7 @@
      상점 → 아래(손·진)로 끌기 : 사기
      손   → 진으로 끌기        : 내기 (놓은 자리에, 🧲는 전기 포켓몬 위에 놓으면 합체)
      진   → 진 안에서 옆으로    : 자리 바꾸기
-     진   → 상점으로 끌기       : 팔기
+     진·손 → 상점으로 끌기      : 팔기
    손 줄은 옆으로 넘겨야 하므로, 손 카드는 위·아래로 움직일 때만 드래그로 본다.
    ============================================================ */
 const BG_DRAG=true;
@@ -42,7 +42,7 @@ function bgdStart(S,ev){
   const g=S.el.cloneNode(true);g.classList.add('bgd-ghost');g.classList.remove('sel');
   g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.appendChild(g);S.ghost=g;
   S.el.classList.add('bgd-src');
-  const zone={s:['.bghand','.bgboard'],h:['.bgboard'],b:['.bgboard','.bgshop']}[S.w];
+  const zone={s:['.bghand','.bgboard'],h:['.bgboard','.bgshop'],b:['.bgboard','.bgshop']}[S.w];
   zone.forEach(q=>{const z=document.querySelector('#rogue .bgrec '+q);if(z)z.classList.add('bgd-zone');});
   const ru=document.querySelector('#rogue .bgrec');if(ru)ru.classList.add('bgd-live');
   SND.card&&SND.card();
@@ -80,7 +80,7 @@ function bgdMove(S,ev){
 const bgdMag=(S,W)=>{if(S.w!=='h'||!W||W.z!=='board'||W.over==null)return false;const P=S.ctx.P,m=P.hand[S.i],t=P.board[W.over];return!!(m&&m.kw&&m.kw.mag&&t&&t.t==='elec');};
 function bgdOk(S,W){const P=S.ctx.P;
   if(S.w==='s')return W.z==='hand'||W.z==='board';
-  if(S.w==='h')return W.z==='board'&&(P.board.length<BG.RULES.boardMax||bgdMag(S,W)||(P.hand[S.i]||{}).id==='reward');
+  if(S.w==='h')return W.z==='shop'?(P.hand[S.i]||{}).id!=='reward':W.z==='board'&&(P.board.length<BG.RULES.boardMax||bgdMag(S,W)||(P.hand[S.i]||{}).id==='reward');
   if(S.w==='b')return W.z==='shop'||W.z==='board';
   return false;}
 function bgdMark(S,W){
@@ -106,7 +106,7 @@ function bgdDrop(S,ev){
   if(!W||!bgdOk(S,W))return bgdBack(S);
   S.ghost.remove();bgdClean(S);BGsel=null;BGplace=null;
   if(S.w==='s')return ctx.act(()=>BG.buy(P,S.i));
-  if(S.w==='h'){if(bgdMag(S,W))return ctx.act(()=>BG.play(P,S.i,null,W.over));return ctx.act(()=>BG.play(P,S.i,W.pos));}
+  if(S.w==='h'){if(W.z==='shop')return ctx.act(()=>BG.sellHand(P,S.i),'sell');if(bgdMag(S,W))return ctx.act(()=>BG.play(P,S.i,null,W.over));return ctx.act(()=>BG.play(P,S.i,W.pos));}
   if(S.w==='b'){if(W.z==='shop')return ctx.act(()=>BG.sell(P,S.i),'sell');
     if(W.pos===S.i)return ctx.redo();return ctx.act(()=>{BG.move(P,S.i,W.pos);return'';});}
 }

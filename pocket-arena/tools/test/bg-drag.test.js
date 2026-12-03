@@ -28,6 +28,9 @@ let pw;try{pw=require('playwright');}catch(e){pw=require('/opt/node22/lib/node_m
   s=await st();ok(s.board.join()==='pikachu,geodude,eevee',`진 안에서 끌어서 자리 바꾸기 (${s.board})`);
   const g0=s.gold,sb=await box('.bgshop');await drag('.bgboard .bgt',sb.x+sb.width/2,sb.y+sb.height/2);
   s=await st();ok(s.board.join()==='geodude,eevee'&&s.gold===g0+1,`진→상점 끌어서 팔기 (+${s.gold-g0})`);
+  await p.evaluate(()=>{const A=window.__arena,BG=A.BG,P=BG.G.players[0];P.hand.push(BG.mk('magikarp'));A.bgRecruit();});await p.waitForTimeout(200);
+  const g1=(await st()).gold,sb2=await box('.bgshop');await drag('.bghand .bgt',sb2.x+sb2.width/2,sb2.y+sb2.height/2);
+  s=await st();ok(!s.hand.length&&s.gold===g1+1,`손→상점 끌어서 팔기 (+${s.gold-g1})`);
   await drag('.bgboard .bgt',30,-20);s=await st();ok(s.board.join()==='geodude,eevee'&&!s.sel,'엉뚱한 곳에 놓으면 그대로');
   await p.locator('.bgboard .bgt').first().tap();await p.waitForTimeout(250);s=await st();ok(s.sel,'짧게 누르면 예전처럼 선택');
   ok(!errs.length,`오류 없음${errs.length?': '+errs[0]:''}`);

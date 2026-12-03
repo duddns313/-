@@ -9,7 +9,7 @@ const nm=id=>{const c=BG.CARD[id.replace('*','')];return c?(id.endsWith('*')&&c.
 const mon=s=>{const [id,...r]=s.split(' ');return nm(id)+' '+r.join(' ');};
 const tr=id=>(BG.TRAINERS.find(t=>t.id===id)||{}).name||id;
 const act=a=>{const [h,...r]=a.split(/[:>?]/);const v=a.slice(a.search(/[:>?]/)+1);
-  if(a[0]==='b')return'산 '+nm(v);if(a[0]==='s')return'판 '+mon(v);if(a[0]==='r')return'새로고침→ '+v.split(',').map(nm).join(',');
+  if(a[0]==='b')return'산 '+nm(v);if(a.startsWith('sh:'))return'손에서 판 '+mon(v);if(a[0]==='s')return'판 '+mon(v);if(a[0]==='r')return'새로고침→ '+v.split(',').map(nm).join(',');
   if(a[0]==='u')return'등급업 '+a.slice(1);if(a==='f')return'잠금';if(a==='f0')return'잠금해제';if(a.startsWith('p:reward'))return'진화보상 사용';
   if(a[0]==='p')return'냄 '+nm(v);if(a[0]==='m')return'합체 '+v.split('>').map(nm).join('→');if(a[0]==='t')return'✨진화 '+nm(v);
   if(a.startsWith('d?'))return'발견 후보 '+v.split(',').map(nm).join('/');if(a.startsWith('d:'))return'발견 고름 '+nm(v);if(a[0]==='w')return'능력'+(v&&v!=='w'?' '+nm(v):'');return a;};

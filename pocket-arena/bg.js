@@ -293,6 +293,9 @@ const buyCost=P=>Math.max(0,R.buy-(P.tr==='surge'&&P.buys===0?1:0));
 function buy(P,i){const m=P.shop[i];if(!m||P.pend)return'없어요';if(P.gold<buyCost(P))return'코인이 모자라요';if(P.hand.length>=R.handMax)return'손이 가득 찼어요';
   P.gold-=buyCost(P);P.buys++;P.shop.splice(i,1);P.hand.push(m);L(P,'b:'+m.id);checkTriple(P);return'';}
 function sell(P,i){const m=P.board[i];if(!m)return'없어요';P.board.splice(i,1);P.gold+=R.sell;L(P,'s:'+mStr(m));giveBack(m);fxOf(m,'sell').forEach(([L,k])=>doFx(L,k,{self:m,ally:P.board,P,rng:rnd}));return'';}
+/* 손에서 바로 팔기: 진이 가득 차서 못 낼 때도 정리할 수 있게 (진화 보상 카드는 못 판다) */
+function sellHand(P,i){const m=P.hand[i];if(!m||P.pend)return'없어요';if(m.id==='reward')return'진화 보상은 열어서 써요';
+  P.hand.splice(i,1);P.gold+=R.sell;L(P,'sh:'+mStr(m));giveBack(m);fxOf(m,'sell').forEach(([L2,k])=>doFx(L2,k,{self:m,ally:P.board,P,rng:rnd}));return'';}
 function roll(P,free){if(!free){if(P.freeRolls>0)P.freeRolls--;else{if(P.gold<R.roll)return'코인이 모자라요';P.gold-=R.roll;}}
   P.shop.forEach(giveBack);P.shop=[];P.frozen=false;fillShop(P);if(!free)L(P,'r>'+P.shop.map(m=>m.id).join(','));return'';}
 function up(P){if(P.tier>=6)return'최고 등급이에요';if(P.gold<P.upCost)return'코인이 모자라요';P.gold-=P.upCost;P.tier++;L(P,'u'+P.tier);P.upCost=P.tier<6?R.upBase[P.tier+1]:0;
@@ -404,6 +407,6 @@ function aiArrange(P){const B=P.board;if(B.length<2)return;const n=G.ai.samples|
   P.board=cands[best];}
 
 root.BG={RULES:R,CARDS:BG_CARDS,CARD,TYPES:BG_TYPES,KW:BG_KW,TRAINERS:BG_TRAINERS,STYLES:BG_STYLES,
-  get G(){return G;},use(g){G=g;return g;},newGame,chooseTrainer,startRound,endRecruit,finishAi,buy,sell,play,roll,up,freeze,move,power,powerCost,pickDiscover,buyCost,
+  get G(){return G;},use(g){G=g;return g;},newGame,chooseTrainer,startRound,endRecruit,finishAi,buy,sell,sellHand,play,roll,up,freeze,move,power,powerCost,pickDiscover,buyCost,
   fight,nameOf,dexOf,tierOf,fxOf,score,aiTurn,alive,mk:id=>mk(id)};
 })(typeof window!=='undefined'?window:globalThis);

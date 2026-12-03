@@ -94,7 +94,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   const info=R.querySelector('#bgInfo');
   if(placing)info.innerHTML=`<p class="bgi-tip">${pm.kw&&pm.kw.mag&&P.board.some(x=>x.t==='elec')?'＋ 자리에 놓거나, 🧲 전기 포켓몬을 눌러 합체해요.':'＋ 자리를 눌러 놓아요. 등장 효과는 자리에 따라 달라져요.'}</p><div class="bgi-btns"><button type="button" id="bgCancel">취소</button></div>`;
   else if(BGsel&&sm){const btns=sel.w==='s'?`<button type="button" class="pri" id="bgBuy">사기 🪙${cost}</button>`:sel.w==='b'?`<button type="button" id="bgL"${sel.i===0?' disabled':''}>◀</button><button type="button" id="bgR"${sel.i>=P.board.length-1?' disabled':''}>▶</button><button type="button" id="bgSell">팔기 +🪙1</button>${tr.power.kind==='target'&&!P.powerUsed?`<button type="button" class="pri" id="bgPowT">능력 쓰기</button>`:''}`
-      :`<button type="button" class="pri" id="bgPlay">${sm.id==='reward'?'열기':'내기'}</button>`;
+      :`<button type="button" class="pri" id="bgPlay">${sm.id==='reward'?'열기':'내기'}</button>${sm.id==='reward'?'':'<button type="button" id="bgSellH">팔기 +🪙1</button>'}`;
     info.innerHTML=`<div class="bgi-body">${bgInfoHTML(sm)}</div><div class="bgi-btns">${btns}</div>`;}
   else info.innerHTML=`<p class="bgi-tip">${msg||`포켓몬을 누르면 설명이 나와요. <b>${tr.name}</b>: ${tr.text}`}</p>`;
   // 묶기
@@ -113,6 +113,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   on('#bgCancel',()=>{BGplace=null;redo();});
   on('#bgBuy',()=>{BGsel=null;SND.card&&SND.card();act(()=>BG.buy(P,sel.i));});
   on('#bgSell',()=>{BGsel=null;act(()=>BG.sell(P,sel.i),'sell');});
+  on('#bgSellH',()=>{BGsel=null;act(()=>BG.sellHand(P,sel.i),'sell');});
   on('#bgL',()=>{BG.move(P,sel.i,sel.i-1);BGsel={w:'b',i:sel.i-1};save();redo();});
   on('#bgR',()=>{BG.move(P,sel.i,sel.i+1);BGsel={w:'b',i:sel.i+1};save();redo();});
   on('#bgPlay',()=>{const m=P.hand[sel.i];BGsel=null;

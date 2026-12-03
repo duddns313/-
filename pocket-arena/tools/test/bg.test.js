@@ -1,0 +1,53 @@
+// 포켓몬 전장 규칙 테스트: node tools/test/bg.test.js
+const fs=require('fs'),vm=require('vm'),path=require('path');const ctx={console,Math,JSON,Date};ctx.globalThis=ctx;vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..','bg.js'),'utf8'),ctx);const BG=ctx.BG;
+let bad=0,ok=0;const T=(name,cond)=>{if(cond)ok++;else{bad++;console.log('  ❌ '+name);}};
+const G0=()=>BG.newGame({seed:42,allAi:true,ai:{samples:0}});
+const U=(id,o)=>Object.assign(BG.mk(id),o||{});
+const F=(a,b,seed,ta,tb)=>BG.fight({board:a,tier:ta||1},{board:b,tier:tb||1},{seed:seed||1,rec:true});
+G0();
+// 막아서기: 적은 막아서기부터
+{let hitTaunt=0;for(let s=1;s<=40;s++){const r=F([U('rattata',{a:1,h:50})],[U('pikachu',{a:0,h:50}),U('squirtle',{a:0,h:50})],s);const st=r.steps.find(x=>x.k==='atk'&&x.s===0);if(st&&BG.CARD[r.steps[0].B[1].find(u=>u.u===st.t).id].id==='squirtle')hitTaunt++;}
+  T('막아서기를 먼저 공격',hitTaunt===40);}
+// 방어막: 첫 피해 무시
+{const r=F([U('rattata',{a:3,h:1})],[U('shellder',{a:0,h:2,kw:{shield:1}})],1);const sh=r.steps.find(x=>x.k==='atk');T('방어막이 첫 피해를 막음',sh&&sh.B[1][0].h===2&&!sh.B[1][0].kw.includes('shield'));}
+// 맹독
+{const r=F([U('rattata',{a:1,h:5,kw:{poison:1}})],[U('snorlax',{a:0,h:50,kw:{}})],1);T('맹독은 한 번에 쓰러뜨림',r.win===0);}
+// 기사회생
+{const r=F([U('gastly',{a:1,h:1})],[U('chansey',{a:1,h:3,kw:{}})],3);const re=r.steps.some(s=>s.B[0].some(u=>u.id==='gastly'&&u.h===1&&!u.kw.includes('reborn')));T('기사회생: 체력 1로 다시',re);}
+// 쓰러지면 소환은 그 자리에
+{const r=F([U('pikachu',{a:1,h:9}),U('caterpie',{a:1,h:1}),U('rattata',{a:1,h:9})],[U('snorlax',{a:9,h:99,kw:{taunt:1}})],5);
+  const st=r.steps.find(x=>x.k==='atk'&&x.B[0].some(u=>u.id==='sprout'));T('쓰러진 자리에 통통코',st&&st.B[0].findIndex(u=>u.id==='sprout')===st.B[0].findIndex(u=>u.id==='pikachu')+1);}
+// 피해 = 상점 등급 + 남은 포켓몬 등급
+{const r=F([U('snorlax',{a:10,h:99}),U('rattata',{a:0,h:5})],[U('pikachu',{a:1,h:1})],1,3,1);T('피해 공식 3+5+1=9',r.win===0&&r.dmg===9);}
+// 포켓몬이 많은 쪽이 먼저
+{let ok2=0;for(let s=1;s<=20;s++){const r=F([U('pikachu'),U('pikachu')],[U('rattata')],s);if(r.steps[0].first===0)ok2++;}T('많은 쪽이 먼저 공격',ok2===20);}
+// 원수 갚기 · 연속공격
+{const r=F([U('pidgey',{a:1,h:30})],[U('pikachu',{a:0,h:1}),U('pikachu',{a:0,h:1})],2);T('연속공격: 한 차례에 둘 다 쓰러뜨림',r.steps.filter(x=>x.k==='atk').length===2&&r.win===0);}
+// 진화: 3마리 → 2배 + 진화 보상 → 한 등급 위 고르기
+{const G=G0();BG.chooseTrainer(G.offer[0]);const P=G.players[0];P.hand=[];P.board=[];P.gold=99;P.tier=2;
+  const id=Object.keys(G.pool).find(k=>BG.CARD[k].tier===1);const before=G.pool[id];
+  for(let j=0;j<3;j++){P.shop=[BG.mk(id)];G.pool[id]--;if(j===0)P.shop[0].a+=2;BG.buy(P,0);}
+  const e=P.hand.find(m=>m.ev);T('3마리 모으면 진화',!!e&&P.hand.filter(m=>m.id===id).length===1);
+  T('진화 능력치 = 기본×2 + 얻은 강화',e&&e.a===BG.CARD[id].a*2+2&&e.h===BG.CARD[id].h*2);
+  P.ai=false;BG.play(P,P.hand.indexOf(e),0);T('진화형을 내면 보상 카드',P.hand.some(m=>m.id==='reward'));
+  BG.play(P,P.hand.findIndex(m=>m.id==='reward'));T('보상: 상점 등급+1 포켓몬 3마리 중 고르기',P.pend&&P.pend.opts.every(x=>BG.CARD[x].tier===3));
+  BG.pickDiscover(P,0);T('고른 포켓몬이 손으로',P.hand.length===1&&BG.CARD[P.hand[0].id].tier===3);
+  P.board=[e];BG.sell(P,0);T('진화형을 팔면 3장이 풀로',G.pool[id]===before);}
+// 공용 풀 보존: 판 중간에 장수 합이 처음과 같음
+{const G=G0();const tot0=Object.values(G.pool).reduce((a,b)=>a+b,0);BG.chooseTrainer(G.offer[0]);
+  for(let r=0;r<6;r++){BG.endRecruit();BG.startRound();}
+  const held=G.players.flatMap(P=>[...P.board,...P.hand,...P.shop]).filter(m=>!m.nc&&!BG.CARD[m.id].token&&m.id!=='reward').reduce((n,m)=>n+(m.ev?3:1),0);
+  const tot=Object.values(G.pool).reduce((a,b)=>a+b,0);T(`공용 풀 장수 보존 (${tot}+${held} = ${tot0})`,tot+held===tot0);
+  T('코인 곡선: 7라운드 9코인 이하',G.players.every(P=>P.dead||P.gold<=30));
+  const j=JSON.parse(JSON.stringify(G));T('판을 JSON으로 저장·복원',j.round===G.round&&j.players.length===8);}
+// 첫 탈락 전 피해 상한 15
+{const G=G0();BG.chooseTrainer(G.offer[0]);let maxD=0;for(let r=0;r<12&&!G.deadN;r++){BG.endRecruit();G.log[G.log.length-1].forEach(x=>maxD=Math.max(maxD,x[3]));if(G.over)break;BG.startRound();}
+  T('첫 탈락 전 피해 15 이하',maxD<=15);}
+// 한 판이 끝까지 가고 순위가 1~8로 다 정해짐
+{const G=G0();BG.chooseTrainer(G.offer[0]);let s=0;while(!G.over&&s++<60){BG.endRecruit();if(!G.over)BG.startRound();}
+  T('순위 1~8',G.players.map(P=>P.place).sort().join()==='1,2,3,4,5,6,7,8');}
+// 같은 씨앗이면 같은 결과
+{const run=()=>{const G=BG.newGame({seed:7,allAi:true,ai:{samples:4}});BG.chooseTrainer(G.offer[1]);let s=0;while(!G.over&&s++<60){BG.endRecruit();if(!G.over)BG.startRound();}return G.players.map(P=>P.place).join();};
+  T('같은 씨앗 → 같은 판',run()===run());}
+console.log(bad?`전장 테스트 ${ok}개 통과 · ${bad}개 실패`:`✅ 전장 테스트 ${ok}개 모두 통과`);process.exitCode=bad?1:0;

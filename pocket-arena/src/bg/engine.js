@@ -1,0 +1,261 @@
+/* ============================================================
+   포켓몬 전장 엔진 — window.BG (화면 없음 · Node 시뮬레이터에서도 씀)
+   한 판 G 는 JSON 으로 저장할 수 있게 순수 데이터만 담는다.
+   AI: 사람 공략의 레벨 곡선 + 체력을 자원으로 + 배치는 전투를 미리 여러 번 돌려 고른다(밥의 친구 방식).
+       미리 돌릴 때마다 난수 씨앗을 새로 뽑는다(같은 난수를 이어 쓰면 미래가 새어 나옴 — 논문의 함정).
+   ============================================================ */
+(function(root){
+'use strict';
+const R=BG_RULES,CARD=BG_CARD;
+let G=null;
+function rnd(){G.rs=G.rs+0x6D2B79F5|0;let t=Math.imul(G.rs^G.rs>>>15,1|G.rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+function rngFrom(seed){let s=seed>>>0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const seed32=()=>Math.floor(rnd()*4294967296);
+const pickR=(a,r)=>a[Math.floor(r()*a.length)];
+const shuffleR=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ---------- 포켓몬 한 마리 ---------- */
+function mk(id){const c=CARD[id];const kw={};(c.kw||[]).forEach(k=>kw[k]=1);return{u:++G.uid,id,a:c.a,h:c.h,kw,t:c.t||'',ev:0};}
+const nameOf=m=>{const c=CARD[m.id];return m.ev?(c.evo?c.evo[0]:'✨'+c.name):c.name;};
+const dexOf=m=>{const c=CARD[m.id];return m.ev&&c.evo?c.evo[1]:c.dex;};
+const tierOf=m=>CARD[m.id].tier||1;
+/* 효과 목록: [효과배열, 배수] — 진화하면 2배, 합체한 포켓몬 효과도 함께 */
+function fxOf(m,key){const out=[];const add=(id,ev)=>{const f=CARD[id].fx;if(f&&f[key])out.push([f[key],ev?2:1]);};add(m.id,m.ev);(m.mg||[]).forEach(x=>add(x.id,x.ev));
+  if(key==='dr'&&m.dr)m.dr.forEach(t=>out.push([[{k:'summon',id:t,n:1}],1]));return out;}
+const hasFx=m=>!!CARD[m.id].fx||!!(m.mg&&m.mg.length)||!!(m.dr&&m.dr.length);
+
+/* ---------- 대상 고르기 ---------- */
+function sel(e,ctx){const L=ctx.ally,self=ctx.self,r=ctx.rng;
+  const ok=x=>x&&x.h>0&&(!e.type||x.t===e.type)&&(!e.kwHas||x.kw[e.kwHas]);
+  const base=L.filter(ok);const i=L.indexOf(self);
+  switch(e.to){
+    case 'self':return self&&self.h>0?[self]:[];
+    case 'right':return ok(L[i+1])?[L[i+1]]:[];
+    case 'adj':return[L[i-1],L[i+1]].filter(x=>x&&x.h>0);
+    case 'randOther':{const c=base.filter(x=>x!==self);return c.length?[pickR(c,r)]:[];}
+    case 'rand':{const c=base.filter(x=>x!==self);return c.length?[pickR(c,r)]:[];}
+    case 'allOther':return base.filter(x=>x!==self);
+    case 'all':return base;
+    case 'randN':return shuffleR(base.slice(),r).slice(0,e.n||1);
+    case 'target':return ctx.target&&ok(ctx.target)?[ctx.target]:[];
+    case 'randFoe':{const c=(ctx.foe||[]).filter(x=>x.h>0);return c.length?[pickR(c,r)]:[];}
+    case 'topFoe':{const c=(ctx.foe||[]).filter(x=>x.h>0);if(!c.length)return[];const m=Math.max(...c.map(x=>x.a));return[pickR(c.filter(x=>x.a===m),r)];}
+  }return[];}
+
+/* ---------- 효과 실행 (상점·전투 공통) ---------- */
+function addStats(x,a,h,ctx,perm){x.a+=a;x.h+=h;if(ctx.cb&&perm&&x.src&&ctx.cb.perm){const s=ctx.cb.perm[x.side];const m=s&&s.find(y=>y.u===x.src);if(m){m.a+=a;m.h+=h;}}}
+function doFx(list,k,ctx){const P=ctx.P;
+  for(const e of list){switch(e.k){
+    case 'buff':sel(e,ctx).forEach(x=>addStats(x,(e.a||0)*k,(e.h||0)*k,ctx,e.perm!==0));break;
+    case 'kw':for(let n=0;n<k;n++)sel(e,ctx).forEach(x=>x.kw[e.kw]=1);break;
+    case 'debuff':for(let n=0;n<(e.times||1);n++)sel(e,ctx).forEach(x=>x.a=Math.max(0,x.a-e.a*k));break;
+    case 'doubleAtk':ctx.ally.filter(x=>x.h>0&&x.t===e.type).forEach(x=>x.a*=k>1?3:2);break;
+    case 'zeroTop':for(let n=0;n<k;n++){const c=(ctx.foe||[]).filter(x=>x.h>0&&x.a>0);if(c.length){const m=Math.max(...c.map(x=>x.a));pickR(c.filter(x=>x.a===m),ctx.rng).a=0;}}break;
+    case 'summon':for(let n=0;n<e.n*k;n++)summon(ctx,e.id);break;
+    case 'giveDr':for(let n=0;n<k;n++)sel(e,ctx).forEach(x=>(x.dr||(x.dr=[])).push(e.dr));break;
+    case 'copyBest':for(let n=0;n<k;n++){const c=ctx.ally.filter(x=>x.h>0&&x.id!=='celebi');if(c.length){const b=c.reduce((p,q)=>q.a+q.h>p.a+p.h?q:p);summon(ctx,null,b);}}break;
+    case 'dmgAll':if(ctx.cb)(ctx.foe||[]).filter(x=>x.h>0).forEach(x=>ctx.cb.hit(x,e.n*k,null));break;
+    case 'dmgRand':if(ctx.cb){const c=(ctx.foe||[]).filter(x=>x.h>0);if(c.length)ctx.cb.hit(pickR(c,ctx.rng),e.n*k,null);}break;
+    case 'goldNext':if(P)P.goldNext+=e.n*k;break;
+    case 'goldNow':if(P&&!(e.once&&ctx.self.onceR===G.round)){P.gold+=e.n*k;ctx.self.onceR=G.round;}break;
+    case 'freeRoll':if(P)P.freeRolls+=e.n*k;break;
+    case 'shopBuff':if(P){const b=P.shopBuff[e.type]||(P.shopBuff[e.type]={a:0,h:0});b.a+=e.a*k;b.h+=e.h*k;P.shop.filter(x=>x.t===e.type).forEach(x=>{x.a+=e.a*k;x.h+=e.h*k;});}break;
+    case 'becomeMajor':{const cnt={};ctx.ally.forEach(x=>{if(x!==ctx.self&&x.t)cnt[x.t]=(cnt[x.t]||0)+1;});const best=Object.entries(cnt).sort((p,q)=>q[1]-p[1])[0];if(best)ctx.self.t=best[0];break;}
+    case 'copyShop':if(P)for(let n=0;n<k;n++){const c=P.shop.filter(x=>x.id!=='ditto');if(P.hand.length>=R.handMax||!c.length)break;const b=c.reduce((p,q)=>tierOf(q)>tierOf(p)?q:p);const m={...b,kw:{...b.kw},u:++G.uid,nc:1};P.hand.push(m);checkTriple(P);}break;
+    case 'rollBuff':if(P){roll(P,true);(e.all?P.shop:P.shop.length?[pickR(P.shop,rnd)]:[]).forEach(x=>{x.a+=e.a;x.h+=e.h;});}break;
+    case 'discoverNow':if(P)discover(P,P.tier,'power');break;
+    case 'nextPoison':if(P)P.poisonNext=1;break;
+  }}}
+function summon(ctx,id,copy){if(ctx.cb)return ctx.cb.summon(ctx,id,copy);const P=ctx.P;if(!P||P.board.length>=R.boardMax)return;
+  const m=copy?{...copy,kw:{...copy.kw},u:++G.uid,nc:1}:mk(id);m.nc=1;const i=P.board.indexOf(ctx.self);P.board.splice(i<0?P.board.length:i+1,0,m);}
+
+/* ---------- 자동 전투 ----------
+   A,B: {board:[포켓몬], tier, P(없어도 됨)} · opt:{seed, rec(기록), perm(전투 중 "계속" 강화를 진에 남김)}
+   결과: {win:0|1|-1(비김), dmg, surv, steps} */
+function fight(A,B,opt){opt=opt||{};const rng=rngFrom(opt.seed||1);let nu=0,cur=0,guard=0;
+  const sides=[A,B].map((X,s)=>({X,us:X.board.map(m=>({u:m.u,id:m.id,a:m.a,h:m.h,kw:{...m.kw},t:m.t,ev:m.ev,mg:m.mg?m.mg.map(x=>({...x})):null,dr:m.dr?m.dr.slice():null,side:s,src:opt.perm?m.u:0})),ptr:0,erika:X.P&&X.P.tr==='erika',hurtQ:[]}));
+  sides.forEach(S=>S.us.forEach(u=>{const av=CARD[u.id].fx&&CARD[u.id].fx.avenge;if(av)u.avc=av.n;}));
+  const steps=[];const snap=()=>sides.map(S=>S.us.map(u=>({u:u.u,id:u.id,a:u.a,h:u.h,kw:Object.keys(u.kw).filter(k=>u.kw[k]),ev:u.ev,t:u.t})));
+  const ctxOf=(u,s)=>({self:u,ally:sides[s].us,foe:sides[1-s].us,rng,cb,P:null,side:s});
+  const cb={perm:opt.perm?[A.board,B.board]:null,
+    hit(x,n,src){if(n<=0||x.h<=0)return;if(x.kw.shield){x.kw.shield=0;return;}x.h-=n;if(src&&src.kw.poison)x.h=Math.min(x.h,0);if(x.h<=0){x.killer=src;}else sides[x.side].hurtQ.push(x);},
+    summon(ctx,id,copy){const s=ctx.side,L=sides[s].us;if(L.length>=R.boardMax)return;
+      let u;if(copy)u={...copy,kw:{...copy.kw},mg:copy.mg?copy.mg.map(x=>({...x})):null,dr:copy.dr?copy.dr.slice():null,u:'s'+(++nu),side:s,src:0,killer:null};
+      else{const c=CARD[id];const kw={};(c.kw||[]).forEach(k=>kw[k]=1);u={u:'s'+(++nu),id,a:c.a,h:c.h,kw,t:c.t||'',ev:0,side:s,src:0};}
+      const at=ctx.pos!=null?ctx.pos++:Math.min(L.length,L.indexOf(ctx.self)+1||L.length);L.splice(at,0,u);
+      const av=CARD[u.id].fx&&CARD[u.id].fx.avenge;if(av)u.avc=av.n;return u;}};
+  const fire=(u,key,s,extra)=>fxOf(u,key).forEach(([L,k])=>doFx(L,k,Object.assign(ctxOf(u,s),extra||{})));
+  function cleanup(){for(let loop=0;loop<50;loop++){
+      for(const s of [cur,1-cur]){const q=sides[s].hurtQ;sides[s].hurtQ=[];q.forEach(u=>{if(u.h>0)fire(u,'hurt',s);});}
+      let any=false;
+      for(const s of [cur,1-cur]){const S=sides[s];
+        for(let i=0;i<S.us.length;i++){const u=S.us[i];if(u.h>0)continue;any=true;S.us.splice(i,1);
+          if(u.killer&&u.killer.h>0)fire(u.killer,'kill',u.killer.side);
+          const drs=fxOf(u,'dr');if(drs.length){let times=1+S.us.filter(x=>x.h>0).reduce((n,x)=>n+fxOf(x,'aura').reduce((m,[L,k])=>m+(L.some(e=>e.k==='drTwice')?k:0),0),0);
+            if(S.erika){times++;S.erika=false;}const pos={pos:i};for(let t=0;t<times;t++)drs.forEach(([L,k])=>doFx(L,k,Object.assign(ctxOf(u,s),pos)));}
+          if(u.kw.reborn){const c=CARD[u.id];const kw={};(c.kw||[]).forEach(k=>{if(k!=='reborn')kw[k]=1;});
+            const r=cb.summon({side:s,pos:Math.min(i,S.us.length),self:u},null,{...u,a:c.a*(u.ev?2:1),h:1,kw,mg:null,dr:null});if(r)fire(r,'reborn',s);}
+          S.us.filter(x=>x.h>0&&x.avc).forEach(x=>{if(--x.avc<=0){const av=CARD[x.id].fx.avenge;x.avc=av.n;doFx(av.fx,x.ev?2:1,ctxOf(x,s));}});
+          i=-1;}}
+      if(!any&&!sides[0].hurtQ.length&&!sides[1].hurtQ.length)return;}}
+  // 누가 먼저: 포켓몬이 많은 쪽 (같으면 무작위)
+  const n0=sides[0].us.length,n1=sides[1].us.length;cur=n0>n1?0:n1>n0?1:(rng()<.5?0:1);const first=cur;
+  if(opt.rec)steps.push({k:'pre',B:snap(),first});
+  for(const s of [first,1-first]){const S=sides[s];if(S.X.P&&S.X.P.poisonNext){const c=S.us.filter(u=>!u.kw.poison);if(c.length)pickR(c,rng).kw.poison=1;}
+    S.us.slice().forEach(u=>{if(u.h>0)fire(u,'soc',s);});}
+  cleanup();if(opt.rec)steps.push({k:'soc',B:snap()});
+  function nextAtt(S){const L=S.us;if(!L.length)return null;for(let j=0;j<L.length;j++){const u=L[(S.ptr+j)%L.length];if(u.a>0&&u.h>0)return u;}return null;}
+  while(sides[0].us.length&&sides[1].us.length&&guard++<400){
+    const S=sides[cur],att=nextAtt(S);
+    if(!att){if(!nextAtt(sides[1-cur]))break;cur=1-cur;continue;}
+    const idx0=S.us.indexOf(att);
+    for(let sw=0;sw<(att.kw.wf?2:1);sw++){if(att.h<=0||!sides[1-cur].us.length)break;
+      const foe=sides[1-cur].us;const tz=foe.filter(u=>u.kw.taunt);const tgt=pickR(tz.length?tz:foe,rng);
+      fire(att,'atk',cur);
+      const ti=foe.indexOf(tgt);const hits=[tgt];if(att.kw.cleave){if(foe[ti-1])hits.unshift(foe[ti-1]);if(foe[ti+1])hits.push(foe[ti+1]);}
+      const da=att.a,dt=tgt.a;hits.forEach(x=>cb.hit(x,da,att));cb.hit(att,dt,tgt);
+      cleanup();if(opt.rec)steps.push({k:'atk',s:cur,a:att.u,t:tgt.u,cl:hits.length>1?hits.map(x=>x.u):null,B:snap()});}
+    const ni=S.us.indexOf(att);S.ptr=ni>=0?ni+1:idx0;if(S.ptr>=S.us.length)S.ptr=0;
+    cur=1-cur;}
+  const L0=sides[0].us.length,L1=sides[1].us.length;const win=L0&&!L1?0:L1&&!L0?1:-1;
+  let dmg=0,surv=[];if(win>=0){surv=sides[win].us;dmg=([A,B][win].tier||1)+surv.reduce((n,u)=>n+tierOf(u),0);}
+  return{win,dmg,surv:surv.length,steps};}
+
+/* ---------- 한 판 ---------- */
+function newGame(opt){opt=opt||{};const seed=(opt.seed||Date.now())>>>0;
+  G={v:1,seed,rs:seed,round:0,uid:0,phase:'pick',types:[],pool:{},players:[],ghost:null,deadN:0,over:false,log:[],ai:opt.ai||{samples:12}};
+  const tk=Object.keys(BG_TYPES);G.types=shuffleR(tk.slice(),rnd).slice(0,R.typesPerGame);
+  BG_CARDS.forEach(c=>{if(!c.token&&(!c.t||G.types.includes(c.t)))G.pool[c.id]=R.copies[c.tier];});
+  const trs=shuffleR(BG_TRAINERS.map(t=>t.id),rnd);G.offer=trs.slice(0,3);G.trOrder=trs;
+  const sty=BG_STYLES.map(s=>s.id);
+  for(let i=0;i<R.players;i++)G.players.push({i,name:'',tr:'',hp:R.hp,armor:0,tier:1,upCost:R.upBase[2],gold:0,goldNext:0,freeRolls:0,shop:[],frozen:false,board:[],hand:[],
+    dead:false,place:0,ai:opt.allAi?true:i>0,style:sty[(i+Math.floor(rnd()*4))%sty.length],opp:[],shopBuff:{},buys:0,powerUsed:false,pend:null,poisonNext:0,triples:0,lastDmg:0,lastOpp:-1});
+  return G;}
+function chooseTrainer(trId){const left=G.trOrder.filter(t=>t!==trId);const ids=[trId,...left];
+  G.players.forEach((P,i)=>{const t=BG_TRAINERS.find(x=>x.id===ids[i]);P.tr=t.id;P.name=t.name;P.armor=t.armor;P.hp=t.hp||R.hp;});
+  G.phase='recruit';startRound();return G;}
+const alive=()=>G.players.filter(P=>!P.dead);
+
+/* ---------- 상점 ---------- */
+function drawOne(tier){const ids=Object.keys(G.pool).filter(id=>G.pool[id]>0&&CARD[id].tier<=tier);const tot=ids.reduce((n,id)=>n+G.pool[id],0);if(!tot)return null;
+  let r=rnd()*tot;for(const id of ids){r-=G.pool[id];if(r<0){G.pool[id]--;return id;}}return null;}
+function giveBack(m){if(m.nc||CARD[m.id].token)return;if(G.pool[m.id]!=null)G.pool[m.id]+=m.ev?3:1;}
+function fillShop(P){const n=R.shopSize[P.tier];while(P.shop.length<n){const id=drawOne(P.tier);if(!id)break;const m=mk(id);const b=P.shopBuff[m.t];if(b){m.a+=b.a;m.h+=b.h;}P.shop.push(m);}}
+function startTurn(P){if(G.round>1&&P.tier<6)P.upCost=Math.max(0,P.upCost-1);
+  P.gold=Math.min(R.goldMax,R.goldStart+G.round-1)+P.goldNext;P.goldNext=0;P.buys=0;P.powerUsed=false;
+  if(P.frozen)P.frozen=false;else{P.shop.forEach(giveBack);P.shop=[];}fillShop(P);}
+function startRound(){G.round++;G.phase='recruit';alive().forEach(startTurn);alive().filter(P=>P.ai).forEach(aiTurn);}
+const buyCost=P=>Math.max(0,R.buy-(P.tr==='surge'&&P.buys===0?1:0));
+function buy(P,i){const m=P.shop[i];if(!m||P.pend)return'없어요';if(P.gold<buyCost(P))return'코인이 모자라요';if(P.hand.length>=R.handMax)return'손이 가득 찼어요';
+  P.gold-=buyCost(P);P.buys++;P.shop.splice(i,1);P.hand.push(m);checkTriple(P);return'';}
+function sell(P,i){const m=P.board[i];if(!m)return'없어요';P.board.splice(i,1);P.gold+=R.sell;giveBack(m);fxOf(m,'sell').forEach(([L,k])=>doFx(L,k,{self:m,ally:P.board,P,rng:rnd}));return'';}
+function roll(P,free){if(!free){if(P.freeRolls>0)P.freeRolls--;else{if(P.gold<R.roll)return'코인이 모자라요';P.gold-=R.roll;}}
+  P.shop.forEach(giveBack);P.shop=[];P.frozen=false;fillShop(P);return'';}
+function up(P){if(P.tier>=6)return'최고 등급이에요';if(P.gold<P.upCost)return'코인이 모자라요';P.gold-=P.upCost;P.tier++;P.upCost=P.tier<6?R.upBase[P.tier+1]:0;
+  if(P.shop.length<R.shopSize[P.tier]&&!P.frozen)fillShop(P);return'';}
+function freeze(P){P.frozen=!P.frozen;return'';}
+function move(P,from,to){const m=P.board.splice(from,1)[0];if(!m)return;P.board.splice(Math.max(0,Math.min(to,P.board.length)),0,m);}
+/* 내기: pos 진 자리 · merge 합체할 전기 포켓몬 자리 */
+function play(P,i,pos,merge){const m=P.hand[i];if(!m||P.pend)return'없어요';
+  if(m.id==='reward'){P.hand.splice(i,1);discover(P,Math.min(6,P.tier+(R.evoReward==='same'?0:1)),'evo');return'';}
+  if(m.kw.mag&&merge!=null&&P.board[merge]&&P.board[merge].t==='elec'){const t=P.board[merge];P.hand.splice(i,1);
+    t.a+=m.a;t.h+=m.h;Object.keys(m.kw).forEach(k=>{if(k!=='mag'&&m.kw[k])t.kw[k]=1;});(t.mg||(t.mg=[])).push({id:m.id,ev:m.ev},...(m.mg||[]));if(m.dr)(t.dr||(t.dr=[])).push(...m.dr);
+    afterPlay(P,m,t);return'';}
+  if(P.board.length>=R.boardMax)return'진이 가득 찼어요 (7마리)';
+  P.hand.splice(i,1);pos=pos==null?P.board.length:Math.max(0,Math.min(pos,P.board.length));P.board.splice(pos,0,m);
+  fxOf(m,'play').forEach(([L,k])=>doFx(L,k,{self:m,ally:P.board,P,rng:rnd,target:null}));afterPlay(P,m,m);return'';}
+function afterPlay(P,m,on){P.board.filter(x=>x!==on).forEach(x=>{const pt=CARD[x.id].fx&&CARD[x.id].fx.playType;const all=[[pt,x.ev?2:1],...(x.mg||[]).map(g=>[CARD[g.id].fx&&CARD[g.id].fx.playType,g.ev?2:1])];
+    all.forEach(([q,k])=>{if(q&&(m.t===q.type))doFx(q.fx,k,{self:x,ally:P.board,P,rng:rnd});});});
+  if(m.ev&&!m.rewarded&&R.evoReward!=='none'&&!P.noReward){m.rewarded=1;if(P.hand.length<R.handMax)P.hand.push({u:++G.uid,id:'reward',a:0,h:0,kw:{},t:'',ev:0});}}
+/* 진화: 같은 포켓몬 3마리(손+진) → 진화형 하나를 손으로. 능력치는 기본×2 + 각자 얻은 강화 */
+function checkTriple(P){for(let loop=0;loop<4;loop++){const cnt={};[...P.hand,...P.board].forEach(m=>{if(!m.ev&&!CARD[m.id].token&&m.id!=='reward')cnt[m.id]=(cnt[m.id]||0)+1;});
+    const id=Object.keys(cnt).find(k=>cnt[k]>=3);if(!id)return;const c=CARD[id];let got=[];
+    for(const L of [P.hand,P.board])for(let j=L.length-1;j>=0&&got.length<3;j--)if(L[j].id===id&&!L[j].ev)got.push(L.splice(j,1)[0]);
+    const e=mk(id);e.ev=1;e.a=c.a*2+got.reduce((n,x)=>n+x.a-c.a,0);e.h=c.h*2+got.reduce((n,x)=>n+x.h-c.h,0);
+    got.forEach(x=>{Object.keys(x.kw).forEach(k=>{if(x.kw[k])e.kw[k]=1;});if(x.mg)(e.mg||(e.mg=[])).push(...x.mg);if(x.dr)(e.dr||(e.dr=[])).push(...x.dr);if(x.t&&x.t!==c.t)e.t=x.t;});
+    if(got.every(x=>x.nc))e.nc=1;P.hand.push(e);P.triples++;}}
+function discover(P,tier,why){const ids=Object.keys(G.pool).filter(id=>G.pool[id]>0&&CARD[id].tier===tier);const opts=shuffleR(ids,rnd).slice(0,3);
+  if(!opts.length)return;P.pend={opts,why,tier};if(P.ai)pickDiscover(P,aiBestOf(P,opts));}
+function pickDiscover(P,j){if(!P.pend)return;const id=P.pend.opts[j]||P.pend.opts[0];P.pend=null;if(G.pool[id]>0)G.pool[id]--;if(P.hand.length<R.handMax){P.hand.push(mk(id));checkTriple(P);}}
+/* 트레이너 능력 */
+function powerCost(P){const t=BG_TRAINERS.find(x=>x.id===P.tr);return t&&t.power.kind!=='passive'?t.power.cost:null;}
+function power(P,target){const t=BG_TRAINERS.find(x=>x.id===P.tr);if(!t||t.power.kind==='passive')return'늘 켜져 있는 능력이에요';if(P.powerUsed)return'이번 턴에 이미 썼어요';
+  if(P.gold<t.power.cost)return'코인이 모자라요';if(t.power.kind==='target'&&!P.board[target])return'포켓몬을 골라 주세요';if(t.id==='sabrina'&&P.hand.length>=R.handMax)return'손이 가득 찼어요';
+  P.gold-=t.power.cost;P.powerUsed=true;doFx(t.power.fx,1,{self:null,ally:P.board,P,rng:rnd,target:P.board[target]});return'';}
+function endTurn(P){if(P.pend)pickDiscover(P,0);P.board.slice().forEach(m=>{if(P.board.includes(m))fxOf(m,'end').forEach(([L,k])=>doFx(L,k,{self:m,ally:P.board,P,rng:rnd}));});}
+
+/* ---------- 상대 정하기 · 전투 · 피해 ---------- */
+function pairUp(){const L=shuffleR(alive().map(P=>P.i),rnd);let best=null,bestBad=1e9;
+  for(let t=0;t<40;t++){const o=t?shuffleR(L.slice(),rnd):L;let bad=0;for(let j=0;j+1<o.length;j+=2){const A=G.players[o[j]];if(A.opp.slice(-R.noRematch).includes(o[j+1]))bad++;}
+    if(bad<bestBad){best=o.slice();bestBad=bad;if(!bad)break;}}
+  const pairs=[];for(let j=0;j+1<best.length;j+=2)pairs.push([best[j],best[j+1]]);if(best.length%2)pairs.push([best[best.length-1],-1]);return pairs;}
+function endRecruit(){alive().forEach(endTurn);G.phase='combat';const pairs=pairUp();const res=[];const cap=G.deadN===0?R.earlyCap:99;
+  for(const [a,b] of pairs){const A=G.players[a],B=b>=0?G.players[b]:null;
+    const SA={board:A.board,tier:A.tier,P:A},SB=B?{board:B.board,tier:B.tier,P:B}:{board:(G.ghost?G.ghost.board:[]),tier:G.ghost?G.ghost.tier:1,P:null};
+    const rec=!A.ai||(B&&!B.ai);const r=fight(SA,SB,{seed:seed32(),rec,perm:true});
+    A.poisonNext=0;if(B)B.poisonNext=0;
+    let dmg=Math.min(cap,r.dmg);const loser=r.win===0?B:r.win===1?A:null;
+    if(loser){const ab=Math.min(loser.armor,dmg);loser.armor-=ab;loser.hp-=dmg-ab;}
+    A.opp.push(b);if(B)B.opp.push(a);A.lastOpp=b;if(B)B.lastOpp=a;A.lastDmg=r.win===1?-dmg:r.win===0?dmg:0;if(B)B.lastDmg=-A.lastDmg;
+    res.push({a,b,win:r.win,dmg,steps:rec?r.steps:null,ghost:B?null:(G.ghost?G.ghost.name:'')});}
+  const fresh=alive().filter(P=>P.hp<=0).sort((p,q)=>q.hp-p.hp);const left=alive().length-fresh.length;
+  fresh.forEach((P,j)=>{P.dead=true;P.place=left+1+j;P.board.forEach(giveBack);P.hand.forEach(giveBack);P.shop.forEach(giveBack);});
+  if(fresh.length){const w=fresh[fresh.length-1];G.ghost={board:w.board.map(m=>({...m,kw:{...m.kw}})),tier:w.tier,name:w.name};G.deadN+=fresh.length;}
+  fresh.forEach(P=>{P.board=[];P.hand=[];P.shop=[];});
+  const al=alive();if(al.length<=1){if(al[0])al[0].place=1;G.over=true;G.phase='over';}
+  else if(G.players[0].dead&&!G.players[0].ai){G.phase='over';G.over=true;}
+  G.log.push(res.map(r=>[r.a,r.b,r.win,r.dmg]));return res;}
+/* 사람이 진 뒤 AI끼리 끝까지 (순위표 완성용) */
+function finishAi(){let g=0;while(alive().length>1&&g++<60){startRound();endRecruit();if(alive().length<=1)break;}const al=alive();if(al[0])al[0].place=1;}
+
+/* ---------- AI ----------
+   점수 = 공격+체력 + 키워드 값 + 효과 값 · 내 주력 타입이면 더 · 같은 포켓몬이 있으면 진화 가산 */
+function kwVal(m){const k=m.kw;return(k.taunt?1:0)+(k.shield?m.a*.8+1:0)+(k.poison?5:0)+(k.wf?m.a*.8:0)+(k.cleave?m.a*.6:0)+(k.reborn?(m.a+1)*.5:0);}
+function focusOf(P){const cnt={};P.board.forEach(x=>{if(x.t)cnt[x.t]=(cnt[x.t]||0)+1;});const b=Object.entries(cnt).sort((p,q)=>q[1]-p[1])[0];return b&&b[1]>=2?b[0]:null;}
+function copiesOf(P,id){return[...P.hand,...P.board].filter(x=>x.id===id&&!x.ev).length;}
+function score(P,m){let s=m.a+m.h+kwVal(m)+(hasFx(m)?tierOf(m)*1.4:0);if(m.ev)s*=1.15;
+  const f=focusOf(P);if(m.t&&f===m.t)s*=1.2+.05*P.board.filter(x=>x.t===m.t).length;
+  const sty=BG_STYLES.find(x=>x.id===P.style)||{};const pb=sty.pairBonus||1;const c=m.ev?0:copiesOf(P,m.id);if(c===1)s+=3*pb;if(c>=2)s+=10*pb;return s;}
+function aiBestOf(P,ids){let b=0,bs=-1;ids.forEach((id,j)=>{const s=score(P,mk(id));if(s>bs){bs=s;b=j;}});return b;}
+function wantLevel(P){if(P.tier>=6)return false;const sty=BG_STYLES.find(x=>x.id===P.style)||BG_STYLES[0];let c=sty.curve[P.tier+1];
+  const hp=P.hp+P.armor;if(hp<=12&&P.tier>=3)c+=2;else if(hp<=18&&P.tier>=3)c+=1;
+  return G.round>=c||(P.upCost<=1&&P.gold>=P.upCost+R.buy);}
+function aiPlayHand(P){let g=0;for(let j=0;j<P.hand.length&&g++<40;j++){const m=P.hand[j];
+    if(m.id==='reward'){play(P,j,null);j=-1;continue;}
+    if(m.kw.mag){const ei=P.board.map((x,i)=>[x,i]).filter(([x])=>x.t==='elec').sort((p,q)=>(q[0].a+q[0].h)-(p[0].a+p[0].h))[0];if(ei){play(P,j,null,ei[1]);j=-1;continue;}}
+    if(P.board.length<R.boardMax){play(P,j,P.board.length);j=-1;continue;}
+    const w=P.board.map((x,i)=>[score(P,x),i]).sort((p,q)=>p[0]-q[0])[0];if(w&&score(P,m)>w[0]+1){sell(P,w[1]);play(P,j,P.board.length);j=-1;}}}
+function aiTurn(P){const t=BG_TRAINERS.find(x=>x.id===P.tr);let leveled=false;
+  if(wantLevel(P)&&P.gold>=P.upCost){up(P);leveled=true;}
+  if(t&&t.id==='blaine')power(P);
+  for(let loop=0;loop<40;loop++){if(P.pend)pickDiscover(P,aiBestOf(P,P.pend.opts));aiPlayHand(P);
+    const cost=buyCost(P);const sc=P.shop.map((m,i)=>[score(P,m),i]).sort((p,q)=>q[0]-p[0]);const best=sc[0];
+    const room=P.board.length+P.hand.filter(x=>x.id!=='reward').length<R.boardMax;
+    if(best&&P.gold>=cost&&P.hand.length<R.handMax){
+      if(room){buy(P,best[1]);continue;}
+      const w=P.board.map((x,i)=>[score(P,x),i]).sort((p,q)=>p[0]-q[0])[0];
+      if(w&&best[0]>w[0]*1.15+1){buy(P,best[1]);continue;}}
+    if(t&&t.id==='misty'&&!P.powerUsed&&P.gold>=1&&(P.gold>=cost+1||P.gold<cost)){power(P);continue;}
+    if(P.freeRolls>0||P.gold>=cost+R.roll){roll(P);continue;}
+    break;}
+  if(t&&!P.powerUsed&&t.power.kind!=='passive'&&P.gold>=t.power.cost){
+    if(t.id==='brock'&&P.board.length){const b=P.board.reduce((p,q,i)=>q.a+q.h>P.board[p].a+P.board[p].h?i:p,0);power(P,b);}
+    else if(t.id==='koga'||(t.id==='sabrina'&&P.hand.length<R.handMax))power(P);
+    if(P.pend)pickDiscover(P,aiBestOf(P,P.pend.opts));aiPlayHand(P);}
+  if(!leveled&&wantLevel(P)&&P.gold>=P.upCost)up(P);
+  // 진화 짝이 상점에 있는데 코인이 없으면 얼려 둔다
+  if(P.shop.some(m=>copiesOf(P,m.id)>=1)&&P.gold<buyCost(P))P.frozen=true;
+  aiArrange(P);}
+/* 배치: 후보 순서 몇 개를 전투로 미리 돌려 보고 가장 좋은 것 (표본마다 씨앗을 새로) */
+function aiArrange(P){const B=P.board;if(B.length<2)return;const n=G.ai.samples|0;if(!n)return;
+  const opps=shuffleR(alive().filter(Q=>Q!==P&&Q.board.length),rnd).slice(0,2);if(!opps.length)return;
+  const by=f=>B.slice().sort(f);const isDr=m=>fxOf(m,'dr').length>0||m.kw.reborn;
+  const cands=[B.slice(),by((p,q)=>q.a-p.a),by((p,q)=>(isDr(q)-isDr(p))||q.a-p.a),by((p,q)=>(p.kw.taunt?1:0)-(q.kw.taunt?1:0)||q.a-p.a),shuffleR(B.slice(),rnd)];
+  let best=0,bv=-1e9;cands.forEach((c,ci)=>{let v=0;for(let s=0;s<n;s++){const O=opps[s%opps.length];const r=fight({board:c,tier:P.tier,P},{board:O.board,tier:O.tier,P:O},{seed:seed32()});
+      v+=r.win===0?1+r.dmg/30:r.win===1?-1-r.dmg/30:0;}if(v>bv+(ci?0.5:0)){bv=v;best=ci;}});
+  P.board=cands[best];}
+
+root.BG={RULES:R,CARDS:BG_CARDS,CARD,TYPES:BG_TYPES,KW:BG_KW,TRAINERS:BG_TRAINERS,STYLES:BG_STYLES,
+  get G(){return G;},use(g){G=g;return g;},newGame,chooseTrainer,startRound,endRecruit,finishAi,buy,sell,play,roll,up,freeze,move,power,powerCost,pickDiscover,buyCost,
+  fight,nameOf,dexOf,tierOf,fxOf,score,aiTurn,alive,mk:id=>mk(id)};
+})(typeof window!=='undefined'?window:globalThis);

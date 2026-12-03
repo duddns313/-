@@ -2,5 +2,5 @@
 const {execFileSync}=require('child_process'),path=require('path');let bad=0;
 // 먼저 빌드 결과가 src와 같은지(누가 결과 파일을 직접 고쳤으면 여기서 걸림)
 try{execFileSync(process.execPath,[path.join(__dirname,'..','build','build.js'),'--check'],{stdio:'inherit'});}catch(e){bad++;}
-for(const t of ['engine.test.js','e2e.test.js']){console.log(`\n== ${t}`);try{execFileSync(process.execPath,[path.join(__dirname,t)],{stdio:'inherit'});}catch(e){bad++;}}
+for(const t of ['engine.test.js','bg.test.js','e2e.test.js']){console.log(`\n== ${t}`);try{execFileSync(process.execPath,[path.join(__dirname,t)],{stdio:'inherit'});}catch(e){bad++;}}
 console.log(bad?`\n❌ 실패한 테스트 묶음 ${bad}개`:'\n✅ 모든 테스트 통과');process.exitCode=bad?1:0;

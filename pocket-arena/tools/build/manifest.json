@@ -30,7 +30,8 @@
     "src/ui/css/05-playmat.css",
     "src/ui/css/06-field.css",
     "src/ui/css/07-home-screen.css",
-    "src/ui/css/08-rogue.css"
+    "src/ui/css/08-rogue.css",
+    "src/ui/css/09-bg.css"
    ],
    "/*@JS*/": [
     "src/ui/js/00-prelude.js",
@@ -52,6 +53,7 @@
     "src/ui/js/16-dex.js",
     "src/ui/js/17-deck-editor.js",
     "src/ui/js/19-rogue.js",
+    "src/ui/js/20-bg.js",
     "src/ui/js/18-first-run.js"
    ]
   }
@@ -62,6 +64,14 @@
   "parts": [
    "src/rogue/data.js",
    "src/rogue/engine.js"
+  ]
+ },
+ "bg": {
+  "out": "bg.js",
+  "endNewline": true,
+  "parts": [
+   "src/bg/data.js",
+   "src/bg/engine.js"
   ]
  }
 }

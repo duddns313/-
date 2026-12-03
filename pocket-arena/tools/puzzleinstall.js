@@ -13,7 +13,7 @@ const out=drafts.map(d=>{const sp=d.spec,first=sp.ai.board[0],nm=names[d.id]||{}
     steps?`당연한 수만으로는 대개 이렇게 가요: ${steps} … → ${d.catch.why}. 여기서 무엇이 모자란지 세어 보세요.`:'정답은 모든 카드를 써요.',
     `열쇠: ${d.odd.join(', ')}.`];
   const ver=prev[d.id]&&prev[d.id].spec!==JSON.stringify({...sp,foe:'연구원'})?prev[d.id].ver+1:(prev[d.id]?prev[d.id].ver:1);
-  const st={id:d.id,ver,tier:nm.tier||d.tier,kind:'puzzle',icon:{lethal:'⚡',clear:'🧹',survive:'🛡️'}[sp.goal.type],name:nm.name||`${KIND[sp.goal.type]} · ${card||'연구'}`,
+  const st={id:d.id,ver,tier:nm.tier||d.tier,kind:'puzzle',icon:{lethal:'⚡',clear:'🧹',survive:'🛡️'}[sp.goal.type],name:nm.name||`${KIND[sp.goal.type]} · ${PA.CARDS[first.id].name}`, /* 이름에 열쇠 카드를 넣지 않는다(힌트가 됨) */
     foe:'연구원',foeImg:'mon:'+PA.CARDS[first.id].dex,lead:PA.CARDS[sp.me.board[0].id].dex,goal:goalText(sp),before:[],after:[],hints,spec:{...sp,foe:'연구원'},reward:{dust:(nm.tier||d.tier)==="T5"?80:(nm.tier||d.tier)==="T3"?40:60}};
   return '  '+JSON.stringify(st).replace(/^\{"id":"(L\d+)","ver":(\d+),/,"{id:'$1',ver:$2,")+',';});
 let src=fs.readFileSync(LABF,'utf8');src=src.replace(/\/\*LAB_STAGES_BEGIN\*\/[\s\S]*?\/\*LAB_STAGES_END\*\//,'/*LAB_STAGES_BEGIN*/\n'+out.join('\n')+'\n/*LAB_STAGES_END*/');

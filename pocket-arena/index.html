@@ -797,6 +797,10 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .mtile .mt-icon{font-size:24px;line-height:1}.mtile b{font-size:14px;margin-top:auto}.mtile small{font-size:11.5px;opacity:.85}
 .mtile .mt-dot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#ff4d3d;box-shadow:0 0 0 2px #fff}
 .rulesbtn{background:#ffffff1a;color:#f4f1e6;border:1px solid #ffffff33;border-radius:999px;padding:6px 14px;font:inherit;font-size:12.5px}
+.topbar .logo{min-width:0;white-space:nowrap;overflow:hidden}
+.sndsheet .sndrow{display:flex;justify-content:space-between;align-items:center;width:100%;margin:6px 0;padding:12px 14px;border-radius:12px;border:2px solid #0002;background:#fff;font:inherit;font-size:15px}
+.sndsheet .sndrow i{font-style:normal;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;background:#ddd;color:#666}
+.sndsheet .sndrow.on{border-color:#4caf50}.sndsheet .sndrow.on i{background:#4caf50;color:#fff}
 /* ===== 포켓몬 로드 (로그라이크) ===== */
 #rogue{position:fixed;inset:0;overflow-y:auto;background:linear-gradient(180deg,#123b2a,#0b2219);color:#f4f1e6;z-index:5;padding-bottom:20px}
 .advent.rogue .ae-eb{color:#b9f5a8}.advent.rogue{box-shadow:0 0 0 3px #e4f7d8,0 0 0 6px #2f6b3a}
@@ -991,7 +995,7 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 
 <div id="home" hidden>
   <div class="topbar"><div class="logo">포켓 아레나</div>
-    <button type="button" id="cSnd" class="cur sndbtn" aria-label="소리 켜고 끄기">🔊</button><button type="button" id="cMus" class="cur sndbtn" aria-label="배경음 켜고 끄기">🎵</button><span id="cCloud" class="cur" hidden></span><div class="cur" title="코인">🪙 <span id="cCoin">0</span></div><div class="cur" title="가루">✨ <span id="cDust">0</span></div></div>
+    <button type="button" id="cSnd" class="cur sndbtn" aria-label="소리 켜고 끄기">🔊</button><span id="cCloud" class="cur" hidden></span><div class="cur" title="코인">🪙 <span id="cCoin">0</span></div><div class="cur" title="가루">✨ <span id="cDust">0</span></div></div>
   <div id="view"></div>
   <nav class="tabs" id="tabs">
     <button type="button" data-tab="battle"><span class="ti">⚔️</span>대전</button>
@@ -1467,17 +1471,19 @@ const SND=(()=>{
     battle:{bpm:168,lead:seq(`E5 E5 G5 E5 B5:2 A5 G5  G5 G5 E5 G5 C6:2 B5 A5  A5 A5 F#5 A5 D6:2 C6 B5  B5:2 D#5:2 F#5:2 B5:2
       E6:2 D6 B5 G5:2 B5:2  C6:2 B5 G5 E5:2 G5:2  D6:2 C6 A5 F#5:2 A5:2  B5:3 A5 G5:2 F#5:2`),bass:bassOf('E C D B E C D B',['r','r','o','r','r','r','o','f']),hat:[1,1,1,1,1,1,1,1]},
   };
+  let hatBuf=null;function hat(c,at){if(!hatBuf){hatBuf=c.createBuffer(1,Math.floor(c.sampleRate*.04),c.sampleRate);const d=hatBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);}
+    const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=hatBuf;f.type='highpass';f.frequency.value=7000;g.gain.value=.025;s.connect(f).connect(g).connect(c.destination);s.start(at);}
   let mus=null; // {name,timer,tracks}
-  const musicOn=()=>on()&&SAVE.music!==false;
+  const musicOn=()=>SAVE.music!==false; // 배경음은 효과음과 따로 켜고 끔
   function stopMusic(){if(mus){clearInterval(mus.timer);mus=null;}}
   function startMusic(name){const c=ctx();const S=SONGS[name];if(!c||!S)return;stopMusic();const step=60/S.bpm/2;
     const tracks=[{list:S.lead,type:'square',vol:.035,i:0,t:0},{list:S.bass,type:'triangle',vol:.06,i:0,t:0},{hat:S.hat,i:0,t:0}];const t0=c.currentTime+.1;tracks.forEach(tr=>tr.t=t0);
     mus={name,tracks,timer:setInterval(()=>{if(!musicOn()){stopMusic();return;}if(c.state!=='running')return;const until=c.currentTime+.25;
-      for(const tr of tracks){while(tr.t<until){if(tr.hat){if(tr.hat[tr.i%tr.hat.length])noise(.04,{vol:.025,at:Math.max(0,tr.t-c.currentTime),hp:7000});tr.t+=step;tr.i++;continue;}
+      for(const tr of tracks){while(tr.t<until){if(tr.hat){if(tr.hat[tr.i%tr.hat.length])hat(c,Math.max(tr.t,c.currentTime));tr.t+=step;tr.i++;continue;}
         const [n,l]=tr.list[tr.i%tr.list.length],f=hz(n),d=l*step;if(f){const o=c.createOscillator(),g=c.createGain(),at=Math.max(tr.t,c.currentTime);o.type=tr.type;o.frequency.value=f;
           g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(tr.vol,at+.01);g.gain.setValueAtTime(tr.vol,at+d*.75);g.gain.linearRampToValueAtTime(0,at+d*.95);o.connect(g).connect(c.destination);o.start(at);o.stop(at+d);}
         tr.t+=d;tr.i++;}}},60)};}
-  let want=null; // 지금 화면이 원하는 곡 (소리가 꺼져 있다가 켜지면 이어서 틂)
+  let want=null,curBgm=null; // 지금 화면이 원하는 곡 (소리가 꺼져 있다가 켜지면 이어서 틂)
   window.addEventListener('pointerdown',()=>{if(want&&!mus&&musicOn()&&!bgm)setTimeout(()=>startMusic(want),50);},{passive:true});
   return{
     cry:dex=>playCry(dex),
@@ -1495,14 +1501,17 @@ const SND=(()=>{
     /* 배경음: 화면이 바뀔 때 music('town'|'route'|'battle'|null) */
     music(name){want=name;if(!name||!musicOn()||bgm){stopMusic();return;}if(mus&&mus.name===name)return;startMusic(name);},
     musicOn,
-    toggleMusic(){SAVE.music=SAVE.music===false;save();if(musicOn()&&want&&!bgm)startMusic(want);else stopMusic();return musicOn();},
-    bgm(name){this.stopBgm();stopMusic();if(!on())return;bgm=new Audio(`bgm/${name}.mp3`);bgm.loop=true;bgm.volume=.32;bgm.play().catch(()=>{});},
-    stopBgm(){if(bgm){bgm.pause();bgm=null;}},
-    toggle(){SAVE.mute=!SAVE.mute;save();if(SAVE.mute){this.stopBgm();stopMusic();}else if(want&&musicOn()&&!(G&&!G.over))startMusic(want);if(SAVE.mute)this.stopBgm();else if(G&&!G.over)this.bgm((G.gymRef||G.gym).role==='champ'?'rival':'gym');return !SAVE.mute;}
+    toggleMusic(){SAVE.music=SAVE.music===false;save();if(!musicOn()){stopMusic();if(bgm)bgm.pause();}else if(bgm)bgm.play().catch(()=>{});else if(want)startMusic(want);return musicOn();},
+    bgm(name){this.stopBgm();stopMusic();curBgm=name;if(!musicOn())return;bgm=new Audio(`bgm/${name}.mp3`);bgm.loop=true;bgm.volume=.32;bgm.play().catch(()=>{});},
+    stopBgm(){curBgm=null;if(bgm){bgm.pause();bgm=null;}},
+    toggle(){SAVE.mute=!SAVE.mute;save();return !SAVE.mute;}, // 효과음·울음소리만
   };
 })();
-const sndIcon=()=>SAVE.mute?'🔇':'🔊';
-const musIcon=()=>SAVE.music===false||SAVE.mute?'🎵̸':'🎵';
+const sndIcon=()=>SAVE.mute&&SAVE.music===false?'🔇':'🔊';
+/* 소리 설정: 🔊 하나를 누르면 배경음 · 효과음을 따로 켜고 끔 */
+function soundSheet(after){const row=(k,ic,name,on)=>`<button type="button" class="sndrow${on?' on':''}" data-k="${k}"><span>${ic} ${name}</span><i>${on?'켜짐':'꺼짐'}</i></button>`;
+  const draw=()=>{const L=openLayer(`<div class="sheet sndsheet"><h3>소리</h3>${row('m','🎵','배경음',SND.musicOn())}${row('s','🔔','효과음 · 울음소리',!SAVE.mute)}<div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+    L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k==='m')SND.toggleMusic();else SND.toggle();draw();after&&after();});};draw();}
 /* 필드 포켓몬의 도감 번호 (쓰러진 포켓몬 소리용, 그리기 전에 기억) */
 function boardDex(){const m={};if(G)for(const s of ['me','ai'])for(const u of G[s].board)m['u:'+u.uid]=CARDS[u.id].dex;return m;}
 function snapshotRects(){const m={};document.querySelectorAll('#game [data-t]').forEach(el=>{m[el.dataset.t]=el.getBoundingClientRect();});return m;}
@@ -1838,7 +1847,7 @@ $('#btnSkill').onclick=()=>{
   SND.card();act(()=>PA.useSkill('me'));
 };
 $('#btnLog').onclick=showLog;
-{const sync=()=>{$('#cSnd').textContent=sndIcon();$('#btnSnd').textContent=sndIcon();$('#cMus').textContent=musIcon();$('#cMus').classList.toggle('off',!SND.musicOn());};$('#cSnd').onclick=()=>{SND.toggle();sync();};$('#btnSnd').onclick=()=>{SND.toggle();sync();};$('#cMus').onclick=()=>{SND.toggleMusic();sync();};sync();}$('#btnMenu').onclick=showMenu;$('#btnQuit').onclick=confirmQuit;
+{const sync=()=>{$('#cSnd').textContent=sndIcon();$('#btnSnd').textContent=sndIcon();};$('#cSnd').onclick=()=>soundSheet(sync);$('#btnSnd').onclick=()=>soundSheet(sync);sync();}$('#btnMenu').onclick=showMenu;$('#btnQuit').onclick=confirmQuit;
 $('#btnStadium').onclick=()=>{if(G&&G.stadium)battleDetail(CARDS[G.stadium]);};
 $('#btnEnd').onclick=()=>{if(G.turn!=='me'||G.busy||G.over)return;G.sel=null;G.pending=null;
   if(G.puzzle&&G.puzzle.type!=='survive'){G.failWhy='이번 턴 안에 끝내야 해요.';G.over='lose';render();showResult();return;}
@@ -2878,9 +2887,9 @@ function rgGimmick(h){
 const RG_STKW={chill:'gim_chill',rageBlock:'rage',guardAtk:'guardatk',corruption:'corruption',leafArmor:'leafarmor',frail:'frail',tempAtk:'tempatk',combo:'combo',heatKeep:'heatkeep',magmaArmor:'magmaarmor',counter:'counter',keepBlock:'keepblock',rainDish:'raindish',ripple:'discard',powderHell:'powderhell',chloro:'chloro',solarPower:'solarpower',multiHit:'multihit',rain:'rain',switchEnergy:'switch',ingrain:'ingrain',atk:'atk',def:'def',weak:'weak',vuln:'vuln',poison:'poison',burn:'burn',seed:'leech',sleep:'sleep',regen:'regen',sun:'sun',switchBlock:'switch',switchDmg:'switch',autoSeed:'garden'};
 function rgStatus(t){return Object.entries(t.st).filter(([k,v])=>v&&RG_ST[k]).map(([k,v])=>`<i class="rgst${(k==='atk'||k==='def')&&v<0?' neg':''}" ${RG_STKW[k]?`data-kw="${RG_STKW[k]}"`:''}>${RG_ST[k][1]}${v}</i>`).join('');}
 function rgBar(hp,max,block){return `<div class="rgbar"><i style="width:${Math.max(0,hp/max*100)}%"></i><span>${Math.max(0,hp)}/${max}${block?` · 🛡️${block}`:''}</span></div>`;}
-function rgTop(run){return `<div class="rgtop">${rgMonImg(run)}<b>${run.name}</b><span>❤️ ${run.hp}/${run.maxHp}</span><span>🪙 ${run.coins}</span><span>${run.relics.map(r=>RG.RELICS[r].icon).join('')}</span><button type="button" class="rgmus${SND.musicOn()?'':' off'}" aria-label="배경음">🎵</button><button type="button" class="rgbook">📖</button><button type="button" class="rgdeck">🃏 ${run.deck.length}</button><button type="button" class="rgquit">✕</button></div>`;}
+function rgTop(run){return `<div class="rgtop">${rgMonImg(run)}<b>${run.name}</b><span>❤️ ${run.hp}/${run.maxHp}</span><span>🪙 ${run.coins}</span><span>${run.relics.map(r=>RG.RELICS[r].icon).join('')}</span><button type="button" class="rgmus" aria-label="소리">${sndIcon()}</button><button type="button" class="rgbook">📖</button><button type="button" class="rgdeck">🃏 ${run.deck.length}</button><button type="button" class="rgquit">✕</button></div>`;}
 function rgRelicHTML(r,bare){const x=RG.RELICS[r],rar={C:'일반',U:'고급',R:'희귀'}[x.r]||'';const inner=`<b>${x.icon} ${x.name} <i class="gem g-${x.r}">◆${rar}</i></b><small>${rgLink(x.text)}</small>`;return bare?inner:`<div class="rgrel r-${x.r}">${inner}</div>`;}
-function rgBindTop(R){const mb=R.querySelector('.rgmus');if(mb)mb.onclick=()=>{SND.toggleMusic();mb.classList.toggle('off',!SND.musicOn());const c=$('#cMus');if(c){c.textContent=musIcon();c.classList.toggle('off',!SND.musicOn());}};const g=R.querySelector('.rgbook');if(g)g.onclick=rgEncyclopedia;const d=R.querySelector('.rgdeck');if(d)d.onclick=()=>rgDeckView(RGS().run);const q=R.querySelector('.rgquit');if(q)q.onclick=()=>{save();rgExit();};}
+function rgBindTop(R){const mb=R.querySelector('.rgmus');if(mb)mb.onclick=()=>soundSheet(()=>{mb.textContent=sndIcon();const c=$('#cSnd');if(c)c.textContent=sndIcon();});const g=R.querySelector('.rgbook');if(g)g.onclick=rgEncyclopedia;const d=R.querySelector('.rgdeck');if(d)d.onclick=()=>rgDeckView(RGS().run);const q=R.querySelector('.rgquit');if(q)q.onclick=()=>{save();rgExit();};}
 function rgDeckView(run,pickUp){const sorted=run.deck.map((c,i)=>[c,i]).sort((a,b)=>RG.CARD[a[0].id].cost-RG.CARD[b[0].id].cost);
   const L=openLayer(`<div class="sheet rgsheet"><h3>${pickUp?'강화할 기술 고르기':'내 기술 덱'} (${run.deck.length}장)</h3><div class="rggrid">${sorted.map(([c,i])=>rgCardHTML(c,i,{dim:pickUp&&(c.up||!RG.CARD[c.id].up)})).join('')}</div>
     ${run.relics.length?`<h4>${rgLink('지닌 물건')}</h4><div class="rgrelics">${run.relics.map(r=>rgRelicHTML(r)).join('')}</div>`:''}

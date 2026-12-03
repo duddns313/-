@@ -35,17 +35,19 @@ const SND=(()=>{
     battle:{bpm:168,lead:seq(`E5 E5 G5 E5 B5:2 A5 G5  G5 G5 E5 G5 C6:2 B5 A5  A5 A5 F#5 A5 D6:2 C6 B5  B5:2 D#5:2 F#5:2 B5:2
       E6:2 D6 B5 G5:2 B5:2  C6:2 B5 G5 E5:2 G5:2  D6:2 C6 A5 F#5:2 A5:2  B5:3 A5 G5:2 F#5:2`),bass:bassOf('E C D B E C D B',['r','r','o','r','r','r','o','f']),hat:[1,1,1,1,1,1,1,1]},
   };
+  let hatBuf=null;function hat(c,at){if(!hatBuf){hatBuf=c.createBuffer(1,Math.floor(c.sampleRate*.04),c.sampleRate);const d=hatBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);}
+    const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=hatBuf;f.type='highpass';f.frequency.value=7000;g.gain.value=.025;s.connect(f).connect(g).connect(c.destination);s.start(at);}
   let mus=null; // {name,timer,tracks}
-  const musicOn=()=>on()&&SAVE.music!==false;
+  const musicOn=()=>SAVE.music!==false; // 배경음은 효과음과 따로 켜고 끔
   function stopMusic(){if(mus){clearInterval(mus.timer);mus=null;}}
   function startMusic(name){const c=ctx();const S=SONGS[name];if(!c||!S)return;stopMusic();const step=60/S.bpm/2;
     const tracks=[{list:S.lead,type:'square',vol:.035,i:0,t:0},{list:S.bass,type:'triangle',vol:.06,i:0,t:0},{hat:S.hat,i:0,t:0}];const t0=c.currentTime+.1;tracks.forEach(tr=>tr.t=t0);
     mus={name,tracks,timer:setInterval(()=>{if(!musicOn()){stopMusic();return;}if(c.state!=='running')return;const until=c.currentTime+.25;
-      for(const tr of tracks){while(tr.t<until){if(tr.hat){if(tr.hat[tr.i%tr.hat.length])noise(.04,{vol:.025,at:Math.max(0,tr.t-c.currentTime),hp:7000});tr.t+=step;tr.i++;continue;}
+      for(const tr of tracks){while(tr.t<until){if(tr.hat){if(tr.hat[tr.i%tr.hat.length])hat(c,Math.max(tr.t,c.currentTime));tr.t+=step;tr.i++;continue;}
         const [n,l]=tr.list[tr.i%tr.list.length],f=hz(n),d=l*step;if(f){const o=c.createOscillator(),g=c.createGain(),at=Math.max(tr.t,c.currentTime);o.type=tr.type;o.frequency.value=f;
           g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(tr.vol,at+.01);g.gain.setValueAtTime(tr.vol,at+d*.75);g.gain.linearRampToValueAtTime(0,at+d*.95);o.connect(g).connect(c.destination);o.start(at);o.stop(at+d);}
         tr.t+=d;tr.i++;}}},60)};}
-  let want=null; // 지금 화면이 원하는 곡 (소리가 꺼져 있다가 켜지면 이어서 틂)
+  let want=null,curBgm=null; // 지금 화면이 원하는 곡 (소리가 꺼져 있다가 켜지면 이어서 틂)
   window.addEventListener('pointerdown',()=>{if(want&&!mus&&musicOn()&&!bgm)setTimeout(()=>startMusic(want),50);},{passive:true});
   return{
     cry:dex=>playCry(dex),
@@ -63,14 +65,17 @@ const SND=(()=>{
     /* 배경음: 화면이 바뀔 때 music('town'|'route'|'battle'|null) */
     music(name){want=name;if(!name||!musicOn()||bgm){stopMusic();return;}if(mus&&mus.name===name)return;startMusic(name);},
     musicOn,
-    toggleMusic(){SAVE.music=SAVE.music===false;save();if(musicOn()&&want&&!bgm)startMusic(want);else stopMusic();return musicOn();},
-    bgm(name){this.stopBgm();stopMusic();if(!on())return;bgm=new Audio(`bgm/${name}.mp3`);bgm.loop=true;bgm.volume=.32;bgm.play().catch(()=>{});},
-    stopBgm(){if(bgm){bgm.pause();bgm=null;}},
-    toggle(){SAVE.mute=!SAVE.mute;save();if(SAVE.mute){this.stopBgm();stopMusic();}else if(want&&musicOn()&&!(G&&!G.over))startMusic(want);if(SAVE.mute)this.stopBgm();else if(G&&!G.over)this.bgm((G.gymRef||G.gym).role==='champ'?'rival':'gym');return !SAVE.mute;}
+    toggleMusic(){SAVE.music=SAVE.music===false;save();if(!musicOn()){stopMusic();if(bgm)bgm.pause();}else if(bgm)bgm.play().catch(()=>{});else if(want)startMusic(want);return musicOn();},
+    bgm(name){this.stopBgm();stopMusic();curBgm=name;if(!musicOn())return;bgm=new Audio(`bgm/${name}.mp3`);bgm.loop=true;bgm.volume=.32;bgm.play().catch(()=>{});},
+    stopBgm(){curBgm=null;if(bgm){bgm.pause();bgm=null;}},
+    toggle(){SAVE.mute=!SAVE.mute;save();return !SAVE.mute;}, // 효과음·울음소리만
   };
 })();
-const sndIcon=()=>SAVE.mute?'🔇':'🔊';
-const musIcon=()=>SAVE.music===false||SAVE.mute?'🎵̸':'🎵';
+const sndIcon=()=>SAVE.mute&&SAVE.music===false?'🔇':'🔊';
+/* 소리 설정: 🔊 하나를 누르면 배경음 · 효과음을 따로 켜고 끔 */
+function soundSheet(after){const row=(k,ic,name,on)=>`<button type="button" class="sndrow${on?' on':''}" data-k="${k}"><span>${ic} ${name}</span><i>${on?'켜짐':'꺼짐'}</i></button>`;
+  const draw=()=>{const L=openLayer(`<div class="sheet sndsheet"><h3>소리</h3>${row('m','🎵','배경음',SND.musicOn())}${row('s','🔔','효과음 · 울음소리',!SAVE.mute)}<div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+    L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k==='m')SND.toggleMusic();else SND.toggle();draw();after&&after();});};draw();}
 /* 필드 포켓몬의 도감 번호 (쓰러진 포켓몬 소리용, 그리기 전에 기억) */
 function boardDex(){const m={};if(G)for(const s of ['me','ai'])for(const u of G[s].board)m['u:'+u.uid]=CARDS[u.id].dex;return m;}
 function snapshotRects(){const m={};document.querySelectorAll('#game [data-t]').forEach(el=>{m[el.dataset.t]=el.getBoundingClientRect();});return m;}

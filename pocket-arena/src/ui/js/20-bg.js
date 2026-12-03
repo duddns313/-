@@ -123,7 +123,8 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   on('#bgFrz',()=>act(()=>BG.freeze(P)));
   on('#bgPow',()=>{if(pc==null)return redo(`<b>${tr.name}</b>: ${tr.text}`);if(tr.power.kind==='target')return redo('내 진의 포켓몬을 먼저 누른 다음 "능력 쓰기"를 눌러요.');act(()=>BG.power(P));});
   on('#bgPowT',()=>{const i=sel.i;BGsel=null;act(()=>BG.power(P,i));});
-  on('#bgGo',bgFight);}
+  on('#bgGo',bgFight);
+  if(typeof bgDragBind==='function')bgDragBind(R,{P,act,redo,placing}); /* 드래그 (21-bg-drag.js) */}
 /* 움직임: 같은 포켓몬(data-u)이 자리를 옮기면 원래 자리에서 날아온다 */
 function bgRects(){const m=new Map();document.querySelectorAll('#rogue .bgt[data-u]').forEach(e=>m.set(e.dataset.u,e.getBoundingClientRect()));return m;}
 function bgFlip(before,kind){if(REDUCED)return;let k=0;

@@ -31,7 +31,8 @@
     "src/ui/css/06-field.css",
     "src/ui/css/07-home-screen.css",
     "src/ui/css/08-rogue.css",
-    "src/ui/css/09-bg.css"
+    "src/ui/css/09-bg.css",
+    "src/ui/css/10-bg-drag.css"
    ],
    "/*@JS*/": [
     "src/ui/js/00-prelude.js",
@@ -54,6 +55,7 @@
     "src/ui/js/17-deck-editor.js",
     "src/ui/js/19-rogue.js",
     "src/ui/js/20-bg.js",
+    "src/ui/js/21-bg-drag.js",
     "src/ui/js/18-first-run.js"
    ]
   }

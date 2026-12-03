@@ -1,0 +1,15 @@
+/* 포켓몬 전장 · 드래그 (21-bg-drag.js 와 짝) — 규칙은 .bgrec.bgd(드래그 켜짐)일 때만 적용 */
+.bgrec.bgd .bghand .bgt{touch-action:pan-x}
+.bgrec.bgd .bgshopcards .bgt,.bgrec.bgd .bgboard .bgt{touch-action:none}
+.bgrec.bgd .bgt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bgd-ghost{position:fixed;left:0;top:0;z-index:80;pointer-events:none;margin:0;box-shadow:0 12px 26px #000a,0 0 0 2px #ffd54f;transition:box-shadow .12s;will-change:transform}
+.bgd-ghost.bgd-no{opacity:.55;box-shadow:0 8px 18px #0008,0 0 0 2px #ff6b6b}
+.bgt.bgd-src{opacity:.3;filter:grayscale(.6)}
+.bgd-live .bgsec{transition:box-shadow .15s,background .15s}
+.bgsec.bgd-zone{box-shadow:inset 0 0 0 2px #ffffff40}
+.bgsec.bgd-hot{box-shadow:inset 0 0 0 3px #ffd54f;background:#ffd54f1f}
+.bgshop.bgd-hot::after{content:'팔기 +🪙1';position:absolute;left:50%;top:6px;transform:translateX(-50%);padding:3px 14px;border-radius:999px;background:#1b2350e6;border:2px solid #ffd54f;font-size:15px;font-weight:bold;color:#ffd54f;pointer-events:none;z-index:2}
+.bgd-live .bgshop{position:relative}
+.bgd-mark{position:fixed;width:4px;border-radius:3px;background:#ffd54f;box-shadow:0 0 10px #ffd54f;z-index:79;pointer-events:none}
+.bgt.bgd-mag{box-shadow:0 0 0 3px #ffd54f,0 0 14px #ffd54f}
+.bgd-tip{opacity:.75}

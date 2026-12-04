@@ -144,7 +144,7 @@ function collectionDetail(id,after){
   const L=openLayer(`<div class="sheet">${infoBlock(c)}
     <p class="muted">가진 수 ${n}/${mx}장 · ✨가루 ${SAVE.dust}</p>
     ${finPicker(id)}
-    ${c.story?'<p class="muted">📖 모험 전용 카드예요. 모험 이야기를 클리어하면 받아요.</p>':`<b class="fl" style="display:block;margin:10px 0 6px">만들기 <small class="muted">${n<mx?'카드 1장 + 고른 모습':'이미 다 가져서 모습만 입혀요'}</small></b>`}
+    ${c.story?'<p class="muted">📖 모험 전용 카드예요. 모험 이야기를 클리어하면 받고, 일반 덱에는 넣을 수 없어요. 대신 모험 보스전에서 내 덱에 자동으로 함께 들어가 싸워요.</p>':`<b class="fl" style="display:block;margin:10px 0 6px">만들기 <small class="muted">${n<mx?'카드 1장 + 고른 모습':'이미 다 가져서 모습만 입혀요'}</small></b>`}
     <div class="craftpick">${craftOpts(c,n,mx).map(o=>`<button type="button" data-cf="${o.f}" ${o.ok?'':'disabled'}><span>${o.i} ${o.n}</span><b>✨${o.cost}</b>${o.note?`<small>${o.note}</small>`:''}</button>`).join('')}</div>
     <div class="btns"><button type="button" class="btn" id="cDis" ${n>0?'':'disabled'}>갈기 (✨+${gain})</button></div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);

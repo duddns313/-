@@ -19,7 +19,7 @@ function deckIssues(list){
 }
 function edPoolHTML(){
   const list=ED.list,cnt={};list.forEach(id=>cnt[id]=(cnt[id]||0)+1);
-  const pool=COLLECTIBLE.filter(c=>owned(c.id)).filter(c=>(ED.kind==='all'||(ED.kind==='core'?c.core:ED.kind==='trainer'?c.kind!=='pokemon':c.kind===ED.kind))&&(!ED.concept||PA.cardConcept(c)===ED.concept)&&costOk(c,ED.cost)&&(!ED.q||textHas(c.name,ED.q)))
+  const pool=COLLECTIBLE.filter(c=>owned(c.id)&&!c.story).filter(c=>(ED.kind==='all'||(ED.kind==='core'?c.core:ED.kind==='trainer'?c.kind!=='pokemon':c.kind===ED.kind))&&(!ED.concept||PA.cardConcept(c)===ED.concept)&&costOk(c,ED.cost)&&(!ED.q||textHas(c.name,ED.q)))
     .sort((a,b)=>PA.effCost(a)-PA.effCost(b)||a.name.localeCompare(b.name));
   return pool.map(c=>{const used=cnt[c.id]||0,left=Math.min(owned(c.id),maxCopies(c.id))-used;
     return `<button type="button" class="dexitem" data-add="${c.id}" aria-label="${c.name} 추가">${cardFace(c,{count:left,cls:left>0&&list.length<30?'':'cant'})}<span class="dexno">${used?`덱에 ${used}장`:'&nbsp;'}</span></button>`;}).join('')||'<p class="hint">조건에 맞는 카드가 없어요.</p>';
@@ -93,7 +93,7 @@ function renderEditor(){
     const L=openLayer(`<div class="sheet"><h3>어떤 컨셉으로 짤까요?</h3><p class="muted">고른 컨셉의 카드와 중립 카드로, 컨셉에 맞는 마나 곡선을 따라 30장을 새로 짜요. 가진 카드가 많은 컨셉일수록 잘 짜여요.</p>
       <div class="concepts">${rows.map(r=>`<button type="button" class="cbtn" data-ac="${r.c.id}" style="background:#efe6cd;border-color:#d9cfb4;color:var(--ink);--c:${conceptColor(r.c.id)}"><span class="ci">${r.c.icon}</span>${r.c.name}<small style="color:var(--muted)">카드 ${r.n}장${r.core?` · ⭐${r.core}`:''}</small></button>`).join('')}</div>
       <div class="btns"><button type="button" class="btn" data-close>취소</button></div></div>`);
-    L.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{const c=CONCEPTS.find(x=>x.id===b.dataset.ac);ED.list=PA.buildDeck(c.id,id=>owned(id));if(/^새 덱/.test(ED.name))ED.name=`${c.icon} ${c.name} 덱`;ED.tab='list';closeLayer();renderEditor();flashHint(`${c.icon} ${c.name} 덱을 짰어요`,true);});
+    L.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{const c=CONCEPTS.find(x=>x.id===b.dataset.ac);ED.list=PA.buildDeck(c.id,id=>CARDS[id].story?0:owned(id));if(/^새 덱/.test(ED.name))ED.name=`${c.icon} ${c.name} 덱`;ED.tab='list';closeLayer();renderEditor();flashHint(`${c.icon} ${c.name} 덱을 짰어요`,true);});
   };
   E.querySelector('#eMore').onclick=()=>{
     const L=openLayer(`<div class="sheet"><h3>${esc(ED.name)}</h3><div class="btns" style="flex-direction:column">

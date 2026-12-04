@@ -9,7 +9,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 /* 규칙 · 카드 · AI는 engine.js (window.PA) 에 있다. 여기는 화면과 저장만 다룬다. */
 const PA=window.PA;
-const {J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,cardText,maxCopies,STARTERS,GYMS,
+const {J,TYPE_COLOR,CHART,typeMod,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,STORY_CARDS,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,cardText,maxCopies,STARTERS,GYMS,
   MAX_BOARD,START_HP,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,newGame,startTurn,playCheck,playCard,exchangeCheck,exchange,EXCHANGE_COST,
   attackTargets,attack,previewMod,aiNextAction,doAction}=PA;
 let G=null; // 지금 대전 상태 (PA.G 와 같은 객체)

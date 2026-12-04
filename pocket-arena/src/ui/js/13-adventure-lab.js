@@ -32,9 +32,10 @@ function advSheet(id){const ch=chOf(id);if(ch.lab)return labSheet();
   const tabs=ADV.length>1?`<div class="advtabs">${ADV.map(c=>`<button type="button" class="advtab${c===ch?' on':''}" data-ch="${c.id}">${c.icon} ${c.num}장 · ${c.name}${c.stages.every(x=>stDone(c,x))?' ✓':''}</button>`).join('')}</div>`:'';
   const L=openLayer(`<div class="sheet advsheet">${tabs}<div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>📖 모험 · ${ch.num}장</small><h3>${ch.icon} ${ch.name}</h3></div>
     <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
-    <div class="btns"><button type="button" class="btn" id="advIntro">📜 처음 이야기</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
+    <div class="btns"><button type="button" class="btn" id="advIntro">📜 처음 이야기</button><button type="button" class="btn" id="advDex">📖 모험 도감</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelector('#advIntro').onclick=()=>playScene(ch.intro,ch,()=>advSheet(id));
   L.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>advSheet(b.dataset.ch));
+  L.querySelector('#advDex').onclick=()=>storyDex(()=>advSheet(id));
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.st,s=ch.stages[i];
     const go=()=>playScene(s.before,ch,()=>startStage(ch,i));
     const seen=SAVE.advSeen||(SAVE.advSeen={});
@@ -70,6 +71,12 @@ function evolveScene(stage,[a,b],cb){
   setTimeout(()=>{flash('white');A.style.opacity=0;B.style.opacity=1;B.classList.remove('glow');const r=B.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
     ring(x,y,'#ffe066',280);particles(x,y,'#fff6a8',44,170);confetti(36);SND.cry(b);setTimeout(cb,600);},t+450);
 }
+/* 모험 도감: 모험에서 함께하게 된 동료 카드(일반 도감에는 나오지 않음). 아직 못 만난 동료는 실루엣 */
+function storyDex(back){const from=c=>{for(const ch of ADV)for(const s of ch.stages)if(s.reward&&s.reward.card===c.id)return `${ch.num}장 ${ch.name} · ${s.name}`;return '';};
+  const L=openLayer(`<div class="sheet"><h3>📖 모험 도감</h3><p class="muted" style="line-height:1.5">모험에서 함께하게 된 동료예요. 일반 덱에는 넣을 수 없고, 모험 보스전에서 내 덱에 자동으로 더해져 함께 싸워요. 다음 이야기의 퍼즐에도 등장해요.</p>
+    <div class="sdex">${STORY_CARDS.map(c=>owned(c.id)?`<button type="button" class="sdx on" data-sd="${c.id}">${cardFace(c)}<small>${from(c)}</small></button>`:`<div class="sdx"><div class="sdq">?</div><small>${from(c)||'???'}</small></div>`).join('')}</div>
+    <div class="btns"><button type="button" class="btn" id="sdBack">돌아가기</button></div></div>`);
+  L.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>collectionDetail(b.dataset.sd,()=>storyDex(back)));L.querySelector('#sdBack').onclick=back;}
 function startStage(ch,i){const s=ch.stages[i];if(s.kind==='puzzle')startPuzzle(ch,i);else startAdvBattle(ch,i);}
 function advFoe(ch,s){return s.kind==='battle'?{...s.foe}:{id:'adv_'+s.id,name:s.foe,title:ch.name,img:s.foeImg,role:'adv',concept:'neutral',ace:'pidgey'};}
 function enterAdv(ch){closeLayer();$('#home').hidden=true;$('#editor').hidden=true;$('#game').hidden=false;setField({id:'adv_'+ch.id});SND.bgm('gym');}
@@ -95,12 +102,14 @@ function showPuzzleRules(spec){const R=puzzleRules(spec);if(!R.length)return;
 function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
   if(!d||!deckCheck(d.list).ok){showHome('decks');toast('보스전은 내 덱으로 싸워요. 덱 탭에서 30장을 채워 주세요.');return;}
   enterAdv(ch);const foe=advFoe(ch,s);
-  const first=newGame(d.list,foe,{meSmart:2,aiBonus:s.bonus||{}});
-  G=PA.G;G.gym=foe;G.gymRef=foe;G.deckName=d.name;G.level=1;G.myList=[...d.list];G.adv={ch:ch.id,i};G.events=JSON.parse(JSON.stringify(s.events||[]));
+  // 모험 전용 카드(모험 보상): 보스전에서는 가진 만큼 내 덱에 자동으로 더해져 함께 싸운다
+  const pals=STORY_CARDS.filter(c=>owned(c.id)).map(c=>c.id);
+  const first=newGame([...d.list,...pals],foe,{meSmart:2,aiBonus:s.bonus||{}});
+  G=PA.G;G.gym=foe;G.gymRef=foe;G.deckName=d.name;G.level=1;G.myList=[...d.list,...pals];G.adv={ch:ch.id,i};G.events=JSON.parse(JSON.stringify(s.events||[]));
   PA.aiMulligan('ai');advHud(ch,s);render();
   showMulligan(first,()=>{if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}});}
 function advHud(ch,s){let h=$('#advHud');if(!h){h=document.createElement('div');h.id='advHud';$('#game').prepend(h);}
-  h.hidden=false;h.innerHTML=`<div class="ah-goal"><b>${s.icon} ${s.name}${s.kind==='puzzle'&&(s.spec.goal.turns||1)>1?` <i class="ah-turn" id="ahTurn"></i>`:''}</b><span>${s.goal}</span>${s.kind==='puzzle'&&puzzleRules(s.spec).length?`<button type="button" class="ah-rules" id="ahRules">📜 규칙 ${puzzleRules(s.spec).map(r=>r.i).join('')}</button>`:''}${s.kind==='puzzle'&&s.spec.me.deck&&s.spec.me.deck.length?`<span class="ah-deck">🂠 덱: ${s.spec.me.deck.map(id=>PA.CARDS[id].name).join(' → ')}</span>`:''}</div><div class="ah-btns">${s.kind==='puzzle'?'<button type="button" id="ahRetry">↺ 다시</button><button type="button" id="ahHint">💡 힌트</button>':''}<button type="button" id="ahQuit">나가기</button></div>`;
+  h.hidden=false;h.innerHTML=`<div class="ah-goal"><b>${s.icon} ${s.name}${s.kind==='puzzle'&&(s.spec.goal.turns||1)>1?` <i class="ah-turn" id="ahTurn"></i>`:''}</b><span>${s.goal}</span>${s.kind==='battle'&&STORY_CARDS.some(c=>owned(c.id))?`<span class="ah-deck">📖 모험 동료: ${STORY_CARDS.filter(c=>owned(c.id)).map(c=>c.name).join('·')} (덱에 자동 추가)</span>`:''}${s.kind==='puzzle'&&puzzleRules(s.spec).length?`<button type="button" class="ah-rules" id="ahRules">📜 규칙 ${puzzleRules(s.spec).map(r=>r.i).join('')}</button>`:''}${s.kind==='puzzle'&&s.spec.me.deck&&s.spec.me.deck.length?`<span class="ah-deck">🂠 덱: ${s.spec.me.deck.map(id=>PA.CARDS[id].name).join(' → ')}</span>`:''}</div><div class="ah-btns">${s.kind==='puzzle'?'<button type="button" id="ahRetry">↺ 다시</button><button type="button" id="ahHint">💡 힌트</button>':''}<button type="button" id="ahQuit">나가기</button></div>`;
   const r=h.querySelector('#ahRetry');if(r)r.onclick=()=>{if(G&&G.busy)return;if(G&&G.puzzle&&!G.over)recordPuzzle('retry');closeLayer();startPuzzle(ch,chOf(ch.id).stages.indexOf(s));};
   const hb=h.querySelector('#ahHint');if(hb)hb.onclick=showHint;
   advTurnHud();

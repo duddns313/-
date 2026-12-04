@@ -55,6 +55,8 @@ if(SAVE.run&&!SAVE.run.league)SAVE.run.league='kanto';
 if(!SAVE.fresh&&SAVE.basicV===1){grantBasics();SAVE.notice='2세대 포켓몬이 들어왔어요! 새 기본 카드(치코리타·브케인·리아코·델빌·메리프·마릴)를 2장씩 받았어요. 새 컨셉 🌑 기습(악)과 ⚙️ 철벽(강철)도 생겼어요.';save();}
 if(!SAVE.fresh&&SAVE.basicV!==BASIC_VERSION){
   grantBasics();
+  // 모험 카드는 모험 전용: 예전에 덱에 넣어 둔 것은 빼 둔다(모험 보스전에서는 자동으로 함께 싸움)
+  for(const d of SAVE.decks||[])if(d.list.some(id=>CARDS[id]&&CARDS[id].story))d.list=d.list.filter(id=>!(CARDS[id]&&CARDS[id].story));
   for(const d of Object.values(STARTERS)){const nm=`${d.name} (새 기본)`;if(!SAVE.decks.some(x=>x.name===nm)&&SAVE.decks.length<8)SAVE.decks.push({name:nm,list:[...d.list]});}
   SAVE.notice='기본 카드를 더 받았어요! 스타터 덱 3종의 카드와 기본 카드 세트 39종을 2장씩 받았고, 상성 대비 카드가 들어간 새 기본 덱 3개를 덱 목록에 넣었어요. (불꽃 덱에는 이슬을 상대할 전기 카드가 있어요)';
   save();

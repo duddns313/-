@@ -459,7 +459,9 @@ const ADV_CARDS=[
   T('move','mv_substitute','대타출동','🧸',1,'U',{token:true,type:'노말',target:'ally-unit',text:'내 포켓몬 하나가 피해 2를 입고, 도발이 있는 대타 인형(0/2)을 내 필드에 내요.',fx:[{k:'dmg',n:2},{k:'summon',id:'subdoll',n:1}]}),
 ];
 for(const c of ADV_CARDS){(c.kind==='pokemon'?POKEMON:TRAINERS).push(c);CARDS[c.id]=c;}
-const COLLECTIBLE=[...POKEMON,...TRAINERS].filter(c=>!c.token);
+/* 모험 카드(story)는 모험 전용: 일반 도감·팩·덱·관장 덱에 나오지 않고, 모험 도감에서만 보이며 모험 보스전에서 내 덱에 자동으로 더해진다 */
+const COLLECTIBLE=[...POKEMON,...TRAINERS].filter(c=>!c.token&&!c.story);
+const STORY_CARDS=[...POKEMON,...TRAINERS].filter(c=>c.story);
 /* 세대: 1 관동 · 2 성도 (포켓몬은 도감 번호로, 트레이너 카드는 2세대에 추가된 것만 표시) */
 const GEN2_TRAINERS=['raindance','powdersnow','pryce','nevermeltice','icepath','magnet','destinybond','pursuit','dynamicpunch','spikes','lance','chuck','bugsy','dragonsden','lighthouse','nationalpark','cleansetag','dragonbreath','twister','dragondance','steelwing','irontail','metalpowder','dragonscale','thief','metalclaw','nightshade','outrage','jasmine','karen','morty','clair','metalcoat','blackglasses'];
 const genOf=c=>c.kind==='pokemon'?(c.dex>151?2:1):(GEN2_TRAINERS.includes(c.id)?2:1);

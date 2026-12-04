@@ -114,3 +114,36 @@ function solutionActions(spec){const r=solve(spec);if(!r.strategies.length)retur
       PA.seedRng(spec.seed||1);PA.doAction('me',a);out.push(step);if(rec(i+1))return true;out.pop();PA.G=s;}return false;};
   rec(0);return {path,steps:out};}
 module.exports.solutionActions=solutionActions;
+// 통제 가능성(robust): 상대가 "누구를 치든, 치지 않든"(모든 공격 순서·대상, 손패 카드) 내가 이길 수 있는가.
+// 하스스톤 퍼즐처럼 위협이 다 보이면 계산할 수 있어야 한다 — 상대 AI의 성격을 맞혀야 풀리는 퍼즐은 불공평.
+// 돌려주는 값: {ok, sets:[이기는 첫 턴 행동 묶음…], nodes}  (sets는 firstSets:true일 때만 모두 셈)
+function robust(spec,{firstSets=false,maxNodes=400000}={}){
+  const seed=spec.seed||1;const fk=()=>{const G=PA.G,u=x=>[x.id,PA.atkOf(x),PA.hpOf(x),x.attacks,x.sick?1:0,x.frozen?1:0,x.iced?1:0,x.shield?1:0,(x.kwX||[]).join('')].join(',');
+    return JSON.stringify([G.myTurns,G.foeTurns,G.pwin?1:0,G.me.hp,G.me.armor,G.me.mana,G.me.maxMana,G.me.hand.map(h=>h.id).sort(),G.me.board.map(u),G.me.deck,G.ai.hp,G.ai.armor,G.ai.mana,G.ai.hand.map(h=>h.id).sort(),G.ai.board.map(u),G.rocketUsed?1:0]);};
+  const mm=new Map(),fm=new Map();let nodes=0;
+  const myActs=()=>{const G=PA.G,A=[];G.me.hand.forEach((h,i)=>{const c=PA.playCheck('me',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>A.push({type:'play',i,t}));else A.push({type:'play',i,t:null});});
+    G.me.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('me',u.uid))A.push({type:'attack',uid:u.uid,t});});return A;};
+  const foeActs=()=>{const G=PA.G,A=[];G.ai.hand.forEach((h,i)=>{const c=PA.playCheck('ai',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>A.push({type:'play',i,t}));else A.push({type:'play',i,t:null});});
+    G.ai.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('ai',u.uid))A.push({type:'attack',uid:u.uid,t});});return A;};
+  const endMine=()=>{const s=clone();let r=false;try{PA.seedRng(seed);PA.endTurn('me');if(PA.puzzleStatus('act')!=='fail'&&!PA.G.over){PA.startTurn('ai');r=foe();}else r=PA.puzzleStatus('act')==='win';}catch(e){r=false;}PA.G=s;return r;};
+  function mine(){const k=fk();if(mm.has(k))return mm.get(k);if(++nodes>maxNodes)throw new Error('budget');
+    const st=PA.puzzleStatus('act');let ok=false;if(st==='win')ok=true;else if(st!=='fail'){
+      const last=(PA.G.myTurns||1)>=(PA.G.puzzle.turns||1);if(!(last&&PA.G.puzzle.type!=='survive'))ok=endMine();
+      if(!ok)for(const a of myActs()){const s=clone();PA.seedRng(seed);let r=false;try{if(rawDo('me',a))r=mine();}catch(e){if(e.message==='budget')throw e;}PA.G=s;if(r){ok=true;break;}}}
+    mm.set(k,ok);return ok;}
+  function foe(){const k=fk();if(fm.has(k))return fm.get(k);if(++nodes>maxNodes)throw new Error('budget');
+    let ok=true;if(PA.puzzleStatus('act')==='fail'||PA.G.over==='lose')ok=false;else{
+      // 상대가 여기서 멈추면
+      const s=clone();try{PA.endTurn('ai');const st=PA.puzzleStatus('foe');if(st==='fail'||PA.G.over==='lose')ok=false;else if(st!=='win'){PA.startTurn('me');ok=mine();}}catch(e){if(e.message==='budget')throw e;ok=false;}PA.G=s;
+      if(ok)for(const a of foeActs()){const s2=clone();PA.seedRng(seed);let r=true;try{if(rawDo('ai',a))r=foe();}catch(e){if(e.message==='budget')throw e;}PA.G=s2;if(!r){ok=false;break;}}}
+    fm.set(k,ok);return ok;}
+  PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));
+  try{if(!firstSets)return {ok:mine(),nodes};
+    // 첫 턴에 둘 수 있는 행동 묶음마다: 그걸 하고 턴을 끝내면 상대가 어떻게 해도 이기는가
+    const sets=new Set();const seen=new Set();
+    const walk=(path)=>{const k=fk();if(seen.has(k))return;seen.add(k);if(PA.puzzleStatus('act')==='win'){sets.add(path.slice().sort().join(' + '));return;}
+      if(endMine())sets.add(path.slice().sort().join(' + '));
+      for(const a of myActs()){const s=clone(),nm=label(a);PA.seedRng(seed);try{if(rawDo('me',a))walk([...path,nm]);}catch(e){if(e.message==='budget')throw e;}PA.G=s;}};
+    walk([]);return {ok:sets.size>0,sets:[...sets],nodes};}
+  catch(e){if(e.message==='budget')return {ok:null,nodes,budget:true};throw e;}}
+module.exports.robust=robust;

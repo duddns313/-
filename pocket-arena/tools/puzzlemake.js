@@ -27,6 +27,8 @@ function evaluate(spec,R,L,Role,T,PA){
   let tricks=[];if(R.mode==='mastery'){tricks=require('./puzzlecheck.js').tricksOf(spec,p);if(R.useTricks)tricks=tricks.filter(t=>R.useTricks.includes(t));if(tricks.length<(R.minTricks||0))return null;}
   const c=R.mode==='mastery'?{short:0,why:'',line:''}:Role.catchOf(spec);if(R.mode!=='mastery'&&c.short<(R.minCatch??1))return null;
   const near=T.nearCount(spec,p.filter(x=>x!=='[턴 종료]'));if(near<(R.minTries||0))return null;
+  // 통제 가능성: 상대가 누구를 치든 이길 수 있어야 함 (상대 AI 성격을 맞혀야 풀리는 판은 버림)
+  if(R.robust&&L.robust(spec,{maxNodes:R.robustNodes||150000}).ok!==true)return null;
   const o={spec,steps,odd,catch:c,near,path:p,tricks};o.score=score(o,R);return o;}
 if(process.argv[2]==='--worker'){
   const L=require('./puzzlelab.js'),Role=require('./puzzlerole.js'),T=require('./puzzletries.js'),PA=L.PA;

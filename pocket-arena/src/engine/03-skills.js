@@ -111,7 +111,7 @@ function attack(side,uid,target){
   if(t.face){const n=atkOf(a)+(typeOf(a)==='불꽃'?1:0);hurtFace(t.face,n);log(`${J.i(an)} 트레이너를 공격! 피해 ${n}`,side);}
   else{
     const d=findUnit(t.uid).u,aAtk=atkOf(a),dAtk=atkOf(d);
-    const dealt=hurtUnit(d,aAtk,typeOf(a));
+    const dealt=hurtUnit(d,aAtk,typeOf(a),a);
     // 카운터: 공격받은 쪽이 받은 피해의 2배를 반격으로
     const backN=has(d,'counter')&&dealt>0&&hpOf(d)>0?dealt*2:dAtk;
     const back=backN>0?hurtUnit(a,backN,null):0;
@@ -130,5 +130,7 @@ function attack(side,uid,target){
   if(G.rules&&G.rules.includes('dynamo')&&side==='me'&&typeOf(a)==='전기'){G.me.mana=Math.min(MAX_MANA,G.me.mana+1);fx('face:me','⚡ 마나 +1','heal');}
   cleanup();return true;
 }
-const previewMod=(aUid,dUid)=>{const a=findUnit(aUid),d=findUnit(dUid);return a&&d?typeMod(typeOf(a.u),typeOf(d.u)):0;};
+const previewMod=(aUid,dUid)=>{const a=findUnit(aUid),d=findUnit(dUid);if(!a||!d)return 0;const ty=typeOf(a.u);
+  if(ty==='전기'&&G.rules&&G.rules.includes('rockwall')&&['바위','땅'].includes(typeOf(d.u))&&!has(d.u,'wet')&&!has(a.u,'overcharge'))return -99;
+  return typeMod(ty,typeOf(d.u))+(ty==='전기'&&has(d.u,'wet')?1:0);};
 

@@ -425,6 +425,7 @@ POKEMON.forEach(c=>{if(!c.r)c.r=['C','U','R'][stageOf(c)];c.stage=stageOf(c);});
 /* 모험(스토리) 전용: 팩·골라 받기·가루 만들기로는 안 나오고 모험 보상으로만 */
 const ADV_CARDS=[
   P('story_pikachu','지우의 피카츄',25,'전기',2,2,3,{r:'E',story:true,kw:['charge','rage']}),
+  P('story_pidgeotto','지우의 피죤',17,'비행',3,3,4,{r:'E',story:true,kw:['charge'],bc:[{k:'dmgRand',n:1}]}),
   P('forest_butterfree','숲의 버터플',12,'벌레',2,4,6,{from:'metapod',r:'E',story:true,kw:['shield'],bc:[{k:'freezeRand',n:1}]}),
   // 퍼즐용 (도감에 없음)
   P('wild_beedrill','야생 독침붕',15,'벌레',2,3,2,{token:true,kw:['poison']}),
@@ -449,6 +450,10 @@ const ADV_CARDS=[
   T('item','ep_rock','돌 던지기','🪨',0,'C',{token:true,target:'enemy-unit',text:'상대 포켓몬 하나에게 피해 1. 대신 화가 나서 공격력 +2.',fx:[{k:'dmg',n:1},{k:'buff',a:2,h:0}]}),
   T('supporter','ep_again','한 번 더!','✊',1,'C',{token:true,target:'ally-unit',text:'이미 공격한 내 포켓몬 하나가 이번 턴에 한 번 더 공격할 수 있어요.',fx:[{k:'reattack'}]}),
   T('move','ep_thunder','번개','⚡',1,'U',{token:true,type:'전기',req:{hurt:['ash_pikachu']},text:'내 피카츄가 다쳤을 때만 쓸 수 있어요. 상대 포켓몬 모두에게 피카츄가 잃은 체력만큼 피해를 줘요.',fx:[{k:'lostAoe',from:['ash_pikachu']}]}),
+  T('item','ep_overcharge','과충전','🔌',1,'U',{token:true,target:'ally-unit',text:'내 포켓몬 하나에게 공격력 +2와 과충전(바위·땅에게도 공격이 통함). 대신 그 포켓몬이 피해 1.',fx:[{k:'buff',a:2,h:0,kw:'overcharge'},{k:'dmg',n:1}]}),
+  T('item','ep_sprinkler','스프링클러','💦',1,'U',{token:true,text:'모든 포켓몬이 젖어요(전기 공격에 피해 +1, 바위·땅도 전기에 맞음). 내 포켓몬도 젖어요.',fx:[{k:'wetAll'}]}),
+  P('kid_geodude','동생들의 꼬마돌',74,'바위',1,1,3,{token:true,kw:['taunt']}),
+  P('brock_onix','웅의 롱스톤',95,'바위',4,3,8,{token:true}),
   T('supporter','ep_cover','감싸기','🧢',0,'C',{token:true,target:'ally-unit',text:'내 포켓몬 하나에게 감싸기: 그 포켓몬이 받는 피해를 내가(트레이너) 대신 받아요.',fx:[{k:'giveKw',kw:'cover'}]}),
   P('subdoll','대타 인형',137,'노말',0,0,2,{token:true,kw:['taunt']}),
   T('move','mv_counter','카운터','🥊',1,'U',{token:true,type:'격투',target:'any-unit',text:'아무 포켓몬 하나에게 카운터: 공격받아 피해를 입으면, 반격 대신 받은 피해의 2배를 돌려줘요.',fx:[{k:'giveKw',kw:'counter'}]}),
@@ -482,6 +487,8 @@ const KW={
   windfury:['연속공격','한 턴에 2번 공격할 수 있어요.'],
   counter:['카운터','공격받아 피해를 입으면, 반격 대신 받은 피해의 2배를 돌려줘요.'],
   dbond:['동귀어진','싸우다 쓰러지면, 싸운 상대 포켓몬도 함께 쓰러져요.'],
+  wet:['젖음','물에 흠뻑 젖었어요. 전기 공격에 피해 +1, 바위·땅 포켓몬도 전기에 맞아요.'],
+  overcharge:['과충전','전기가 넘쳐흘러요. 바위·땅 포켓몬에게도 이 포켓몬의 공격이 통해요.'],
   unruly:['제멋대로','공격할 대상을 고를 수 없어요. 늘 공격력이 가장 높은 상대 포켓몬을 공격해요. (같으면 왼쪽, 상대 포켓몬이 없으면 트레이너)'],
   noball:['몬스터볼 싫어','손으로 되돌릴 수 없어요.'],
   cover:['감싸기','이 포켓몬이 받는 피해를 트레이너가 대신 받아요.'],
@@ -521,7 +528,7 @@ function effText(e,type){
     case 'shieldUp':return '튼튼함(처음 받는 피해 무시) 얻음';
     case 'giveKw':return `${J.eul(KW[e.kw][0])} 얻음`;case 'atkFromLost':return '잃은 체력만큼 공격력 +';
     case 'bounce':return '포켓몬 하나를 주인의 손으로 되돌림 (다시 내면 등장 효과도 다시)';case 'copyUnit':return '그 포켓몬과 같은 포켓몬 1마리를 내 필드에 냄';
-    case 'reattack':return '이미 공격한 포켓몬이 한 번 더 공격';case 'lostAoe':return '상대 포켓몬 모두에게 피카츄가 잃은 체력만큼 피해';
+    case 'reattack':return '이미 공격한 포켓몬이 한 번 더 공격';case 'wetAll':return '모든 포켓몬이 젖음';case 'lostAoe':return '상대 포켓몬 모두에게 피카츄가 잃은 체력만큼 피해';
     case 'swapStats':return '공격력과 체력을 맞바꿈';case 'refresh':return `이번 턴 마나 +${e.n}`;case 'explode':return '내 포켓몬 하나를 쓰러뜨리고, 그 공격력만큼 상대 포켓몬 모두에게 피해';
     case 'freezeRand':return `무작위 상대 포켓몬 ${e.n}마리를 얼림`;
     case 'freezeAll':return '상대 포켓몬 모두 얼림';
@@ -600,7 +607,7 @@ function effShort(e){
     case 'draw':return `드로우 ${e.n}`;case 'buff':return (e.a||e.h?`+${e.a}/+${e.h}`:'')+(e.kw?(e.a||e.h?'·':'')+KW[e.kw][0]:'');
     case 'buffAll':return e.h?`아군 +${e.n}/+${e.h}`:`아군 공격+${e.n}`;case 'buffType':return `${e.types.join('·')} `+(e.a||e.h?`+${e.a}/+${e.h}`:'')+(e.kw?(e.a||e.h?'·':'')+KW[e.kw][0]:'');case 'selfKw':return KW[e.kw][0];case 'tmpAtk':return `이번 턴 공격 +${e.n}`;
     case 'tutor':return `포켓몬 서치 ${e.n}`;case 'revive':return '기절한 포켓몬 회수';case 'discard':return `상대 손패 -${e.n}`;case 'coin':return '마나 +1';
-    case 'armor':return `방어막 +${e.n}`;case 'ramp':return `최대 마나 +${e.n}`;case 'bounce':return '손으로';case 'copyUnit':return '복사';case 'swapStats':return '공↔체';case 'reattack':return '한 번 더';case 'lostAoe':return '적 전체 -잃은 체력';case 'refresh':return `마나+${e.n}`;case 'explode':return '대폭발';case 'shieldUp':return '튼튼함';case 'giveKw':return KW[e.kw][0];case 'atkFromLost':return '기사회생';case 'freeze':return '얼림';case 'freezeRand':return `랜덤 ${e.n}마리 얼림`;case 'freezeAll':return '적 전체 얼림';
+    case 'wetAll':return '모두 젖음';case 'armor':return `방어막 +${e.n}`;case 'ramp':return `최대 마나 +${e.n}`;case 'bounce':return '손으로';case 'copyUnit':return '복사';case 'swapStats':return '공↔체';case 'reattack':return '한 번 더';case 'lostAoe':return '적 전체 -잃은 체력';case 'refresh':return `마나+${e.n}`;case 'explode':return '대폭발';case 'shieldUp':return '튼튼함';case 'giveKw':return KW[e.kw][0];case 'atkFromLost':return '기사회생';case 'freeze':return '얼림';case 'freezeRand':return `랜덤 ${e.n}마리 얼림`;case 'freezeAll':return '적 전체 얼림';
     case 'summon':return `${CARDS[e.id].name} ${e.n} 소환`;case 'selfDmg':return `내 트레이너 -${e.n}`;case 'destroy':return '처치';case 'buffSelf':return `자신 +${e.a}/+${e.h}`;
     case 'atkFromArmor':return '방어막만큼 공격+';case 'transformRand':return '랜덤 변신';case 'attach':return '';case 'stadium':return '';
     case 'faceCount':return `트레이너 -${e.type} 수`;case 'grantCharge':return `${e.type} 신속·+${e.n}`;case 'reviveSelf':return '손으로 부활';case 'shatterFrozen':return '언 적 처치';

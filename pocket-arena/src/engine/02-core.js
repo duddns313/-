@@ -138,11 +138,13 @@ function makeUnit(id){const c=CARDS[id];return{uid:++UID,id,atkB:0,hpB:0,tmp:0,d
 function summon(side,id){const p=G[side];if(p.board.length>=MAX_BOARD)return null;const u=makeUnit(id);p.board.push(u);emit(side,'allySummon',u);return u;}
 function freeze(u,by){if(hpOf(u)<=0)return;u.frozen=true;fx('u:'+u.uid,'얼음!','info');if(by&&sideOf(u)!==by)emit(by,'enemyFrozen',u);}
 
-function hurtUnit(u,n,type){
+function hurtUnit(u,n,type,src){
   if(n<=0||hpOf(u)<=0)return 0;
+  // 회색시티 규칙: 바위·땅 포켓몬에게는 전기가 통하지 않는다 (젖었거나, 때린 쪽이 과충전이면 통함)
+  if(type==='전기'&&G.rules&&G.rules.includes('rockwall')&&['바위','땅'].includes(typeOf(u))&&!has(u,'wet')&&!(src&&has(src,'overcharge'))){fx('u:'+u.uid,'안 통해!','info');return 0;}
   if(u.shield){u.shield=false;fx('u:'+u.uid,'튼튼함!','info');return 0;}
   if(has(u,'cover')&&sideOf(u)){const own=sideOf(u);fx('u:'+u.uid,'감싸기!','info');hurtFace(own,n);return 0;}
-  const m=type?typeMod(type,typeOf(u)):0;
+  const m=(type?typeMod(type,typeOf(u)):0)+(type==='전기'&&has(u,'wet')?1:0);
   let d=Math.max(1,n+m);
   if(has(u,'tough'))d=Math.max(1,d-1);
   if(u.tool==='focussash'&&d>=hpOf(u)&&hpOf(u)>1){d=hpOf(u)-1;u.tool=null;fx('u:'+u.uid,'기합의띠!','info');}
@@ -203,6 +205,7 @@ function runEffects(list,side,target,src,type,card){
       case 'refresh':me.mana=Math.min(MAX_MANA,me.mana+e.n);fx('face:'+side,`마나 +${e.n}`,'heal');break;
       case 'explode':{const u=tUnit();if(u&&hpOf(u)>0){const n=atkOf(u);for(const x of [...op.board])if(hpOf(x)>0)hurtUnit(x,n,typeOf(u));u.dmg=maxHpOf(u);fx('u:'+u.uid,'대폭발!','info');}break;}
       case 'shieldUp':{const u=tUnit();if(u){u.shield=true;fx('u:'+u.uid,'튼튼함','heal');}break;}
+      case 'wetAll':for(const u of [...G.me.board,...G.ai.board])if(!has(u,'wet')){u.kwX.push('wet');fx('u:'+u.uid,'젖음','info');}break;
       case 'giveKw':{const u=tUnit();if(u&&!has(u,e.kw)){u.kwX.push(e.kw);fx('u:'+u.uid,KW[e.kw][0],'heal');}break;}
       case 'atkFromLost':{const u=tUnit();if(u&&u.dmg>0){u.atkB+=u.dmg;fx('u:'+u.uid,'공격 +'+u.dmg,'heal');}break;}
       case 'buff':{const u=tUnit();if(u){u.atkB+=e.a;u.hpB+=e.h;if(e.kw&&!has(u,e.kw))u.kwX.push(e.kw);if(e.kw==='charge')u.sick=false;fx('u:'+u.uid,e.a||e.h?`+${e.a}/+${e.h}`:KW[e.kw][0],'heal');}break;}

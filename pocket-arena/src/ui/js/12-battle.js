@@ -128,7 +128,7 @@ function unitHTML(u,side){
   let m=0;
   if(isT&&G.sel)m=previewMod(G.sel,u.uid);
   if(isT&&G.pending&&G.pending.type)m=typeMod(G.pending.type,c.type);
-  const eff=m>0?'<span class="eff se">효과 굉장 +1</span>':'';
+  const eff=m<=-99?'<span class="eff no">안 통함 0</span>':m>0?`<span class="eff se">효과 굉장 +${m}</span>`:'';
   const cls=['unit'];if(side==='me'&&shownFin(c.id))cls.push('ufin-'+shownFin(c.id));
   if(has(u,'taunt'))cls.push('taunt');if(u.shield)cls.push('shield');if(PA.hidden(u))cls.push('stealth');if(u.frozen||u.iced)cls.push('frozen');
   if(side==='me'&&myTurn&&!G.sel&&!G.pending&&canAttack(u))cls.push('ready');

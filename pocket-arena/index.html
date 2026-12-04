@@ -301,7 +301,7 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 .face.tgt{box-shadow:0 0 0 3px var(--tgt);background:#5a3a30}
 @keyframes tgt{50%{filter:brightness(1.18)}}
 .eff{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:10px;padding:1px 6px;border-radius:999px;white-space:nowrap;z-index:3}
-.eff.se{background:#e2382d;color:#fff}.eff.nve{background:#6e7680;color:#fff}
+.eff.se{background:#e2382d;color:#fff}.eff.no{background:#3d4450;color:#fff}.eff.nve{background:#6e7680;color:#fff}
 .hit{animation:hit .35s}
 @keyframes hit{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .hand{flex:none;height:132px;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:10px 8px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1861,7 +1861,7 @@ function unitHTML(u,side){
   let m=0;
   if(isT&&G.sel)m=previewMod(G.sel,u.uid);
   if(isT&&G.pending&&G.pending.type)m=typeMod(G.pending.type,c.type);
-  const eff=m>0?'<span class="eff se">효과 굉장 +1</span>':'';
+  const eff=m<=-99?'<span class="eff no">안 통함 0</span>':m>0?`<span class="eff se">효과 굉장 +${m}</span>`:'';
   const cls=['unit'];if(side==='me'&&shownFin(c.id))cls.push('ufin-'+shownFin(c.id));
   if(has(u,'taunt'))cls.push('taunt');if(u.shield)cls.push('shield');if(PA.hidden(u))cls.push('stealth');if(u.frozen||u.iced)cls.push('frozen');
   if(side==='me'&&myTurn&&!G.sel&&!G.pending&&canAttack(u))cls.push('ready');
@@ -2248,7 +2248,7 @@ function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
   // 모험 전용 카드(모험 보상): 보스전에서는 가진 만큼 내 덱에 자동으로 더해져 함께 싸운다
   const pals=STORY_CARDS.filter(c=>owned(c.id)).map(c=>c.id);
   const first=newGame([...d.list,...pals],foe,{meSmart:2,aiBonus:s.bonus||{}});
-  G=PA.G;G.gym=foe;G.gymRef=foe;G.deckName=d.name;G.level=1;G.myList=[...d.list,...pals];G.adv={ch:ch.id,i};G.events=JSON.parse(JSON.stringify(s.events||[]));
+  G=PA.G;G.gym=foe;G.gymRef=foe;G.deckName=d.name;G.level=1;G.myList=[...d.list,...pals];G.adv={ch:ch.id,i};G.events=JSON.parse(JSON.stringify(s.events||[]));G.rules=[...(s.rules||[])];
   PA.aiMulligan('ai');advHud(ch,s);render();
   showMulligan(first,()=>{if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}});}
 function advHud(ch,s){let h=$('#advHud');if(!h){h=document.createElement('div');h.id='advHud';$('#game').prepend(h);}

@@ -3,7 +3,7 @@
    smart 0: 가끔 엉뚱하게 둠 · 1: 보통 · 2: 교환을 잘 따짐
    ============================================================ */
 const val=u=>CARDS[u.id].cost+atkOf(u)+hpOf(u)/2;
-const dmgTo=(n,type,u)=>u.shield?0:Math.max(1,n+(type?typeMod(type,typeOf(u)):0)-(has(u,'tough')?1:0));
+const dmgTo=(n,type,u)=>u.shield?0:(type==='전기'&&G.rules&&G.rules.includes('rockwall')&&['바위','땅'].includes(typeOf(u))&&!has(u,'wet'))?0:Math.max(1,n+(type?typeMod(type,typeOf(u)):0)+(type==='전기'&&has(u,'wet')?1:0)-(has(u,'tough')?1:0));
 const faceHp=p=>p.hp+p.armor;
 function aiScore(side,c,chk){
   const p=G[side],op=G[foe(side)],ks=(c.fx||[]).map(e=>e.k),opFace='face:'+foe(side),myFace='face:'+side;

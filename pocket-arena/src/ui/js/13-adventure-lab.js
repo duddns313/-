@@ -108,7 +108,7 @@ function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
   // 모험 전용 카드(모험 보상): 보스전에서는 가진 만큼 내 덱에 자동으로 더해져 함께 싸운다
   const pals=STORY_CARDS.filter(c=>owned(c.id)).map(c=>c.id);
   const first=newGame([...d.list,...pals],foe,{meSmart:2,aiBonus:s.bonus||{}});
-  G=PA.G;G.gym=foe;G.gymRef=foe;G.deckName=d.name;G.level=1;G.myList=[...d.list,...pals];G.adv={ch:ch.id,i};G.events=JSON.parse(JSON.stringify(s.events||[]));
+  G=PA.G;G.gym=foe;G.gymRef=foe;G.deckName=d.name;G.level=1;G.myList=[...d.list,...pals];G.adv={ch:ch.id,i};G.events=JSON.parse(JSON.stringify(s.events||[]));G.rules=[...(s.rules||[])];
   PA.aiMulligan('ai');advHud(ch,s);render();
   showMulligan(first,()=>{if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}});}
 function advHud(ch,s){let h=$('#advHud');if(!h){h=document.createElement('div');h.id='advHud';$('#game').prepend(h);}

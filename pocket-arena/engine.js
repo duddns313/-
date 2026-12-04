@@ -511,6 +511,7 @@ POKEMON.forEach(c=>{if(!c.r)c.r=['C','U','R'][stageOf(c)];c.stage=stageOf(c);});
 /* 모험(스토리) 전용: 팩·골라 받기·가루 만들기로는 안 나오고 모험 보상으로만 */
 const ADV_CARDS=[
   P('story_pikachu','지우의 피카츄',25,'전기',2,2,3,{r:'E',story:true,kw:['charge','rage']}),
+  P('story_pidgeotto','지우의 피죤',17,'비행',3,3,4,{r:'E',story:true,kw:['charge'],bc:[{k:'dmgRand',n:1}]}),
   P('forest_butterfree','숲의 버터플',12,'벌레',2,4,6,{from:'metapod',r:'E',story:true,kw:['shield'],bc:[{k:'freezeRand',n:1}]}),
   // 퍼즐용 (도감에 없음)
   P('wild_beedrill','야생 독침붕',15,'벌레',2,3,2,{token:true,kw:['poison']}),
@@ -535,6 +536,10 @@ const ADV_CARDS=[
   T('item','ep_rock','돌 던지기','🪨',0,'C',{token:true,target:'enemy-unit',text:'상대 포켓몬 하나에게 피해 1. 대신 화가 나서 공격력 +2.',fx:[{k:'dmg',n:1},{k:'buff',a:2,h:0}]}),
   T('supporter','ep_again','한 번 더!','✊',1,'C',{token:true,target:'ally-unit',text:'이미 공격한 내 포켓몬 하나가 이번 턴에 한 번 더 공격할 수 있어요.',fx:[{k:'reattack'}]}),
   T('move','ep_thunder','번개','⚡',1,'U',{token:true,type:'전기',req:{hurt:['ash_pikachu']},text:'내 피카츄가 다쳤을 때만 쓸 수 있어요. 상대 포켓몬 모두에게 피카츄가 잃은 체력만큼 피해를 줘요.',fx:[{k:'lostAoe',from:['ash_pikachu']}]}),
+  T('item','ep_overcharge','과충전','🔌',1,'U',{token:true,target:'ally-unit',text:'내 포켓몬 하나에게 공격력 +2와 과충전(바위·땅에게도 공격이 통함). 대신 그 포켓몬이 피해 1.',fx:[{k:'buff',a:2,h:0,kw:'overcharge'},{k:'dmg',n:1}]}),
+  T('item','ep_sprinkler','스프링클러','💦',1,'U',{token:true,text:'모든 포켓몬이 젖어요(전기 공격에 피해 +1, 바위·땅도 전기에 맞음). 내 포켓몬도 젖어요.',fx:[{k:'wetAll'}]}),
+  P('kid_geodude','동생들의 꼬마돌',74,'바위',1,1,3,{token:true,kw:['taunt']}),
+  P('brock_onix','웅의 롱스톤',95,'바위',4,3,8,{token:true}),
   T('supporter','ep_cover','감싸기','🧢',0,'C',{token:true,target:'ally-unit',text:'내 포켓몬 하나에게 감싸기: 그 포켓몬이 받는 피해를 내가(트레이너) 대신 받아요.',fx:[{k:'giveKw',kw:'cover'}]}),
   P('subdoll','대타 인형',137,'노말',0,0,2,{token:true,kw:['taunt']}),
   T('move','mv_counter','카운터','🥊',1,'U',{token:true,type:'격투',target:'any-unit',text:'아무 포켓몬 하나에게 카운터: 공격받아 피해를 입으면, 반격 대신 받은 피해의 2배를 돌려줘요.',fx:[{k:'giveKw',kw:'counter'}]}),
@@ -568,6 +573,8 @@ const KW={
   windfury:['연속공격','한 턴에 2번 공격할 수 있어요.'],
   counter:['카운터','공격받아 피해를 입으면, 반격 대신 받은 피해의 2배를 돌려줘요.'],
   dbond:['동귀어진','싸우다 쓰러지면, 싸운 상대 포켓몬도 함께 쓰러져요.'],
+  wet:['젖음','물에 흠뻑 젖었어요. 전기 공격에 피해 +1, 바위·땅 포켓몬도 전기에 맞아요.'],
+  overcharge:['과충전','전기가 넘쳐흘러요. 바위·땅 포켓몬에게도 이 포켓몬의 공격이 통해요.'],
   unruly:['제멋대로','공격할 대상을 고를 수 없어요. 늘 공격력이 가장 높은 상대 포켓몬을 공격해요. (같으면 왼쪽, 상대 포켓몬이 없으면 트레이너)'],
   noball:['몬스터볼 싫어','손으로 되돌릴 수 없어요.'],
   cover:['감싸기','이 포켓몬이 받는 피해를 트레이너가 대신 받아요.'],
@@ -607,7 +614,7 @@ function effText(e,type){
     case 'shieldUp':return '튼튼함(처음 받는 피해 무시) 얻음';
     case 'giveKw':return `${J.eul(KW[e.kw][0])} 얻음`;case 'atkFromLost':return '잃은 체력만큼 공격력 +';
     case 'bounce':return '포켓몬 하나를 주인의 손으로 되돌림 (다시 내면 등장 효과도 다시)';case 'copyUnit':return '그 포켓몬과 같은 포켓몬 1마리를 내 필드에 냄';
-    case 'reattack':return '이미 공격한 포켓몬이 한 번 더 공격';case 'lostAoe':return '상대 포켓몬 모두에게 피카츄가 잃은 체력만큼 피해';
+    case 'reattack':return '이미 공격한 포켓몬이 한 번 더 공격';case 'wetAll':return '모든 포켓몬이 젖음';case 'lostAoe':return '상대 포켓몬 모두에게 피카츄가 잃은 체력만큼 피해';
     case 'swapStats':return '공격력과 체력을 맞바꿈';case 'refresh':return `이번 턴 마나 +${e.n}`;case 'explode':return '내 포켓몬 하나를 쓰러뜨리고, 그 공격력만큼 상대 포켓몬 모두에게 피해';
     case 'freezeRand':return `무작위 상대 포켓몬 ${e.n}마리를 얼림`;
     case 'freezeAll':return '상대 포켓몬 모두 얼림';
@@ -686,7 +693,7 @@ function effShort(e){
     case 'draw':return `드로우 ${e.n}`;case 'buff':return (e.a||e.h?`+${e.a}/+${e.h}`:'')+(e.kw?(e.a||e.h?'·':'')+KW[e.kw][0]:'');
     case 'buffAll':return e.h?`아군 +${e.n}/+${e.h}`:`아군 공격+${e.n}`;case 'buffType':return `${e.types.join('·')} `+(e.a||e.h?`+${e.a}/+${e.h}`:'')+(e.kw?(e.a||e.h?'·':'')+KW[e.kw][0]:'');case 'selfKw':return KW[e.kw][0];case 'tmpAtk':return `이번 턴 공격 +${e.n}`;
     case 'tutor':return `포켓몬 서치 ${e.n}`;case 'revive':return '기절한 포켓몬 회수';case 'discard':return `상대 손패 -${e.n}`;case 'coin':return '마나 +1';
-    case 'armor':return `방어막 +${e.n}`;case 'ramp':return `최대 마나 +${e.n}`;case 'bounce':return '손으로';case 'copyUnit':return '복사';case 'swapStats':return '공↔체';case 'reattack':return '한 번 더';case 'lostAoe':return '적 전체 -잃은 체력';case 'refresh':return `마나+${e.n}`;case 'explode':return '대폭발';case 'shieldUp':return '튼튼함';case 'giveKw':return KW[e.kw][0];case 'atkFromLost':return '기사회생';case 'freeze':return '얼림';case 'freezeRand':return `랜덤 ${e.n}마리 얼림`;case 'freezeAll':return '적 전체 얼림';
+    case 'wetAll':return '모두 젖음';case 'armor':return `방어막 +${e.n}`;case 'ramp':return `최대 마나 +${e.n}`;case 'bounce':return '손으로';case 'copyUnit':return '복사';case 'swapStats':return '공↔체';case 'reattack':return '한 번 더';case 'lostAoe':return '적 전체 -잃은 체력';case 'refresh':return `마나+${e.n}`;case 'explode':return '대폭발';case 'shieldUp':return '튼튼함';case 'giveKw':return KW[e.kw][0];case 'atkFromLost':return '기사회생';case 'freeze':return '얼림';case 'freezeRand':return `랜덤 ${e.n}마리 얼림`;case 'freezeAll':return '적 전체 얼림';
     case 'summon':return `${CARDS[e.id].name} ${e.n} 소환`;case 'selfDmg':return `내 트레이너 -${e.n}`;case 'destroy':return '처치';case 'buffSelf':return `자신 +${e.a}/+${e.h}`;
     case 'atkFromArmor':return '방어막만큼 공격+';case 'transformRand':return '랜덤 변신';case 'attach':return '';case 'stadium':return '';
     case 'faceCount':return `트레이너 -${e.type} 수`;case 'grantCharge':return `${e.type} 신속·+${e.n}`;case 'reviveSelf':return '손으로 부활';case 'shatterFrozen':return '언 적 처치';
@@ -1012,11 +1019,13 @@ function makeUnit(id){const c=CARDS[id];return{uid:++UID,id,atkB:0,hpB:0,tmp:0,d
 function summon(side,id){const p=G[side];if(p.board.length>=MAX_BOARD)return null;const u=makeUnit(id);p.board.push(u);emit(side,'allySummon',u);return u;}
 function freeze(u,by){if(hpOf(u)<=0)return;u.frozen=true;fx('u:'+u.uid,'얼음!','info');if(by&&sideOf(u)!==by)emit(by,'enemyFrozen',u);}
 
-function hurtUnit(u,n,type){
+function hurtUnit(u,n,type,src){
   if(n<=0||hpOf(u)<=0)return 0;
+  // 회색시티 규칙: 바위·땅 포켓몬에게는 전기가 통하지 않는다 (젖었거나, 때린 쪽이 과충전이면 통함)
+  if(type==='전기'&&G.rules&&G.rules.includes('rockwall')&&['바위','땅'].includes(typeOf(u))&&!has(u,'wet')&&!(src&&has(src,'overcharge'))){fx('u:'+u.uid,'안 통해!','info');return 0;}
   if(u.shield){u.shield=false;fx('u:'+u.uid,'튼튼함!','info');return 0;}
   if(has(u,'cover')&&sideOf(u)){const own=sideOf(u);fx('u:'+u.uid,'감싸기!','info');hurtFace(own,n);return 0;}
-  const m=type?typeMod(type,typeOf(u)):0;
+  const m=(type?typeMod(type,typeOf(u)):0)+(type==='전기'&&has(u,'wet')?1:0);
   let d=Math.max(1,n+m);
   if(has(u,'tough'))d=Math.max(1,d-1);
   if(u.tool==='focussash'&&d>=hpOf(u)&&hpOf(u)>1){d=hpOf(u)-1;u.tool=null;fx('u:'+u.uid,'기합의띠!','info');}
@@ -1077,6 +1086,7 @@ function runEffects(list,side,target,src,type,card){
       case 'refresh':me.mana=Math.min(MAX_MANA,me.mana+e.n);fx('face:'+side,`마나 +${e.n}`,'heal');break;
       case 'explode':{const u=tUnit();if(u&&hpOf(u)>0){const n=atkOf(u);for(const x of [...op.board])if(hpOf(x)>0)hurtUnit(x,n,typeOf(u));u.dmg=maxHpOf(u);fx('u:'+u.uid,'대폭발!','info');}break;}
       case 'shieldUp':{const u=tUnit();if(u){u.shield=true;fx('u:'+u.uid,'튼튼함','heal');}break;}
+      case 'wetAll':for(const u of [...G.me.board,...G.ai.board])if(!has(u,'wet')){u.kwX.push('wet');fx('u:'+u.uid,'젖음','info');}break;
       case 'giveKw':{const u=tUnit();if(u&&!has(u,e.kw)){u.kwX.push(e.kw);fx('u:'+u.uid,KW[e.kw][0],'heal');}break;}
       case 'atkFromLost':{const u=tUnit();if(u&&u.dmg>0){u.atkB+=u.dmg;fx('u:'+u.uid,'공격 +'+u.dmg,'heal');}break;}
       case 'buff':{const u=tUnit();if(u){u.atkB+=e.a;u.hpB+=e.h;if(e.kw&&!has(u,e.kw))u.kwX.push(e.kw);if(e.kw==='charge')u.sick=false;fx('u:'+u.uid,e.a||e.h?`+${e.a}/+${e.h}`:KW[e.kw][0],'heal');}break;}
@@ -1318,7 +1328,7 @@ function attack(side,uid,target){
   if(t.face){const n=atkOf(a)+(typeOf(a)==='불꽃'?1:0);hurtFace(t.face,n);log(`${J.i(an)} 트레이너를 공격! 피해 ${n}`,side);}
   else{
     const d=findUnit(t.uid).u,aAtk=atkOf(a),dAtk=atkOf(d);
-    const dealt=hurtUnit(d,aAtk,typeOf(a));
+    const dealt=hurtUnit(d,aAtk,typeOf(a),a);
     // 카운터: 공격받은 쪽이 받은 피해의 2배를 반격으로
     const backN=has(d,'counter')&&dealt>0&&hpOf(d)>0?dealt*2:dAtk;
     const back=backN>0?hurtUnit(a,backN,null):0;
@@ -1337,14 +1347,16 @@ function attack(side,uid,target){
   if(G.rules&&G.rules.includes('dynamo')&&side==='me'&&typeOf(a)==='전기'){G.me.mana=Math.min(MAX_MANA,G.me.mana+1);fx('face:me','⚡ 마나 +1','heal');}
   cleanup();return true;
 }
-const previewMod=(aUid,dUid)=>{const a=findUnit(aUid),d=findUnit(dUid);return a&&d?typeMod(typeOf(a.u),typeOf(d.u)):0;};
+const previewMod=(aUid,dUid)=>{const a=findUnit(aUid),d=findUnit(dUid);if(!a||!d)return 0;const ty=typeOf(a.u);
+  if(ty==='전기'&&G.rules&&G.rules.includes('rockwall')&&['바위','땅'].includes(typeOf(d.u))&&!has(d.u,'wet')&&!has(a.u,'overcharge'))return -99;
+  return typeMod(ty,typeOf(d.u))+(ty==='전기'&&has(d.u,'wet')?1:0);};
 
 /* ============================================================
    AI (양쪽 어디서나 쓸 수 있다: side = 'me' | 'ai')
    smart 0: 가끔 엉뚱하게 둠 · 1: 보통 · 2: 교환을 잘 따짐
    ============================================================ */
 const val=u=>CARDS[u.id].cost+atkOf(u)+hpOf(u)/2;
-const dmgTo=(n,type,u)=>u.shield?0:Math.max(1,n+(type?typeMod(type,typeOf(u)):0)-(has(u,'tough')?1:0));
+const dmgTo=(n,type,u)=>u.shield?0:(type==='전기'&&G.rules&&G.rules.includes('rockwall')&&['바위','땅'].includes(typeOf(u))&&!has(u,'wet'))?0:Math.max(1,n+(type?typeMod(type,typeOf(u)):0)+(type==='전기'&&has(u,'wet')?1:0)-(has(u,'tough')?1:0));
 const faceHp=p=>p.hp+p.armor;
 function aiScore(side,c,chk){
   const p=G[side],op=G[foe(side)],ks=(c.fx||[]).map(e=>e.k),opFace='face:'+foe(side),myFace='face:'+side;
@@ -1487,6 +1499,7 @@ function aiNextAction(side){
 /* 퍼즐 규칙(기믹): spec.rules에 넣으면 엔진이 처리하고, 판을 시작할 때 '이번 판 규칙'으로 보여 준다 */
 const RULE_INFO={
  dynamo:['⚡','발전기','정전이에요! 내 전기 포켓몬이 공격할 때마다 마나 +1.'],
+ rockwall:['⛰️','바위 몸','바위·땅 포켓몬에게는 전기 공격이 통하지 않아요(피해 0). 단, 젖었거나 과충전된 포켓몬이 때리면 통해요.'],
  rocket:['🚀','로켓단의 그물','내 첫 턴이 끝나면, 공격력이 가장 높은 내 포켓몬(같으면 왼쪽)을 로켓단이 그물로 빼앗아 가요. 빼앗긴 포켓몬은 바로 상대 편에서 싸워요.'],
 };
 const ADVENTURE=[
@@ -1681,7 +1694,7 @@ function setupPuzzle(s){
       if(b.kw)u.kwX=[...b.kw];if(b.frozen)u.frozen=true;if(b.shield!=null)u.shield=b.shield;if(b.tool)u.tool=b.tool;return u;});
     p.skill=o.skill||'neutral';p.skillUsed=false;p.supporterUsed=false;};
   side('me',s.me);side('ai',s.ai);
-  G.ai.name=s.foe||'상대';G.turn='me';G.turnNo=1;G.noSkill=!s.skill;G.puzzle=s.goal;G.rules=[...(s.rules||[])];G.myTurns=1;G.pseed=s.seed??1;G.foeTurns=0;G.pwin=false;G.ai.noFatigue=!s.ai.fatigue;G.events=JSON.parse(JSON.stringify(s.events||[]));G.quiet=false;G.over=null;G.log=[];
+  G.ai.name=s.foe||'상대';G.turn='me';G.turnNo=1;G.noSkill=!s.skill;G.puzzle=s.goal;G.rules=[...(s.rules||[])];G.myTurns=1;G.pseed=s.seed??1;G.foeTurns=0;G.pwin=false;G.spareMax={};G.ai.noFatigue=!s.ai.fatigue;G.events=JSON.parse(JSON.stringify(s.events||[]));G.quiet=false;G.over=null;G.log=[];
   if(s.seed!=null)seedRng(s.seed);
 }
 /* phase: 'act'(내 행동 뒤) · 'end'(내가 턴을 끝냄) · 'foe'(상대 턴이 끝남) → 'win' | 'fail' | null
@@ -1692,7 +1705,11 @@ function puzzleStatus(phase){
   const alive=id=>G.me.board.some(u=>u.id===id&&hpOf(u)>0)||G.me.hand.some(h=>h.id===id);
   if(G.me.hp<=0||G.over==='lose')return 'fail';
   if(z.keep&&z.keep.some(id=>![].concat(id).some(alive)))return 'fail';
+  if(z.spare){const cnt=id=>G.ai.board.filter(u=>u.id===id&&hpOf(u)>0).length+G.ai.hand.filter(h=>h.id===id).length;G.spareMax=G.spareMax||{};
+    for(const id of z.spare){const c=cnt(id);if(c<(G.spareMax[id]||0))return 'fail';G.spareMax[id]=Math.max(G.spareMax[id]||0,c);}}
   if(G.pwin)return 'win';const last=(G.myTurns||1)>=(z.turns||1);
+  if(z.type==='defeat'&&!G.ai.board.some(u=>z.targets.includes(u.id)&&hpOf(u)>0)&&!G.ai.hand.some(h=>z.targets.includes(h.id)))return 'win';
+  if(phase==='end'&&last&&z.type==='defeat')return 'fail';
   if(z.type==='lethal'&&(G.ai.hp<=0||G.over==='win'))return 'win';
   if(z.type==='clear'&&!G.ai.board.some(u=>hpOf(u)>0))return 'win';
   if(phase==='end'&&last&&(z.type==='lethal'||z.type==='clear'))return 'fail';

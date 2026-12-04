@@ -411,7 +411,7 @@ const ADVENTURE=[
     goal:'내 덱으로 이슬을 이겨요 · 5번째 라운드: 수영장 물보라(모든 포켓몬이 젖음 — 젖으면 전기 피해 +1) · 7번째 라운드: 세 자매의 응원(이슬의 포켓몬 모두 +1/+1)',
     foe:{id:'misty_adv',name:'이슬',title:'블루시티 체육관',img:'tr:misty',role:'adv',type:'물',concept:'water',ace:'starmie',smart:1,
      list:D('staryu',2,'starmie',2,'goldeen',2,'seaking',1,'horsea',2,'seadra',1,'shellder',2,'cloyster',1,'psyduck',2,'golduck',1,'seel',2,'poliwag',2,'potion',2,'pokeball',2,'research',2,'superpotion',2,'quickattack',2)},
-    bonus:{hp:-2},
+    bonus:{hp:0},
     events:[{turn:9,side:'me',text:'💦 첨벙! 발판이 흔들리며 물보라가 일었다. 모든 포켓몬이 젖었다.',fx:[{k:'wetAll'}]},
             {turn:13,side:'ai',text:'📣 "이슬, 힘내!" — 세 자매의 응원에 이슬의 포켓몬들이 힘을 낸다!',fx:[{k:'buffAll',n:1,h:1}]}],
     before:[

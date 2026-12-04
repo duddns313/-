@@ -177,7 +177,7 @@ function render(){
   if(G.over)msg='대전 종료';
   else if(G.turn!=='me')msg=`${foeTitle()} 생각 중…`;
   else if(G.pending){msg=G.pending.skill?`${G.pending.skill.icon} ${G.pending.skill.n}: 대상을 고르세요`:`${CARDS[G.pending.cardId].name}: ${G.pending.evo?'진화시킬 포켓몬':'대상'}을 고르세요`;hot=true;}
-  else if(G.sel){msg=`${CARDS[findUnit(G.sel).u.id].name}: 공격할 대상을 고르세요`;hot=true;}
+  else if(G.sel){msg=`${CARDS[findUnit(G.sel).u.id].name}: 공격할 대상을 고르세요 · 꾹 누르면 정보`;hot=true;}
   else{
     const canA=me.board.some(canAttack),canP=me.hand.some((h,i)=>h.id!=='coin'&&playCheck('me',i).ok);
     msg=canA?'초록 테두리 포켓몬을 눌러 공격하세요':canP?'초록 테두리 카드를 눌러 내 보세요':'더 할 수 있는 게 없어요. 턴을 끝내세요';
@@ -301,8 +301,15 @@ function showResult(){
   const nx=L.querySelector('#rNext');if(nx)nx.onclick=()=>{closeLayer();startBattle(gym,lv+1);};
 }
 /* 입력 */
+/* 꾹 누르기(0.45초) = 정보 보기: 공격할 수 있는 내 포켓몬이나, 공격 대상을 고르는 중인 상대 포켓몬도 행동 없이 설명만 본다 */
+let holdT=null,holdFired=false,holdXY=[0,0];
+$('#game').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-t]');holdFired=false;if(!G||!el||!el.dataset.t.startsWith('u:'))return;holdXY=[e.clientX,e.clientY];
+  holdT=setTimeout(()=>{holdT=null;const f=findUnit(+el.dataset.t.slice(2));if(!f)return;holdFired=true;if(navigator.vibrate)navigator.vibrate(15);battleDetail(CARDS[f.u.id],{unit:f.u});},450);});
+$('#game').addEventListener('pointermove',e=>{if(holdT&&Math.hypot(e.clientX-holdXY[0],e.clientY-holdXY[1])>10){clearTimeout(holdT);holdT=null;}});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#game').addEventListener(ev,()=>{if(holdT){clearTimeout(holdT);holdT=null;}}));
+$('#game').addEventListener('contextmenu',e=>{if(e.target.closest('[data-t]'))e.preventDefault();});
 $('#game').addEventListener('click',e=>{
-  if(!G)return;
+  if(!G)return;if(holdFired){holdFired=false;return;}
   const handEl=e.target.closest('[data-hand]'),tEl=e.target.closest('[data-t]');
   if(handEl){const i=+handEl.dataset.hand;G.sel=null;G.pending=null;render();battleDetail(CARDS[G.me.hand[i].id],{handIdx:i});return;}
   if(!tEl)return;
@@ -312,6 +319,7 @@ $('#game').addEventListener('click',e=>{
     if(attackTargets('me',G.sel).includes(t)){const from=G.sel;G.sel=null;G.busy=true;render();lunge('u:'+from,t).then(()=>{G.busy=false;act(()=>attack('me',from,t));});return;}
     const f=t.startsWith('u:')&&findUnit(+t.slice(2));
     if(f&&f.side==='me'&&canAttack(f.u)&&f.u.uid!==G.sel){G.sel=f.u.uid;render();return;}
+    if(f&&f.u.uid===G.sel){G.sel=null;render();battleDetail(CARDS[f.u.id],{unit:f.u});return;}
     G.sel=null;render();return;
   }
   if(t.startsWith('u:')){const f=findUnit(+t.slice(2));if(!f)return;if(myTurn&&f.side==='me'&&canAttack(f.u)){G.sel=f.u.uid;render();return;}battleDetail(CARDS[f.u.id],{unit:f.u});}

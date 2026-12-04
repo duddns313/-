@@ -26,14 +26,17 @@ function labSheet(){const ch=LAB;
     <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>startStage(ch,+b.dataset.st));}
+const svTodo=ch=>PUZZLE_SURVEY?ch.stages.filter(s=>s.kind==='puzzle'&&stDone(ch,s)&&!stNew(ch,s)&&!((SAVE.survey||{})[ch.id+':'+s.id+':v'+(s.ver||1)]||{}).win):[];
 function advSheet(id){const ch=chOf(id);if(ch.lab)return labSheet();
   const rows=ch.stages.map((s,i)=>{const done=stDone(ch,s),open=stOpen(ch,i);
     return `<button type="button" class="advst${done?' done':''}" data-st="${i}" ${open?'':'disabled'}><span class="ai">${open?s.icon:'🔒'}</span><span class="at"><b>${i+1}. ${s.name}${stNew(ch,s)?' <i class="newp">🆕 새 퍼즐</i>':''}</b><small>${s.kind==='puzzle'?'퍼즐':'보스전 · 내 덱으로'} · ${stNew(ch,s)?`새 퍼즐 보상 ${advRw(s.reward||{})}`:done?'✓ 클리어':advRw(s.reward||{})}</small></span>${done&&!stNew(ch,s)?'<span class="ok">✓</span>':''}</button>`;}).join('');
   const tabs=ADV.length>1?`<div class="advtabs">${ADV.map(c=>`<button type="button" class="advtab${c===ch?' on':''}" data-ch="${c.id}">${c.icon} ${c.num}장 · ${c.name}${c.stages.every(x=>stDone(c,x))?' ✓':''}</button>`).join('')}</div>`:'';
   const L=openLayer(`<div class="sheet advsheet">${tabs}<div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>📖 모험 · ${ch.num}장</small><h3>${ch.icon} ${ch.name}</h3></div>
     <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
+    ${svTodo(ch).length?`<button type="button" class="btn sv-todo" id="advSv">📝 설문 ${svTodo(ch).length}개 남음 — 퍼즐 고치는 데 써요</button>`:''}
     <div class="btns"><button type="button" class="btn" id="advIntro">📜 처음 이야기</button><button type="button" class="btn" id="advDex">📖 모험 도감</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelector('#advIntro').onclick=()=>playScene(ch.intro,ch,()=>advSheet(id));
+  const sv=L.querySelector('#advSv');if(sv)sv.onclick=()=>{const s0=svTodo(ch)[0];closeLayer();puzzleSurvey(ch,s0,'win',()=>advSheet(id));};
   L.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>advSheet(b.dataset.ch));
   L.querySelector('#advDex').onclick=()=>storyDex(()=>advSheet(id));
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.st,s=ch.stages[i];
@@ -134,7 +137,8 @@ function puzzleSurvey(ch,s,result,done){
     <div class="btns"><button type="button" class="btn" id="svSkip">건너뛰기</button><button type="button" class="btn go" id="svSend">보내기</button></div></div>`);
   L.querySelectorAll('.sv-star').forEach(b=>b.onclick=()=>{A.fun=+b.dataset.v;L.querySelectorAll('.sv-star').forEach(x=>x.classList.toggle('on',+x.dataset.v<=A.fun));});
   L.querySelectorAll('.sv-row:not(.sv-stars)').forEach(r=>r.querySelectorAll('.sv-opt').forEach(b=>b.onclick=()=>{A[r.dataset.q]=b.dataset.v;r.querySelectorAll('.sv-opt').forEach(x=>x.classList.toggle('on',x===b));}));
-  const finish=send=>{if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
+  const t0=Date.now();const empty=()=>!A.fun&&!A.diff&&!A.aha&&!L.querySelector('.sv-note').value.trim();
+  const finish=send=>{if(Date.now()-t0<700)return;if(send&&empty()){toast('하나라도 골라 주세요 (안 하려면 건너뛰기)');return;}if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
       if(CLOUD.db&&CLOUD.uid){const n=SAVE.svN=(SAVE.svN||0)+1;save();CLOUD.db.doc('data/users/'+CLOUD.uid+'/survey-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,tries:st.tries,fails:st.fails,hints:st.hints,...A}).catch(()=>{});}
       toast('고마워요! 퍼즐 고치는 데 쓸게요.');}
     closeLayer();done();};
@@ -161,15 +165,16 @@ function advResult(){const ch=chOf(G.adv.ch),i=G.adv.i,s=ch.stages[i],win=G.over
     if(r.card&&owned(r.card)<1){card=r.card;if(owned(card)<maxCopies(card))SAVE.collection[card]=owned(card)+1;rw.push(`🌟 ${CARDS[card].name} (모험 전용 카드)`);}
     save();}
   const last=i===ch.stages.length-1,all=ch.stages.every(x=>stDone(ch,x));
+  const nextCh=ch.lab?null:ADV[ADV.indexOf(ch)+1]||null;
   const h=$('#advHud');if(h)h.hidden=true;
   banner(s.kind==='puzzle'?'성공!':'승리!');
   setTimeout(()=>playScene(s.after,ch,()=>{showHome('battle');
     const L=openLayer(`<div class="sheet advres"><div class="big">${last&&all&&!ch.lab?`${ch.icon} ${ch.num}장 완료!`:`${s.icon} ${first?'클리어!':'다시 클리어!'}`}</div><p class="muted" style="text-align:center">${s.name}</p>
       ${card?`<div class="rcard">${cardFace(CARDS[card])}</div>`:''}${rw.length?`<div class="reward">${rw.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
-      ${last&&all&&first&&!ch.lab?`<p style="text-align:center;line-height:1.6">상록숲을 빠져나왔어요. 다음 이야기는 곧 이어져요!</p>`:''}
-      <div class="btns"><button type="button" class="btn go" id="arNext">${ch.lab?'연구소로':last?'확인':'다음 이야기 ›'}</button></div></div>`);
+      ${last&&all&&!ch.lab?`<p style="text-align:center;line-height:1.6">${nextCh?`다음 이야기: <b>${nextCh.icon} ${nextCh.num}장 · ${nextCh.name}</b>`:`${ch.name} 이야기는 여기까지! 다음 장은 곧 이어져요.`}</p>`:''}
+      <div class="btns"><button type="button" class="btn go" id="arNext">${ch.lab?'연구소로':last?(all&&nextCh?`${nextCh.num}장으로 ›`:'확인'):'다음 이야기 ›'}</button></div></div>`);
     if(card)setTimeout(()=>{const el=L.querySelector('.rcard');if(el){const q=el.getBoundingClientRect();particles(q.left+q.width/2,q.top+q.height/2,'#ffd86b',30,140);}},300);
-    let svDone=false;const next=()=>{if(ch.lab){advSheet('lab');return;}if(!last){const n=i+1;playScene(ch.stages[n].before,ch,()=>startStage(ch,n));}else advSheet(ch.id);};
+    let svDone=false;const next=()=>{if(ch.lab){advSheet('lab');return;}if(!last){const n=i+1;playScene(ch.stages[n].before,ch,()=>startStage(ch,n));}else if(all&&nextCh){const seen=SAVE.advSeen||(SAVE.advSeen={});if(!seen[nextCh.id]){seen[nextCh.id]=1;save();playScene(nextCh.intro,nextCh,()=>advSheet(nextCh.id));}else advSheet(nextCh.id);}else advSheet(ch.id);};
     L.querySelector('#arNext').onclick=()=>{closeLayer();if(s.kind==='puzzle'&&!svDone){svDone=true;puzzleSurvey(ch,s,'win',next);return;}next();};
   }),900);
 }

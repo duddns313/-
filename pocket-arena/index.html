@@ -371,6 +371,7 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 .sv-opt.on{background:#2b5d8a;color:#fff;border-color:#2b5d8a}
 .sv-star{font-size:28px;background:none;border:0;color:#d8cfb8;padding:0 2px;line-height:1}.sv-star.on{color:#f2b630}
 .sv-note{color:#2a2418;width:100%;box-sizing:border-box;border-radius:10px;border:1.5px solid #c9b98f;padding:8px;font:inherit;font-size:13px;background:#fffaf0}
+.advsheet .sv-todo{display:block;width:100%;margin:8px 0 2px;background:#fff4d6;border-color:#e0b84a;font-size:13px}
 /* ===== 대전 화면: 플레이매트 ===== */
 #game{gap:5px}
 .tbar{padding:6px 10px 6px 6px;min-height:58px;background:linear-gradient(180deg,#36675a,#2c574b);border-color:#467a6b;box-shadow:0 2px 0 var(--felt-dk2)}
@@ -1909,7 +1910,7 @@ function render(){
   if(G.over)msg='대전 종료';
   else if(G.turn!=='me')msg=`${foeTitle()} 생각 중…`;
   else if(G.pending){msg=G.pending.skill?`${G.pending.skill.icon} ${G.pending.skill.n}: 대상을 고르세요`:`${CARDS[G.pending.cardId].name}: ${G.pending.evo?'진화시킬 포켓몬':'대상'}을 고르세요`;hot=true;}
-  else if(G.sel){msg=`${CARDS[findUnit(G.sel).u.id].name}: 공격할 대상을 고르세요`;hot=true;}
+  else if(G.sel){msg=`${CARDS[findUnit(G.sel).u.id].name}: 공격할 대상을 고르세요 · 꾹 누르면 정보`;hot=true;}
   else{
     const canA=me.board.some(canAttack),canP=me.hand.some((h,i)=>h.id!=='coin'&&playCheck('me',i).ok);
     msg=canA?'초록 테두리 포켓몬을 눌러 공격하세요':canP?'초록 테두리 카드를 눌러 내 보세요':'더 할 수 있는 게 없어요. 턴을 끝내세요';
@@ -2033,8 +2034,15 @@ function showResult(){
   const nx=L.querySelector('#rNext');if(nx)nx.onclick=()=>{closeLayer();startBattle(gym,lv+1);};
 }
 /* 입력 */
+/* 꾹 누르기(0.45초) = 정보 보기: 공격할 수 있는 내 포켓몬이나, 공격 대상을 고르는 중인 상대 포켓몬도 행동 없이 설명만 본다 */
+let holdT=null,holdFired=false,holdXY=[0,0];
+$('#game').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-t]');holdFired=false;if(!G||!el||!el.dataset.t.startsWith('u:'))return;holdXY=[e.clientX,e.clientY];
+  holdT=setTimeout(()=>{holdT=null;const f=findUnit(+el.dataset.t.slice(2));if(!f)return;holdFired=true;if(navigator.vibrate)navigator.vibrate(15);battleDetail(CARDS[f.u.id],{unit:f.u});},450);});
+$('#game').addEventListener('pointermove',e=>{if(holdT&&Math.hypot(e.clientX-holdXY[0],e.clientY-holdXY[1])>10){clearTimeout(holdT);holdT=null;}});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#game').addEventListener(ev,()=>{if(holdT){clearTimeout(holdT);holdT=null;}}));
+$('#game').addEventListener('contextmenu',e=>{if(e.target.closest('[data-t]'))e.preventDefault();});
 $('#game').addEventListener('click',e=>{
-  if(!G)return;
+  if(!G)return;if(holdFired){holdFired=false;return;}
   const handEl=e.target.closest('[data-hand]'),tEl=e.target.closest('[data-t]');
   if(handEl){const i=+handEl.dataset.hand;G.sel=null;G.pending=null;render();battleDetail(CARDS[G.me.hand[i].id],{handIdx:i});return;}
   if(!tEl)return;
@@ -2044,6 +2052,7 @@ $('#game').addEventListener('click',e=>{
     if(attackTargets('me',G.sel).includes(t)){const from=G.sel;G.sel=null;G.busy=true;render();lunge('u:'+from,t).then(()=>{G.busy=false;act(()=>attack('me',from,t));});return;}
     const f=t.startsWith('u:')&&findUnit(+t.slice(2));
     if(f&&f.side==='me'&&canAttack(f.u)&&f.u.uid!==G.sel){G.sel=f.u.uid;render();return;}
+    if(f&&f.u.uid===G.sel){G.sel=null;render();battleDetail(CARDS[f.u.id],{unit:f.u});return;}
     G.sel=null;render();return;
   }
   if(t.startsWith('u:')){const f=findUnit(+t.slice(2));if(!f)return;if(myTurn&&f.side==='me'&&canAttack(f.u)){G.sel=f.u.uid;render();return;}battleDetail(CARDS[f.u.id],{unit:f.u});}
@@ -2157,14 +2166,17 @@ function labSheet(){const ch=LAB;
     <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>startStage(ch,+b.dataset.st));}
+const svTodo=ch=>PUZZLE_SURVEY?ch.stages.filter(s=>s.kind==='puzzle'&&stDone(ch,s)&&!stNew(ch,s)&&!((SAVE.survey||{})[ch.id+':'+s.id+':v'+(s.ver||1)]||{}).win):[];
 function advSheet(id){const ch=chOf(id);if(ch.lab)return labSheet();
   const rows=ch.stages.map((s,i)=>{const done=stDone(ch,s),open=stOpen(ch,i);
     return `<button type="button" class="advst${done?' done':''}" data-st="${i}" ${open?'':'disabled'}><span class="ai">${open?s.icon:'🔒'}</span><span class="at"><b>${i+1}. ${s.name}${stNew(ch,s)?' <i class="newp">🆕 새 퍼즐</i>':''}</b><small>${s.kind==='puzzle'?'퍼즐':'보스전 · 내 덱으로'} · ${stNew(ch,s)?`새 퍼즐 보상 ${advRw(s.reward||{})}`:done?'✓ 클리어':advRw(s.reward||{})}</small></span>${done&&!stNew(ch,s)?'<span class="ok">✓</span>':''}</button>`;}).join('');
   const tabs=ADV.length>1?`<div class="advtabs">${ADV.map(c=>`<button type="button" class="advtab${c===ch?' on':''}" data-ch="${c.id}">${c.icon} ${c.num}장 · ${c.name}${c.stages.every(x=>stDone(c,x))?' ✓':''}</button>`).join('')}</div>`:'';
   const L=openLayer(`<div class="sheet advsheet">${tabs}<div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>📖 모험 · ${ch.num}장</small><h3>${ch.icon} ${ch.name}</h3></div>
     <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
+    ${svTodo(ch).length?`<button type="button" class="btn sv-todo" id="advSv">📝 설문 ${svTodo(ch).length}개 남음 — 퍼즐 고치는 데 써요</button>`:''}
     <div class="btns"><button type="button" class="btn" id="advIntro">📜 처음 이야기</button><button type="button" class="btn" id="advDex">📖 모험 도감</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelector('#advIntro').onclick=()=>playScene(ch.intro,ch,()=>advSheet(id));
+  const sv=L.querySelector('#advSv');if(sv)sv.onclick=()=>{const s0=svTodo(ch)[0];closeLayer();puzzleSurvey(ch,s0,'win',()=>advSheet(id));};
   L.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>advSheet(b.dataset.ch));
   L.querySelector('#advDex').onclick=()=>storyDex(()=>advSheet(id));
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.st,s=ch.stages[i];
@@ -2265,7 +2277,8 @@ function puzzleSurvey(ch,s,result,done){
     <div class="btns"><button type="button" class="btn" id="svSkip">건너뛰기</button><button type="button" class="btn go" id="svSend">보내기</button></div></div>`);
   L.querySelectorAll('.sv-star').forEach(b=>b.onclick=()=>{A.fun=+b.dataset.v;L.querySelectorAll('.sv-star').forEach(x=>x.classList.toggle('on',+x.dataset.v<=A.fun));});
   L.querySelectorAll('.sv-row:not(.sv-stars)').forEach(r=>r.querySelectorAll('.sv-opt').forEach(b=>b.onclick=()=>{A[r.dataset.q]=b.dataset.v;r.querySelectorAll('.sv-opt').forEach(x=>x.classList.toggle('on',x===b));}));
-  const finish=send=>{if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
+  const t0=Date.now();const empty=()=>!A.fun&&!A.diff&&!A.aha&&!L.querySelector('.sv-note').value.trim();
+  const finish=send=>{if(Date.now()-t0<700)return;if(send&&empty()){toast('하나라도 골라 주세요 (안 하려면 건너뛰기)');return;}if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
       if(CLOUD.db&&CLOUD.uid){const n=SAVE.svN=(SAVE.svN||0)+1;save();CLOUD.db.doc('data/users/'+CLOUD.uid+'/survey-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,tries:st.tries,fails:st.fails,hints:st.hints,...A}).catch(()=>{});}
       toast('고마워요! 퍼즐 고치는 데 쓸게요.');}
     closeLayer();done();};
@@ -2292,15 +2305,16 @@ function advResult(){const ch=chOf(G.adv.ch),i=G.adv.i,s=ch.stages[i],win=G.over
     if(r.card&&owned(r.card)<1){card=r.card;if(owned(card)<maxCopies(card))SAVE.collection[card]=owned(card)+1;rw.push(`🌟 ${CARDS[card].name} (모험 전용 카드)`);}
     save();}
   const last=i===ch.stages.length-1,all=ch.stages.every(x=>stDone(ch,x));
+  const nextCh=ch.lab?null:ADV[ADV.indexOf(ch)+1]||null;
   const h=$('#advHud');if(h)h.hidden=true;
   banner(s.kind==='puzzle'?'성공!':'승리!');
   setTimeout(()=>playScene(s.after,ch,()=>{showHome('battle');
     const L=openLayer(`<div class="sheet advres"><div class="big">${last&&all&&!ch.lab?`${ch.icon} ${ch.num}장 완료!`:`${s.icon} ${first?'클리어!':'다시 클리어!'}`}</div><p class="muted" style="text-align:center">${s.name}</p>
       ${card?`<div class="rcard">${cardFace(CARDS[card])}</div>`:''}${rw.length?`<div class="reward">${rw.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
-      ${last&&all&&first&&!ch.lab?`<p style="text-align:center;line-height:1.6">상록숲을 빠져나왔어요. 다음 이야기는 곧 이어져요!</p>`:''}
-      <div class="btns"><button type="button" class="btn go" id="arNext">${ch.lab?'연구소로':last?'확인':'다음 이야기 ›'}</button></div></div>`);
+      ${last&&all&&!ch.lab?`<p style="text-align:center;line-height:1.6">${nextCh?`다음 이야기: <b>${nextCh.icon} ${nextCh.num}장 · ${nextCh.name}</b>`:`${ch.name} 이야기는 여기까지! 다음 장은 곧 이어져요.`}</p>`:''}
+      <div class="btns"><button type="button" class="btn go" id="arNext">${ch.lab?'연구소로':last?(all&&nextCh?`${nextCh.num}장으로 ›`:'확인'):'다음 이야기 ›'}</button></div></div>`);
     if(card)setTimeout(()=>{const el=L.querySelector('.rcard');if(el){const q=el.getBoundingClientRect();particles(q.left+q.width/2,q.top+q.height/2,'#ffd86b',30,140);}},300);
-    let svDone=false;const next=()=>{if(ch.lab){advSheet('lab');return;}if(!last){const n=i+1;playScene(ch.stages[n].before,ch,()=>startStage(ch,n));}else advSheet(ch.id);};
+    let svDone=false;const next=()=>{if(ch.lab){advSheet('lab');return;}if(!last){const n=i+1;playScene(ch.stages[n].before,ch,()=>startStage(ch,n));}else if(all&&nextCh){const seen=SAVE.advSeen||(SAVE.advSeen={});if(!seen[nextCh.id]){seen[nextCh.id]=1;save();playScene(nextCh.intro,nextCh,()=>advSheet(nextCh.id));}else advSheet(nextCh.id);}else advSheet(ch.id);};
     L.querySelector('#arNext').onclick=()=>{closeLayer();if(s.kind==='puzzle'&&!svDone){svDone=true;puzzleSurvey(ch,s,'win',next);return;}next();};
   }),900);
 }

@@ -205,6 +205,8 @@ function runEffects(list,side,target,src,type,card){
       case 'refresh':me.mana=Math.min(MAX_MANA,me.mana+e.n);fx('face:'+side,`마나 +${e.n}`,'heal');break;
       case 'explode':{const u=tUnit();if(u&&hpOf(u)>0){const n=atkOf(u);for(const x of [...op.board])if(hpOf(x)>0)hurtUnit(x,n,typeOf(u));u.dmg=maxHpOf(u);fx('u:'+u.uid,'대폭발!','info');}break;}
       case 'shieldUp':{const u=tUnit();if(u){u.shield=true;fx('u:'+u.uid,'튼튼함','heal');}break;}
+      case 'catch':{const u=tUnit();if(!u)break;if(hpOf(u)>e.n){fx('u:'+u.uid,'튕겨 나왔다!','info');log(`${CARDS[u.id].name}이(가) 몬스터볼에서 튕겨 나왔다!`);break;}
+        const ow=G[sideOf(u)];ow.board.splice(ow.board.indexOf(u),1);(G.caught=G.caught||[]).push(u.id);fx('face:'+sideOf(u),'잡았다!','heal');log(`${CARDS[u.id].name}을(를) 잡았다!`);break;}
       case 'wetAll':for(const u of [...G.me.board,...G.ai.board])if(!has(u,'wet')){u.kwX.push('wet');fx('u:'+u.uid,'젖음','info');}break;
       case 'giveKw':{const u=tUnit();if(u&&!has(u,e.kw)){u.kwX.push(e.kw);fx('u:'+u.uid,KW[e.kw][0],'heal');}break;}
       case 'atkFromLost':{const u=tUnit();if(u&&u.dmg>0){u.atkB+=u.dmg;fx('u:'+u.uid,'공격 +'+u.dmg,'heal');}break;}

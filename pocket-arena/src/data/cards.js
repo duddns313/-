@@ -464,6 +464,9 @@ const ADV_CARDS=[
   T('move','mv_reversal','기사회생','🔥',1,'U',{token:true,type:'격투',target:'any-unit',text:'아무 포켓몬 하나의 공격력이 지금 잃은 체력만큼 올라요.',fx:[{k:'atkFromLost'}]}),
   T('move','mv_follow','주목 끌기','👋',1,'C',{token:true,type:'노말',target:'any-unit',text:'아무 포켓몬 하나에게 도발을 붙여요. 상대 포켓몬에게도 쓸 수 있어요.',fx:[{k:'giveKw',kw:'taunt'}]}),
   T('move','mv_substitute','대타출동','🧸',1,'U',{token:true,type:'노말',target:'ally-unit',text:'내 포켓몬 하나가 피해 2를 입고, 도발이 있는 대타 인형(0/2)을 내 필드에 내요.',fx:[{k:'dmg',n:2},{k:'summon',id:'subdoll',n:1}]}),
+  // 3장 달맞이산
+  P('moon_clefairy','달맞이산 삐삐',35,'페어리',1,1,3,{token:true}),
+  P('moon_clefable','픽시',36,'페어리',2,3,6,{token:true,from:'moon_clefairy',kw:['taunt']}),
 ];
 for(const c of ADV_CARDS){(c.kind==='pokemon'?POKEMON:TRAINERS).push(c);CARDS[c.id]=c;}
 /* 모험 카드(story)는 모험 전용: 일반 도감·팩·덱·관장 덱에 나오지 않고, 모험 도감에서만 보이며 모험 보스전에서 내 덱에 자동으로 더해진다 */

@@ -17,7 +17,7 @@ function specs(R){if(R.list)return R.list;const all=[...specsRaw(R)];let a=R.see
   for(let i=all.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[all[i],all[j]]=[all[j],all[i]];}return all;}
 // 깨달음(insight): 막힘·뜻밖의 수가 점수의 중심 / 숙련(mastery): 이미 아는 기술을 여러 개, 길게, 정확한 순서로
 function score(o,R){if(R&&R.mode==='mastery')return o.tricks.length*4+o.near*2+o.steps*1.5+(o.catch.short>0?3:0);
-  return (o.catch.short>=1&&o.catch.short<=2?10:o.catch.short>0?4:0)+o.odd.length*5+o.near+o.steps*1.2;}
+  return (o.catch.short>=1&&o.catch.short<=2?10:o.catch.short>0?4:0)+o.odd.length*5+o.near+o.steps*1.2+(o.save?6:0);} // 아껴 두기: 플레이 기록에서 가장 재밌었던 부분
 function evaluate(spec,R,L,Role,T,PA){
   const r=L.solve(spec,{maxNodes:R.maxNodes||40000,maxSols:300});let st0=r.strategies[0];
   if(R.robust){ // 여러 턴: 상대가 어떻게 해도 이기는 "첫 턴 묶음"이 딱 하나여야 함 (2턴부터는 상대 수를 보고 대응)
@@ -31,7 +31,8 @@ function evaluate(spec,R,L,Role,T,PA){
   let tricks=[];if(R.mode==='mastery'){tricks=require('./puzzlecheck.js').tricksOf(spec,p);if(R.useTricks)tricks=tricks.filter(t=>R.useTricks.includes(t));if(tricks.length<(R.minTricks||0))return null;}
   const c=R.mode==='mastery'?{short:0,why:'',line:''}:Role.catchOf(spec);if(R.mode!=='mastery'&&c.short<(R.minCatch??1))return null;
   const near=T.nearCount(spec,p.filter(x=>x!=='[턴 종료]'));if(near<(R.minTries||0))return null;
-  const o={spec,steps,odd,catch:c,near,path:p,tricks};o.score=score(o,R);return o;}
+  const save=(spec.goal.turns||1)>1&&require('./puzzlecheck.js').tricksOf(spec,p).includes('아껴 두기');
+  const o={spec,steps,odd,catch:c,near,path:p,tricks,save};o.score=score(o,R);return o;}
 if(process.argv[2]==='--worker'){
   const L=require('./puzzlelab.js'),Role=require('./puzzlerole.js'),T=require('./puzzletries.js'),PA=L.PA;
   const R=require(path.resolve(process.argv[3]));if(R.listFile)R.list=JSON.parse(fs.readFileSync(R.listFile,'utf8'));

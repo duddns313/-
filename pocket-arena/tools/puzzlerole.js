@@ -12,11 +12,10 @@ function natural(a){const G=PA.G;
   // 사람은 카운터·동귀어진이 붙은 상대를 일부러 치지 않는다(그게 정답이면 그게 깨달음)
   if(a.type==='attack'){const f=unitOf(a.t);return !(f&&f.side==='ai'&&(PA.has(f.u,'counter')||PA.has(f.u,'dbond')));}
   if(a.type!=='play')return true;const card=G.me.hand[a.i];if(!card)return true;const id=card.id,c=PA.CARDS[id];
-  if(TELEGRAPH.has(id)||!a.t||c.type==='pokemon'||c.atk!=null)return true;
+  // 이야기 전용 새 카드(ep_*)는 사람이 손에 들자마자 이것저것 써 본다(플레이 기록 v95: 2막에서 돌 3장부터 던짐) → 어떻게 쓰든 당연
+  if(TELEGRAPH.has(id)||id.startsWith('ep_')||!a.t||c.type==='pokemon'||c.atk!=null)return true;
   const f=unitOf(a.t),face=a.t==='face:ai';const fx=(c.fx||c.bc||[]).map(e=>e.k);
   const foes=G.ai.board.filter(u=>PA.hpOf(u)>0&&!u.frozen);const maxA=Math.max(0,...foes.map(PA.atkOf)),maxH=Math.max(0,...foes.map(PA.hpOf));
-  // 돌 던지기: 사람은 "막타(체력 1)"로만 떠올린다. 화나게 해서 공격력을 올리는 쓰임은 뜻밖
-  if(id==='ep_rock')return !!(f&&f.side==='ai'&&PA.hpOf(f.u)<=1&&!f.u.shield);
   if(fx.includes('dmg'))return face||(f&&f.side==='ai');
   if(fx.includes('freeze'))return f&&f.side==='ai'&&PA.atkOf(f.u)===maxA;
   if(fx.includes('bounce')&&id==='roar')return f&&f.side==='ai'&&((f.u.kwX||[]).includes('taunt')||(PA.CARDS[f.u.id].kw||[]).includes('taunt')||PA.atkOf(f.u)===maxA||PA.hpOf(f.u)===maxH);

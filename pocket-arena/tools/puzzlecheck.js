@@ -14,9 +14,10 @@ const TIERS={ // 단계 수 · 몇 수 앞(depth) · 사람 습관 최대 · 함
 // 정답 경로를 다시 두면서 어떤 "기술"이 쓰였는지 분류
 function tricksOf(spec,path){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const tags=new Set();
   const acts=()=>{const G=PA.G,out=[];G.me.hand.forEach((h,i)=>{const c=PA.playCheck('me',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>out.push({type:'play',i,t}));else out.push({type:'play',i,t:null});});G.me.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('me',u.uid))out.push({type:'attack',uid:u.uid,t});});return out;};
-  if(path.includes('[다음 턴]'))tags.add('여러 턴 계획');
-  for(const lb of path){if(lb==='[턴 종료]')break;if(lb==='[다음 턴]'){PA.doAction('me',{type:'next'});continue;}const A=acts();const a=A.find(x=>L.label?L.label(x)===lb:false)||A.find(x=>lbl(x)===lb);if(!a)break;
-    const G=PA.G;if(a.type==='play'){const c=PA.CARDS[G.me.hand[a.i].id];
+  if(path.includes('[다음 턴]'))tags.add('여러 턴 계획');let heldIds=null;
+  for(const lb of path){if(lb==='[턴 종료]')break;if(lb==='[다음 턴]'){ // 아껴 두기: 이번 턴에 낼 수 있었는데 다음 턴으로 미룬 카드
+      heldIds=new Set(PA.G.me.hand.filter((h,i)=>PA.playCheck('me',i).ok).map(h=>h.id));PA.doAction('me',{type:'next'});continue;}const A=acts();const a=A.find(x=>L.label?L.label(x)===lb:false)||A.find(x=>lbl(x)===lb);if(!a)break;
+    const G=PA.G;if(a.type==='play'){const c=PA.CARDS[G.me.hand[a.i].id];if(heldIds&&heldIds.has(c.id))tags.add('아껴 두기');
       if(c.kind==='pokemon'&&c.from)tags.add('진화 타이밍');
       for(const e of c.fx||[]){if(e.k==='bounce')tags.add(a.t&&PA.findUnit(+a.t.slice(2)).side==='me'?'되돌려 다시 내기':'상대 되돌리기');if(e.k==='copyUnit')tags.add('복사');if(e.k==='swapStats')tags.add('공체 맞바꾸기');if(e.k==='explode')tags.add('희생(대폭발)');if(e.k==='refresh')tags.add('마나 조작');if(e.k==='shieldUp')tags.add('튼튼함');if(e.k==='freeze')tags.add('얼림');if(e.k==='draw')tags.add('뽑기 순서');}
       if(a.t&&a.t.startsWith('u:')){const f=PA.findUnit(+a.t.slice(2));if(f&&f.side==='ai'&&(c.fx||[]).some(e=>e.k==='buff'))tags.add('상대 강화하기');if(f&&f.side==='me'&&(c.fx||[]).some(e=>['dmg'].includes(e.k)))tags.add('내 포켓몬 치기');
@@ -57,7 +58,7 @@ function check(spec,tier='T3',opt={}){const g={...TIERS[tier]};// 버티기: 사
   const odd=r.strategies.map(s=>require('./puzzlerole.js').oddMoves(s.path,spec)).sort((x,y)=>x.length-y.length)[0];
   const ct=require('./puzzlerole.js').catchOf(spec);
   rep.info={catch:ct,odd,steps,depth,human:Math.round(hm*100)+'%',cooks:Math.max(0,cooks),unused,tricks:tk,tries:tr.all,path:path.join(' · '),strategies:r.strategies.length};
-  rep.gates={'다른 풀이 없음(cook)':cooks<=0,[`막힘: 당연한 수만으로는 안 풀림`]:ct.short>=g.catch,[`뜻밖의 수 ≥${g.odd}`]:odd.length>=g.odd,'모든 카드 쓰임':unused.length===0,[`단계 ≥${g.steps}`]:steps>=g.steps,[`사람 습관 ≤${g.human*100}%`]:hm<=g.human,[`아까운 함정 ≥${g.tries}`]:tr.near>=g.tries,[`기술 ≥${g.tricks}`]:tk.length>=g.tricks};
+  rep.gates={'다른 풀이 없음(cook)':cooks<=0,[`막힘: 당연한 수만으로는 안 풀림`]:ct.short>=g.catch,[`뜻밖의 수 ≥${g.odd}`]:odd.length>=g.odd,'모든 카드 쓰임':unused.length===0,[`단계 ≥${g.steps}`]:steps>=g.steps,[`아까운 함정 ≥${g.tries}`]:tr.near>=g.tries,[`기술 ≥${g.tricks}`]:tk.length>=g.tricks};
   // 여러 턴 퍼즐: 상대가 누구를 치든(멈추든) 이길 수 있어야 함 — 위협이 보이면 계산할 수 있어야 공정하다
   if((spec.goal.turns||1)>1){const rb=L.robust(spec,{firstSets:true,maxNodes:400000});rep.info.robust=rb.ok;rep.info.robustFirst=rb.sets;rep.gates['상대가 어떻게 해도 통함']=rb.ok===true;
     // 여러 턴: 2턴부터는 상대 수를 보고 대응하므로 "다른 풀이"는 첫 턴 행동 묶음 기준으로 센다

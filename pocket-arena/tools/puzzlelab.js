@@ -151,3 +151,28 @@ function robust(spec,{firstSets=false,maxNodes=400000}={}){
     walk([]);return {ok:sets.size>0,sets:[...sets],nodes};}
   catch(e){if(e.message==='budget')return {ok:null,nodes,budget:true};throw e;}}
 module.exports.robust=robust;
+// ---------- 배우는 가상 플레이어 (v2: 실제 플레이 기록으로 맞춤) ----------
+// 연구(Jarušek & Pelánek, Sokoban): 사람 난이도는 "최단 풀이 길이"보다 "상태 공간을 헤매는 사람 모형"이 더 잘 맞힌다.
+// 그래서: 보이는 대로 좋아 보이는 수를 확률적으로 고르고(softmax), 실패하면 그 길을 기억해서 다음엔 덜 고르는 플레이어가
+// 몇 번 만에 깨는지 센다. 상대 턴은 실제 게임과 똑같이 AI가 둔다 → 상대 AI를 맞혀야 하는 판은 시도 수가 크게 늘어난다.
+function learnerTries(spec,{runs=12,cap=60,temp=4,novelty=6,depth=0,mem=8}={}){const seed=spec.seed||1;const out=[];
+  for(let r=0;r<runs;r++){const bad=new Map();let tries=0,won=false;
+    while(tries<cap&&!won){tries++;PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const path=[];const usedIds=new Set();
+      for(let k=0;k<40;k++){const st=PA.puzzleStatus('act');if(st){won=st==='win';break;}
+        const A=acts();const opts=A.map(a=>{const nm=label(a);const s=clone();let v;let cardId=a.type==='play'?PA.G.me.hand[a.i].id:null;
+          PA.seedRng(seed);try{PA.doAction('me',a);v=depth>0&&a.type!=='next'?look(spec,depth):evalState(spec);}catch(e){v=-1e6;}PA.G=s;
+          if(a.type==='next')v=evalState(spec)-1; // 턴 넘기기는 할 게 없을 때
+          if(cardId&&!usedIds.has(cardId))v+=novelty; // 사람은 손에 든 새 카드를 일단 써 본다
+          const key=[...path,nm].join('>');v-=(bad.get(key)||0)*mem;return {a,nm,v,cardId};});
+        // 턴 끝내기(마지막 턴이 아니면 next로 처리됨, 마지막 턴이면 종료)
+        const keyEnd=[...path,'END'].join('>');opts.push({end:true,nm:'END',v:evalState(spec)-2-(bad.get(keyEnd)||0)*mem});
+        const vs=opts.map(o=>o.v>-1e5?o.v:-1e5),mx=Math.max(...vs);const ws=vs.map(v=>Math.exp((v-mx)/temp));const tot=ws.reduce((a,b)=>a+b,0);
+        let x=Math.random()*tot,ch=opts[opts.length-1];for(let i=0;i<opts.length;i++){x-=ws[i];if(x<=0){ch=opts[i];break;}}
+        path.push(ch.nm);if(ch.end){const st=PA.puzzleStatus('end');if(st==='win'){won=true;break;}
+          if(spec.goal.type==='survive'||canNext()){const f=foeTurn(seed);if(f==='win'){won=true;break;}if(f==='fail'||PA.G.over)break;if(canNext()||(PA.G.myTurns||1)<(spec.goal.turns||1)){PA.startTurn('me');continue;}
+            if(spec.goal.type==='survive'){won=PA.puzzleStatus('foe')==='win';break;}}break;}
+        if(ch.cardId)usedIds.add(ch.cardId);PA.seedRng(seed);PA.doAction('me',ch.a);}
+      if(!won)for(let i=1;i<=path.length;i++){const k=path.slice(0,i).join('>');bad.set(k,(bad.get(k)||0)+1/(path.length-i+1));}}
+    out.push(won?tries:cap);}
+  out.sort((a,b)=>a-b);return {median:out[out.length>>1],mean:+(out.reduce((a,b)=>a+b,0)/out.length).toFixed(1),all:out};}
+module.exports.learnerTries=learnerTries;

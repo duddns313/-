@@ -445,7 +445,7 @@ const ADV_CARDS=[
   P('ash_pikachu','지우의 피카츄',25,'전기',2,2,5,{token:true,kw:['charge','unruly','noball']}),
   P('flock_spearow','깨비참 떼',21,'비행',1,2,2,{token:true}),
   P('angry_fearow','성난 깨비드릴조',22,'비행',3,5,4,{token:true}),
-  P('center_pikachu','센터의 피카츄',25,'전기',1,1,1,{token:true,kw:['charge']}),
+  P('center_pikachu','센터의 피카츄',25,'전기',1,1,2,{token:true,kw:['charge']}),
   T('item','ep_rock','돌 던지기','🪨',0,'C',{token:true,target:'enemy-unit',text:'상대 포켓몬 하나에게 피해 1. 대신 화가 나서 공격력 +2.',fx:[{k:'dmg',n:1},{k:'buff',a:2,h:0}]}),
   T('supporter','ep_again','한 번 더!','✊',1,'C',{token:true,target:'ally-unit',text:'이미 공격한 내 포켓몬 하나가 이번 턴에 한 번 더 공격할 수 있어요.',fx:[{k:'reattack'}]}),
   T('move','ep_thunder','번개','⚡',1,'U',{token:true,type:'전기',req:{hurt:['ash_pikachu']},text:'내 피카츄가 다쳤을 때만 쓸 수 있어요. 상대 포켓몬 모두에게 피카츄가 잃은 체력만큼 피해를 줘요.',fx:[{k:'lostAoe',from:['ash_pikachu']}]}),

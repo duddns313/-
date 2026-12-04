@@ -531,7 +531,7 @@ const ADV_CARDS=[
   P('ash_pikachu','지우의 피카츄',25,'전기',2,2,5,{token:true,kw:['charge','unruly','noball']}),
   P('flock_spearow','깨비참 떼',21,'비행',1,2,2,{token:true}),
   P('angry_fearow','성난 깨비드릴조',22,'비행',3,5,4,{token:true}),
-  P('center_pikachu','센터의 피카츄',25,'전기',1,1,1,{token:true,kw:['charge']}),
+  P('center_pikachu','센터의 피카츄',25,'전기',1,1,2,{token:true,kw:['charge']}),
   T('item','ep_rock','돌 던지기','🪨',0,'C',{token:true,target:'enemy-unit',text:'상대 포켓몬 하나에게 피해 1. 대신 화가 나서 공격력 +2.',fx:[{k:'dmg',n:1},{k:'buff',a:2,h:0}]}),
   T('supporter','ep_again','한 번 더!','✊',1,'C',{token:true,target:'ally-unit',text:'이미 공격한 내 포켓몬 하나가 이번 턴에 한 번 더 공격할 수 있어요.',fx:[{k:'reattack'}]}),
   T('move','ep_thunder','번개','⚡',1,'U',{token:true,type:'전기',req:{hurt:['ash_pikachu']},text:'내 피카츄가 다쳤을 때만 쓸 수 있어요. 상대 포켓몬 모두에게 피카츄가 잃은 체력만큼 피해를 줘요.',fx:[{k:'lostAoe',from:['ash_pikachu']}]}),
@@ -931,8 +931,8 @@ function emit(side,ev,subject){
 }
 function endTurn(side){emit(side,'turnEnd');
   // 규칙 '로켓단': 내 턴이 끝날 때 공격력이 가장 높은 내 포켓몬(같으면 왼쪽)을 빼앗아 간다
-  if(G.rules&&G.rules.includes('rocket')&&side==='me'){const b=G.me.board.filter(u=>hpOf(u)>0);
-    if(b.length&&G.ai.board.length<MAX_BOARD){const m=Math.max(...b.map(atkOf)),u=b.find(x=>atkOf(x)===m);G.me.board=G.me.board.filter(x=>x!==u);u.sick=true;u.kwX=u.kwX.filter(k=>k!=='cover');G.ai.board.push(u);
+  if(G.rules&&G.rules.includes('rocket')&&side==='me'&&!G.rocketUsed){const b=G.me.board.filter(u=>hpOf(u)>0);
+    if(b.length&&G.ai.board.length<MAX_BOARD){const m=Math.max(...b.map(atkOf)),u=b.find(x=>atkOf(x)===m);G.me.board=G.me.board.filter(x=>x!==u);u.sick=true;u.kwX=u.kwX.filter(k=>k!=='cover');G.ai.board.push(u);G.rocketUsed=true;
       fx('face:ai',`${CARDS[u.id].name} 납치!`,'info');log(`로켓단이 ${J.eul(CARDS[u.id].name)} 빼앗아 갔다!`,'ai');}}
   cleanup();}
 /* myList: 내 덱, gym: {name,title,list,smart}, o: {meSmart, quiet} */
@@ -1485,7 +1485,7 @@ function aiNextAction(side){
 /* 퍼즐 규칙(기믹): spec.rules에 넣으면 엔진이 처리하고, 판을 시작할 때 '이번 판 규칙'으로 보여 준다 */
 const RULE_INFO={
  dynamo:['⚡','발전기','정전이에요! 내 전기 포켓몬이 공격할 때마다 마나 +1.'],
- rocket:['🚀','로켓단의 그물','내 턴이 끝나면, 공격력이 가장 높은 내 포켓몬(같으면 왼쪽)을 로켓단이 빼앗아 가요. 빼앗긴 포켓몬은 상대 편에서 싸워요.'],
+ rocket:['🚀','로켓단의 그물','내 첫 턴이 끝나면, 공격력이 가장 높은 내 포켓몬(같으면 왼쪽)을 로켓단이 그물로 빼앗아 가요. 빼앗긴 포켓몬은 바로 상대 편에서 싸워요.'],
 };
 const ADVENTURE=[
  {id:'forest',num:1,name:'상록숲',icon:'🌲',bg:'forest',field:['forest','#6dba79',500/753],

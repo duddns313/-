@@ -59,8 +59,8 @@ function emit(side,ev,subject){
 }
 function endTurn(side){emit(side,'turnEnd');
   // 규칙 '로켓단': 내 턴이 끝날 때 공격력이 가장 높은 내 포켓몬(같으면 왼쪽)을 빼앗아 간다
-  if(G.rules&&G.rules.includes('rocket')&&side==='me'){const b=G.me.board.filter(u=>hpOf(u)>0);
-    if(b.length&&G.ai.board.length<MAX_BOARD){const m=Math.max(...b.map(atkOf)),u=b.find(x=>atkOf(x)===m);G.me.board=G.me.board.filter(x=>x!==u);u.sick=true;u.kwX=u.kwX.filter(k=>k!=='cover');G.ai.board.push(u);
+  if(G.rules&&G.rules.includes('rocket')&&side==='me'&&!G.rocketUsed){const b=G.me.board.filter(u=>hpOf(u)>0);
+    if(b.length&&G.ai.board.length<MAX_BOARD){const m=Math.max(...b.map(atkOf)),u=b.find(x=>atkOf(x)===m);G.me.board=G.me.board.filter(x=>x!==u);u.sick=true;u.kwX=u.kwX.filter(k=>k!=='cover');G.ai.board.push(u);G.rocketUsed=true;
       fx('face:ai',`${CARDS[u.id].name} 납치!`,'info');log(`로켓단이 ${J.eul(CARDS[u.id].name)} 빼앗아 갔다!`,'ai');}}
   cleanup();}
 /* myList: 내 덱, gym: {name,title,list,smart}, o: {meSmart, quiet} */

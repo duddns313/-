@@ -19,7 +19,7 @@ module.exports={chapter:'pewter',stages:[
   fixedHand:['ep_overcharge'],handPool:MOVES,handSize:[1,2],deckPool:[[],['gust'],['quickattack'],['ep_overcharge']],
   foePool:['brock_onix','geodude','sandshrew',{id:'geodude',hp:3}],foeSizes:[2,3],mana:[1,2,3],foeHp:[30],
   minSteps:5,minOdd:0,minCatch:1,minTries:0,maxNodes:30000,budgetSec:240,workers:4,robust:true,
-  fix:s=>few(s)&&s.ai.board.filter(u=>u.id==='brock_onix').length===1}},
+  fix:s=>s.me.hand.filter(x=>['helpinghand','mv_substitute'].includes(x)).length<=1&&s.ai.board.filter(u=>u.id==='brock_onix').length===1}},
  // 3막: 스프링클러 — 내 2턴 시작에 물이 쏟아짐(모두 젖음). 동생들의 꼬마돌은 쓰러뜨리면 안 됨(도발로 롱스톤을 막음)
  {id:'p3',tier:'T5',coreSec:90,rounds:6,roundSec:60,beam:6,wide:{
   base:{foe:'웅',rules:['rockwall'],goal:{type:'defeat',targets:['brock_onix'],spare:['kid_geodude'],turns:2,keep:['story_pikachu']},seed:13,
@@ -29,4 +29,4 @@ module.exports={chapter:'pewter',stages:[
   fixedHand:[],handPool:[...MOVES,'ep_overcharge'],handSize:[2,3],deckPool:[[],['gust'],['roar'],['quickattack']],
   foePool:['brock_onix','geodude','sandshrew'],foeSizes:[1,2],mana:[2,3],foeHp:[30],
   minSteps:5,minOdd:0,minCatch:1,minTries:0,maxNodes:30000,budgetSec:240,workers:4,robust:true,
-  fix:s=>few(s)&&s.ai.board.filter(u=>u.id==='brock_onix').length===1}}]};
+  fix:s=>s.me.hand.filter(x=>['helpinghand','mv_substitute'].includes(x)).length<=1&&s.ai.board.filter(u=>u.id==='brock_onix').length===1}}]};

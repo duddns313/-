@@ -34,3 +34,28 @@ function puzzleStatus(phase){
 }
 function doAction(side,a){return a.type==='skill'?useSkill(side,a.t):a.type==='play'?playCard(side,a.i,a.t):a.type==='exchange'?exchange(side,a.i):attack(side,a.uid,a.t);}
 
+/* 퍼즐 상대(goal.spoil): 실수를 놓치지 않는 상대. 이번 턴에 둘 수 있는 줄 중, 그 뒤로 내가 아무리 잘 둬도 퍼즐을 못 깨는 줄이
+   있으면 그 줄을 둔다(통제 가능 검사 robust와 같은 계산: 내 차례는 "이기는 수가 하나라도", 상대 차례는 "지게 만드는 수가 하나라도").
+   없거나 계산이 너무 길어지면 보통 AI처럼 둔다. 통제 가능 검사를 통과한 퍼즐에만 켠다 — 바른 수를 두면 그런 줄은 없다. */
+function puzzleSpoil(){const root=G,seed=G.pseed??1,LIM=40000;let nodes=0;const mm=new Map(),fm=new Map();
+  const keepIds=new Set([].concat(...(G.puzzle.keep||[]).map(x=>[].concat(x))));
+  const cl=()=>JSON.stringify(G),ld=s=>{G=JSON.parse(s);};
+  const fk=()=>{const u=x=>[x.id,atkOf(x),hpOf(x),x.attacks,x.sick?1:0,x.frozen?1:0,x.iced?1:0,x.shield?1:0,(x.kwX||[]).join('')].join(',');
+    return JSON.stringify([G.turn,G.myTurns,G.foeTurns,G.pwin?1:0,G.me.hp,G.me.armor,G.me.mana,G.me.hand.map(h=>h.id).sort(),G.me.board.map(u),G.me.deck,G.ai.hp,G.ai.armor,G.ai.mana,G.ai.hand.map(h=>h.id).sort(),G.ai.board.map(u),G.rocketUsed?1:0,G.caught]);};
+  const acts=side=>{const A=aiActions(side).filter(a=>a.type!=='skill');if(side!=='ai')return A;
+    const sc=a=>{if(a.type!=='attack')return 0;const f0=findUnit(a.uid);let v=f0?atkOf(f0.u):0;if(a.t==='face:me')v+=G.me.hp<=12?20:5;else{const f=findUnit(+String(a.t).slice(2));if(f&&keepIds.has(f.u.id))v+=40;}return v;};
+    return A.map(a=>[sc(a),a]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);};
+  const tick=()=>{if(++nodes>LIM)throw new Error('pz-budget');};
+  const st=()=>{try{return puzzleStatus('act');}catch(e){return null;}};
+  function endMine(){const s=cl();let r=false;try{seedRng(seed);endTurn('me');if(st()!=='fail'&&!G.over){startTurn('ai');r=foeOk();}else r=st()==='win';}catch(e){if(e.message==='pz-budget')throw e;r=false;}ld(s);return r;}
+  function mine(){const k=fk();if(mm.has(k))return mm.get(k);tick();const z=st();let ok=false;
+    if(z==='win')ok=true;else if(z!=='fail'&&G.over!=='lose'){const last=(G.myTurns||1)>=(G.puzzle.turns||1);if(!(last&&G.puzzle.type!=='survive'))ok=endMine();
+      if(!ok){const cur=cl();for(const a of acts('me')){ld(cur);seedRng(seed);let r=false;try{if(doAction('me',a)){cleanupSafe();r=mine();}}catch(e){if(e.message==='pz-budget')throw e;}if(r){ok=true;break;}}ld(cur);}}
+    mm.set(k,ok);return ok;}
+  // 상대 차례에서 "내가 이길 수 있나"(true) — first면 나를 지게 만드는 첫 수를 돌려준다
+  function foeOk(first){const k=fk();if(!first&&fm.has(k))return fm.get(k);tick();let ok=true,pick=null;
+    if(st()==='fail'||G.over==='lose')ok=false;else{const cur=cl();
+      for(const a of acts('ai')){ld(cur);seedRng(seed);let r=true;try{if(doAction('ai',a)){cleanupSafe();r=foeOk();}}catch(e){if(e.message==='pz-budget')throw e;}if(!r){ok=false;pick=a;break;}}
+      ld(cur);if(ok&&!first){try{endTurn('ai');const z=puzzleStatus('foe');if(z==='fail'||G.over==='lose')ok=false;else if(z!=='win'){startTurn('me');ok=mine();}}catch(e){if(e.message==='pz-budget')throw e;ok=false;}ld(cur);}}
+    if(first)return pick;fm.set(k,ok);return ok;}
+  try{G=JSON.parse(JSON.stringify({...root,log:[],full:[],fx:[],quiet:true}));return foeOk(true);}catch(e){return null;}finally{G=root;}}

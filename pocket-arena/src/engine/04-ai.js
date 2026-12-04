@@ -122,6 +122,7 @@ let AI_BUDGET=900,AI_W={hand:0,face:0.45}; // ai.bench로 맞춤: 같은 덱 대
 function cleanupSafe(){try{cleanup();}catch(e){}}
 function aiNextAction(side){
   if(G.over)return null;
+  if(side==='ai'&&G.puzzle&&G.puzzle.spoil){const k=puzzleSpoil();if(k)return k;}
   const p=G[side];
   if(G.smart&&G.smart[side]>=3){
     if(!p.exchanged&&p.mana>=EXCHANGE_COST){const i=p.hand.findIndex((h,k)=>{const c=CARDS[h.id];return c.from&&!p.hand.some(x=>x.id===c.from)&&exchangeCheck(side,k).base;});if(i>=0)return{type:'exchange',i};}

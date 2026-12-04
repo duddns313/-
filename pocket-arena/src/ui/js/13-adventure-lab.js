@@ -21,8 +21,8 @@ function labEntryHTML(){if(!LAB.stages.length)return '';const ch=LAB,n=ch.stages
     <div class="ae-prog">${ch.stages.map(s=>`<i class="${stDone(ch,s)&&!stNew(ch,s)?'on':''}">${LAB_KIND[s.spec.goal.type][0]}</i>`).join('')}<span>${n}/${ch.stages.length}</span></div></div></section>`;}
 function labSheet(){const ch=LAB;
   const rows=ch.stages.map((s,i)=>{const done=stDone(ch,s)&&!stNew(ch,s),k=LAB_KIND[s.spec.goal.type],st=pStat(ch,s);
-    return `<button type="button" class="advst${done?' done':''}" data-st="${i}"><span class="ai">${k[0]}</span><span class="at"><b>${s.name}</b><small>${k[1]} · ${'★'.repeat(s.tier==='T5'?5:4)} · ${done?`✓ 클리어${st.fails?` (실패 ${st.fails})`:''}`:advRw(s.reward||{})}</small></span>${done?'<span class="ok">✓</span>':''}</button>`;}).join('');
-  const L=openLayer(`<div class="sheet advsheet"><div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>🔬 고난도 퍼즐 · 순서 상관없이 도전</small><h3>${ch.icon} ${ch.name}</h3></div>
+    return `<button type="button" class="advst${done?' done':''}" data-st="${i}"><span class="ai">${k[0]}</span><span class="at"><b>${/^L\d+$/.test(s.id)?s.id.slice(1)+'. ':''}${s.name}</b><small>${k[1]} · ${'★'.repeat(s.tier==='T5'?5:s.tier==='T3'?3:4)} · ${done?`✓ 클리어${st.fails?` (실패 ${st.fails})`:''}`:advRw(s.reward||{})}</small></span>${done?'<span class="ok">✓</span>':''}</button>`;}).join('');
+  const L=openLayer(`<div class="sheet advsheet"><div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>🔬 고난도 퍼즐 · 순서 상관없이 도전 · ${ch.stages.filter(s=>stDone(ch,s)&&!stNew(ch,s)).length}/${ch.stages.length} 클리어</small><h3>${ch.icon} ${ch.name}</h3></div>
     <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>startStage(ch,+b.dataset.st));}

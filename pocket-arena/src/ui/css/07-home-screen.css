@@ -184,3 +184,11 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .sndsheet .sndrow{display:flex;justify-content:space-between;align-items:center;width:100%;margin:6px 0;padding:12px 14px;border-radius:12px;border:2px solid #0002;background:#fff;font:inherit;font-size:15px}
 .sndsheet .sndrow i{font-style:normal;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;background:#ddd;color:#666}
 .sndsheet .sndrow.on{border-color:#4caf50}.sndsheet .sndrow.on i{background:#4caf50;color:#fff}
+
+#advHud .ah-rules{align-self:flex-start;margin-top:3px;padding:2px 8px;border-radius:10px;border:1px solid #ffd86b88;background:#ffd86b22;color:#ffe9a8;font-size:11px;font-weight:700}
+.rulerow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #ffffff1a}.rulerow:last-of-type{border-bottom:0}
+.rulerow .ri{font-size:22px;line-height:1;flex:0 0 28px;text-align:center}.rulerow b{font-size:14px}.rulerow p{margin:3px 0 0;font-size:13px;line-height:1.5;opacity:.9}
+#advHud .ah-turn{font-style:normal;margin-left:6px;padding:1px 6px;border-radius:8px;background:#ffffff22;color:#fff;font-size:11px}
+.advtabs{display:flex;gap:6px;overflow-x:auto;margin:-2px 0 10px;padding-bottom:2px}
+.advtab{flex:0 0 auto;padding:6px 10px;border-radius:14px;border:1px solid #ffffff33;background:#ffffff12;color:inherit;font-size:12px;white-space:nowrap}
+.advtab.on{background:#ffd86b;color:#3a2a00;border-color:#ffd86b;font-weight:700}

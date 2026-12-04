@@ -333,7 +333,7 @@ $('#btnLog').onclick=showLog;
 {const sync=()=>{$('#cSnd').textContent=sndIcon();$('#btnSnd').textContent=sndIcon();};$('#cSnd').onclick=()=>soundSheet(sync);$('#btnSnd').onclick=()=>soundSheet(sync);sync();}$('#btnMenu').onclick=showMenu;$('#btnQuit').onclick=confirmQuit;
 $('#btnStadium').onclick=()=>{if(G&&G.stadium)battleDetail(CARDS[G.stadium]);};
 $('#btnEnd').onclick=()=>{if(G.turn!=='me'||G.busy||G.over)return;G.sel=null;G.pending=null;
-  if(G.puzzle&&G.puzzle.type!=='survive'){G.failWhy='이번 턴 안에 끝내야 해요.';G.over='lose';render();showResult();return;}
+  if(G.puzzle&&G.puzzle.type!=='survive'&&(G.myTurns||1)>=(G.puzzle.turns||1)){G.failWhy=(G.puzzle.turns||1)>1?'정해진 턴 안에 끝내야 해요.':'이번 턴 안에 끝내야 해요.';G.over='lose';render();showResult();return;}
   act(()=>PA.endTurn('me'));if(!G.over){if(G.puzzle)PA.seedRng(G.adv.seed);aiTurn();}};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#layer').innerHTML)closeLayer();else if(G){G.sel=null;G.pending=null;render();}}});
 
@@ -352,11 +352,11 @@ async function aiTurn(){
     await sleep(PAUSE);
   }
   if(!G.over)act(()=>PA.endTurn('ai'));
-  if(G.puzzle&&!G.over){puzzleJudge('foe');G.busy=false;render();if(G.over)setTimeout(showResult,500);return;}
+  if(G.puzzle&&!G.over){puzzleJudge('foe');if(G.over||(G.myTurns||1)>=(G.puzzle.turns||1)){G.busy=false;render();if(G.over)setTimeout(showResult,500);return;}}
   if(G.over)return;
   await sleep(250);
-  banner('내 턴!');
-  act(()=>startTurn('me'));
+  banner(G.puzzle&&(G.puzzle.turns||1)>1?`내 턴! (${(G.myTurns||1)+1}/${G.puzzle.turns})`:'내 턴!');
+  act(()=>startTurn('me'));if(G.puzzle&&typeof advTurnHud==='function')advTurnHud();
   G.busy=false;render();
 }
 /* 포켓몬 리그는 5연전이라 ★1·★2에서는 상대 체력을 조금 더 깎아 준다 (★3·★4는 그대로) */

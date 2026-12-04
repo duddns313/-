@@ -15,6 +15,8 @@ function natural(a){const G=PA.G;
   if(TELEGRAPH.has(id)||!a.t||c.type==='pokemon'||c.atk!=null)return true;
   const f=unitOf(a.t),face=a.t==='face:ai';const fx=(c.fx||c.bc||[]).map(e=>e.k);
   const foes=G.ai.board.filter(u=>PA.hpOf(u)>0&&!u.frozen);const maxA=Math.max(0,...foes.map(PA.atkOf)),maxH=Math.max(0,...foes.map(PA.hpOf));
+  // 돌 던지기: 사람은 "막타(체력 1)"로만 떠올린다. 화나게 해서 공격력을 올리는 쓰임은 뜻밖
+  if(id==='ep_rock')return !!(f&&f.side==='ai'&&PA.hpOf(f.u)<=1&&!f.u.shield);
   if(fx.includes('dmg'))return face||(f&&f.side==='ai');
   if(fx.includes('freeze'))return f&&f.side==='ai'&&PA.atkOf(f.u)===maxA;
   if(fx.includes('bounce')&&id==='roar')return f&&f.side==='ai'&&((f.u.kwX||[]).includes('taunt')||(PA.CARDS[f.u.id].kw||[]).includes('taunt')||PA.atkOf(f.u)===maxA||PA.hpOf(f.u)===maxH);

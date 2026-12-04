@@ -20,7 +20,7 @@ function score(o,R){if(R&&R.mode==='mastery')return o.tricks.length*4+o.near*2+o
   return (o.catch.short>=1&&o.catch.short<=2?10:o.catch.short>0?4:0)+o.odd.length*5+o.near+o.steps*1.2;}
 function evaluate(spec,R,L,Role,T,PA){
   const r=L.solve(spec,{maxNodes:R.maxNodes||40000,maxSols:300});if(r.strategies.length!==1)return null;
-  const p=r.strategies[0].path,steps=p.filter(x=>x!=='[턴 종료]').length;if(steps<(R.minSteps||6))return null;
+  const p=r.strategies[0].path,steps=p.filter(x=>x!=='[턴 종료]'&&x!=='[다음 턴]').length;if(steps<(R.minSteps||6))return null;
   const used=p.join(' '),cards=[...spec.me.hand,...(spec.me.deck||[])];
   if(cards.some((id,k)=>(used.split(PA.CARDS[id].name).length-1)<cards.slice(0,k+1).filter(x=>x===id).length))return null;
   const odd=Role.oddMoves(p,spec);if(odd.length<(R.minOdd||0))return null;

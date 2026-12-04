@@ -57,7 +57,12 @@ function emit(side,ev,subject){
     }
   }finally{G.depth--;}
 }
-function endTurn(side){emit(side,'turnEnd');cleanup();}
+function endTurn(side){emit(side,'turnEnd');
+  // 규칙 '로켓단': 내 턴이 끝날 때 공격력이 가장 높은 내 포켓몬(같으면 왼쪽)을 빼앗아 간다
+  if(G.rules&&G.rules.includes('rocket')&&side==='me'){const b=G.me.board.filter(u=>hpOf(u)>0);
+    if(b.length&&G.ai.board.length<MAX_BOARD){const m=Math.max(...b.map(atkOf)),u=b.find(x=>atkOf(x)===m);G.me.board=G.me.board.filter(x=>x!==u);u.sick=true;u.kwX=u.kwX.filter(k=>k!=='cover');G.ai.board.push(u);
+      fx('face:ai',`${CARDS[u.id].name} 납치!`,'info');log(`로켓단이 ${J.eul(CARDS[u.id].name)} 빼앗아 갔다!`,'ai');}}
+  cleanup();}
 /* myList: 내 덱, gym: {name,title,list,smart}, o: {meSmart, quiet} */
 function newGame(myList,gym,o={}){
   UID=0;
@@ -105,7 +110,7 @@ function aiMulligan(side){
 }
 function draw(side,quiet){
   const p=G[side];
-  if(!p.deck.length){p.fatigue++;hurtFace(side,p.fatigue);log(`${side==='me'?'내':p.name} 덱이 비었다! 탈진 피해 ${p.fatigue}`,side);return;}
+  if(!p.deck.length){if(p.noFatigue)return;p.fatigue++;hurtFace(side,p.fatigue);log(`${side==='me'?'내':p.name} 덱이 비었다! 탈진 피해 ${p.fatigue}`,side);return;}
   const id=p.deck.pop();
   if(p.hand.length>=MAX_HAND){log(`손패가 가득 차서 ${CARDS[id].name} 카드가 버려졌다.`,side);if(side==='me')fx('face:me','손패 가득!','info');return;}
   p.hand.push({uid:++UID,id});
@@ -114,6 +119,7 @@ function draw(side,quiet){
 }
 function startTurn(side){
   const p=G[side];G.turn=side;G.turnNo++;G.sel=null;G.pending=null;
+  if(G.puzzle){if(side==='me')G.myTurns=(G.myTurns||1)+1;else G.foeTurns=(G.foeTurns||0)+1;}
   for(const s of ['me','ai'])for(const u of G[s].board)u.tmp=0;
   p.maxMana=Math.min(MAX_MANA,p.maxMana+1);p.mana=p.maxMana;if(p.lock){p.mana=Math.max(0,p.mana-p.lock);p.lock=0;}p.supporterUsed=false;p.exchanged=false;p.skillUsed=false;
   log(side==='me'?'── 내 턴 ──':`── ${p.name} 관장의 턴 ──`,'turn');snapLog();
@@ -124,7 +130,7 @@ function startTurn(side){
     if(G.stadium==='garden'&&['풀','벌레'].includes(typeOf(u)))healUnit(u,2);
   }
   emit(side,'turnStart');
-  if(G.events)for(const ev of G.events)if(ev.turn===G.turnNo&&!ev.done){ev.done=true;G.lastEvent=ev;log(ev.text,'turn');runEffects(ev.fx,ev.side||side,null,null,null);cleanup();}
+  if(G.events)for(const ev of G.events)if(!ev.done&&(ev.turn===G.turnNo||(ev.me&&side==='me'&&ev.me===G.myTurns)||(ev.foe&&side==='ai'&&ev.foe===G.foeTurns))){ev.done=true;G.lastEvent=ev;log(ev.text,'turn');runEffects(ev.fx,ev.side||side,null,null,null);cleanup();}
   draw(side);
   cleanup();
 }
@@ -135,6 +141,7 @@ function freeze(u,by){if(hpOf(u)<=0)return;u.frozen=true;fx('u:'+u.uid,'얼음!'
 function hurtUnit(u,n,type){
   if(n<=0||hpOf(u)<=0)return 0;
   if(u.shield){u.shield=false;fx('u:'+u.uid,'튼튼함!','info');return 0;}
+  if(has(u,'cover')&&sideOf(u)){const own=sideOf(u);fx('u:'+u.uid,'감싸기!','info');hurtFace(own,n);return 0;}
   const m=type?typeMod(type,typeOf(u)):0;
   let d=Math.max(1,n+m);
   if(has(u,'tough'))d=Math.max(1,d-1);
@@ -183,12 +190,14 @@ function runEffects(list,side,target,src,type,card){
       case 'dmgRand':{const pool=alive(op.board);if(pool.length){const u=pick(pool);hurtUnit(u,e.n,type);log(`→ ${CARDS[u.id].name}에게 피해`,side);}break;}
       case 'face':hurtFace(foe(side),e.n);break;
       case 'aoe':for(const u of [...op.board])hurtUnit(u,e.n,type);break;
+      case 'reattack':{const u=tUnit();if(u){u.attacks=Math.max(u.attacks,1);u.sick=false;fx('u:'+u.uid,'한 번 더!','heal');}break;}
+      case 'lostAoe':{const s0=me.board.find(u=>e.from.includes(u.id)&&u.dmg>0);const n=s0?s0.dmg:0;if(s0)fx('u:'+s0.uid,'번개 '+n+'!','info');for(const u of [...op.board])hurtUnit(u,n,type);break;}
       case 'heal':{const t=parseT(target);if(t.face)healFace(t.face,e.n);else{const u=tUnit();if(u)healUnit(u,e.n);}break;}
       case 'fullheal':{const u=tUnit();if(u)healUnit(u,u.dmg);break;}
       case 'healAll':for(const u of me.board)healUnit(u,e.n);break;
       case 'healFace':healFace(side,e.n);break;
       case 'draw':for(let i=0;i<e.n;i++)draw(side);break;
-      case 'bounce':{const t=parseT(target),f=t.uid?findUnit(t.uid):null;if(f){const owner=G[f.side];if(owner.hand.length<MAX_HAND){owner.board=owner.board.filter(x=>x!==f.u);owner.hand.push({uid:++UID,id:f.u.id});fx('face:'+f.side,`${CARDS[f.u.id].name} 손으로!`,'info');log(`${CARDS[f.u.id].name}${J.i?'':''} 카드가 손으로 돌아갔다.`,side);}}break;}
+      case 'bounce':{const t=parseT(target),f=t.uid?findUnit(t.uid):null;if(f&&has(f.u,'noball')){fx('u:'+f.u.uid,'싫어!','info');break;}if(f){const owner=G[f.side];if(owner.hand.length<MAX_HAND){owner.board=owner.board.filter(x=>x!==f.u);owner.hand.push({uid:++UID,id:f.u.id});fx('face:'+f.side,`${CARDS[f.u.id].name} 손으로!`,'info');log(`${CARDS[f.u.id].name}${J.i?'':''} 카드가 손으로 돌아갔다.`,side);}}break;}
       case 'copyUnit':{const u=tUnit();if(u){const k=summon(side,u.id);if(k)fx('u:'+k.uid,'복사!','info');}break;}
       case 'swapStats':{const u=tUnit();if(u){const A=atkOf(u),H=hpOf(u);u.atkB+=H-A;u.dmg=0;u.hpB+=A-maxHpOf(u);fx('u:'+u.uid,`${H}/${A}`,'info');}break;}
       case 'refresh':me.mana=Math.min(MAX_MANA,me.mana+e.n);fx('face:'+side,`마나 +${e.n}`,'heal');break;
@@ -279,6 +288,7 @@ function playCheck(side,i){
   }
   if(c.kind==='supporter'&&p.supporterUsed)return{ok:false,why:'서포터는 한 턴에 1장만 쓸 수 있어요.'};
   if(c.kind==='stadium'&&G.stadium===c.id)return{ok:false,why:'이미 같은 경기장이 나와 있어요.'};
+  if(c.req&&c.req.hurt&&!p.board.some(u=>c.req.hurt.includes(u.id)&&u.dmg>0&&hpOf(u)>0))return{ok:false,why:`${J.i(CARDS[c.req.hurt[0]].name)} 다쳐야 쓸 수 있어요.`};
   if(c.fx.some(e=>e.k==='revive')&&!p.grave.some(id=>CARDS[id].kind==='pokemon'))return{ok:false,why:'아직 쓰러진 내 포켓몬이 없어요.'};
   if(c.fx.some(e=>e.k==='tutor')&&!p.deck.some(id=>CARDS[id].kind==='pokemon'))return{ok:false,why:'덱에 포켓몬 카드가 없어요.'};
   let targets=null;
@@ -288,7 +298,7 @@ function playCheck(side,i){
   if(c.target==='ally-any')targets=[...p.board.map(u=>'u:'+u.uid),'face:'+side];
   if(c.target==='any-unit'){targets=[...p.board.map(u=>'u:'+u.uid),...vis.map(u=>'u:'+u.uid)];if(!targets.length)return{ok:false,why:'대상이 될 포켓몬이 없어요.'};}
   if(c.target==='ally-unit'){
-    const pool=p.board.filter(u=>(c.kind!=='tool'||!u.tool)&&(!c.only||c.only.includes(typeOf(u)))&&(!c.evo||CARDS[u.id].from));
+    const pool=p.board.filter(u=>(c.kind!=='tool'||!u.tool)&&!(has(u,'noball')&&c.fx.some(e=>e.k==='bounce'))&&(!c.only||c.only.includes(typeOf(u)))&&(!c.evo||CARDS[u.id].from));
     targets=pool.map(u=>'u:'+u.uid);
     if(!targets.length)return{ok:false,why:c.kind==='tool'?'도구를 붙일 수 있는 내 포켓몬이 없어요. (포켓몬마다 1개)':c.only?`효과를 줄 내 ${c.only.join('·')} 포켓몬이 없어요.`:c.evo?'진화한 내 포켓몬이 없어요.':'효과를 줄 내 포켓몬이 없어요.'};
   }

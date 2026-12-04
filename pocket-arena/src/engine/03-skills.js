@@ -99,6 +99,8 @@ function exchange(side,i){
 function attackTargets(side,uid){
   const f=findUnit(uid);if(!f||f.side!==side||!canAttack(f.u))return[];
   const op=G[foe(side)],vis=op.board.filter(u=>!hidden(u)),taunts=vis.filter(u=>has(u,'taunt'));
+  // 제멋대로: 고를 수 있는 상대 중 공격력이 가장 높은 하나(같으면 왼쪽)만
+  if(has(f.u,'unruly')){const pool=taunts.length?taunts:vis;if(!pool.length)return['face:'+foe(side)];const m=Math.max(...pool.map(atkOf));return['u:'+pool.find(u=>atkOf(u)===m).uid];}
   if(taunts.length)return taunts.map(u=>'u:'+u.uid);
   return[...vis.map(u=>'u:'+u.uid),'face:'+foe(side)];
 }
@@ -124,6 +126,8 @@ function attack(side,uid,target){
     log(`${J.i(an)} ${J.eul(CARDS[d.id].name)} 공격! 피해 ${dealt}${back?`, 반격 ${back}`:''}`,side);
   }
   if(hpOf(a)>0)emit(side,'selfAttack',a);
+  // 규칙 '발전기': 내 전기 포켓몬이 공격할 때마다 마나 +1
+  if(G.rules&&G.rules.includes('dynamo')&&side==='me'&&typeOf(a)==='전기'){G.me.mana=Math.min(MAX_MANA,G.me.mana+1);fx('face:me','⚡ 마나 +1','heal');}
   cleanup();return true;
 }
 const previewMod=(aUid,dUid)=>{const a=findUnit(aUid),d=findUnit(dUid);return a&&d?typeMod(typeOf(a.u),typeOf(d.u)):0;};

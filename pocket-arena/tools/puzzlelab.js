@@ -10,12 +10,18 @@ const ENGINE=path.join(__dirname,'..','engine.js');
 function load(){const ctx={console,Math,JSON};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(ENGINE,'utf8'),ctx);return ctx.PA;}
 const PA=load();
 const clone=()=>JSON.parse(JSON.stringify(PA.G));
+// 여러 턴 퍼즐(goal.turns>1): "[다음 턴]"도 하나의 행동 — 상대 턴을 (같은 씨앗으로) 돌리고 내 다음 턴을 시작한다
+const rawDo=PA.doAction;
+function nextTurn(){const st=foeTurn(PA.G.pseed??1);if(st==='win'){PA.G.pwin=true;return true;}if(!st&&!PA.G.over)PA.startTurn('me');return true;}
+PA.doAction=(side,a)=>a.type==='next'?nextTurn():rawDo(side,a);
+const canNext=()=>{const G=PA.G;return !!(G.puzzle&&!G.over&&(G.myTurns||1)<(G.puzzle.turns||1));};
 function key(){const G=PA.G,u=x=>[x.id,PA.atkOf(x),PA.hpOf(x),x.attacks,x.sick?1:0,x.frozen?1:0,x.iced?1:0,x.shield?1:0,x.kwX.join('')].join(',');
-  return JSON.stringify([G.me.hp,G.me.mana,G.me.hand.map(h=>h.id).sort(),G.me.board.map(u),G.me.deck,G.ai.hp,G.ai.armor,G.ai.board.map(u)]);}
+  return JSON.stringify([G.myTurns||1,G.pwin?1:0,G.me.maxMana,G.ai.hand.map(h=>h.id).sort(),G.me.hp,G.me.mana,G.me.hand.map(h=>h.id).sort(),G.me.board.map(u),G.me.deck,G.ai.hp,G.ai.armor,G.ai.board.map(u)]);}
 function acts(){const G=PA.G,out=[];
   G.me.hand.forEach((h,i)=>{const c=PA.playCheck('me',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>out.push({type:'play',i,t}));else out.push({type:'play',i,t:null});});
-  G.me.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('me',u.uid))out.push({type:'attack',uid:u.uid,t});});return out;}
-function label(a){const G=PA.G,tn=t=>{if(!t)return '';if(t==='face:ai')return '상대';if(t==='face:me')return '나';const f=PA.findUnit(+t.slice(2));return f?(f.side==='me'?'내':'적')+PA.CARDS[f.u.id].name:t;};
+  G.me.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('me',u.uid))out.push({type:'attack',uid:u.uid,t});});
+  if(canNext())out.push({type:'next'});return out;}
+function label(a){if(a.type==='next')return '[다음 턴]';const G=PA.G,tn=t=>{if(!t)return '';if(t==='face:ai')return '상대';if(t==='face:me')return '나';const f=PA.findUnit(+t.slice(2));return f?(f.side==='me'?'내':'적')+PA.CARDS[f.u.id].name:t;};
   if(a.type==='play')return PA.CARDS[G.me.hand[a.i].id].name+(a.t?'→'+tn(a.t):'');return PA.CARDS[PA.findUnit(a.uid).u.id].name+'⚔'+tn(a.t);}
 function foeTurn(seed){PA.seedRng(seed);PA.endTurn('me');if(!PA.G.over){PA.startTurn('ai');for(let k=0;k<40&&!PA.G.over;k++){const a=PA.aiNextAction('ai');if(!a)break;if(!PA.doAction('ai',a))break;}if(!PA.G.over)PA.endTurn('ai');}
   return PA.puzzleStatus(PA.G.over==='lose'?'act':'foe');}
@@ -29,7 +35,7 @@ function solve(spec,{maxSols=3000,maxNodes=300000}={}){
     if(nodes>maxNodes||sols.length>maxSols)return ok;
     for(const a of acts()){const s=clone(),nm=label(a);PA.seedRng(spec.seed||1);if(PA.doAction('me',a)&&dfs([...path,nm]))ok=true;PA.G=s;}
     if(!ok)dead.add(k);return ok;};
-  dfs([]);const strat=new Map();for(const p of sols){const s=p.filter(x=>x!=='[턴 종료]').slice().sort().join(' + ');if(!strat.has(s))strat.set(s,p);}
+  dfs([]);const strat=new Map();for(const p of sols){const s=p.filter(x=>x!=='[턴 종료]').join('\n').split('[다음 턴]').map(seg=>seg.split('\n').filter(Boolean).sort().join(' + ')).join(' | ');if(!strat.has(s))strat.set(s,p);}
   return {nodes,sols,strategies:[...strat.entries()].map(([k,p])=>({set:k,path:p}))};}
 // 아무렇게나 두기: 매 순간 가능한 행동 + "턴 끝내기" 중 하나를 무작위로
 function randomRate(spec,n=2000){let w=0;for(let r=0;r<n;r++){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));let st=null;
@@ -103,7 +109,7 @@ module.exports.foeTurn=foeTurn;
 // 정답을 "다시 둘 수 있는 행동 목록"으로: 손패 번호 + 대상(필드 자리 번호). 브라우저 테스트가 그대로 따라 둔다.
 function solutionActions(spec){const r=solve(spec);if(!r.strategies.length)return null;const path=r.strategies[0].path;PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));
   const ref=t=>{if(!t||t.startsWith('face:'))return t;const f=PA.findUnit(+t.slice(2));return {side:f.side,idx:PA.G[f.side].board.indexOf(f.u)};};
-  const out=[];const rec=i=>{if(i>=path.length)return PA.puzzleStatus('act')==='win';if(path[i]==='[턴 종료]'){const s=clone();const st=foeTurn(spec.seed||1);PA.G=s;if(st!=='win')return false;out.push({end:true});return true;}
+  const out=[];const rec=i=>{if(i>=path.length)return PA.puzzleStatus('act')==='win';if(path[i]==='[다음 턴]'){const s=clone();PA.doAction('me',{type:'next'});out.push({next:true});if(rec(i+1))return true;out.pop();PA.G=s;return false;}if(path[i]==='[턴 종료]'){const s=clone();const st=foeTurn(spec.seed||1);PA.G=s;if(st!=='win')return false;out.push({end:true});return true;}
     for(const a of acts()){if(label(a)!==path[i])continue;const s=clone();const step=a.type==='play'?{type:'play',i:a.i,t:ref(a.t)}:{type:'attack',from:PA.G.me.board.findIndex(u=>u.uid===a.uid),t:ref(a.t)};
       PA.seedRng(spec.seed||1);PA.doAction('me',a);out.push(step);if(rec(i+1))return true;out.pop();PA.G=s;}return false;};
   rec(0);return {path,steps:out};}

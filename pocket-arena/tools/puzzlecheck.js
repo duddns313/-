@@ -41,7 +41,7 @@ function tries(spec,n=40){const seen=new Map();const z=spec.goal;
 function check(spec,tier='T3',opt={}){const g={...TIERS[tier]};// 버티기: 사람 습관 플레이어는 매 수마다 상대 턴 전체를 정확히 시뮬레이션해 보는 셈이라(사람은 머릿속으로 해야 함) 단계 −2, 몇 수 앞 −1
   if(spec.goal.type==='survive'){g.steps-=2;g.depth-=1;}const r=L.solve(spec,{maxNodes:120000,maxSols:1500});
   const rep={tier,gates:{},info:{}};if(!r.strategies.length){rep.ok=false;rep.info.error='풀이 없음';return rep;}
-  const path=r.strategies.map(s=>s.path).sort((a,b)=>a.length-b.length)[0],steps=path.filter(x=>x!=='[턴 종료]').length;
+  const path=r.strategies.map(s=>s.path).sort((a,b)=>a.length-b.length)[0],steps=path.filter(x=>x!=='[턴 종료]'&&x!=='[다음 턴]').length;
   const intent=spec.intent?spec.intent.slice().sort().join(' + '):null;
   const cooks=r.strategies.filter(s=>!intent||s.set!==intent).length-(intent?0:1);
   const cards=[...spec.me.hand,...(spec.me.deck||[])],used=path.join(' ');const unused=cards.filter((id,i)=>{const nm=PA.CARDS[id].name;return (used.split(nm).length-1)<cards.slice(0,i+1).filter(x=>x===id).length;});

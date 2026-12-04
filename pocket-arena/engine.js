@@ -510,6 +510,7 @@ const stageOf=c=>c.from?stageOf(CARDS[c.from])+1:0;
 POKEMON.forEach(c=>{if(!c.r)c.r=['C','U','R'][stageOf(c)];c.stage=stageOf(c);});
 /* 모험(스토리) 전용: 팩·골라 받기·가루 만들기로는 안 나오고 모험 보상으로만 */
 const ADV_CARDS=[
+  P('story_pikachu','지우의 피카츄',25,'전기',2,2,3,{r:'E',story:true,kw:['charge','rage']}),
   P('forest_butterfree','숲의 버터플',12,'벌레',2,4,6,{from:'metapod',r:'E',story:true,kw:['shield'],bc:[{k:'freezeRand',n:1}]}),
   // 퍼즐용 (도감에 없음)
   P('wild_beedrill','야생 독침붕',15,'벌레',2,3,2,{token:true,kw:['poison']}),
@@ -526,6 +527,15 @@ const ADV_CARDS=[
   T('move','explosion','대폭발','💥',2,'U',{token:true,type:'노말',target:'ally-unit',text:'내 포켓몬 하나를 쓰러뜨리고, 그 공격력만큼 상대 포켓몬 모두에게 피해를 줘요.',fx:[{k:'explode'}]}),
   T('move','gust','바람일으키기','🌬️',2,'C',{token:true,type:'비행',target:'enemy-any',fx:[{k:'dmg',n:3}]}),
   // 배틀연구소용 기술 (v29): 평범하게 쓰면 손해가 되는 상황을 만드는 원작 기술들
+  // 프롤로그(지우의 여행 시작) 퍼즐용
+  P('ash_pikachu','지우의 피카츄',25,'전기',2,2,5,{token:true,kw:['charge','unruly','noball']}),
+  P('flock_spearow','깨비참 떼',21,'비행',1,2,2,{token:true}),
+  P('angry_fearow','성난 깨비드릴조',22,'비행',3,5,4,{token:true}),
+  P('center_pikachu','센터의 피카츄',25,'전기',1,1,1,{token:true,kw:['charge']}),
+  T('item','ep_rock','돌 던지기','🪨',0,'C',{token:true,target:'enemy-unit',text:'상대 포켓몬 하나에게 피해 1. 대신 화가 나서 공격력 +2.',fx:[{k:'dmg',n:1},{k:'buff',a:2,h:0}]}),
+  T('supporter','ep_again','한 번 더!','✊',1,'C',{token:true,target:'ally-unit',text:'이미 공격한 내 포켓몬 하나가 이번 턴에 한 번 더 공격할 수 있어요.',fx:[{k:'reattack'}]}),
+  T('move','ep_thunder','번개','⚡',1,'U',{token:true,type:'전기',req:{hurt:['ash_pikachu']},text:'내 피카츄가 다쳤을 때만 쓸 수 있어요. 상대 포켓몬 모두에게 피카츄가 잃은 체력만큼 피해를 줘요.',fx:[{k:'lostAoe',from:['ash_pikachu']}]}),
+  T('supporter','ep_cover','감싸기','🧢',0,'C',{token:true,target:'ally-unit',text:'내 포켓몬 하나에게 감싸기: 그 포켓몬이 받는 피해를 내가(트레이너) 대신 받아요.',fx:[{k:'giveKw',kw:'cover'}]}),
   P('subdoll','대타 인형',137,'노말',0,0,2,{token:true,kw:['taunt']}),
   T('move','mv_counter','카운터','🥊',1,'U',{token:true,type:'격투',target:'any-unit',text:'아무 포켓몬 하나에게 카운터: 공격받아 피해를 입으면, 반격 대신 받은 피해의 2배를 돌려줘요.',fx:[{k:'giveKw',kw:'counter'}]}),
   T('move','mv_dbond','동귀어진','🔗',1,'U',{token:true,type:'고스트',target:'any-unit',text:'아무 포켓몬 하나에게 동귀어진: 싸우다 쓰러지면, 싸운 상대 포켓몬도 함께 쓰러져요.',fx:[{k:'giveKw',kw:'dbond'}]}),
@@ -556,6 +566,9 @@ const KW={
   windfury:['연속공격','한 턴에 2번 공격할 수 있어요.'],
   counter:['카운터','공격받아 피해를 입으면, 반격 대신 받은 피해의 2배를 돌려줘요.'],
   dbond:['동귀어진','싸우다 쓰러지면, 싸운 상대 포켓몬도 함께 쓰러져요.'],
+  unruly:['제멋대로','공격할 대상을 고를 수 없어요. 늘 공격력이 가장 높은 상대 포켓몬을 공격해요. (같으면 왼쪽, 상대 포켓몬이 없으면 트레이너)'],
+  noball:['몬스터볼 싫어','손으로 되돌릴 수 없어요.'],
+  cover:['감싸기','이 포켓몬이 받는 피해를 트레이너가 대신 받아요.'],
 };
 const STATUS_HELP={
   freeze:['얼음','얼어붙은 포켓몬은 주인의 다음 턴에 공격할 수 없어요.'],
@@ -592,6 +605,7 @@ function effText(e,type){
     case 'shieldUp':return '튼튼함(처음 받는 피해 무시) 얻음';
     case 'giveKw':return `${J.eul(KW[e.kw][0])} 얻음`;case 'atkFromLost':return '잃은 체력만큼 공격력 +';
     case 'bounce':return '포켓몬 하나를 주인의 손으로 되돌림 (다시 내면 등장 효과도 다시)';case 'copyUnit':return '그 포켓몬과 같은 포켓몬 1마리를 내 필드에 냄';
+    case 'reattack':return '이미 공격한 포켓몬이 한 번 더 공격';case 'lostAoe':return '상대 포켓몬 모두에게 피카츄가 잃은 체력만큼 피해';
     case 'swapStats':return '공격력과 체력을 맞바꿈';case 'refresh':return `이번 턴 마나 +${e.n}`;case 'explode':return '내 포켓몬 하나를 쓰러뜨리고, 그 공격력만큼 상대 포켓몬 모두에게 피해';
     case 'freezeRand':return `무작위 상대 포켓몬 ${e.n}마리를 얼림`;
     case 'freezeAll':return '상대 포켓몬 모두 얼림';
@@ -670,7 +684,7 @@ function effShort(e){
     case 'draw':return `드로우 ${e.n}`;case 'buff':return (e.a||e.h?`+${e.a}/+${e.h}`:'')+(e.kw?(e.a||e.h?'·':'')+KW[e.kw][0]:'');
     case 'buffAll':return e.h?`아군 +${e.n}/+${e.h}`:`아군 공격+${e.n}`;case 'buffType':return `${e.types.join('·')} `+(e.a||e.h?`+${e.a}/+${e.h}`:'')+(e.kw?(e.a||e.h?'·':'')+KW[e.kw][0]:'');case 'selfKw':return KW[e.kw][0];case 'tmpAtk':return `이번 턴 공격 +${e.n}`;
     case 'tutor':return `포켓몬 서치 ${e.n}`;case 'revive':return '기절한 포켓몬 회수';case 'discard':return `상대 손패 -${e.n}`;case 'coin':return '마나 +1';
-    case 'armor':return `방어막 +${e.n}`;case 'ramp':return `최대 마나 +${e.n}`;case 'bounce':return '손으로';case 'copyUnit':return '복사';case 'swapStats':return '공↔체';case 'refresh':return `마나+${e.n}`;case 'explode':return '대폭발';case 'shieldUp':return '튼튼함';case 'giveKw':return KW[e.kw][0];case 'atkFromLost':return '기사회생';case 'freeze':return '얼림';case 'freezeRand':return `랜덤 ${e.n}마리 얼림`;case 'freezeAll':return '적 전체 얼림';
+    case 'armor':return `방어막 +${e.n}`;case 'ramp':return `최대 마나 +${e.n}`;case 'bounce':return '손으로';case 'copyUnit':return '복사';case 'swapStats':return '공↔체';case 'reattack':return '한 번 더';case 'lostAoe':return '적 전체 -잃은 체력';case 'refresh':return `마나+${e.n}`;case 'explode':return '대폭발';case 'shieldUp':return '튼튼함';case 'giveKw':return KW[e.kw][0];case 'atkFromLost':return '기사회생';case 'freeze':return '얼림';case 'freezeRand':return `랜덤 ${e.n}마리 얼림`;case 'freezeAll':return '적 전체 얼림';
     case 'summon':return `${CARDS[e.id].name} ${e.n} 소환`;case 'selfDmg':return `내 트레이너 -${e.n}`;case 'destroy':return '처치';case 'buffSelf':return `자신 +${e.a}/+${e.h}`;
     case 'atkFromArmor':return '방어막만큼 공격+';case 'transformRand':return '랜덤 변신';case 'attach':return '';case 'stadium':return '';
     case 'faceCount':return `트레이너 -${e.type} 수`;case 'grantCharge':return `${e.type} 신속·+${e.n}`;case 'reviveSelf':return '손으로 부활';case 'shatterFrozen':return '언 적 처치';
@@ -915,7 +929,12 @@ function emit(side,ev,subject){
     }
   }finally{G.depth--;}
 }
-function endTurn(side){emit(side,'turnEnd');cleanup();}
+function endTurn(side){emit(side,'turnEnd');
+  // 규칙 '로켓단': 내 턴이 끝날 때 공격력이 가장 높은 내 포켓몬(같으면 왼쪽)을 빼앗아 간다
+  if(G.rules&&G.rules.includes('rocket')&&side==='me'){const b=G.me.board.filter(u=>hpOf(u)>0);
+    if(b.length&&G.ai.board.length<MAX_BOARD){const m=Math.max(...b.map(atkOf)),u=b.find(x=>atkOf(x)===m);G.me.board=G.me.board.filter(x=>x!==u);u.sick=true;u.kwX=u.kwX.filter(k=>k!=='cover');G.ai.board.push(u);
+      fx('face:ai',`${CARDS[u.id].name} 납치!`,'info');log(`로켓단이 ${J.eul(CARDS[u.id].name)} 빼앗아 갔다!`,'ai');}}
+  cleanup();}
 /* myList: 내 덱, gym: {name,title,list,smart}, o: {meSmart, quiet} */
 function newGame(myList,gym,o={}){
   UID=0;
@@ -963,7 +982,7 @@ function aiMulligan(side){
 }
 function draw(side,quiet){
   const p=G[side];
-  if(!p.deck.length){p.fatigue++;hurtFace(side,p.fatigue);log(`${side==='me'?'내':p.name} 덱이 비었다! 탈진 피해 ${p.fatigue}`,side);return;}
+  if(!p.deck.length){if(p.noFatigue)return;p.fatigue++;hurtFace(side,p.fatigue);log(`${side==='me'?'내':p.name} 덱이 비었다! 탈진 피해 ${p.fatigue}`,side);return;}
   const id=p.deck.pop();
   if(p.hand.length>=MAX_HAND){log(`손패가 가득 차서 ${CARDS[id].name} 카드가 버려졌다.`,side);if(side==='me')fx('face:me','손패 가득!','info');return;}
   p.hand.push({uid:++UID,id});
@@ -972,6 +991,7 @@ function draw(side,quiet){
 }
 function startTurn(side){
   const p=G[side];G.turn=side;G.turnNo++;G.sel=null;G.pending=null;
+  if(G.puzzle){if(side==='me')G.myTurns=(G.myTurns||1)+1;else G.foeTurns=(G.foeTurns||0)+1;}
   for(const s of ['me','ai'])for(const u of G[s].board)u.tmp=0;
   p.maxMana=Math.min(MAX_MANA,p.maxMana+1);p.mana=p.maxMana;if(p.lock){p.mana=Math.max(0,p.mana-p.lock);p.lock=0;}p.supporterUsed=false;p.exchanged=false;p.skillUsed=false;
   log(side==='me'?'── 내 턴 ──':`── ${p.name} 관장의 턴 ──`,'turn');snapLog();
@@ -982,7 +1002,7 @@ function startTurn(side){
     if(G.stadium==='garden'&&['풀','벌레'].includes(typeOf(u)))healUnit(u,2);
   }
   emit(side,'turnStart');
-  if(G.events)for(const ev of G.events)if(ev.turn===G.turnNo&&!ev.done){ev.done=true;G.lastEvent=ev;log(ev.text,'turn');runEffects(ev.fx,ev.side||side,null,null,null);cleanup();}
+  if(G.events)for(const ev of G.events)if(!ev.done&&(ev.turn===G.turnNo||(ev.me&&side==='me'&&ev.me===G.myTurns)||(ev.foe&&side==='ai'&&ev.foe===G.foeTurns))){ev.done=true;G.lastEvent=ev;log(ev.text,'turn');runEffects(ev.fx,ev.side||side,null,null,null);cleanup();}
   draw(side);
   cleanup();
 }
@@ -993,6 +1013,7 @@ function freeze(u,by){if(hpOf(u)<=0)return;u.frozen=true;fx('u:'+u.uid,'얼음!'
 function hurtUnit(u,n,type){
   if(n<=0||hpOf(u)<=0)return 0;
   if(u.shield){u.shield=false;fx('u:'+u.uid,'튼튼함!','info');return 0;}
+  if(has(u,'cover')&&sideOf(u)){const own=sideOf(u);fx('u:'+u.uid,'감싸기!','info');hurtFace(own,n);return 0;}
   const m=type?typeMod(type,typeOf(u)):0;
   let d=Math.max(1,n+m);
   if(has(u,'tough'))d=Math.max(1,d-1);
@@ -1041,12 +1062,14 @@ function runEffects(list,side,target,src,type,card){
       case 'dmgRand':{const pool=alive(op.board);if(pool.length){const u=pick(pool);hurtUnit(u,e.n,type);log(`→ ${CARDS[u.id].name}에게 피해`,side);}break;}
       case 'face':hurtFace(foe(side),e.n);break;
       case 'aoe':for(const u of [...op.board])hurtUnit(u,e.n,type);break;
+      case 'reattack':{const u=tUnit();if(u){u.attacks=Math.max(u.attacks,1);u.sick=false;fx('u:'+u.uid,'한 번 더!','heal');}break;}
+      case 'lostAoe':{const s0=me.board.find(u=>e.from.includes(u.id)&&u.dmg>0);const n=s0?s0.dmg:0;if(s0)fx('u:'+s0.uid,'번개 '+n+'!','info');for(const u of [...op.board])hurtUnit(u,n,type);break;}
       case 'heal':{const t=parseT(target);if(t.face)healFace(t.face,e.n);else{const u=tUnit();if(u)healUnit(u,e.n);}break;}
       case 'fullheal':{const u=tUnit();if(u)healUnit(u,u.dmg);break;}
       case 'healAll':for(const u of me.board)healUnit(u,e.n);break;
       case 'healFace':healFace(side,e.n);break;
       case 'draw':for(let i=0;i<e.n;i++)draw(side);break;
-      case 'bounce':{const t=parseT(target),f=t.uid?findUnit(t.uid):null;if(f){const owner=G[f.side];if(owner.hand.length<MAX_HAND){owner.board=owner.board.filter(x=>x!==f.u);owner.hand.push({uid:++UID,id:f.u.id});fx('face:'+f.side,`${CARDS[f.u.id].name} 손으로!`,'info');log(`${CARDS[f.u.id].name}${J.i?'':''} 카드가 손으로 돌아갔다.`,side);}}break;}
+      case 'bounce':{const t=parseT(target),f=t.uid?findUnit(t.uid):null;if(f&&has(f.u,'noball')){fx('u:'+f.u.uid,'싫어!','info');break;}if(f){const owner=G[f.side];if(owner.hand.length<MAX_HAND){owner.board=owner.board.filter(x=>x!==f.u);owner.hand.push({uid:++UID,id:f.u.id});fx('face:'+f.side,`${CARDS[f.u.id].name} 손으로!`,'info');log(`${CARDS[f.u.id].name}${J.i?'':''} 카드가 손으로 돌아갔다.`,side);}}break;}
       case 'copyUnit':{const u=tUnit();if(u){const k=summon(side,u.id);if(k)fx('u:'+k.uid,'복사!','info');}break;}
       case 'swapStats':{const u=tUnit();if(u){const A=atkOf(u),H=hpOf(u);u.atkB+=H-A;u.dmg=0;u.hpB+=A-maxHpOf(u);fx('u:'+u.uid,`${H}/${A}`,'info');}break;}
       case 'refresh':me.mana=Math.min(MAX_MANA,me.mana+e.n);fx('face:'+side,`마나 +${e.n}`,'heal');break;
@@ -1137,6 +1160,7 @@ function playCheck(side,i){
   }
   if(c.kind==='supporter'&&p.supporterUsed)return{ok:false,why:'서포터는 한 턴에 1장만 쓸 수 있어요.'};
   if(c.kind==='stadium'&&G.stadium===c.id)return{ok:false,why:'이미 같은 경기장이 나와 있어요.'};
+  if(c.req&&c.req.hurt&&!p.board.some(u=>c.req.hurt.includes(u.id)&&u.dmg>0&&hpOf(u)>0))return{ok:false,why:`${J.i(CARDS[c.req.hurt[0]].name)} 다쳐야 쓸 수 있어요.`};
   if(c.fx.some(e=>e.k==='revive')&&!p.grave.some(id=>CARDS[id].kind==='pokemon'))return{ok:false,why:'아직 쓰러진 내 포켓몬이 없어요.'};
   if(c.fx.some(e=>e.k==='tutor')&&!p.deck.some(id=>CARDS[id].kind==='pokemon'))return{ok:false,why:'덱에 포켓몬 카드가 없어요.'};
   let targets=null;
@@ -1146,7 +1170,7 @@ function playCheck(side,i){
   if(c.target==='ally-any')targets=[...p.board.map(u=>'u:'+u.uid),'face:'+side];
   if(c.target==='any-unit'){targets=[...p.board.map(u=>'u:'+u.uid),...vis.map(u=>'u:'+u.uid)];if(!targets.length)return{ok:false,why:'대상이 될 포켓몬이 없어요.'};}
   if(c.target==='ally-unit'){
-    const pool=p.board.filter(u=>(c.kind!=='tool'||!u.tool)&&(!c.only||c.only.includes(typeOf(u)))&&(!c.evo||CARDS[u.id].from));
+    const pool=p.board.filter(u=>(c.kind!=='tool'||!u.tool)&&!(has(u,'noball')&&c.fx.some(e=>e.k==='bounce'))&&(!c.only||c.only.includes(typeOf(u)))&&(!c.evo||CARDS[u.id].from));
     targets=pool.map(u=>'u:'+u.uid);
     if(!targets.length)return{ok:false,why:c.kind==='tool'?'도구를 붙일 수 있는 내 포켓몬이 없어요. (포켓몬마다 1개)':c.only?`효과를 줄 내 ${c.only.join('·')} 포켓몬이 없어요.`:c.evo?'진화한 내 포켓몬이 없어요.':'효과를 줄 내 포켓몬이 없어요.'};
   }
@@ -1280,6 +1304,8 @@ function exchange(side,i){
 function attackTargets(side,uid){
   const f=findUnit(uid);if(!f||f.side!==side||!canAttack(f.u))return[];
   const op=G[foe(side)],vis=op.board.filter(u=>!hidden(u)),taunts=vis.filter(u=>has(u,'taunt'));
+  // 제멋대로: 고를 수 있는 상대 중 공격력이 가장 높은 하나(같으면 왼쪽)만
+  if(has(f.u,'unruly')){const pool=taunts.length?taunts:vis;if(!pool.length)return['face:'+foe(side)];const m=Math.max(...pool.map(atkOf));return['u:'+pool.find(u=>atkOf(u)===m).uid];}
   if(taunts.length)return taunts.map(u=>'u:'+u.uid);
   return[...vis.map(u=>'u:'+u.uid),'face:'+foe(side)];
 }
@@ -1305,6 +1331,8 @@ function attack(side,uid,target){
     log(`${J.i(an)} ${J.eul(CARDS[d.id].name)} 공격! 피해 ${dealt}${back?`, 반격 ${back}`:''}`,side);
   }
   if(hpOf(a)>0)emit(side,'selfAttack',a);
+  // 규칙 '발전기': 내 전기 포켓몬이 공격할 때마다 마나 +1
+  if(G.rules&&G.rules.includes('dynamo')&&side==='me'&&typeOf(a)==='전기'){G.me.mana=Math.min(MAX_MANA,G.me.mana+1);fx('face:me','⚡ 마나 +1','heal');}
   cleanup();return true;
 }
 const previewMod=(aUid,dUid)=>{const a=findUnit(aUid),d=findUnit(dUid);return a&&d?typeMod(typeOf(a.u),typeOf(d.u)):0;};
@@ -1454,6 +1482,11 @@ function aiNextAction(side){
 /* ---------- 모험(스토리) 데이터 ----------
    장면 줄: {who:이름, img:'tr:파일'|'mon:도감번호', text} · {evolve:[전,후], text} (특별 장면)
    단계: puzzle(정해진 퍼즐, 풀이기로 답이 하나인지 확인함) · battle(내 덱으로 싸우는 보스전, 기믹 events) */
+/* 퍼즐 규칙(기믹): spec.rules에 넣으면 엔진이 처리하고, 판을 시작할 때 '이번 판 규칙'으로 보여 준다 */
+const RULE_INFO={
+ dynamo:['⚡','발전기','정전이에요! 내 전기 포켓몬이 공격할 때마다 마나 +1.'],
+ rocket:['🚀','로켓단의 그물','내 턴이 끝나면, 공격력이 가장 높은 내 포켓몬(같으면 왼쪽)을 로켓단이 빼앗아 가요. 빼앗긴 포켓몬은 상대 편에서 싸워요.'],
+};
 const ADVENTURE=[
  {id:'forest',num:1,name:'상록숲',icon:'🌲',bg:'forest',field:['forest','#6dba79',500/753],
   blurb:'햇빛도 잘 들지 않는 깊은 숲. 캐터피를 만나고, 독침붕 떼와 로켓단을 지나, 숲의 끝에서 기다리는 소년과 겨룬다.',
@@ -1560,20 +1593,22 @@ function setupPuzzle(s){
       if(b.kw)u.kwX=[...b.kw];if(b.frozen)u.frozen=true;if(b.shield!=null)u.shield=b.shield;if(b.tool)u.tool=b.tool;return u;});
     p.skill=o.skill||'neutral';p.skillUsed=false;p.supporterUsed=false;};
   side('me',s.me);side('ai',s.ai);
-  G.ai.name=s.foe||'상대';G.turn='me';G.turnNo=1;G.noSkill=!s.skill;G.puzzle=s.goal;G.quiet=false;G.over=null;G.log=[];
+  G.ai.name=s.foe||'상대';G.turn='me';G.turnNo=1;G.noSkill=!s.skill;G.puzzle=s.goal;G.rules=[...(s.rules||[])];G.myTurns=1;G.pseed=s.seed??1;G.foeTurns=0;G.pwin=false;G.ai.noFatigue=!s.ai.fatigue;G.events=JSON.parse(JSON.stringify(s.events||[]));G.quiet=false;G.over=null;G.log=[];
   if(s.seed!=null)seedRng(s.seed);
 }
-/* phase: 'act'(내 행동 뒤) · 'end'(내가 턴을 끝냄) · 'foe'(상대 턴이 끝남) → 'win' | 'fail' | null */
+/* phase: 'act'(내 행동 뒤) · 'end'(내가 턴을 끝냄) · 'foe'(상대 턴이 끝남) → 'win' | 'fail' | null
+   여러 턴 퍼즐: goal.turns(기본 1) — 일격·정리는 그 턴 수 안에, 버티기는 그 턴 수만큼 상대 턴을 버티면 성공 */
 function puzzleStatus(phase){
   const z=G.puzzle;if(!z)return null;
   // 지켜야 할 포켓몬: 필드에 살아 있거나, 손으로 돌아가 있으면(돌아와!) 무사
   const alive=id=>G.me.board.some(u=>u.id===id&&hpOf(u)>0)||G.me.hand.some(h=>h.id===id);
   if(G.me.hp<=0||G.over==='lose')return 'fail';
   if(z.keep&&z.keep.some(id=>![].concat(id).some(alive)))return 'fail';
+  if(G.pwin)return 'win';const last=(G.myTurns||1)>=(z.turns||1);
   if(z.type==='lethal'&&(G.ai.hp<=0||G.over==='win'))return 'win';
   if(z.type==='clear'&&!G.ai.board.some(u=>hpOf(u)>0))return 'win';
-  if(phase==='end'&&(z.type==='lethal'||z.type==='clear'))return 'fail';
-  if(phase==='foe'&&z.type==='survive')return 'win';
+  if(phase==='end'&&last&&(z.type==='lethal'||z.type==='clear'))return 'fail';
+  if(phase==='foe'&&last&&z.type==='survive')return 'win';
   return null;
 }
 function doAction(side,a){return a.type==='skill'?useSkill(side,a.t):a.type==='play'?playCard(side,a.i,a.t):a.type==='exchange'?exchange(side,a.i):attack(side,a.uid,a.t);}
@@ -1593,6 +1628,6 @@ function simGame(listA,listB,o={}){
 }
 
 root.PA={gymBonus,SKILLS,SKILL_COST,skillCheck,useSkill,aiSkill,listConcept,LEAGUE,LEAGUES,mulligan,aiMulligan,genOf,REGIONS,cardShort,effShort,costOf,hidden,BASIC_SET,effCost,cardConcept,buildDeck,CURVES,LEVELS,gymDeck,endTurn,J,TYPE_COLOR,CHART,typeMod,typeEff,CONCEPTS,conceptOf,POKEMON,TRAINERS,CARDS,COLLECTIBLE,KIND_NAME,KIND_COLOR,RARITY,RORDER,KW,STATUS_HELP,effText,cardText,maxCopies,D,STARTERS,GYMS,
-  MAX_HAND,MAX_BOARD,MAX_MANA,START_HP,get G(){return G;},set G(v){G=v;},setupPuzzle,puzzleStatus,ADVENTURE,LAB,seedRng,unseedRng,makeUnit,startTurn,playCheck,attackTargets,doAction,foe,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,
+  MAX_HAND,MAX_BOARD,MAX_MANA,START_HP,get G(){return G;},set G(v){G=v;},setupPuzzle,puzzleStatus,ADVENTURE,RULE_INFO,LAB,seedRng,unseedRng,makeUnit,startTurn,playCheck,attackTargets,doAction,foe,typeOf,atkOf,maxHpOf,hpOf,has,canAttack,findUnit,parseT,
   newGame,draw,startTurn,playCheck,playCard,exchangeCheck,exchange,EXCHANGE_COST,attackTargets,attack,previewMod,aiChoosePlay,aiChooseAttack,aiNextAction,doAction,simGame};
 })(typeof window!=='undefined'?window:globalThis);

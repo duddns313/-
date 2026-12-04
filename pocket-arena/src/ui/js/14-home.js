@@ -61,7 +61,7 @@ function partnerSheet(){
   L.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{SAVE.partner=b.dataset.pt||null;save();closeLayer();showHome('battle');});
 }
 /* 모드 타일 2×2: 모험 · 배틀연구소 · 포켓몬 로드 · 오늘의 미션 (큰 배너를 줄여 메인을 정리, v1.5) */
-function modesHTML(claimedN,D){const ch=ADV[0],an=ch.stages.filter(s=>stDone(ch,s)).length,ln=LAB.stages.filter(s=>stDone(LAB,s)&&!stNew(LAB,s)).length,r=RGS();
+function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch,s)).length,ln=LAB.stages.filter(s=>stDone(LAB,s)&&!stNew(LAB,s)).length,r=RGS();
   const claimable=D.list.some(m=>mDone(m)&&!m.claimed);
   const tile=(attr,bg,icon,title,sub,dot)=>`<button type="button" class="mtile" ${attr} style="--bg:url(bg/${bg}.png)"><span class="mt-icon">${icon}</span><b>${title}</b><small>${sub}</small>${dot?'<i class="mt-dot"></i>':''}</button>`;
   const bs=(SAVE.bg||{}),bgl=bs.game&&!bs.game.over&&bs.game.phase!=='pick';

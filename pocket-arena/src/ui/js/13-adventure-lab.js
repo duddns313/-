@@ -3,6 +3,8 @@
    ============================================================ */
 const ADV=PA.ADVENTURE,LAB=PA.LAB;[...ADV,LAB].forEach(c=>FIELDS['adv_'+c.id]=c.field);
 const chOf=id=>id==='lab'?LAB:ADV.find(c=>c.id===id);
+/* 지금 할 장: 아직 다 깨지 않은 첫 장(다 깼으면 마지막 장) */
+const curCh=()=>ADV.find(c=>c.stages.some(s=>!stDone(c,s)))||ADV[ADV.length-1];
 const advSave=()=>SAVE.adv||(SAVE.adv={});
 const stDone=(ch,s)=>!!(advSave()[ch.id]||{})[s.id];
 /* 퍼즐을 고치면 ver를 올린다: 예전 판만 깬 사람에겐 🆕 표시, 새 판을 처음 깨면 보상을 다시 준다 */
@@ -10,7 +12,7 @@ const stVer=(ch,s)=>{const v=(advSave()[ch.id]||{})[s.id];return !v?0:typeof v==
 const stNew=(ch,s)=>stDone(ch,s)&&stVer(ch,s)<(s.ver||1);
 const stOpen=(ch,i)=>ch.lab||i===0||stDone(ch,ch.stages[i-1]);
 const advRw=r=>[r.dust?`✨가루 ${r.dust} + 🪙 ${Math.round(r.dust/2)}`:'',r.tickets?`🎫 팩 ${r.tickets}개`:'',r.card?`🌟 ${CARDS[r.card].name}`:''].filter(Boolean).join(' + ');
-function advEntryHTML(){const ch=ADV[0],n=ch.stages.filter(s=>stDone(ch,s)).length;
+function advEntryHTML(){const ch=curCh(),n=ch.stages.filter(s=>stDone(ch,s)).length;
   return `<section class="advent" data-adv="${ch.id}" role="button" tabindex="0" style="--advbg:url(bg/${ch.bg}.png)"><div class="ae-in"><div class="ae-eb">📖 모험 · ${ch.num}장</div><h2>${ch.icon} ${ch.name}</h2><p>${ch.blurb}</p>
     <div class="ae-prog">${ch.stages.map(s=>`<i class="${stDone(ch,s)?'on':''}">${s.icon}</i>`).join('')}<span>${n}/${ch.stages.length}</span></div></div></section>`;}
 const LAB_KIND={lethal:['⚡','일격'],clear:['🧹','정리'],survive:['🛡️','생존']};
@@ -27,10 +29,12 @@ function labSheet(){const ch=LAB;
 function advSheet(id){const ch=chOf(id);if(ch.lab)return labSheet();
   const rows=ch.stages.map((s,i)=>{const done=stDone(ch,s),open=stOpen(ch,i);
     return `<button type="button" class="advst${done?' done':''}" data-st="${i}" ${open?'':'disabled'}><span class="ai">${open?s.icon:'🔒'}</span><span class="at"><b>${i+1}. ${s.name}${stNew(ch,s)?' <i class="newp">🆕 새 퍼즐</i>':''}</b><small>${s.kind==='puzzle'?'퍼즐':'보스전 · 내 덱으로'} · ${stNew(ch,s)?`새 퍼즐 보상 ${advRw(s.reward||{})}`:done?'✓ 클리어':advRw(s.reward||{})}</small></span>${done&&!stNew(ch,s)?'<span class="ok">✓</span>':''}</button>`;}).join('');
-  const L=openLayer(`<div class="sheet advsheet"><div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>📖 모험 · ${ch.num}장</small><h3>${ch.icon} ${ch.name}</h3></div>
+  const tabs=ADV.length>1?`<div class="advtabs">${ADV.map(c=>`<button type="button" class="advtab${c===ch?' on':''}" data-ch="${c.id}">${c.icon} ${c.num}장 · ${c.name}${c.stages.every(x=>stDone(c,x))?' ✓':''}</button>`).join('')}</div>`:'';
+  const L=openLayer(`<div class="sheet advsheet">${tabs}<div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>📖 모험 · ${ch.num}장</small><h3>${ch.icon} ${ch.name}</h3></div>
     <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
     <div class="btns"><button type="button" class="btn" id="advIntro">📜 처음 이야기</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelector('#advIntro').onclick=()=>playScene(ch.intro,ch,()=>advSheet(id));
+  L.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>advSheet(b.dataset.ch));
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.st,s=ch.stages[i];
     const go=()=>playScene(s.before,ch,()=>startStage(ch,i));
     const seen=SAVE.advSeen||(SAVE.advSeen={});
@@ -79,7 +83,15 @@ function recordPuzzle(result){if(!G||!G.adv||!G.puzzle)return;const ch=chOf(G.ad
 function startPuzzle(ch,i){const s=ch.stages[i];enterAdv(ch);pStat(ch,s).tries++;
   PA.setupPuzzle(JSON.parse(JSON.stringify(s.spec)));G=PA.G;G.gym=advFoe(ch,s);G.gymRef=G.gym;
   G.adv={ch:ch.id,i,lead:s.lead,hint:0,seed:s.spec.seed||1,t0:Date.now()};G.deckName=s.name;G.level=1;G.myList=[];
-  advHud(ch,s);render();banner(`${s.icon} ${s.name}`);}
+  advHud(ch,s);render();banner(`${s.icon} ${s.name}`);if(puzzleRules(s.spec).length&&!RULES_SEEN.has(ch.id+s.id)){RULES_SEEN.add(ch.id+s.id);setTimeout(()=>showPuzzleRules(s.spec),700);}}
+const RULES_SEEN=new Set();
+/* 이번 판 규칙: 판 전체 규칙(spec.rules) + 판 위 포켓몬의 특별한 성질(제멋대로 등) */
+const RULE_KW=['unruly','noball','cover'];
+function puzzleRules(spec){const out=(spec.rules||[]).map(r=>{const [i,n,t]=PA.RULE_INFO[r];return{i,n,t};});const seen=new Set();
+  for(const u of [...spec.me.board,...spec.ai.board])for(const k of [...(PA.CARDS[u.id].kw||[]),...(u.kw||[])])if(RULE_KW.includes(k)&&!seen.has(k)){seen.add(k);out.push({i:'🎭',n:`${PA.CARDS[u.id].name} · ${PA.KW[k][0]}`,t:PA.KW[k][1]});}
+  return out;}
+function showPuzzleRules(spec){const R=puzzleRules(spec);if(!R.length)return;
+  openLayer(`<div class="sheet"><h3>📜 이번 판 규칙</h3>${R.map(r=>`<div class="rulerow"><span class="ri">${r.i}</span><div><b>${r.n}</b><p>${r.t}</p></div></div>`).join('')}<div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}
 function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
   if(!d||!deckCheck(d.list).ok){showHome('decks');toast('보스전은 내 덱으로 싸워요. 덱 탭에서 30장을 채워 주세요.');return;}
   enterAdv(ch);const foe=advFoe(ch,s);
@@ -88,10 +100,13 @@ function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
   PA.aiMulligan('ai');advHud(ch,s);render();
   showMulligan(first,()=>{if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}});}
 function advHud(ch,s){let h=$('#advHud');if(!h){h=document.createElement('div');h.id='advHud';$('#game').prepend(h);}
-  h.hidden=false;h.innerHTML=`<div class="ah-goal"><b>${s.icon} ${s.name}</b><span>${s.goal}</span>${s.kind==='puzzle'&&s.spec.me.deck&&s.spec.me.deck.length?`<span class="ah-deck">🂠 덱: ${s.spec.me.deck.map(id=>PA.CARDS[id].name).join(' → ')}</span>`:''}</div><div class="ah-btns">${s.kind==='puzzle'?'<button type="button" id="ahRetry">↺ 다시</button><button type="button" id="ahHint">💡 힌트</button>':''}<button type="button" id="ahQuit">나가기</button></div>`;
+  h.hidden=false;h.innerHTML=`<div class="ah-goal"><b>${s.icon} ${s.name}${s.kind==='puzzle'&&(s.spec.goal.turns||1)>1?` <i class="ah-turn" id="ahTurn"></i>`:''}</b><span>${s.goal}</span>${s.kind==='puzzle'&&puzzleRules(s.spec).length?`<button type="button" class="ah-rules" id="ahRules">📜 규칙 ${puzzleRules(s.spec).map(r=>r.i).join('')}</button>`:''}${s.kind==='puzzle'&&s.spec.me.deck&&s.spec.me.deck.length?`<span class="ah-deck">🂠 덱: ${s.spec.me.deck.map(id=>PA.CARDS[id].name).join(' → ')}</span>`:''}</div><div class="ah-btns">${s.kind==='puzzle'?'<button type="button" id="ahRetry">↺ 다시</button><button type="button" id="ahHint">💡 힌트</button>':''}<button type="button" id="ahQuit">나가기</button></div>`;
   const r=h.querySelector('#ahRetry');if(r)r.onclick=()=>{if(G&&G.busy)return;if(G&&G.puzzle&&!G.over)recordPuzzle('retry');closeLayer();startPuzzle(ch,chOf(ch.id).stages.indexOf(s));};
   const hb=h.querySelector('#ahHint');if(hb)hb.onclick=showHint;
+  advTurnHud();
+  const rb=h.querySelector('#ahRules');if(rb)rb.onclick=()=>showPuzzleRules(s.spec);
   h.querySelector('#ahQuit').onclick=()=>{if(G&&G.busy)return;advExit(ch.id);};}
+function advTurnHud(){const t=document.getElementById('ahTurn');if(t&&G&&G.puzzle)t.textContent=`🕐 ${G.myTurns||1}/${G.puzzle.turns||1}턴`;}
 function showHint(){if(!G||!G.adv)return;const ch0=chOf(G.adv.ch),s=ch0.stages[G.adv.i],k=Math.min(G.adv.hint,s.hints.length-1);if(G.adv.hint<=k)pStat(ch0,s).hints++;G.adv.hint=k+1;
   openLayer(`<div class="sheet"><h3>💡 힌트 ${k+1}/${s.hints.length}</h3><p style="line-height:1.6">${s.hints[k]}</p><div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}
 /* 테스트 기간 설문: 퍼즐을 깨면(또는 여러 번 실패하고 나가면) 재미·난이도·깨달음을 묻는다 → 계정 저장소 survey-NNN

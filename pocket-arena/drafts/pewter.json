@@ -3,5 +3,10 @@
   "id": "p1",
   "tier": "T4",
   "none": true
+ },
+ {
+  "id": "p2",
+  "tier": "T4",
+  "none": true
  }
 ]

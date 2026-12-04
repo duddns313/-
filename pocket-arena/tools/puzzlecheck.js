@@ -59,7 +59,10 @@ function check(spec,tier='T3',opt={}){const g={...TIERS[tier]};// 버티기: 사
   rep.info={catch:ct,odd,steps,depth,human:Math.round(hm*100)+'%',cooks:Math.max(0,cooks),unused,tricks:tk,tries:tr.all,path:path.join(' · '),strategies:r.strategies.length};
   rep.gates={'다른 풀이 없음(cook)':cooks<=0,[`막힘: 당연한 수만으로는 안 풀림`]:ct.short>=g.catch,[`뜻밖의 수 ≥${g.odd}`]:odd.length>=g.odd,'모든 카드 쓰임':unused.length===0,[`단계 ≥${g.steps}`]:steps>=g.steps,[`사람 습관 ≤${g.human*100}%`]:hm<=g.human,[`아까운 함정 ≥${g.tries}`]:tr.near>=g.tries,[`기술 ≥${g.tricks}`]:tk.length>=g.tricks};
   // 여러 턴 퍼즐: 상대가 누구를 치든(멈추든) 이길 수 있어야 함 — 위협이 보이면 계산할 수 있어야 공정하다
-  if((spec.goal.turns||1)>1||spec.goal.type==='survive'){const rb=L.robust(spec,{maxNodes:400000});rep.info.robust=rb.ok;rep.gates['상대가 어떻게 해도 통함']=rb.ok===true;}
+  if((spec.goal.turns||1)>1){const rb=L.robust(spec,{firstSets:true,maxNodes:400000});rep.info.robust=rb.ok;rep.info.robustFirst=rb.sets;rep.gates['상대가 어떻게 해도 통함']=rb.ok===true;
+    // 여러 턴: 2턴부터는 상대 수를 보고 대응하므로 "다른 풀이"는 첫 턴 행동 묶음 기준으로 센다
+    delete rep.gates['다른 풀이 없음(cook)'];rep.gates['첫 턴 정답 하나']=!!rb.sets&&rb.sets.length===1;}
+  else if(spec.goal.type==='survive'){const rb=L.robust(spec,{maxNodes:400000});rep.info.robust=rb.ok;rep.gates['상대가 어떻게 해도 통함']=rb.ok===true;}
   rep.ok=Object.values(rep.gates).every(Boolean);return rep;}
 module.exports={check,TIERS,tricksOf};
 if(require.main===module){let spec;const a=process.argv[2];

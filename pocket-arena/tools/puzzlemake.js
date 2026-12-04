@@ -19,16 +19,18 @@ function specs(R){if(R.list)return R.list;const all=[...specsRaw(R)];let a=R.see
 function score(o,R){if(R&&R.mode==='mastery')return o.tricks.length*4+o.near*2+o.steps*1.5+(o.catch.short>0?3:0);
   return (o.catch.short>=1&&o.catch.short<=2?10:o.catch.short>0?4:0)+o.odd.length*5+o.near+o.steps*1.2;}
 function evaluate(spec,R,L,Role,T,PA){
-  const r=L.solve(spec,{maxNodes:R.maxNodes||40000,maxSols:300});if(r.strategies.length!==1)return null;
-  const p=r.strategies[0].path,steps=p.filter(x=>x!=='[턴 종료]'&&x!=='[다음 턴]').length;if(steps<(R.minSteps||6))return null;
+  const r=L.solve(spec,{maxNodes:R.maxNodes||40000,maxSols:300});let st0=r.strategies[0];
+  if(R.robust){ // 여러 턴: 상대가 어떻게 해도 이기는 "첫 턴 묶음"이 딱 하나여야 함 (2턴부터는 상대 수를 보고 대응)
+    const rb=L.robust(spec,{firstSets:true,maxNodes:R.robustNodes||150000});if(rb.ok!==true||rb.sets.length!==1)return null;
+    st0=r.strategies.find(x=>x.set.split(' | ')[0]===rb.sets[0]);if(!st0)return null;}
+  else if(r.strategies.length!==1)return null;
+  const p=st0.path,steps=p.filter(x=>x!=='[턴 종료]'&&x!=='[다음 턴]').length;if(steps<(R.minSteps||6))return null;
   const used=p.join(' '),cards=[...spec.me.hand,...(spec.me.deck||[])];
   if(cards.some((id,k)=>(used.split(PA.CARDS[id].name).length-1)<cards.slice(0,k+1).filter(x=>x===id).length))return null;
   const odd=Role.oddMoves(p,spec);if(odd.length<(R.minOdd||0))return null;
   let tricks=[];if(R.mode==='mastery'){tricks=require('./puzzlecheck.js').tricksOf(spec,p);if(R.useTricks)tricks=tricks.filter(t=>R.useTricks.includes(t));if(tricks.length<(R.minTricks||0))return null;}
   const c=R.mode==='mastery'?{short:0,why:'',line:''}:Role.catchOf(spec);if(R.mode!=='mastery'&&c.short<(R.minCatch??1))return null;
   const near=T.nearCount(spec,p.filter(x=>x!=='[턴 종료]'));if(near<(R.minTries||0))return null;
-  // 통제 가능성: 상대가 누구를 치든 이길 수 있어야 함 (상대 AI 성격을 맞혀야 풀리는 판은 버림)
-  if(R.robust&&L.robust(spec,{maxNodes:R.robustNodes||150000}).ok!==true)return null;
   const o={spec,steps,odd,catch:c,near,path:p,tricks};o.score=score(o,R);return o;}
 if(process.argv[2]==='--worker'){
   const L=require('./puzzlelab.js'),Role=require('./puzzlerole.js'),T=require('./puzzletries.js'),PA=L.PA;

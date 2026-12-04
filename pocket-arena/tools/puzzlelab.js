@@ -124,7 +124,11 @@ function robust(spec,{firstSets=false,maxNodes=400000}={}){
   const myActs=()=>{const G=PA.G,A=[];G.me.hand.forEach((h,i)=>{const c=PA.playCheck('me',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>A.push({type:'play',i,t}));else A.push({type:'play',i,t:null});});
     G.me.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('me',u.uid))A.push({type:'attack',uid:u.uid,t});});return A;};
   const foeActs=()=>{const G=PA.G,A=[];G.ai.hand.forEach((h,i)=>{const c=PA.playCheck('ai',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>A.push({type:'play',i,t}));else A.push({type:'play',i,t:null});});
-    G.ai.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('ai',u.uid))A.push({type:'attack',uid:u.uid,t});});return A;};
+    G.ai.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('ai',u.uid))A.push({type:'attack',uid:u.uid,t});});
+    // 위험한 수부터(지켜야 할 포켓몬 → 트레이너 → 센 공격자 순): 지는 길을 일찍 찾으면 나머지는 안 봐도 된다
+    const keep=new Set([].concat(...(G.puzzle.keep||[]).map(x=>[].concat(x))));
+    const sc=a=>{if(a.type!=='attack')return 0;const u=PA.findUnit(a.uid).u;let v=PA.atkOf(u);if(a.t==='face:me')v+=G.me.hp<=12?20:5;else{const f=PA.findUnit(+a.t.slice(2));if(f&&keep.has(f.u.id))v+=40;}return v;};
+    return A.map(a=>[sc(a),a]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);};
   const endMine=()=>{const s=clone();let r=false;try{PA.seedRng(seed);PA.endTurn('me');if(PA.puzzleStatus('act')!=='fail'&&!PA.G.over){PA.startTurn('ai');r=foe();}else r=PA.puzzleStatus('act')==='win';}catch(e){r=false;}PA.G=s;return r;};
   function mine(){const k=fk();if(mm.has(k))return mm.get(k);if(++nodes>maxNodes)throw new Error('budget');
     const st=PA.puzzleStatus('act');let ok=false;if(st==='win')ok=true;else if(st!=='fail'){
@@ -133,9 +137,9 @@ function robust(spec,{firstSets=false,maxNodes=400000}={}){
     mm.set(k,ok);return ok;}
   function foe(){const k=fk();if(fm.has(k))return fm.get(k);if(++nodes>maxNodes)throw new Error('budget');
     let ok=true;if(PA.puzzleStatus('act')==='fail'||PA.G.over==='lose')ok=false;else{
-      // 상대가 여기서 멈추면
-      const s=clone();try{PA.endTurn('ai');const st=PA.puzzleStatus('foe');if(st==='fail'||PA.G.over==='lose')ok=false;else if(st!=='win'){PA.startTurn('me');ok=mine();}}catch(e){if(e.message==='budget')throw e;ok=false;}PA.G=s;
-      if(ok)for(const a of foeActs()){const s2=clone();PA.seedRng(seed);let r=true;try{if(rawDo('ai',a))r=foe();}catch(e){if(e.message==='budget')throw e;}PA.G=s2;if(!r){ok=false;break;}}}
+      // 위험한 공격부터 보고, 마지막에 "여기서 멈추면"
+      for(const a of foeActs()){const s2=clone();PA.seedRng(seed);let r=true;try{if(rawDo('ai',a))r=foe();}catch(e){if(e.message==='budget')throw e;}PA.G=s2;if(!r){ok=false;break;}}
+      if(ok){const s=clone();try{PA.endTurn('ai');const st=PA.puzzleStatus('foe');if(st==='fail'||PA.G.over==='lose')ok=false;else if(st!=='win'){PA.startTurn('me');ok=mine();}}catch(e){if(e.message==='budget')throw e;ok=false;}PA.G=s;}}
     fm.set(k,ok);return ok;}
   PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));
   try{if(!firstSets)return {ok:mine(),nodes};

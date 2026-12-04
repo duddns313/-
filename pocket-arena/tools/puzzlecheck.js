@@ -14,7 +14,8 @@ const TIERS={ // 단계 수 · 몇 수 앞(depth) · 사람 습관 최대 · 함
 // 정답 경로를 다시 두면서 어떤 "기술"이 쓰였는지 분류
 function tricksOf(spec,path){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));const tags=new Set();
   const acts=()=>{const G=PA.G,out=[];G.me.hand.forEach((h,i)=>{const c=PA.playCheck('me',i);if(!c.ok)return;if(c.targets)c.targets.forEach(t=>out.push({type:'play',i,t}));else out.push({type:'play',i,t:null});});G.me.board.forEach(u=>{if(PA.canAttack(u))for(const t of PA.attackTargets('me',u.uid))out.push({type:'attack',uid:u.uid,t});});return out;};
-  for(const lb of path){if(lb==='[턴 종료]')break;const A=acts();const a=A.find(x=>L.label?L.label(x)===lb:false)||A.find(x=>lbl(x)===lb);if(!a)break;
+  if(path.includes('[다음 턴]'))tags.add('여러 턴 계획');
+  for(const lb of path){if(lb==='[턴 종료]')break;if(lb==='[다음 턴]'){PA.doAction('me',{type:'next'});continue;}const A=acts();const a=A.find(x=>L.label?L.label(x)===lb:false)||A.find(x=>lbl(x)===lb);if(!a)break;
     const G=PA.G;if(a.type==='play'){const c=PA.CARDS[G.me.hand[a.i].id];
       if(c.kind==='pokemon'&&c.from)tags.add('진화 타이밍');
       for(const e of c.fx||[]){if(e.k==='bounce')tags.add(a.t&&PA.findUnit(+a.t.slice(2)).side==='me'?'되돌려 다시 내기':'상대 되돌리기');if(e.k==='copyUnit')tags.add('복사');if(e.k==='swapStats')tags.add('공체 맞바꾸기');if(e.k==='explode')tags.add('희생(대폭발)');if(e.k==='refresh')tags.add('마나 조작');if(e.k==='shieldUp')tags.add('튼튼함');if(e.k==='freeze')tags.add('얼림');if(e.k==='draw')tags.add('뽑기 순서');}
@@ -24,7 +25,12 @@ function tricksOf(spec,path){PA.setupPuzzle(JSON.parse(JSON.stringify(spec)));co
           if(gk.kw==='counter')tags.add(mine?'카운터':'상대에게 카운터');if(gk.kw==='dbond')tags.add(mine?'동귀어진':'상대에게 동귀어진');
           if(gk.kw==='rage')tags.add(mine?'분노':'상대 강화하기');if(gk.kw==='taunt')tags.add(mine?'도발 세우기':'상대에게 도발 붙이기');}
         if((c.fx||[]).some(e=>e.k==='atkFromLost'))tags.add(f&&f.side==='me'?'기사회생':'상대 강화하기');
-        if(c.id==='mv_substitute')tags.add('대타출동');}}
+        if(c.id==='mv_substitute')tags.add('대타출동');
+        // 프롤로그 기믹 카드
+        if(c.id==='ep_rock'&&f&&f.side==='ai'&&PA.hpOf(f.u)>1)tags.add('화나게 해서 표적 만들기');
+        if(c.id==='ep_cover')tags.add('감싸기');if(c.id==='ep_again')tags.add('한 번 더');}
+      if(c.id==='ep_thunder')tags.add('잃은 체력으로 번개');}
+    if(a.type==='attack'){const u=PA.findUnit(a.uid).u;if(PA.has(u,'unruly')&&G.ai.board.length>1)tags.add('제멋대로 피카츄 조종');}
     const before=[...G.ai.board,...G.me.board].filter(u=>PA.CARDS[u.id].dr).map(u=>u.uid);PA.seedRng(spec.seed||1);PA.doAction('me',a);
     const after=new Set([...PA.G.ai.board,...PA.G.me.board].map(u=>u.uid));if(before.some(id=>!after.has(id)))tags.add('쓰러질 때 효과');}
   return [...tags];}

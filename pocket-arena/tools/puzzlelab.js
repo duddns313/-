@@ -176,3 +176,13 @@ function learnerTries(spec,{runs=12,cap=60,temp=4,novelty=6,depth=0,mem=8}={}){c
     out.push(won?tries:cap);}
   out.sort((a,b)=>a-b);return {median:out[out.length>>1],mean:+(out.reduce((a,b)=>a+b,0)/out.length).toFixed(1),all:out};}
 module.exports.learnerTries=learnerTries;
+// 군더더기 카드: 손패에서 그 카드 한 장을 빼도 여전히 풀리면 "없어도 되는 카드"다 (정답 끝에 그냥 버리듯 쓰는 카드 등).
+// 여러 턴이면 '상대가 어떻게 둬도 통하는가'로 본다. 모든 카드가 의미 있어야 한다 → 돌려주는 목록이 비어야 통과. (같은 카드가 여러 장이면 한 장만 빼 본다)
+function fillers(spec,{maxNodes=30000}={}){const out=[];const ids=[...new Set(spec.me.hand)];
+  for(const id of ids){const s=JSON.parse(JSON.stringify(spec));s.me.hand.splice(s.me.hand.indexOf(id),1);
+    let r;try{r=solve(s,{maxNodes,maxSols:1});}catch(e){continue;}if(!r.strategies.length)continue;
+    // 여러 턴: 상대가 어떻게 둬도 통해야 '빼도 된다' — 상대의 응수를 막는 데 필요한 카드는 군더더기가 아니다
+    if((s.goal.turns||1)>1){let rb;try{rb=robust(s,{maxNodes:maxNodes*2});}catch(e){continue;}if(rb.ok!==true)continue;}
+    out.push(id);}
+  return out;}
+module.exports.fillers=fillers;

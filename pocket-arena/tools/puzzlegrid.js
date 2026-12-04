@@ -2,7 +2,7 @@
 // 공장(puzzlemake/puzzleset)은 "작은 핵심 → 키우기"라 핵심이 0개면 아무것도 못 만든다(예: 회색시티 바위 몸).
 // 격자는 키우지 않으므로 그런 판에서도 찾는다. 대신 범위를 사람이 정한다.
 // 사용: node tools/puzzlegrid.js tools/grids/<이름>.js [일꾼 수=4]  → drafts/grid-<이름>.jsonl (한 줄에 한 판)
-// 격자 파일: module.exports={name, axes:{축이름:[값…]…}, make(v)=>spec|null, hand?:(v)=>[…](모두 써야 하는 카드), maxNodes?, robustNodes?}
+// 격자 파일: module.exports={name, axes:{축이름:[값…]…}, make(v)=>spec|null, hand?:(v)=>[…](모두 써야 하는 카드), accept?:(정답 경로)=>bool, maxNodes?, robustNodes?}
 // 관문: 풀림 → (여러 턴) 상대가 어떻게 해도 통함 + 첫 턴 정답 묶음 하나 / (한 턴) 정답 하나 → 손패 카드 모두 쓰임
 const path=require('path'),fs=require('fs'),cp=require('child_process');
 const product=axes=>{const ks=Object.keys(axes);let out=[{}];for(const k of ks){const n=[];for(const o of out)for(const v of axes[k])n.push({...o,[k]:v});out=n;}return out;};
@@ -13,6 +13,7 @@ function check(G,v,L){const spec=G.make(v);if(!spec)return null;const turns=spec
     if(rb.ok!==true)return {gate:'not-robust'};if(rb.sets.length!==1)return {gate:'many-first'};sol=r.strategies.find(x=>x.set.split(' | ')[0]===rb.sets[0])||sol;}
   else if(r.strategies.length!==1)return {gate:'many'};
   const cards=G.hand?G.hand(v):spec.me.hand;const used=cards.every(c=>sol.path.some(p=>p.includes(L.PA.CARDS[c].name)));if(!used)return {gate:'unused'};
+  if(G.accept&&!G.accept(sol.path))return {gate:'rejected'};
   let rnd=0;try{rnd=L.randomRate(spec,300);}catch(e){}
   return {gate:'ok',spec,rnd,steps:sol.path.filter(p=>!p.startsWith('[')).length,path:sol.path.join(' → ')};}
 if(process.env.GRID_WORKER){const G=require(path.resolve(process.argv[2])),L=require('./puzzlelab.js');const me=+process.env.GRID_WORKER-1,n=+process.env.GRID_N;

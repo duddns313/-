@@ -29,7 +29,7 @@ const curBoss=()=>run.blind===2?bossDef(run.boss):null;
 const baseOf=a=>a<=8?R.base[a-1]:R.endless(a);
 function targetOf(blind){const b=baseOf(run.ante);if(blind<2)return Math.round(b*R.blindMult[blind]);const d=bossDef(run.boss);return Math.round(b*(d&&d.mult||2));}
 const blindInfo=i=>{const boss=i===2?bossDef(run.boss):null;return{i,name:boss?boss.name:i?PK_BIG.name:PK_SMALL.name,img:boss?boss.img:i?PK_BIG.img:PK_SMALL.img,
-  target:targetOf(i),reward:R.reward[i],boss,state:i<run.blind?'done':i===run.blind?'now':'next'};};
+  target:targetOf(i),reward:R.reward[i],boss,state:i<run.blind?'done':i===run.blind?'now':'later'};};
 
 /* ---------- 카드 ---------- */
 const card=u=>run.deck.find(c=>c.u===u);

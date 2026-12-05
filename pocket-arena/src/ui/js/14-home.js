@@ -66,7 +66,9 @@ function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch
   const tile=(attr,bg,icon,title,sub,dot)=>`<button type="button" class="mtile" ${attr} style="--bg:url(bg/${bg}.png)"><span class="mt-icon">${icon}</span><b>${title}</b><small>${sub}</small>${dot?'<i class="mt-dot"></i>':''}</button>`;
   const bs=(SAVE.bg||{}),bgl=bs.game&&!bs.game.over&&bs.game.phase!=='pick';
   const bgTile=`<button type="button" class="mtile wide" data-bgm style="--bg:url(bg/johto.png)"><span class="mt-icon">🏟️</span><span class="mt-txt"><b>포켓몬 전장</b><small>${bgl?`이어하기 · ${bs.game.round}라운드 · ❤️${bs.game.players[0].hp}`:bs.stats&&bs.stats.games?`${bs.stats.games}판 · 최고 ${bs.stats.best}등`:'8명 중 마지막까지 살아남기 · 자동 전투'}</small></span>${bs.stats&&bs.stats.games?'':'<i class="mt-new">NEW</i>'}</button>`;
-  return `<section class="modes">${bgTile}${tile(`data-adv="${ch.id}"`,ch.bg,ch.icon,`모험 · ${ch.name}`,`${an}/${ch.stages.length}${ch.stages.some(s=>stNew(ch,s))?' · 🆕':''}`)}
+  const pks=SAVE.pk||{},pkl=pks.run&&!pks.run.over;
+  const pkTile=`<button type="button" class="mtile wide pkt" data-pkm style="--bg:url(bg/city.png)"><span class="mt-icon">🃏</span><span class="mt-txt"><b>포커몬 <i class="mt-new">NEW</i></b><small>${pkl?`이어하기 · 배지 ${Math.min(pks.run.ante,8)}/8 · 💰${pks.run.money}`:pks.stats&&pks.stats.runs?`${pks.stats.runs}판 · 클리어 ${pks.stats.wins}번`:'포켓몬 카드로 포커 족보! 점수를 폭발시켜 관장 8명을 이겨라'}</small></span></button>`;
+  return `<section class="modes">${bgTile}${pkTile}${tile(`data-adv="${ch.id}"`,ch.bg,ch.icon,`모험 · ${ch.name}`,`${an}/${ch.stages.length}${ch.stages.some(s=>stNew(ch,s))?' · 🆕':''}`)}
     ${LAB.stages.length?tile('data-adv="lab"','city','🔬','배틀연구소',`${ln}/${LAB.stages.length}`):''}
     ${tile('data-rogue','forest','🐾','포켓몬 로드',r.run?`${r.run.name} · ${r.run.floor}층`:`최고 ${r.stats.best}층`)}
     ${tile('data-missions','meadow','📋','오늘의 미션',`${claimedN}/3${D.bonus?' ✓':''}`,claimable)}</section>`;}
@@ -139,6 +141,7 @@ function viewBattle(){
   V.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>advSheet(b.dataset.adv));
   V.querySelectorAll('[data-rogue]').forEach(b=>b.onclick=rogueHome);
   V.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=bgHome);
+  V.querySelectorAll('[data-pkm]').forEach(b=>b.onclick=pkHome);
   V.querySelectorAll('[data-missions]').forEach(b=>b.onclick=missionsSheet);
   const gymClick=b=>b.onclick=()=>{const g=nodeById(b.dataset.node);if(!openNode(g)){const prev=ROUTE[ROUTE.indexOf(g)-1];toast(prev.league?'먼저 🏆포켓몬 리그를 제패해야 해요.':`먼저 ${prev.name} 관장을 ★1 이상으로 이겨야 도전할 수 있어요.`);return;}if(g.league)leagueSheet(g.league);else levelSheet(g);};
   V.querySelectorAll('[data-node]').forEach(gymClick);

@@ -33,7 +33,8 @@
     "src/ui/css/08-rogue.css",
     "src/ui/css/09-bg.css",
     "src/ui/css/10-bg-drag.css",
-    "src/ui/css/11-style.css"
+    "src/ui/css/11-style.css",
+    "src/ui/css/12-poker.css"
    ],
    "/*@JS*/": [
     "src/ui/js/00-prelude.js",
@@ -58,6 +59,7 @@
     "src/ui/js/19-rogue.js",
     "src/ui/js/20-bg.js",
     "src/ui/js/21-bg-drag.js",
+    "src/ui/js/22-poker.js",
     "src/ui/js/18-first-run.js"
    ]
   }

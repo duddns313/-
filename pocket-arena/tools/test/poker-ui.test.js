@@ -9,7 +9,7 @@ let pw;try{pw=require('playwright');}catch(e){pw=require('/opt/node22/lib/node_m
   await p.goto(URL);await p.waitForFunction(()=>window.__arena,null,{timeout:10000});await p.waitForTimeout(600);
   await p.evaluate(()=>{document.querySelectorAll('#layer>*').forEach(e=>e.remove());const S=window.__arena.SAVE;S.pk=null;window.__arena.showHome('battle');});await p.waitForTimeout(300);
   ok(await p.locator('[data-pkm]').count()===1,'홈에 포커몬 타일');
-  await p.click('[data-pkm]');await p.click('#pkNew');ok(await p.locator('#pkGo').count()===1,'상대 고르기 화면');
+  await p.click('[data-pkm]');await p.click('#pkNew');ok(await p.locator('.pkbag').count()>=14,'가방 고르기');ok(await p.locator('.pkbag.lock').count()>=1,'잠긴 가방');await p.click('#pkGoRun');ok(await p.locator('#pkGo').count()===1,'상대 고르기 화면');
   await p.click('#pkGo');ok(await p.locator('#pkHand .pkc').count()===8,'손패 8장');
   const hand=await p.$$eval('#pkHand .pkc',a=>a.map(x=>+x.dataset.u));
   await p.click(`#pkHand [data-u="${hand[0]}"]`);await p.click(`#pkHand [data-u="${hand[1]}"]`);
@@ -18,11 +18,16 @@ let pw;try{pw=require('playwright');}catch(e){pw=require('/opt/node22/lib/node_m
   await p.evaluate(()=>{PK.run.jokers=[{u:901,id:'rattata',v:0},{u:902,id:'machamp',v:0}];PK.run.rd.target=1;});
   const h2=await p.$$eval('#pkHand .pkc',a=>a.map(x=>+x.dataset.u));await p.click(`#pkHand [data-u="${h2[0]}"]`);await p.click('#pkPlayB');
   await p.waitForSelector('#pkTake',{timeout:15000});ok(true,'내기 → 점수 연출 → 정산');
-  await p.click('#pkTake');ok(await p.locator('.pks-list').count()===1,'상점');
-  await p.evaluate(()=>{PK.run.money=40;PK.run.shop.cards[0]={kind:'joker',id:'pikachu',cost:5};PK.run.shop.packs[0]={kind:'pack',pk:'berry',cost:4};window.__arena.SAVE.pk.run=PK.run;});
+  await p.click('#pkTake');ok(await p.locator('.pks-list').count()>=1,'상점');
+  await p.evaluate(()=>{PK.run.money=40;PK.run.shop.cards[0]={kind:'joker',id:'pikachu',cost:5};PK.run.shop.vch=['bike'];PK.run.shop.vcost=10;PK.run.shop.packs[0]={kind:'pack',pk:'berry',sz:'n',cost:4};window.__arena.SAVE.pk.run=PK.run;});
   await p.evaluate(()=>window.__arena.pkShop());await p.click('[data-buy="0"]');ok(await p.evaluate(()=>PK.run.jokers.length===3),'동료 사기');
   await p.click('[data-pack="0"]');await p.click('[data-pick="0"]');ok(await p.evaluate(()=>Object.values(PK.run.levels).some(v=>v>1)),'열매 팩 → 족보 레벨업');
-  await p.click('#pkNext');ok(await p.evaluate(()=>PK.run.phase==='select'&&PK.run.blind===1),'다음 상대 (큰 블라인드)');
+  await p.click('[data-vch="0"]');ok(await p.evaluate(()=>PK.run.vouchers.includes('bike')),'도구 사기');
+await p.click('#pkNext');ok(await p.evaluate(()=>PK.run.phase==='select'&&PK.run.blind===1),'다음 상대 (큰 블라인드)');
   await p.click('#pkX');await p.evaluate(()=>{PK.use(null);});await p.click('#pkCont');ok(await p.evaluate(()=>PK.run&&PK.run.blind===1),'저장 후 이어하기');
+  await p.evaluate(()=>{PK.run.skipTags[1]='t_money';});await p.click('#pkSkip');ok(await p.evaluate(()=>PK.run.blind===2),'건너뛰기 → 쿠폰');
+  await p.click('#pkRunInfo');ok(await p.locator('.sheet .pkul').count()>=1,'가방·도구 정보');await p.evaluate(()=>window.__arena.closeLayer?window.__arena.closeLayer():document.querySelectorAll('#layer>*').forEach(e=>e.remove()));
+  await p.click('#pkX');await p.click('#pkDex');for(const t of ['joker','voucher','bag','item','boss']){await p.click(`[data-tab="${t}"]`);ok(await p.locator('.pkdx,.pkgl').count()>0,'도감 '+t);}
+  await p.click('[data-tab="joker"]');ok(await p.locator('.pkdx.q').count()>0,'잠긴 동료 ? 표시');
   ok(!errs.length,'오류 없음'+(errs.length?': '+errs.join(' | '):''));
   await b.close();srv.close();console.log(fail?'포커몬 화면 테스트 실패':'포커몬 화면 테스트 통과');process.exitCode=fail?1:0;})();

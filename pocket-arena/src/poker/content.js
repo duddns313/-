@@ -367,3 +367,14 @@ const PK_UNLOCKS=[
   {id:'tmcase2',kind:'voucher',k:'pk_tm',n:12,text:'기술머신 팩 12개 열기'},
   {id:'pouch2',kind:'voucher',k:'pk_berry',n:12,text:'열매 팩 12개 열기'},
   {id:'rope2',kind:'voucher',k:'bossRR',n:6,text:'관장 6번 바꾸기'}];
+
+/* 동료 칸에 보여 줄 쌓인 값 (없으면 +v) */
+Object.assign(PK_JOKER.clefairy,{show:J=>'×'+(1+(J.v||0)/10).toFixed(1)});
+Object.assign(PK_JOKER.teddiursa,{show:J=>'×'+(1+(J.v||0)/4)});
+Object.assign(PK_JOKER.houndour,{show:J=>'×'+(1+(J.v||0)/4)});
+Object.assign(PK_JOKER.jynx,{show:J=>'×'+(1+0.75*(J.v||0))});
+Object.assign(PK_JOKER.mewtwo,{show:J=>'×'+(1+(J.v||0))});
+Object.assign(PK_JOKER.chansey,{show:J=>((J.v||0)%6)+'/6'});
+Object.assign(PK_JOKER.swinub,{show:J=>'+'+Math.max(0,100-(J.v||0))});
+Object.assign(PK_JOKER.growlithe,{show:J=>'+'+Math.max(0,20-(J.v||0))});
+Object.assign(PK_JOKER.shuckle,{show:J=>'손+'+Math.max(0,5-(J.v||0))});

@@ -225,11 +225,21 @@ function finishAi(){let g=0;while(alive().length>1&&g++<60){startRound();endRecr
 function kwVal(m){const k=m.kw;return(k.taunt?1:0)+(k.shield?m.a*.8+1:0)+(k.poison?5:0)+(k.wf?m.a*.8:0)+(k.cleave?m.a*.6:0)+(k.reborn?(m.a+1)*.5:0);}
 function focusOf(P){const cnt={};P.board.forEach(x=>{if(x.t)cnt[x.t]=(cnt[x.t]||0)+1;});const b=Object.entries(cnt).sort((p,q)=>q[1]-p[1])[0];return b&&b[1]>=2?b[0]:null;}
 function copiesOf(P,id){return[...P.hand,...P.board].filter(x=>x.id===id&&!x.ev).length;}
-function score(P,m){let s=m.a+m.h+kwVal(m)+(hasFx(m)?tierOf(m)*1.4:0);if(m.ev)s*=1.15;
-  const f=focusOf(P);if(m.t&&f===m.t)s*=1.2+.05*P.board.filter(x=>x.t===m.t).length;
-  const sty=BG_STYLES.find(x=>x.id===P.style)||{};const pb=sty.pairBonus||1;const c=m.ev?0:copiesOf(P,m.id);if(c===1)s+=3*pb;if(c>=2)s+=10*pb;return s;}
+function futT(){return Math.max(1,Math.min(4,(16-G.round)*.5));}
+/* 앞으로 더 커질 힘: 턴 끝 강화 · 같은 타입 낼 때 성장 · 전투 효과(대략) */
+function engVal(m,P){let v=0;const tf=t=>Math.max(1,t?P.board.filter(x=>x.t===t).length:P.board.length);
+  const each=(key,f)=>fxOf(m,key).forEach(([L,k])=>[].concat(L).forEach(e=>v+=f(e,k)));
+  each('end',(e,k)=>e.k==='buff'?((e.a||0)+(e.h||0))*k*(e.to==='all'||e.to==='allOther'?tf(e.type):1)*futT():e.k==='goldNext'||e.k==='freeRoll'?2*k*futT():1.5*k);
+  each('playType',(e,k)=>((e.fx||[]).reduce((n,x)=>n+(x.a||0)+(x.h||0),0)||1.5)*k*futT());
+  each('soc',(e,k)=>e.k==='doubleAtk'?tf(e.type)*3:e.k==='swarm'?tf(e.type)*2*k:0);
+  return v;}
+const KN0={eng:0,fx:3,fb:1.2,fp:.05,c1:3,c2:10,pb:2,cs:0,rep:.9,ev:1.15,sty:"standard"}; // bg.sim으로 맞춤: 예전 AI 상대로 평균 3.3등
+const kn=P=>P.kn?Object.assign({},KN0,P.kn):KN0;
+function score(P,m){const K=kn(P);let s=m.a+m.h+kwVal(m)+(hasFx(m)?tierOf(m)*K.fx:0)+(K.eng?engVal(m,P)*K.eng:0);if(m.ev)s*=K.ev;
+  const f=focusOf(P);if(m.t&&f===m.t)s*=K.fb+K.fp*P.board.filter(x=>x.t===m.t).length;
+  const sty=BG_STYLES.find(x=>x.id===P.style)||{};const pb=(sty.pairBonus||1)*K.pb;const c=m.ev?0:copiesOf(P,m.id);if(c===1)s+=K.c1*pb;if(c>=2)s+=K.c2*pb;return s;}
 function aiBestOf(P,ids){let b=0,bs=-1;ids.forEach((id,j)=>{const s=score(P,mk(id));if(s>bs){bs=s;b=j;}});return b;}
-function wantLevel(P){if(P.tier>=6)return false;const sty=BG_STYLES.find(x=>x.id===P.style)||BG_STYLES[0];let c=sty.curve[P.tier+1];
+function wantLevel(P){if(P.tier>=6)return false;const sty=BG_STYLES.find(x=>x.id===(kn(P).sty||P.style))||BG_STYLES[0];let c=sty.curve[P.tier+1]+kn(P).cs;
   const hp=P.hp+P.armor;if(hp<=12&&P.tier>=3)c+=2;else if(hp<=18&&P.tier>=3)c+=1;
   return G.round>=c||(P.upCost<=1&&P.gold>=P.upCost+R.buy);}
 function aiPlayHand(P){let g=0;for(let j=0;j<P.hand.length&&g++<40;j++){const m=P.hand[j];
@@ -246,7 +256,7 @@ function aiTurn(P){const t=BG_TRAINERS.find(x=>x.id===P.tr);let leveled=false;
     if(best&&P.gold>=cost&&P.hand.length<R.handMax){
       if(room){buy(P,best[1]);continue;}
       const w=P.board.map((x,i)=>[score(P,x),i]).sort((p,q)=>p[0]-q[0])[0];
-      if(w&&best[0]>w[0]*1.15+1){buy(P,best[1]);continue;}}
+      if(w&&best[0]>w[0]*kn(P).rep+1){buy(P,best[1]);continue;}}
     if(t&&t.id==='misty'&&!P.powerUsed&&P.gold>=1&&(P.gold>=cost+1||P.gold<cost)){power(P);continue;}
     if(P.freeRolls>0||P.gold>=cost+R.roll){roll(P);continue;}
     break;}

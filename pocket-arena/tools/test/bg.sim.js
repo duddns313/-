@@ -5,7 +5,7 @@ vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..','bg.js'),'utf8'),c
 const BG=ctx.BG;if(process.env.EVO)BG.RULES.evoReward=process.env.EVO;const N=+process.argv[2]||100,S=+(process.argv[3]??6);
 const P0=[],P0T=[],TY={};const tr={},sty={},tri={},card={},rounds=[],evoPl=[],noEvoPl=[];let t0=Date.now();
 const add=(o,k,v)=>{(o[k]||(o[k]=[])).push(v);};
-for(let g=0;g<N;g++){const G=BG.newGame({seed:1000+g*7919,allAi:true,ai:{samples:S}});if(process.env.NOREW0)G.players[0].noReward=1;if(process.env.P0EVO)G.players[0].evoBoost=+process.env.P0EVO;BG.chooseTrainer(G.offer[0]);
+for(let g=0;g<N;g++){const G=BG.newGame({seed:1000+g*7919,allAi:true,ai:{samples:S}});if(process.env.NOREW0)G.players[0].noReward=1;if(process.env.KN)G.players[0].kn=JSON.parse(process.env.KN);if(process.env.KNALL)G.players.forEach(P=>P.kn=JSON.parse(process.env.KNALL));if(process.env.P0EVO)G.players[0].evoBoost=+process.env.P0EVO;BG.chooseTrainer(G.offer[0]);
   const final={};let safety=0;
   while(!G.over&&safety++<60){G.players.forEach(P=>{if(!P.dead)final[P.i]=P.board.map(m=>m.id);});BG.endRecruit();if(G.over)break;BG.startRound();}
   rounds.push(G.round);P0.push(G.players[0].place);P0T.push(G.players[0].triples);

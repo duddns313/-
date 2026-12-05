@@ -34,10 +34,12 @@ function finBurst(el,f){if(!el||!f)return;SND.sparkle();const r=el.getBoundingCl
   cols.forEach((c,k)=>particles(x,y,c,8,90+k*12));ring(x,y,cols[0],170);floatText(x,r.top-6,`${F.i} ${F.n}!`,'info rare',150,22);}
 function rollRarity(slot5){
   if(slot5&&SAVE.pity>=ECON.pity-1)return 'L';
-  const r=Math.random()*100;
-  if(slot5)return r<4?'L':r<20?'E':'R';
-  return r<.6?'L':r<2.6?'E':r<9?'R':r<30?'U':'C';
+  return rarOf(slot5,Math.random()*100);
 }
+/* 1~4번째 장: 전설 0.3 · 영웅 1.5 · 희귀 3 · 고급 33 · 일반 62.2 / 5번째 장: 전설 2.5 · 영웅 12 · 희귀 85.5
+   (카드 한 장당 모이는 속도가 일반 > 고급 > 희귀 > 영웅 > 전설 순서가 되게) */
+const ODDS={s:[['L',.3],['E',1.8],['R',4.8],['U',37.8],['C',100]],f:[['L',2.5],['E',14.5],['R',100]]};
+const rarOf=(slot5,r)=>(slot5?ODDS.f:ODDS.s).find(([k,v])=>r<v)[0];
 /* 카드팩 3종: 각 팩은 자기 컨셉 카드가 75% 확률로 나온다 (포켓몬 포켓의 팩 선택처럼) */
 const PACKS=[
   {id:'char',name:'리자몽 팩',dex:[6,59,149],bg:'linear-gradient(150deg,#e14c3c,#f0a43a 55%,#f7d65c)',sh:'#8f2a21',concepts:['fire','fight','rock','dragon','steel']},
@@ -51,7 +53,7 @@ const packOf=id=>PACKS.find(p=>p.id===(id==='all'?'kanto':id))||PACKS[0];
 function rollPackCards(pid,usePity){
   const pk=packOf(pid),ids=[];
   for(let i=0;i<5;i++){
-    const rar=usePity?rollRarity(i===4):(r=>i===4?(r<4?'L':r<20?'E':'R'):(r<.6?'L':r<2.6?'E':r<9?'R':r<30?'U':'C'))(Math.random()*100);
+    const rar=usePity?rollRarity(i===4):rarOf(i===4,Math.random()*100);
     let pool=COLLECTIBLE.filter(c=>c.r===rar&&!c.story);
     // 전설은 아직 없는 것부터 (천장으로 받은 전설이 중복이면 허탈하니까)
     if(rar==='L'){const f=pool.filter(c=>!owned(c.id));if(f.length)pool=f;}

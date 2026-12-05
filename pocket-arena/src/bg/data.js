@@ -117,11 +117,12 @@ const BG_RULES={players:8,hp:30,boardMax:7,handMax:10,buy:3,sell:1,roll:1,goldSt
 /* 도전 단계(하데스 '징벌의 서약' 방식): 사람 플레이어에게만 붙는 제약, 단계가 오르면 앞 단계 것도 모두 붙는다. AI는 그대로 */
 const BG_CHAL=[null,
   {icon:'💔',text:'시작 체력 -5'},
-  {icon:'🎁',text:'진화 보상이 한 등급 위가 아니라 지금 상점 등급에서 나와요'},
+  {icon:'🛡️',text:'트레이너 방어도가 없어요'},
   {icon:'🪙',text:'포켓몬을 팔아도 코인을 못 받아요'},
-  {icon:'⬆️',text:'상점 등급 올리는 값 +1'},
   {icon:'🔄',text:'새로고침이 2코인이에요'},
-  {icon:'🛡️',text:'트레이너 방어도가 없어요'}];
+  {icon:'🎁',text:'진화 보상이 한 등급 위가 아니라 지금 상점 등급에서 나와요'},
+  {icon:'⬆️',text:'상점 등급 올리는 값 +1'},
+];
 /* 트레이너(영웅): 능력 + 방어도(센 능력일수록 적게) — 방어도는 tools/test/bg.sim.js 로 맞춘다 */
 const BG_TRAINERS=[
   {id:'brock',name:'웅',img:'tr:brock',armor:2,power:{cost:1,kind:'target',fx:[{k:'buff',to:'target',h:2},{k:'kw',to:'target',kw:'taunt'}]},text:'(1코인) 내 포켓몬 하나 체력 +2 · 막아서기'},

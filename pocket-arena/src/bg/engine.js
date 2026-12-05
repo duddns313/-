@@ -137,7 +137,7 @@ function newGame(opt){opt=opt||{};const seed=(opt.seed||Date.now())>>>0;
   return G;}
 function chooseTrainer(trId){const left=G.trOrder.filter(t=>t!==trId);const ids=[trId,...left];
   G.players.forEach((P,i)=>{const t=BG_TRAINERS.find(x=>x.id===ids[i]);P.tr=t.id;P.name=t.name;P.armor=t.armor;P.hp=t.hp||R.hp;
-    if(ch(P,1))P.hp-=5;if(ch(P,4))P.upCost+=1;if(ch(P,6))P.armor=0;});
+    if(ch(P,1))P.hp-=5;if(ch(P,6))P.upCost+=1;if(ch(P,2))P.armor=0;});
   const ts=shuffleR(G.types.slice(),rnd);let ti=0;G.players.forEach(P=>{if(P.ai&&ti<ts.length)P.main=ts[ti++];}); // AI마다 주력 타입 (같은 타입끼리는 풀을 나눠 경쟁)
   G.phase='recruit';startRound();return G;}
 const alive=()=>G.players.filter(P=>!P.dead);
@@ -160,16 +160,16 @@ const buyCost=P=>Math.max(0,R.buy-(P.tr==='surge'&&P.buys===0?1:0));
 function buy(P,i){const m=P.shop[i];if(!m||P.pend)return'없어요';if(P.gold<buyCost(P))return'코인이 모자라요';if(P.hand.length>=R.handMax)return'손이 가득 찼어요';
   P.gold-=buyCost(P);P.buys++;P.shop.splice(i,1);P.hand.push(m);L(P,'b:'+m.id);checkTriple(P);return'';}
 function sell(P,i){const m=P.board[i];if(!m)return'없어요';P.board.splice(i,1);P.gold+=ch(P,3)?0:R.sell;L(P,'s:'+mStr(m));giveBack(m);fxOf(m,'sell').forEach(([L,k])=>doFx(L,k,{self:m,ally:P.board,P,rng:rnd}));return'';}
-const rollCost=P=>R.roll+(ch(P,5)?1:0);
+const rollCost=P=>R.roll+(ch(P,4)?1:0);
 function roll(P,free){if(!free){if(P.freeRolls>0)P.freeRolls--;else{const rc=rollCost(P);if(P.gold<rc)return'코인이 모자라요';P.gold-=rc;}}
   P.shop.forEach(giveBack);P.shop=[];P.frozen=false;fillShop(P);if(!free)L(P,'r>'+P.shop.map(m=>m.id).join(','));return'';}
-function up(P){if(P.tier>=6)return'최고 등급이에요';if(P.gold<P.upCost)return'코인이 모자라요';P.gold-=P.upCost;P.tier++;L(P,'u'+P.tier);P.upCost=P.tier<6?R.upBase[P.tier+1]+(ch(P,4)?1:0):0;
+function up(P){if(P.tier>=6)return'최고 등급이에요';if(P.gold<P.upCost)return'코인이 모자라요';P.gold-=P.upCost;P.tier++;L(P,'u'+P.tier);P.upCost=P.tier<6?R.upBase[P.tier+1]+(ch(P,6)?1:0):0;
   if(P.shop.length<R.shopSize[P.tier]&&!P.frozen)fillShop(P);return'';}
 function freeze(P){P.frozen=!P.frozen;L(P,P.frozen?'f':'f0');return'';}
 function move(P,from,to){const m=P.board.splice(from,1)[0];if(!m)return;P.board.splice(Math.max(0,Math.min(to,P.board.length)),0,m);}
 /* 내기: pos 진 자리 · merge 합체할 전기 포켓몬 자리 */
 function play(P,i,pos,merge){const m=P.hand[i];if(!m||P.pend)return'없어요';
-  if(m.id==='reward'){P.hand.splice(i,1);L(P,'p:reward');discover(P,Math.min(6,P.tier+(R.evoReward==='same'||ch(P,2)?0:1)),'evo');return'';}
+  if(m.id==='reward'){P.hand.splice(i,1);L(P,'p:reward');discover(P,Math.min(6,P.tier+(R.evoReward==='same'||ch(P,5)?0:1)),'evo');return'';}
   if(m.kw.mag&&merge!=null&&P.board[merge]&&P.board[merge].t==='elec'){const t=P.board[merge];P.hand.splice(i,1);L(P,'m:'+m.id+'>'+t.id);
     t.a+=m.a;t.h+=m.h;Object.keys(m.kw).forEach(k=>{if(k!=='mag'&&m.kw[k])t.kw[k]=1;});(t.mg||(t.mg=[])).push({id:m.id,ev:m.ev},...(m.mg||[]));if(m.dr)(t.dr||(t.dr=[])).push(...m.dr);
     afterPlay(P,m,t);return'';}

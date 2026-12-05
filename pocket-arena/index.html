@@ -3260,7 +3260,7 @@ function rgAscPick(sid){const st=RG.STARTERS.find(x=>x.id===sid),max=rgAscMax(si
     <div class="btns"><button type="button" class="btn" id="rgAback">돌아가기</button><button type="button" class="btn go" id="rgAgo">출발</button></div></div>`);
     L.querySelector('#rgAm').onclick=()=>{cur--;closeLayer();draw();};L.querySelector('#rgAp').onclick=()=>{cur++;closeLayer();draw();};
     L.querySelector('#rgAback').onclick=()=>{closeLayer();rgStarterPick();};L.querySelector('#rgAgo').onclick=()=>{closeLayer();rgStartRun(sid,cur);};};draw();}
-function rgResume(){rgSyncLocks();const run=RGS().run;RG.seedRG((run.seed||1)+run.visited.length*7919);if(!run.blessed)return rgBlessing();if(run.ev&&run.ev.node===run.pos)return rgEvent();if(run.inCombat!=null){const n=run.map.nodes[run.inCombat];rgFight(n);}else rgMap();}
+function rgResume(){rgSyncLocks();const run=RGS().run;RG.seedRG((run.seed||1)+run.visited.length*7919);if(!run.blessed)return rgBlessing();if(run.pend)return rgPend();if(run.ev&&run.ev.node===run.pos)return rgEvent();if(run.inCombat!=null){const n=run.map.nodes[run.inCombat];rgFight(n);}else rgMap();}
 /* 보스 기믹 표시: 지금 상태(남은 장막·달·집게 들기 목표 등)를 늘 보여 줘요. 누르면 설명 */
 function rgGimBadge(f){const G=RG.GIM[f.gim],C=RG.C;let now='';
   if(f.gim==='veil')now=f.veil?'이번 턴 첫 타 -6':'장막 벗겨짐';else if(f.gim==='moon')now=['🌑초승달 ×1.5','🌓반달 ×1','🌕보름달 ×0.5'][f.moon];
@@ -3362,16 +3362,16 @@ function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=r
   missionEvent('rgwin',1);if((enc.kind||node.type)==='elite')missionEvent('rgelite',1);if(node.type==='boss')missionEvent('rgboss',1);
   if((enc.kind||node.type)==='elite')run.elites=(run.elites||0)+1;
   if(node.type==='boss')return rgBossWin();
-  if(node.type==='event'){const a=enc.after||{};const lines=rgApply(a);const ch=a.card?RG.cardChoices(run,a.card==='R'?'boss':a.card==='U'?'elite':'normal'):RG.cardChoices(run,'normal');save();return rgReward('❓ 이겼다!',lines,ch,rgMap);}
+  if(node.type==='event'){const a=enc.after||{};const lines=rgApply(a);const ch=a.card?RG.cardChoices(run,a.card==='R'?'boss':a.card==='U'?'elite':'normal'):RG.cardChoices(run,'normal');run.pend={title:'❓ 이겼다!',lines,choices:ch,...rgPicks(a)};save();return rgPend();}
   const coins=Math.round(({weak:12,strong:18,elite:30}[node.type]+Math.floor(RG.rnd()*8))*(1+0.3*((run.act||1)-1)));run.coins+=coins;
-  const relic=node.type==='elite'?RG.relicChoice(run):null;if(relic)run.relics.push(relic);save();
-  rgReward(`${{weak:'🐾',strong:'⚔️',elite:'😈'}[node.type]} 승리!`,[`🪙 +${coins}`,relic?`${RG.RELICS[relic].icon} ${RG.RELICS[relic].name} — ${RG.RELICS[relic].text}`:''].filter(Boolean),RG.cardChoices(run,node.type==='elite'?'elite':'normal'),rgMap);}
+  const relic=node.type==='elite'?RG.relicChoice(run):null;if(relic)run.relics.push(relic);
+  run.pend={title:`${{weak:'🐾',strong:'⚔️',elite:'😈'}[node.type]} 승리!`,lines:[`🪙 +${coins}`,relic?`${RG.RELICS[relic].icon} ${RG.RELICS[relic].name} — ${RG.RELICS[relic].text}`:''].filter(Boolean),choices:RG.cardChoices(run,node.type==='elite'?'elite':'normal')};save();rgPend();}
 function rgReward(title,lines,choices,done0){const run=RGS().run;let fired=false;const done=()=>{if(fired)return;fired=true;done0();}; // 두 번 눌러도 한 번만
   const R=rgShow(`${rgTop(run)}<div class="rgreward"><h2>${title}</h2>${lines.map(l=>`<p class="rgrw">${rgLink(l)}</p>`).join('')}
     ${choices&&choices.length?`<h3>기술 하나를 배워요</h3><div class="rggrid">${choices.map((id,i)=>rgCardHTML({id,up:false},i)).join('')}</div>`:''}
     <div class="btns"><button type="button" class="btn" id="rgSkip">${choices&&choices.length?'배우지 않기':'계속'}</button></div></div>`);rgBindTop(R);
   R.querySelectorAll('.rgreward [data-ci]').forEach(b=>b.onclick=()=>{if(b.dataset.taken)return;const id=choices[+b.dataset.ci];
-    rgConfirmCard({id,up:false},'이 기술을 배울까요?','배우기',()=>{b.dataset.taken=1;run.deck.push({id,up:false});save();const {x,y}=rgCenter(b);b.classList.add('upglow');particles(x,y,'#ffe066',16,100);ring(x,y,'#ffd84d',160);SND.card&&SND.card();setTimeout(done,450);});});
+    rgConfirmCard({id,up:false},'이 기술을 배울까요?','배우기',()=>{b.dataset.taken=1;run.deck.push({id,up:false});if(run.pend&&run.pend.choices===choices){run.pend.choices=null;run.pend.lines=[];}save();const {x,y}=rgCenter(b);b.classList.add('upglow');particles(x,y,'#ffe066',16,100);ring(x,y,'#ffd84d',160);SND.card&&SND.card();setTimeout(done,450);});});
   R.querySelector('#rgSkip').onclick=()=>{save();done();};}
 /* ---------- 상점 ---------- */
 function rgShop(){const run=RGS().run;if(!run.shop||run.shop.node!==run.pos){run.shop={node:run.pos,...RG.shopOffers(run)};save();}const S=run.shop;
@@ -3403,19 +3403,32 @@ function rgEvent(ev){const run=RGS().run;if(ev)run.ev={node:run.pos,id:ev.id,sta
       if(RG.rnd()<p){run.ev=null;return rgDoEvent(ch.esc.win,'손끝에 무언가 잡혔다!');}est.tries=k+1;est.msg=`따끔! 체력 -${hp}… 아직 아무것도 없다.`;save();return rgEvent();}
     if(ch.search){const k=est.found||0;if(RG.rnd()<ch.search.chance[k]){const rest=ch.search.rewards.slice(k).reduce((o,r)=>{for(const [x,v] of Object.entries(r))o[x]=(o[x]||0)+(typeof v==='number'?v:0)||v;return o;},{});run.ev=null;
         toast('독침붕이 깨어났다!');return rgDoEvent({fight:ch.search.fight,after:rest});}
-      const rw=ch.search.rewards[k];est.found=k+1;const lines=rgApply(rw);est.msg=`찾았다! ${lines.join(' · ')}`;save();if(rw.card){return rgReward('❓ 찾았다!',lines,RG.cardChoices(run,rw.card==='U'?'elite':rw.card==='R'?'boss':'normal'),()=>rgEvent());}return rgEvent();}
+      const rw=ch.search.rewards[k];est.found=k+1;const lines=rgApply(rw);est.msg=`찾았다! ${lines.join(' · ')}`;save();if(rw.card){run.pend={title:'❓ 찾았다!',lines,choices:RG.cardChoices(run,rw.card==='U'?'elite':rw.card==='R'?'boss':'normal'),then:'event'};save();return rgPend();}return rgEvent();}
     if(ch.next){const lines=rgApply(ch.fx||{});run.ev.stage=ch.next;est.msg=lines.join(' · ');save();return rgEvent();}
     run.ev=null;rgDoEvent(ch.fx||{});});}
 function rgDoEvent(fx,title){const run=RGS().run;
   if(fx.chance){const [p,a,b]=fx.chance;const base={...fx};delete base.chance;rgApply(base);return rgDoEvent(RG.rnd()<p?a:b,title);}
   if(fx.fight){run.pendingAfter=fx.after||null;const n=run.map.nodes[run.pos];save();return rgFight(n,Array.isArray(fx.fight)?fx.fight:RG.encounterFor(run,fx.fight));}
-  const lines=rgApply(fx);save();
-  const next=()=>{if(fx.remove)return rgRemovePick(run,()=>{save();rgMap();});if(fx.duplicate)return rgPickCard(run,'복제할 기술',c=>{run.deck.push({...c});toast(`${RG.cardOf(c).name} 복제!`);save();rgMap();});
-    if(fx.transformPick)return rgPickCard(run,'변신시킬 기술',(c,i)=>{const n=RG.transformCard(run,i);toast(`${RG.CARD[n].name}(으)로 변신!`);save();rgMap();});
-    if(fx.upgradePick)return rgDeckView(run,c=>{c.up=true;save();toast(`${RG.cardOf(c).name}(으)로 강화`);rgMap();});rgMap();};
-  if(fx.card)return rgReward(title||'❓ 결과',lines,RG.cardChoices(run,fx.card==='R'?'boss':fx.card==='U'?'elite':'normal'),next);
-  if(!lines.length&&(fx.remove||fx.duplicate||fx.transformPick||fx.upgradePick))return next(); // 바로 카드 고르기로
-  rgReward(title||'❓ 결과',lines.length?lines:['아무 일도 일어나지 않았다.'],null,next);}
+  const lines=rgApply(fx),pk=rgPicks(fx);
+  run.pend={title:title||'❓ 결과',lines:lines.length||fx.card||Object.keys(pk).length?lines:['아무 일도 일어나지 않았다.'],choices:fx.card?RG.cardChoices(run,fx.card==='R'?'boss':fx.card==='U'?'elite':'normal'):null,...pk};
+  save();rgPend();}
+/* 아직 안 끝난 보상(기술 배우기 · 잊기 · 복제 · 변신 · 강화 고르기)은 run.pend에 저장해 둔다 — 중간에 나갔다 와도 이어서 고른다 */
+function rgPicks(fx){const o={};for(const k of ['remove','duplicate','transformPick','upgradePick'])if(fx[k])o[k]=1;return o;}
+function rgPend(){const run=RGS().run,P=run.pend;if(!P)return rgMap();
+  const fin=()=>{const t=P.then;run.pend=null;save();if(t==='event')rgEvent();else rgMap();};
+  const step=['remove','duplicate','transformPick','upgradePick'].find(k=>P[k]);
+  if(P.choices&&P.choices.length)return rgReward(P.title,P.lines||[],P.choices,()=>{P.choices=null;P.lines=[];save();if(step)rgPend();else fin();});
+  if(!step){if(P.lines&&P.lines.length)return rgReward(P.title,P.lines,null,fin);return fin();}
+  const lbl={remove:'🗑️ 잊을 기술 고르기',duplicate:'📄 복제할 기술 고르기',transformPick:'🔀 변신시킬 기술 고르기',upgradePick:'✨ 강화할 기술 고르기'}[step];
+  const R=rgShow(`${rgTop(run)}<div class="rgreward"><h2>${P.title}</h2>${(P.lines||[]).map(l=>`<p class="rgrw">${rgLink(l)}</p>`).join('')}
+    <div class="btns"><button type="button" class="btn" id="pdSkip">고르지 않기</button><button type="button" class="btn go" id="pdGo">${lbl}</button></div></div>`);rgBindTop(R);
+  const done=()=>{P[step]=0;P.lines=[];save();rgPend();};
+  const open=()=>{if(step==='remove')return rgRemovePick(run,done);
+    if(step==='duplicate')return rgPickCard(run,'복제할 기술',c=>{run.deck.push({...c});toast(`${RG.cardOf(c).name} 복제!`);done();});
+    if(step==='transformPick')return rgPickCard(run,'변신시킬 기술',(c,i)=>{const n=RG.transformCard(run,i);toast(`${RG.CARD[n].name}(으)로 변신!`);done();});
+    rgDeckView(run,c=>{c.up=true;toast(`${RG.cardOf(c).name}(으)로 강화`);done();});};
+  R.querySelector('#pdGo').onclick=open;R.querySelector('#pdSkip').onclick=()=>{P[step]=0;save();rgPend();};
+  open();}
 /* 카드 고르기 확인: 한 번 누르면 크게 보여 주고(용어도 누를 수 있음) 확인 버튼으로 결정 */
 function rgConfirmCard(raw,title,okLabel,onOk,onCancel){const c=RG.cardOf(raw);
   const L=openLayer(`<div class="sheet rgsheet rgconfirm"><h3>${title}</h3><div class="rgbigcard">${rgCardHTML(raw,null)}</div>

@@ -23,7 +23,7 @@ function acts(){const G=PA.G,out=[];
   if(canNext())out.push({type:'next'});return out;}
 function label(a){if(a.type==='next')return '[다음 턴]';const G=PA.G,tn=t=>{if(!t)return '';if(t==='face:ai')return '상대';if(t==='face:me')return '나';const f=PA.findUnit(+t.slice(2));return f?(f.side==='me'?'내':'적')+PA.CARDS[f.u.id].name:t;};
   if(a.type==='play')return PA.CARDS[G.me.hand[a.i].id].name+(a.t?'→'+tn(a.t):'');return PA.CARDS[PA.findUnit(a.uid).u.id].name+'⚔'+tn(a.t);}
-function foeTurn(seed){PA.seedRng(seed);PA.endTurn('me');if(!PA.G.over){PA.startTurn('ai');for(let k=0;k<40&&!PA.G.over;k++){const a=PA.aiNextAction('ai');if(!a)break;if(!PA.doAction('ai',a))break;}if(!PA.G.over)PA.endTurn('ai');}
+function foeTurn(seed){PA.seedRng(seed);PA.endTurn('me');if(!PA.G.over){PA.startTurn('ai');for(let k=0;k<40&&!PA.G.over;k++){const a=PA.aiNextAction('ai');if(!a)break;if(!PA.doAction('ai',a))break;if(PA.puzzleStatus('act')==='win')return 'win';}if(!PA.G.over)PA.endTurn('ai');}
   return PA.puzzleStatus(PA.G.over==='lose'?'act':'foe');}
 function endStatus(spec){if(spec.goal.type!=='survive')return 'fail';const s=clone();const st=foeTurn(spec.seed||1);PA.G=s;return st;}
 // 모든 풀이 (패배 상태는 기억해서 다시 안 봄)
@@ -136,7 +136,7 @@ function robust(spec,{firstSets=false,maxNodes=400000}={}){
       if(!ok)for(const a of myActs()){const s=clone();PA.seedRng(seed);let r=false;try{if(rawDo('me',a))r=mine();}catch(e){if(e.message==='budget')throw e;}PA.G=s;if(r){ok=true;break;}}}
     mm.set(k,ok);return ok;}
   function foe(){const k=fk();if(fm.has(k))return fm.get(k);if(++nodes>maxNodes)throw new Error('budget');
-    let ok=true;if(PA.puzzleStatus('act')==='fail'||PA.G.over==='lose')ok=false;else{
+    let ok=true;const z0=PA.puzzleStatus('act');if(z0==='fail'||PA.G.over==='lose')ok=false;else if(z0==='win')ok=true;else{
       // 위험한 공격부터 보고, 마지막에 "여기서 멈추면"
       for(const a of foeActs()){const s2=clone();PA.seedRng(seed);let r=true;try{if(rawDo('ai',a))r=foe();}catch(e){if(e.message==='budget')throw e;}PA.G=s2;if(!r){ok=false;break;}}
       if(ok){const s=clone();try{PA.endTurn('ai');const st=PA.puzzleStatus('foe');if(st==='fail'||PA.G.over==='lose')ok=false;else if(st!=='win'){PA.startTurn('me');ok=mine();}}catch(e){if(e.message==='budget')throw e;ok=false;}PA.G=s;}}

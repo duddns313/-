@@ -2066,7 +2066,7 @@ function puzzleSpoil(){const root=G,seed=G.pseed??1,LIM=40000;let nodes=0;const 
     mm.set(k,ok);return ok;}
   // 상대 차례에서 "내가 이길 수 있나"(true) — first면 나를 지게 만드는 첫 수를 돌려준다
   function foeOk(first){const k=fk();if(!first&&fm.has(k))return fm.get(k);tick();let ok=true,pick=null;
-    if(st()==='fail'||G.over==='lose')ok=false;else{const cur=cl();
+    const z0=st();if(z0==='fail'||G.over==='lose')ok=false;else if(z0==='win'||G.over==='win')ok=true;else{const cur=cl();
       for(const a of acts('ai')){ld(cur);seedRng(seed);let r=true;try{if(doAction('ai',a)){cleanupSafe();r=foeOk();}}catch(e){if(e.message==='pz-budget')throw e;}if(!r){ok=false;pick=a;break;}}
       ld(cur);if(ok&&!first){try{endTurn('ai');const z=puzzleStatus('foe');if(z==='fail'||G.over==='lose')ok=false;else if(z!=='win'){startTurn('me');ok=mine();}}catch(e){if(e.message==='pz-budget')throw e;ok=false;}ld(cur);}}
     if(first)return pick;fm.set(k,ok);return ok;}

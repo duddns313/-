@@ -236,7 +236,7 @@ function preview(uids){const ev=evalHand(cardsOf(uids));if(!ev.id)return null;le
 
 /* ---------- 라운드 ---------- */
 function startBlind(){if(run.phase!=='select')return false;const boss=curBoss();
-  run.rd={target:targetOf(run.blind),score:0,hands:R.hands,disc:boss&&boss.nodisc?0:R.discards,handSize:R.handSize-(boss&&boss.manacle?1:0),
+  run.rd={target:targetOf(run.blind),score:0,hands:R.hands,disc:boss&&boss.nodisc?0:R.discards,disc0:boss&&boss.nodisc?0:R.discards,handSize:R.handSize-(boss&&boss.manacle?1:0),
     draw:shuffle(run.deck.map(c=>c.u)),hand:[],down:[],types:[],sleepIdx:null,log:[]};
   run.phase='play';draw();return true;}
 function canPlay(uids){const rd=run.rd;if(run.phase!=='play'||!uids.length||uids.length>R.maxPlay)return false;if(!uids.every(u=>rd.hand.includes(u)))return false;
@@ -250,12 +250,13 @@ function play(uids){if(!canPlay(uids))return null;const rd=run.rd,b=curBoss();
   rd.hand=rd.hand.filter(u=>!uids.includes(u));rd.down=rd.down.filter(u=>rd.hand.includes(u));rd.hands--;
   res.hooked=[];if(b&&b.hook){for(let k=0;k<2&&rd.hand.length;k++){const u=rd.hand.splice(Math.floor(rnd()*rd.hand.length),1)[0];res.hooked.push(u);}}
   if(rd.score>=rd.target){winRound();res.win=1;}
-  else{draw();if(rd.hands<=0){run.phase='over';run.over=true;res.lose=1;}}
+  else{draw();if(rd.hands<=0){logRound(1);run.phase='over';run.over=true;res.lose=1;}}
   rd.sleepIdx=res.sleep>=0?res.sleep:null;return res;}
 function discard(uids){const rd=run.rd;if(run.phase!=='play'||!rd.disc||!uids.length||uids.length>R.maxPlay||!uids.every(u=>rd.hand.includes(u)))return false;
   const cs=cardsOf(uids);run.jokers.forEach(J=>{const d=JK[J.id];if(d.discard)d.discard({},J,cs);});
   rd.hand=rd.hand.filter(u=>!uids.includes(u));rd.down=rd.down.filter(u=>rd.hand.includes(u));rd.disc--;draw();return true;}
-function winRound(){const rd=run.rd;run.stats.rounds++;const lines=[];
+function logRound(lose){const rd=run.rd;(run.rlog=run.rlog||[]).push({a:run.ante,b:run.blind,boss:run.blind===2?run.boss:'',t:rd.target,s:rd.score,h:R.hands-rd.hands,d:(rd.disc0!=null?rd.disc0:R.discards)-rd.disc,ty:rd.types.slice(),m:run.money,j:run.jokers.map(J=>J.id),lose:lose?1:0});}
+function winRound(){const rd=run.rd;logRound(0);run.stats.rounds++;const lines=[];
   lines.push({t:`${blindInfo(run.blind).name} 이김`,m:R.reward[run.blind]});
   if(rd.hands>0)lines.push({t:`남은 손패 ${rd.hands}번`,m:rd.hands});
   const evo=[];run.jokers.forEach(J=>{const d=JK[J.id];if(!d.end)return;const r=d.end(run,J);if(!r)return;if(r.money)lines.push({t:`${d.name}`,m:r.money,j:J.u});

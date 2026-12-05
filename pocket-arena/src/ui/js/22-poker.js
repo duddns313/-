@@ -16,7 +16,7 @@ function pkSave(){PKS().run=PK.run&&!PK.run.over&&!PK.run.ended?PK.run:null;save
 function pkCard(c,o){o=o||{};const S=PK.SUITS[c.s],lab=PK.rankLabel(c.r);
   if(o.down)return `<button type="button" class="pkc down${o.sel?' sel':''}" data-u="${c.u}"><span class="pkc-bk">?</span></button>`;
   return `<button type="button" class="pkc${o.sel?' sel':''}${o.dim?' dim':''}${o.deb?' deb':''}${c.r>=11&&c.r<=13?' face':''}" style="--c:${S.color};--bg:${S.bg}" data-u="${c.u}" aria-label="${S.name} ${lab}">
-    <span class="pkc-rk"><b>${lab}</b><i>${S.icon}</i></span><img src="${spr(PK.ART[c.s][c.r])}" alt=""><span class="pkc-rk2">${lab}</span></button>`;}
+    <span class="pkc-rk"><b>${lab}</b></span><img src="${spr(PK.ART[c.s][c.r])}" alt=""><i class="pkc-ic">${S.icon}</i><span class="pkc-rk2">${lab}</span></button>`;}
 const PK_RAR={C:['일반','var(--r-C)'],U:['고급','var(--r-U)'],R:['희귀','var(--r-R)']};
 function pkJoker(J,i,o){o=o||{};const d=PK.JOKER[J.id];const v=d.grow&&J.v?(d.id==='clefairy'?'×'+(1+J.v/10).toFixed(1):d.id==='magikarp'?J.v+'/'+d.goal:'+'+J.v):'';
   return `<button type="button" class="pkj${o.sleep?' sleep':''}" style="--rc:${PK_RAR[d.r][1]}" data-j="${i}"><img src="${spr(d.dex)}" alt="">${v?`<i class="pkj-v">${v}</i>`:''}${o.sleep?'<i class="pkj-z">💤</i>':''}</button>`;}
@@ -197,7 +197,9 @@ function pkConsSheet(i){const r=pkRun(),id=r.cons[i];if(!id||PKbusy)return;const
 function pkFinish(run,quit){const S=PKS();if(run.rewarded)return null;run.rewarded=true;
   const badges=Math.min(8,run.ante-1)+(run.won&&run.ante<=8?1:0);let coin=badges*10+(run.won?100:0)+Math.max(0,run.ante-9)*20;
   if(!quit||run.won)SAVE.coins+=coin;else coin=0;S.stats.bestAnte=Math.max(S.stats.bestAnte,run.ante);if(run.won)S.stats.wins++;
-  S.hist.unshift({ante:run.ante,won:run.won,best:run.stats.best,jokers:run.jokers.map(J=>PK.JOKER[J.id].dex),t:Date.now()});S.hist=S.hist.slice(0,20);
+  S.hist.unshift({ante:run.ante,won:run.won,best:run.stats.best,bestHand:run.stats.bestHand,jokers:run.jokers.map(J=>PK.JOKER[J.id].dex),jk:run.jokers.map(J=>J.id),
+    lv:Object.fromEntries(Object.entries(run.levels).filter(x=>x[1]>1)),plays:Object.fromEntries(Object.entries(run.plays).filter(x=>x[1])),rlog:run.rlog||[],st:run.stats,deck:run.deck.length,quit:!!quit,t:Date.now()});
+  S.hist=S.hist.slice(0,20);S.hist.forEach((h,i)=>{if(i>=5){delete h.rlog;}}); // 자세한 라운드 기록은 최근 5판만
   return coin;}
 function pkOver(){const r=pkRun();const coin=pkFinish(r)||0;r.ended=true;pkSave();
   const rd=r.rd;const b=PK.blindInfo(r.blind);

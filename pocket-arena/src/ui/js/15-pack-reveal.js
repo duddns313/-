@@ -60,8 +60,8 @@ function revealMany(res,pid,n){
     const news=res.filter(r=>r.isNew).length,dust=res.reduce((s,r)=>s+r.dust,0),dcoin=res.reduce((s,r)=>s+(r.coin||0),0),fins=res.filter(r=>r.fin),cnt={};res.forEach(r=>{const k=CARDS[r.id].r;cnt[k]=(cnt[k]||0)+1;});
     sum.innerHTML=`${n}팩 · ${res.length}장 · 새 카드 <b>${news}</b>장${fins.length?` · ${fins.map(r=>finOf(r.fin).i).join('')} 포일 ${fins.length}장`:''}<br><span class="rc">${[...RORDER].reverse().filter(k=>cnt[k]).map(k=>`<i style="color:${RCOLOR[k]}">${RARITY[k].m}${RARITY[k].n} ${cnt[k]}</i>`).join(' ')}</span>${dust?`<br>중복 카드는 ✨가루 +${dust}${dcoin?` · 🪙 +${dcoin}`:''}`:''}${SAVE.tickets?`<br>🎫 남은 팩 티켓 ${SAVE.tickets}개`:''}`;
     all.hidden=false;all.disabled=false;all.textContent='확인';all.onclick=()=>{closeLayer();showHome('packs');};
-    if(SAVE.tickets>=2){const m=document.createElement('button');m.type='button';m.className='wide red';const k=Math.min(10,SAVE.tickets);m.textContent=`🎫 ${k}팩 더 (${packOf(SAVE.pack).name})`;
-      m.onclick=()=>{const k=Math.min(10,SAVE.tickets);if(k<2)return;SAVE.tickets-=k;const rr=[];for(let i=0;i<k;i++)rr.push(...openPack(SAVE.pack));revealMany(rr,SAVE.pack,k);};all.after(m);}
+    if(SAVE.tickets>=2){const m=document.createElement('button');m.type='button';m.className='wide red';const k=Math.min(MANY_MAX,SAVE.tickets);m.textContent=`🎫 ${k}팩 더 (${packOf(SAVE.pack).name})`;
+      m.onclick=()=>{const k=Math.min(MANY_MAX,SAVE.tickets);if(k<2)return;SAVE.tickets-=k;const rr=[];for(let i=0;i<k;i++)rr.push(...openPack(SAVE.pack));revealMany(rr,SAVE.pack,k);};all.after(m);}
   };
   const flip=async el=>{const r=hi[+el.dataset.i];if(el.classList.contains('open'))return;await flipCard(el,CARDS[r.id],r.isNew);if(r.fin)finBurst(el,r.fin);if(L.querySelectorAll('.flip.open').length===hi.length)finish();};
   const tear=async()=>{if(torn)return;torn=true;SND.tear();pack.classList.add('charging','b'+best);

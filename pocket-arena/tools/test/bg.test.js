@@ -37,7 +37,7 @@ G0();
 // 공용 풀 보존: 판 중간에 장수 합이 처음과 같음
 {const G=G0();const tot0=Object.values(G.pool).reduce((a,b)=>a+b,0);BG.chooseTrainer(G.offer[0]);
   for(let r=0;r<6;r++){BG.endRecruit();BG.startRound();}
-  const held=G.players.flatMap(P=>[...P.board,...P.hand,...P.shop]).filter(m=>!m.nc&&!BG.CARD[m.id].token&&m.id!=='reward').reduce((n,m)=>n+(m.ev?3:1),0);
+  const held=G.players.flatMap(P=>[...P.board,...P.hand,...P.shop]).filter(m=>!m.nc&&!BG.CARD[m.id].token&&m.id!=='reward').reduce((n,m)=>n+(m.ev?(m.pc??3):1),0);
   const tot=Object.values(G.pool).reduce((a,b)=>a+b,0);T(`공용 풀 장수 보존 (${tot}+${held} = ${tot0})`,tot+held===tot0);
   T('코인 곡선: 7라운드 9코인 이하',G.players.every(P=>P.dead||P.gold<=30));
   const j=JSON.parse(JSON.stringify(G));T('판을 JSON으로 저장·복원',j.round===G.round&&j.players.length===8);}
@@ -55,4 +55,10 @@ G0();
   P.board=[BG.mk('venonat'),BG.mk('caterpie')];P.hand=[BG.mk('pikachu'),BG.mk('pikachu')];P.shop=[BG.mk('pikachu')];P.gold=9;BG.buy(P,0);T('진화하면 콘팡: 벌레 모두 +2/+2',P.board[1].a===3&&P.board[1].h===4&&P.board[0].a===5);}
 {const r=F([U('tyranitar',{a:1,h:10}),U('geodude',{a:1,h:4})],[U('snorlax',{a:0,h:99,kw:{}})],1);T('마기라스: 체력 절반만큼 공격',r.steps[1].B[0][0].a===6&&r.steps[1].B[0][1].a===3);}
 {const r=F([U('heracross',{a:1,h:50}),U('caterpie',{a:1,h:50}),U('ledyba',{a:1,h:50})],[U('snorlax',{a:0,h:99,kw:{}})],1);T('헤라크로스: 벌레 3마리 → 모두 +3/+3',r.steps[1].B[0].every(u=>u.a===4));}
+// 도전 단계: 사람 자리(0번)에만 제약
+{const G=BG.newGame({seed:7,ai:{samples:0},chal:6});BG.chooseTrainer(G.offer[0]);const P=G.players[0],Q=G.players[1],t=BG.TRAINERS.find(x=>x.id===P.tr);
+  T('도전: 체력 -5 · 방어도 0',P.hp===(t.hp||30)-5&&P.armor===0&&Q.hp===(BG.TRAINERS.find(x=>x.id===Q.tr).hp||30));
+  P.board=[BG.mk('pikachu')];const g0=P.gold;BG.sell(P,0);T('도전: 팔아도 코인 0',P.gold===g0);
+  T('도전: 등급 올리는 값 +1 · AI는 그대로',P.upCost===Q.upCost+1);
+  P.tier=2;P.shop=[];P.frozen=false;G.round=2;BG.roll(P,true);T('도전: 상점 칸 하나 적음',P.shop.length===BG.RULES.shopSize[2]-1);}
 console.log(bad?`전장 테스트 ${ok}개 통과 · ${bad}개 실패`:`✅ 전장 테스트 ${ok}개 모두 통과`);process.exitCode=bad?1:0;

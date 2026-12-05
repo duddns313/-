@@ -50,12 +50,24 @@ function bgRules(){openLayer(`<div class="sheet bgrules"><h3>🏟️ 포켓몬 �
   <li>⚔️ 전투는 저절로: 포켓몬이 많은 쪽이 먼저, 왼쪽부터 차례로 무작위 적을 공격해요. 전투 중에 얻은 강화는 끝나면 사라져요.</li>
   <li>진 쪽은 <b>이긴 쪽 상점 등급 + 남은 포켓몬 등급 합</b>만큼 체력을 잃어요(첫 탈락자가 나오기 전엔 최대 15).</li>
   <li>판마다 타입 8개 중 5개만 나와요. 한 타입을 모으면 서로 강해져요.</li>
-  <li>🎁 끝나면 순위대로 코인을 받아요(1등은 카드팩도!). 많이 하면 새 트레이너가 열려요.</li></ul>
+  <li>🎁 끝나면 순위대로 코인을 받아요(1등은 카드팩도!). 많이 하면 새 트레이너가 열려요.</li>
+  <li>🔥 <b>도전 단계</b>: 시작할 때 고르면 나에게만 제약이 붙고 보상이 늘어요. 2등 안에 들면 다음 단계가 열려요.</li></ul>
   <div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}
 const bgUnlocked=()=>{const st=BGS().stats;return BG.TRAINERS.filter(t=>!t.unlock||(st.games>=(t.unlock.games||0)&&st.top4>=(t.unlock.top4||0))).map(t=>t.id);};
 const bgLockText=t=>t.unlock.games?`${t.unlock.games}판 하면 열려요`:`4등 안에 ${t.unlock.top4}번 들면 열려요`;
 const BG_PRIZE=[0,100,70,55,45,25,20,15,10];
-function bgNew(){const g=BG.newGame({seed:(Date.now()^Math.floor(Math.random()*1e9))>>>0,ai:{samples:8},unlocked:bgUnlocked()});BGS().game=g;save();bgTrainerPick();}
+/* 도전 단계: 2등 안에 들면 다음 단계가 열린다 (이미 1등을 해 봤으면 1단계는 열려 있음) */
+const bgChalMax=()=>{const S=BGS();if(S.chalMax==null)S.chalMax=S.stats.first>0?1:0;return S.chalMax;};
+const bgChalMul=c=>1+0.25*c;
+function bgNew(){const mx=bgChalMax();if(!mx)return bgStart(0);let cur=Math.min(mx,BGS().chalLast??mx);
+  const draw=()=>{const rows=BG.CHAL.slice(1).map((x,i)=>`<li class="${i+1<=cur?'on':''}${i+1>mx?' lock':''}">${x.icon} ${x.text}</li>`).join('');
+    const L=openLayer(`<div class="sheet bgchal"><h3>🔥 도전 단계</h3><p class="muted">단계를 올리면 <b>나에게만</b> 제약이 붙어요. AI는 그대로예요. 보상은 단계마다 25%씩 늘어요.</p>
+      <div class="bgch-pick"><button type="button" class="btn" id="chM" ${cur<=0?'disabled':''}>−</button><b>${cur?`${cur}단계`:'없음'}</b><button type="button" class="btn" id="chP" ${cur>=mx?'disabled':''}>＋</button></div>
+      <ul class="bgch-list">${rows}</ul><p class="muted" style="font-size:12px">${mx<BG.CHAL.length-1?`${mx}단계에서 2등 안에 들면 ${mx+1}단계가 열려요.`:'모든 단계가 열렸어요!'} · 보상 ×${bgChalMul(cur).toFixed(2).replace(/\.?0+$/,'')}</p>
+      <div class="btns"><button type="button" class="btn" data-close>취소</button><button type="button" class="btn go" id="chGo">시작하기</button></div></div>`);
+    L.querySelector('#chM').onclick=()=>{cur--;draw();};L.querySelector('#chP').onclick=()=>{cur++;draw();};
+    L.querySelector('#chGo').onclick=()=>{closeLayer();BGS().chalLast=cur;bgStart(cur);};};draw();}
+function bgStart(chal){const g=BG.newGame({seed:(Date.now()^Math.floor(Math.random()*1e9))>>>0,ai:{samples:8},unlocked:bgUnlocked(),chal});BGS().game=g;save();bgTrainerPick();}
 function bgContinue(){const g=BG.use(BGS().game);if(g.over)return bgOver();if(g.phase==='pick')return bgTrainerPick();if(g.phase==='combat'){BG.startRound();save();}bgRecruit();}
 
 /* ---------- 트레이너 고르기 ---------- */
@@ -78,8 +90,8 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   const boardHTML=placing&&pm&&pm.id!=='reward'?(()=>{let s='';const mag=pm.kw&&pm.kw.mag;
       for(let j=0;j<=P.board.length;j++){if(P.board.length<BG.RULES.boardMax)s+=`<button type="button" class="bgslot" data-slot="${j}">＋</button>`;if(j<P.board.length)s+=bgTok(P.board[j],'b',j,{mag:mag&&P.board[j].t==='elec'});}return s;})()
     :P.board.map((m,j)=>bgTok(m,'b',j,{sel:sel&&sel.w==='b'&&sel.i===j})).join('')||'<p class="bgempty">상점에서 포켓몬을 사서 손에서 내요</p>';
-  const R=bgShow(`<div class="bg bgrec">
-    <div class="bgtop"><button type="button" class="bgbtn" id="bgX">✕</button><span class="bgr">${g.round}라운드</span>
+  const R=bgShow(`<div class="bg bgrec${g.chal>=3?' nosell':''}">
+    <div class="bgtop"><button type="button" class="bgbtn" id="bgX">✕</button><span class="bgr">${g.round}라운드</span>${g.chal?`<span class="bgchtag">🔥${g.chal}</span>`:''}
       <span class="bghp">❤️<b>${P.hp}</b>${P.armor?`<i>🛡️${P.armor}</i>`:''}</span><span class="bggold">🪙<b>${P.gold}</b></span><button type="button" class="bgbtn" id="bgHelp">?</button></div>
     <div class="bglobby">${lobby}</div>
     <section class="bgsec bgshop${P.frozen?' frozen':''}"><div class="bgsec-h"><b>상점 ${'⭐'.repeat(P.tier)}</b><span class="bgtypes mini">${g.types.map(t=>BG.TYPES[t].icon).join('')}</span></div>
@@ -93,7 +105,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   // 정보 칸
   const info=R.querySelector('#bgInfo');
   if(placing)info.innerHTML=`<p class="bgi-tip">${pm.kw&&pm.kw.mag&&P.board.some(x=>x.t==='elec')?'＋ 자리에 놓거나, 🧲 전기 포켓몬을 눌러 합체해요.':'＋ 자리를 눌러 놓아요. 등장 효과는 자리에 따라 달라져요.'}</p><div class="bgi-btns"><button type="button" id="bgCancel">취소</button></div>`;
-  else if(BGsel&&sm){const btns=sel.w==='s'?`<button type="button" class="pri" id="bgBuy">사기 🪙${cost}</button>`:sel.w==='b'?`<button type="button" id="bgL"${sel.i===0?' disabled':''}>◀</button><button type="button" id="bgR"${sel.i>=P.board.length-1?' disabled':''}>▶</button><button type="button" id="bgSell">팔기 +🪙1</button>${tr.power.kind==='target'&&!P.powerUsed?`<button type="button" class="pri" id="bgPowT">능력 쓰기</button>`:''}`
+  else if(BGsel&&sm){const btns=sel.w==='s'?`<button type="button" class="pri" id="bgBuy">사기 🪙${cost}</button>`:sel.w==='b'?`<button type="button" id="bgL"${sel.i===0?' disabled':''}>◀</button><button type="button" id="bgR"${sel.i>=P.board.length-1?' disabled':''}>▶</button><button type="button" id="bgSell">팔기 +🪙${g.chal>=3?0:1}</button>${tr.power.kind==='target'&&!P.powerUsed?`<button type="button" class="pri" id="bgPowT">능력 쓰기</button>`:''}`
       :`<button type="button" class="pri" id="bgPlay">${sm.id==='reward'?'열기':'내기'}</button>`;
     info.innerHTML=`<div class="bgi-body">${bgInfoHTML(sm)}</div><div class="bgi-btns">${btns}</div>`;}
   else info.innerHTML=`<p class="bgi-tip">${msg||`포켓몬을 누르면 설명이 나와요. <b>${tr.name}</b>: ${tr.text}`}</p>`;
@@ -131,7 +143,7 @@ function bgFlip(before,kind){if(REDUCED)return;let k=0;
   document.querySelectorAll('#rogue .bgt[data-u]').forEach(e=>{const r0=before.get(e.dataset.u),r1=e.getBoundingClientRect();
     if(r0){const dx=r0.left-r1.left,dy=r0.top-r1.top;if(Math.abs(dx)+Math.abs(dy)>4)e.animate([{transform:`translate(${dx}px,${dy}px) scale(${r0.width/r1.width})`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.3,.5,1)'});}
     else if(e.closest('.bgshopcards'))e.animate([{transform:'rotateY(90deg) scale(.8)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:70*k++,fill:'backwards',easing:'ease-out'});});
-  if(kind==='sell')before.forEach((r,u)=>{if(!document.querySelector(`#rogue .bgt[data-u="${u}"]`)){floatText(r.left+r.width/2,r.top+r.height/2,'+🪙1','info strong',0);particles(r.left+r.width/2,r.top+r.height/2,'#ffd54f',10,50);}});}
+  if(kind==='sell')before.forEach((r,u)=>{if(!document.querySelector(`#rogue .bgt[data-u="${u}"]`)){floatText(r.left+r.width/2,r.top+r.height/2,(BG.G.chal>=3?'+🪙0':'+🪙1'),'info strong',0);particles(r.left+r.width/2,r.top+r.height/2,'#ffd54f',10,50);}});}
 function bgCoinFx(d){if(!d)return;const g=document.querySelector('#rogue .bggold');if(!g)return;const r=g.getBoundingClientRect();g.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:300});
   floatText(r.left+r.width/2,r.top+r.height+6,(d>0?'+':'')+d,d>0?'heal':'dmg',0,15);}
 /* 진화 연출: 세 마리가 모여 반짝 → 진화한 모습 */
@@ -222,7 +234,8 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
     (S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,20);
     /* 분석용 자세한 기록: 마지막 3판만 */
     (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
-    prize=g.prize={coins:BG_PRIZE[P.place]||10,tickets:P.place===1?1:0};giveReward(prize);
+    prize=g.prize={coins:Math.round((BG_PRIZE[P.place]||10)*bgChalMul(g.chal||0)),tickets:P.place===1?1:0};giveReward(prize);
+    {const mx=bgChalMax();if(P.place<=2&&(g.chal||0)>=mx&&mx<BG.CHAL.length-1){S.chalMax=mx+1;g.chalUp=mx+1;}}
     if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);
       if(P.place===1)missionEvent('bgfirst',1);if(P.tier>=6||(g.my||[]).some(r=>r.tier>=6||r.acts.includes('u6')))missionEvent('bgtier6',1);
       const my=g.my||[];missionEvent('bgbuy',my.reduce((n,r)=>n+r.acts.filter(a=>a.startsWith('b:')).length,0));
@@ -232,7 +245,7 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
   const rows=g.players.slice().sort((a,b)=>a.place-b.place).map(Q=>`<div class="bgo-row${Q.i===0?' me':''}"><b>${Q.place}</b><img src="${bgTrImg(Q.tr)}" alt=""><span>${Q.name}${Q.i===0?' (나)':''}</span><small>${Q.board.slice(0,7).map(m=>`<img src="${spr(BG.dexOf(m))}" alt="">`).join('')}</small></div>`).join('');
   const R=bgShow(`<div class="bg bgover"><div class="bgtop"><b>🏟️ 결과</b></div>
     <div class="bgo-big ${P.place===1?'gold':P.place<=4?'top':''}"><span>${P.place===1?'🏆':P.place<=4?'🎖️':'🥲'}</span><b>${P.place}등</b><small>${P.place===1?'끝까지 살아남았어요!':P.place<=4?'4등 안에 들었어요!':'다음엔 더 잘할 수 있어요'}</small>
-      ${prize?`<div class="bgo-prize">${prize.coins?`<span>🪙 +${prize.coins}</span>`:''}${prize.tickets?`<span>🎫 카드팩 +${prize.tickets}</span>`:''}${P.triples?`<span>✨ 진화 ${P.triples}번</span>`:''}</div>`:''}</div>
+      ${prize?`<div class="bgo-prize">${prize.coins?`<span>🪙 +${prize.coins}</span>`:''}${prize.tickets?`<span>🎫 카드팩 +${prize.tickets}</span>`:''}${P.triples?`<span>✨ 진화 ${P.triples}번</span>`:''}</div>`:''}${g.chal?`<div class="bgo-chal">🔥 도전 ${g.chal}단계</div>`:''}${g.chalUp?`<div class="bgo-chal up">🔓 도전 ${g.chalUp}단계가 열렸어요!</div>`:''}</div>
     ${newTr.map(id=>`<div class="bgo-unlock"><img src="${bgTrImg(id)}" alt=""><span><b>🔓 새 트레이너: ${bgTrOf(id).name}</b><br>${bgTrOf(id).text}</span></div>`).join('')}
     <div class="bgo-list">${rows}</div><div class="bgh-btns"><button type="button" class="bgbig" id="bgAgain">한 판 더</button><button type="button" class="bgbig sub" id="bgX">나가기</button></div></div>`);
   S.game=null;save();if(P.place<=4)typeof confetti==='function'&&confetti(P.place===1?80:30);(P.place<=4?SND.win:SND.lose)();

@@ -134,3 +134,10 @@
 .bgo-unlock{display:flex;gap:10px;align-items:center;margin:0 16px 12px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#2f7d4a,#1f5a6a);font-size:13px;line-height:1.4}.bgo-unlock img{width:50px;height:50px;object-fit:contain}
 .bgo-row{grid-template-columns:28px 34px auto 1fr}.bgo-row small{display:flex;justify-content:flex-end}.bgo-row small img{width:24px;height:24px;image-rendering:pixelated;margin-left:-4px}
 @media (prefers-reduced-motion:reduce){.bgevo-three img,.bgevo-new,.bgvs img,.bgvs b{animation:none;opacity:1}}
+/* 도전 단계 */
+.bgchtag{font-weight:800;color:#ffb46b}
+.bgchal .bgch-pick{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0}.bgchal .bgch-pick b{font-size:20px;min-width:70px;text-align:center}
+.bgch-list{margin:6px 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.bgch-list li{padding:7px 10px;border-radius:10px;background:#0000000d;font-size:13px;opacity:.45}.bgch-list li.on{opacity:1;background:#ffb46b33;box-shadow:inset 0 0 0 1.5px #e8892a;font-weight:600}
+.bgch-list li.lock{opacity:.3}.bgch-list li.lock::after{content:' 🔒'}
+.bgo-chal{margin-top:8px;font-size:13px;color:#ffb46b;font-weight:700}.bgo-chal.up{color:#7dff9a}

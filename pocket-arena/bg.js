@@ -214,7 +214,7 @@ function doFx(list,k,ctx){const P=ctx.P;
     case 'nextPoison':if(P)P.poisonNext=1;break;
     case 'fossil':if(P&&ctx.target){const m=ctx.target,t=Math.min(6,tierOf(m)+1);P.board.splice(P.board.indexOf(m),1);giveBack(m);discover(P,t,'power');}break;
     case 'swapAH':if(ctx.target){const m=ctx.target;[m.a,m.h]=[m.h+1,m.a+1];}break;
-    case 'sacrifice':if(P&&ctx.target){const m=ctx.target;P.board.splice(P.board.indexOf(m),1);giveBack(m);const L=P.board;if(L.length)const na=Math.ceil(m.a*1.5),nh=Math.ceil(m.h*1.5);for(let q=0;q<na+nh;q++){const x=L[Math.floor(rnd()*L.length)];if(q<na)x.a++;else x.h++;}}break;
+    case 'sacrifice':if(P&&ctx.target){const m=ctx.target;P.board.splice(P.board.indexOf(m),1);giveBack(m);const L=P.board;const na=Math.ceil(m.a*1.5),nh=Math.ceil(m.h*1.5);if(L.length)for(let q=0;q<na+nh;q++){const x=L[Math.floor(rnd()*L.length)];if(q<na)x.a++;else x.h++;}}break;
     case 'quiz':if(P&&P.shop.length){const j=Math.floor(rnd()*P.shop.length),m=P.shop[j];P.shop.splice(j,1);
       if(rnd()<2/3&&P.hand.length<R.handMax){P.hand.push(m);P.msg='⭕ 정답! '+nameOf(m)+' 공짜로 손에';checkTriple(P);}else{giveBack(m);P.msg='❌ 땡! '+nameOf(m)+' 사라졌어요';}}break;
     case 'tide':if(P){P.shop.forEach(giveBack);P.shop=[];P.frozen=false;const n=R.shopSize[P.tier];

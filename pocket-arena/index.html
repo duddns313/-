@@ -1239,7 +1239,7 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .sty-pv.trpv{aspect-ratio:1/1;display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,#9fd28a,#4d8a5a)}
 .sty-pv.trpv img{width:80%;image-rendering:pixelated}
 .styit.lock .sty-pv{filter:saturate(.35) brightness(.75)}
-.styit.lock .sty-pv.trpv img{filter:brightness(0) opacity(.55)}
+.styit.lock .sty-pv.trpv{filter:none}
 .sty-on{position:absolute;top:4px;left:4px;font-style:normal;background:#fffe;border-radius:999px;padding:1px 6px;font-size:12px}
 .sty-on.f{left:auto;right:4px}
 .sty-two{display:grid;grid-template-columns:1fr 1fr;gap:4px}
@@ -1262,7 +1262,7 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .cb-master,body[data-back=master] .flip .bk{position:relative}
 .cb-premier,body[data-back=premier] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 11%,#e14c3c 11% 14%,#f7f4ec 14% 17%,transparent 17%),linear-gradient(transparent 48.5%,#e14c3c 48.5% 51.5%,transparent 51.5%),linear-gradient(160deg,#fffdf6,#ece6d6)}
 .cb-night,body[data-back=night] .flip .bk{background:radial-gradient(circle at 70% 22%,#fff6c8 0 9%,transparent 9.5%),radial-gradient(circle at 76% 18%,#1d2a5a 0 9%,transparent 9.5%),radial-gradient(1.5px 1.5px at 20% 15%,#fff,transparent),radial-gradient(1px 1px at 40% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 55%,#fff,transparent),radial-gradient(1px 1px at 80% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 80%,#fff,transparent),radial-gradient(1px 1px at 15% 85%,#fff,transparent),radial-gradient(circle at 50% 58%,#fff3 0 13%,#fff6 13% 15%,transparent 15%),linear-gradient(#1d2a5a,#3a2a6a 60%,#6a3a7a);border-color:#c8b8ff}
-.cb-kanto,body[data-back=kanto] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 11%,#22261f 11% 14%,transparent 14%),radial-gradient(circle,transparent 45%,#0006),url(bg/kanto.png) 50% 50%/cover;border-color:#e8d9a8;image-rendering:pixelated}
+.cb-rocket,body[data-back=rocket] .flip .bk{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Ctext x='50' y='93' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='70' text-anchor='middle' fill='%23e3342b' stroke='%23fff' stroke-width='3' paint-order='stroke'%3ER%3C/text%3E%3C/svg%3E") 50% 50%/100% 100% no-repeat,radial-gradient(circle at 50% 50%,#2a2a2a 0 30%,#e3342b 30% 33%,transparent 33%),repeating-linear-gradient(135deg,#161616 0 8px,#1f1f1f 8px 16px);border-color:#e3342b}
 .cb-gold,body[data-back=gold] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff8d0 0 12%,#7a5a10 12% 15%,transparent 15%),linear-gradient(transparent 48.5%,#7a5a10 48.5% 51.5%,transparent 51.5%),linear-gradient(115deg,#8a6a1f,#f7e08a 25%,#c99a2e 40%,#fff3b0 50%,#b8860b 62%,#f7e08a 80%,#8a6a1f) 0 0/250% 100%;border-color:#fff3b0;animation:cbgold 3.5s linear infinite}
 @keyframes cbgold{to{background-position:0 0,0 0,250% 0}}
 @media (prefers-reduced-motion:reduce){.cb-gold,body[data-back=gold] .flip .bk{animation:none}}
@@ -1271,7 +1271,7 @@ body[data-back=ultra] .opphand i{background:linear-gradient(#2b2b2b 0 47%,#22261
 body[data-back=master] .opphand i{background:linear-gradient(#8a4cd0 0 47%,#22261f 47% 53%,#f3eee0 53%)}
 body[data-back=premier] .opphand i{background:linear-gradient(#f7f4ec 0 45%,#e14c3c 45% 55%,#f7f4ec 55%)}
 body[data-back=night] .opphand i{background:linear-gradient(#1d2a5a,#6a3a7a);border-color:#c8b8ff}
-body[data-back=kanto] .opphand i{background:url(bg/kanto.png) 50% 50%/cover;border-color:#e8d9a8}
+body[data-back=rocket] .opphand i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Ctext x='50' y='93' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='70' text-anchor='middle' fill='%23e3342b' stroke='%23fff' stroke-width='3' paint-order='stroke'%3ER%3C/text%3E%3C/svg%3E") 50% 50%/100% 100% no-repeat,repeating-linear-gradient(135deg,#161616 0 5px,#1f1f1f 5px 10px);border-color:#e3342b}
 body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08a,#b8860b);border-color:#fff3b0}
 /* 뒷면 공통 광택 */
 .cbk{position:relative;overflow:hidden}
@@ -2737,15 +2737,17 @@ function wonderPick(i){
    풍경(홈 배경·전투 배경) · 카드 뒷면 · 파트너와 함께 걷는 트레이너
    ============================================================ */
 const STY_PRICE={scene:300,back:400,tr:500};
-const FIN_COIN={holo:150,anim:300,rainbow:600,gold:1200};
+const FIN_COIN={holo:50,anim:100,rainbow:200,gold:400};
 const SCENES=[['route','1번 도로','#2b5547'],['meadow','꽃밭','#45683a'],['forest','상록숲','#24452d'],['river','강가','#4a5d3a'],['beach','바닷가','#3d6f87'],['mountain','산길','#5a4a33'],
   ['desert','사막','#7a5a33'],['city','도시','#3d4250'],['thunderplains','번개 들판','#5a5233'],['earthycave','흙 동굴','#4d3d2d'],['dampcave','축축한 동굴','#2d3d42'],
   ['icecave','얼음 동굴','#2f5a66'],['volcanocave','화산 동굴','#5a2a22'],['deepsea','깊은 바다','#1f3340']];
-const BACKS=[['classic','몬스터볼'],['great','슈퍼볼'],['ultra','하이퍼볼'],['master','마스터볼'],['premier','프리미어볼'],['night','별밤'],['kanto','관동 지도'],['gold','황금']];
+const BACKS=[['classic','몬스터볼'],['great','슈퍼볼'],['ultra','하이퍼볼'],['master','마스터볼'],['premier','프리미어볼'],['night','별밤'],['rocket','로켓단'],['gold','황금']];
 const STY_TRS=[['oak','오박사'],['nurse','간호순'],['blue','그린'],['brock','웅'],['misty','이슬'],['ltsurge','마티스'],['erika','민화'],['koga','독수'],['sabrina','초련'],['blaine','강연'],
   ['giovanni','비주기'],['falkner','비상'],['bugsy','호일'],['whitney','꼭두'],['morty','유빈'],['chuck','사도'],['jasmine','규리'],['pryce','류옹'],['clair','이향'],
   ['lorelei','칸나'],['bruno','시바'],['agatha','국화'],['lance','목호'],['will','일목'],['karen','카렌'],['teamrocket','로켓단']];
-function STY(){if(!SAVE.style)SAVE.style={own:{},home:'route',field:'',back:'classic',tr:''};return SAVE.style;}
+function STY(){if(!SAVE.style)SAVE.style={own:{},home:'route',field:'',back:'classic',tr:''};const s=SAVE.style;
+  if(s.own['back:kanto']){delete s.own['back:kanto'];s.own['back:rocket']=1;} if(s.back==='kanto')s.back='rocket'; // 관동 지도 → 로켓단으로 바뀜
+  return s;}
 const styOwn=k=>k==='scene:route'||k==='back:classic'||!!STY().own[k];
 function applyStyle(){const s=STY(),sc=SCENES.find(x=>x[0]===s.home)||SCENES[0],b=document.body;
   b.style.setProperty('--homebg',`url(bg/${sc[0]}.png)`);b.style.setProperty('--hometail',sc[2]);b.dataset.back=s.back||'classic';}

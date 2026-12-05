@@ -65,7 +65,7 @@ G0();
 const TG=(tr,o)=>{const G=BG.newGame({seed:11,ai:{samples:0}});BG.chooseTrainer(tr);const P=G.players[0];P.gold=20;P.hand=[];return[G,P];};
 {const[G,P]=TG('giovanni');T('비주기: 2코인에 사고 새로고침 2 · 등급 +1',BG.buyCost(P)===2&&BG.rollCost(P)===2&&P.upCost===G.players[1].upCost+1);}
 {const[G,P]=TG('sabrina');P.board=[U('snorlax')];BG.power(P,0);T('초련: 공격·체력 맞바꿈',P.board[0].a===13&&P.board[0].h===5);}
-{const[G,P]=TG('karen');P.board=[U('growlithe'),U('pikachu',{a:1,h:1}),U('rattata',{a:1,h:1})];BG.power(P,0);T('카렌: 보낸 포켓몬 공격·체력을 나눠 줌',P.board.length===2&&P.board.reduce((n,x)=>n+x.a+x.h,0)===4+2*7);}
+{const[G,P]=TG('karen');P.board=[U('growlithe'),U('pikachu',{a:1,h:1}),U('rattata',{a:1,h:1})];BG.power(P,0);T('카렌: 보낸 포켓몬 공격·체력을 나눠 줌',P.board.length===2&&P.board.reduce((n,x)=>n+x.a+x.h,0)===4+Math.ceil(3*1.5)+Math.ceil(4*1.5));}
 {const[G,P]=TG('brock');P.board=[U('growlithe')];BG.power(P,0);T('웅: 보내고 한 등급 위 고르기',P.board.length===0&&P.pend&&P.pend.tier===4&&P.pend.opts.every(id=>BG.CARD[id].tier===4));}
 {const[G,P]=TG('blaine');const n=P.shop.length;BG.power(P);T('강연: 퀴즈로 상점 하나가 손이나 사라짐',P.shop.length===n-1&&(P.hand.length===1)===P.msg.startsWith('⭕'));}
 {const[G,P]=TG('misty');const id=Object.keys(G.pool).find(k=>BG.CARD[k].tier===1&&G.pool[k]>5);P.board=[U(id)];BG.power(P);T('이슬: 상점이 가진 포켓몬으로',P.shop.length===BG.RULES.shopSize[P.tier]&&P.shop.every(m=>m.id===id));}

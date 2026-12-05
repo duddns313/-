@@ -50,7 +50,7 @@ function bgRules(){openLayer(`<div class="sheet bgrules"><h3>🏟️ 포켓몬 �
   <li>⚔️ 전투는 저절로: 포켓몬이 많은 쪽이 먼저, 왼쪽부터 차례로 무작위 적을 공격해요. 전투 중에 얻은 강화는 끝나면 사라져요.</li>
   <li>진 쪽은 <b>이긴 쪽 상점 등급 + 남은 포켓몬 등급 합</b>만큼 체력을 잃어요(첫 탈락자가 나오기 전엔 최대 15).</li>
   <li>판마다 타입 8개 중 5개만 나와요. 한 타입을 모으면 서로 강해져요.</li>
-  <li>🎁 끝나면 순위대로 코인을 받아요(1등은 카드팩도!). 많이 하면 새 트레이너가 열려요.</li>
+  <li>🎁 끝나면 순위대로 코인을 받아요(1등 🪙100). 도전 단계가 높을수록 더 많이 받아요. 많이 하면 새 트레이너가 열려요.</li>
   <li>🔥 <b>도전 단계</b>: 시작할 때 고르면 나에게만 제약이 붙고 보상이 늘어요. 2등 안에 들면 다음 단계가 열려요.</li></ul>
   <div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}
 const bgUnlocked=()=>{const st=BGS().stats;return BG.TRAINERS.filter(t=>!t.unlock||(st.games>=(t.unlock.games||0)&&st.top4>=(t.unlock.top4||0))).map(t=>t.id);};
@@ -234,7 +234,7 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
     (S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,20);
     /* 분석용 자세한 기록: 마지막 3판만 */
     (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
-    prize=g.prize={coins:Math.round((BG_PRIZE[P.place]||10)*bgChalMul(g.chal||0)),tickets:P.place===1?1:0};giveReward(prize);
+    prize=g.prize={coins:Math.round((BG_PRIZE[P.place]||10)*bgChalMul(g.chal||0)),tickets:0};giveReward(prize);
     {const mx=bgChalMax();if(P.place<=2&&(g.chal||0)>=mx&&mx<BG.CHAL.length-1){S.chalMax=mx+1;g.chalUp=mx+1;}}
     if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);
       if(P.place===1)missionEvent('bgfirst',1);if(P.tier>=6||(g.my||[]).some(r=>r.tier>=6||r.acts.includes('u6')))missionEvent('bgtier6',1);

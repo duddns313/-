@@ -1197,6 +1197,8 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .bgch-list li{padding:7px 10px;border-radius:10px;background:#0000000d;font-size:13px;opacity:.45}.bgch-list li.on{opacity:1;background:#ffb46b33;box-shadow:inset 0 0 0 1.5px #e8892a;font-weight:600}
 .bgch-list li.lock{opacity:.3}.bgch-list li.lock::after{content:' 🔒'}
 .bgo-chal{margin-top:8px;font-size:13px;color:#ffb46b;font-weight:700}.bgo-chal.up{color:#7dff9a}
+
+.bgt-tier.hi{background:#6f35fc;color:#fff;box-shadow:0 0 0 2px #fff,0 0 8px #b48cff}
 /* 포켓몬 전장 · 드래그 (21-bg-drag.js 와 짝) — 규칙은 .bgrec.bgd(드래그 켜짐)일 때만 적용 */
 .bgrec.bgd .bghand .bgt{touch-action:pan-x}
 .bgrec.bgd .bgshopcards .bgt,.bgrec.bgd .bgboard .bgt{touch-action:none}
@@ -3534,7 +3536,7 @@ const bgKwList=m=>Array.isArray(m.kw)?m.kw:Object.keys(m.kw||{}).filter(k=>m.kw[
 function bgTok(m,w,i,o){o=o||{};if(m.id==='reward')return `<button type="button" class="bgt reward${o.sel?' sel':''}" data-w="${w}" data-i="${i}"><span class="bgt-img">🎁</span><span class="bgt-nm">진화 보상</span></button>`;
   const c=BG.CARD[m.id],ty=bgType(m.t),kw=bgKwList(m).map(k=>BG.KW[k]?BG.KW[k][1]:'').join(''),tag=o.div?'div':'button';
   return `<${tag}${o.div?'':' type="button"'} class="bgt${m.ev?' ev':''}${o.sel?' sel':''}${o.pair?' pair'+o.pair:''}${o.mag?' magok':''}" style="--tc:${ty.color}" data-w="${w}" data-i="${i}" data-u="${m.u}">
-    <span class="bgt-tier">${c.tier||1}</span>${kw?`<span class="bgt-kw">${kw}</span>`:''}
+    <span class="bgt-tier${m.hi&&w==='s'?' hi':''}">${c.tier||1}</span>${kw?`<span class="bgt-kw">${kw}</span>`:''}
     <img src="${spr(BG.dexOf(m))}" alt="">${o.name?`<span class="bgt-nm">${BG.nameOf(m)}</span>`:''}${(()=>{const t=bgTrig(m);if(!t.length||o.notrig)return'';return o.name?`<span class="bgt-trig">${t.map(x=>x[0]+' '+x[1]).join(' · ')}</span>`:`<span class="bgt-ti">${t.map(x=>x[0]).join('')}</span>`;})()}
     <b class="bgt-a">${m.a}</b><b class="bgt-h">${m.h}</b>${o.pair===2?'<i class="bgt-pair">진화!</i>':o.pair===1?'<i class="bgt-pair">2/3</i>':''}${o.mag?'<i class="bgt-pair">🧲 합체</i>':''}</${tag}>`;}
 function bgInfoHTML(m){if(m.id==='reward')return `<b>🎁 진화 보상</b><p>내면 지금 상점 등급보다 <b>한 등급 위</b> 포켓몬 3마리 중 하나를 골라요. 등급을 올린 다음에 쓰면 더 좋은 포켓몬이 나와요.</p>`;
@@ -3629,6 +3631,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   const act=(fn,kind)=>{const t0=P.triples,g0=P.gold,tier0=P.tier,rects=bgRects(),ids=new Set([...P.hand,...P.board].map(m=>m.id));const e=fn();if(err(e))return;save();
     redo();bgFlip(rects,kind);bgCoinFx(P.gold-g0);if(P.tier>tier0){SND.sparkle&&SND.sparkle();bgPop(`⭐ 상점 ${P.tier}등급!`);}
     if(P.triples>t0){const ev=P.hand.filter(x=>x.ev&&!x.rewarded).pop();if(ev)bgEvoShow(ev);}
+    if(P.msg){bgPop(P.msg);P.msg=null;save();}
     if(P.pend)setTimeout(bgDiscover,P.triples>t0?1500:250);};
   R.querySelector('#bgX').onclick=()=>{BGsel=null;BGplace=null;bgHome();};R.querySelector('#bgHelp').onclick=bgRules;
   R.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>bgPeek(+b.dataset.pl));

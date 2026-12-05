@@ -61,4 +61,17 @@ G0();
   P.board=[BG.mk('pikachu')];const g0=P.gold;BG.sell(P,0);T('도전: 팔아도 코인 0',P.gold===g0);
   T('도전: 등급 올리는 값 +1 · AI는 그대로',P.upCost===Q.upCost+1);
   P.freeRolls=0;P.gold=5;BG.roll(P);T('도전: 새로고침 2코인 · AI는 1코인',P.gold===3&&BG.rollCost(Q)===1&&P.shop.length===BG.RULES.shopSize[P.tier]);}
+// 트레이너 능력
+const TG=(tr,o)=>{const G=BG.newGame({seed:11,ai:{samples:0}});BG.chooseTrainer(tr);const P=G.players[0];P.gold=20;P.hand=[];return[G,P];};
+{const[G,P]=TG('giovanni');T('비주기: 2코인에 사고 새로고침 2 · 등급 +1',BG.buyCost(P)===2&&BG.rollCost(P)===2&&P.upCost===G.players[1].upCost+1);}
+{const[G,P]=TG('sabrina');P.board=[U('snorlax')];BG.power(P,0);T('초련: 공격·체력 맞바꿈',P.board[0].a===12&&P.board[0].h===4);}
+{const[G,P]=TG('karen');P.board=[U('growlithe'),U('pikachu',{a:1,h:1}),U('rattata',{a:1,h:1})];BG.power(P,0);T('카렌: 3등급 보내면 남은 포켓몬 +3/+3',P.board.length===2&&P.board.every(x=>x.a===4&&x.h===4));}
+{const[G,P]=TG('brock');P.board=[U('growlithe')];BG.power(P,0);T('웅: 보내고 한 등급 위 고르기',P.board.length===0&&P.pend&&P.pend.tier===4&&P.pend.opts.every(id=>BG.CARD[id].tier===4));}
+{const[G,P]=TG('blaine');const n=P.shop.length;BG.power(P);T('강연: 퀴즈로 상점 하나가 손이나 사라짐',P.shop.length===n-1&&(P.hand.length===1)===P.msg.startsWith('⭕'));}
+{const[G,P]=TG('misty');const id=Object.keys(G.pool).find(k=>BG.CARD[k].tier===1&&G.pool[k]>5);P.board=[U(id)];BG.power(P);T('이슬: 상점이 가진 포켓몬으로',P.shop.length===BG.RULES.shopSize[P.tier]&&P.shop.every(m=>m.id===id));}
+{const[G,P]=TG('clair');P.shop.forEach(()=>{});BG.roll(P,true);T('이향: 마지막 칸은 한 등급 위',BG.CARD[P.shop[P.shop.length-1].id].tier===P.tier+1&&P.shop.slice(0,-1).every(m=>BG.CARD[m.id].tier<=P.tier));}
+{const[G,P]=TG('pryce');const a0=P.shop.map(m=>m.a);P.frozen=true;BG.endRecruit();if(!G.over)BG.startRound();T('류옹: 얼린 포켓몬 +2/+2',P.shop.slice(0,a0.length).every((m,j)=>m.a===a0[j]+2));}
+{const[G,P]=TG('bugsy');P.board=[];P.hand=[U('pikachu'),U('pikachu')];P.shop=[U('pikachu')];BG.buy(P,0);const e=P.hand.findIndex(x=>x.ev);BG.play(P,e,0);T('호일: 진화 보상 두 장',P.hand.filter(x=>x.id==='reward').length===2);}
+{let k=0;for(let s=1;s<=20;s++){const A={board:[U('snorlax',{a:1,h:1,kw:{}})],tier:1,P:{tr:'koga'}};const r=BG.fight(A,{board:[U('snorlax',{a:5,h:50,kw:{}})],tier:1},{seed:s});if(r.win===-1)k++;}T('독수: 처음 쓰러지면 쓰러뜨린 포켓몬도',k===20);}
+{const r=BG.fight({board:[U('rattata',{a:0,h:5})],tier:3,P:{tr:'surge'}},{board:[U('shellder',{a:0,h:5,kw:{shield:1}})],tier:1},{seed:3,rec:true});const u=r.steps.find(x=>x.k==='soc').B[1][0];T('마티스: 전투 시작 1 피해 × 등급 (방어막 깸)',!u.kw.includes('shield')&&u.h===3);}
 console.log(bad?`전장 테스트 ${ok}개 통과 · ${bad}개 실패`:`✅ 전장 테스트 ${ok}개 모두 통과`);process.exitCode=bad?1:0;

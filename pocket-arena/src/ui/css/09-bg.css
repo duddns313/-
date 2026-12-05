@@ -141,3 +141,5 @@
 .bgch-list li{padding:7px 10px;border-radius:10px;background:#0000000d;font-size:13px;opacity:.45}.bgch-list li.on{opacity:1;background:#ffb46b33;box-shadow:inset 0 0 0 1.5px #e8892a;font-weight:600}
 .bgch-list li.lock{opacity:.3}.bgch-list li.lock::after{content:' 🔒'}
 .bgo-chal{margin-top:8px;font-size:13px;color:#ffb46b;font-weight:700}.bgo-chal.up{color:#7dff9a}
+
+.bgt-tier.hi{background:#6f35fc;color:#fff;box-shadow:0 0 0 2px #fff,0 0 8px #b48cff}

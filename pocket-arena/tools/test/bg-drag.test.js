@@ -15,7 +15,7 @@ let pw;try{pw=require('playwright');}catch(e){pw=require('/opt/node22/lib/node_m
     const mv=async(a,c)=>{await touch('touchMove',a,c);await p.waitForTimeout(16);};for(let k=1;k<=3;k++)await mv(x,y-8*k);y-=24;for(let k=1;k<=12;k++)await mv(x+(tx-x)*k/12,y+(ty+46-y)*k/12);await touch('touchEnd');await p.waitForTimeout(450);};
   const st=()=>p.evaluate(()=>{const P=window.__arena.BG.G.players[0];return{gold:P.gold,shop:P.shop.map(m=>m.id),hand:P.hand.map(m=>m.id),board:P.board.map(m=>m.id),sel:!!document.querySelector('.bgt.sel')};});
   await p.evaluate(()=>{const A=window.__arena,BG=A.BG;document.querySelectorAll('#layer>*').forEach(e=>e.remove());
-    A.BGS().game=BG.newGame({seed:4242});BG.chooseTrainer('giovanni');const P=BG.G.players[0];P.gold=30;
+    A.BGS().game=BG.newGame({seed:4242});BG.chooseTrainer('erika');const P=BG.G.players[0];P.gold=30;
     P.shop=['pikachu','eevee','geodude'].map(id=>BG.mk(id));A.bgRecruit();});await p.waitForTimeout(300);
   let s0=await st();
   for(let k=0;k<3;k++){const h=await box('.bghand .bgrow');await drag('.bgshopcards .bgt',h.x+h.width/2,h.y+h.height/2);}

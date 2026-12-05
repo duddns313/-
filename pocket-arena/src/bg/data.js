@@ -125,16 +125,18 @@ const BG_CHAL=[null,
 ];
 /* 트레이너(영웅): 능력 + 방어도(센 능력일수록 적게) — 방어도는 tools/test/bg.sim.js 로 맞춘다 */
 const BG_TRAINERS=[
-  {id:'brock',name:'웅',img:'tr:brock',armor:2,power:{cost:1,kind:'target',fx:[{k:'buff',to:'target',h:2},{k:'kw',to:'target',kw:'taunt'}]},text:'(1코인) 내 포켓몬 하나 체력 +2 · 막아서기'},
-  {id:'misty',name:'이슬',img:'tr:misty',armor:7,power:{cost:1,kind:'now',fx:[{k:'rollBuff',a:1,h:1,all:1}]},text:'(1코인) 새로고침하고, 나온 포켓몬 모두 +1/+1'},
-  {id:'surge',name:'마티스',img:'tr:ltsurge',armor:0,power:{kind:'passive',fx:[{k:'firstBuyDiscount',n:1}]},text:'(늘) 턴마다 처음 사는 포켓몬 1코인 싸게'},
-  {id:'erika',name:'민화',img:'tr:erika',armor:10,power:{kind:'passive',fx:[{k:'firstDrTwice'}]},text:'(늘) 전투마다 처음 발동하는 "쓰러지면"이 두 번'},
-  {id:'koga',name:'독수',img:'tr:koga',armor:8,power:{cost:1,kind:'now',fx:[{k:'nextPoison'}]},text:'(1코인) 다음 전투 시작에 내 무작위 포켓몬 하나 맹독'},
-  {id:'sabrina',name:'초련',img:'tr:sabrina',armor:7,power:{cost:3,kind:'now',fx:[{k:'discoverNow'}]},text:'(3코인) 지금 상점 등급 포켓몬 3마리 중 하나를 골라 손으로'},
-  {id:'blaine',name:'강연',img:'tr:blaine',armor:6,power:{cost:0,kind:'now',fx:[{k:'buff',to:'randN',n:1,a:1}]},text:'(0코인) 내 무작위 포켓몬 하나 공격 +1'},
-  {id:'bugsy',name:'호일',img:'tr:bugsy',armor:9,req:'bug',unlock:{games:2},power:{kind:'passive',fx:[]},text:'(늘) 진화할 때마다 코인 +3'},
-  {id:'clair',name:'이향',img:'tr:clair',armor:7,req:'dragon',unlock:{top4:1},power:{cost:2,kind:'now',fx:[{k:'buff',to:'all',type:'dragon',a:1,h:1}]},text:'(2코인) 내 드래곤 포켓몬 모두 +1/+1'},
-  {id:'giovanni',name:'비주기',img:'tr:giovanni',armor:0,hp:48,power:{kind:'passive',fx:[]},text:'(늘) 체력 48로 시작 · 능력 없음'}
+  {id:'brock',name:'웅',img:'tr:brock',armor:6,power:{cost:1,kind:'target',fx:[{k:'fossil'}]},text:'(1코인) 화석 복원: 내 포켓몬 하나를 보내고, 그보다 한 등급 위 포켓몬 3마리 중 하나를 골라 받아요'},
+  {id:'misty',name:'이슬',img:'tr:misty',armor:6,power:{cost:2,kind:'now',fx:[{k:'tide'}]},text:'(2코인) 끌어당기는 물살: 상점을 내가 가진 포켓몬과 같은 종류로 다시 채워요'},
+  {id:'surge',name:'마티스',img:'tr:ltsurge',armor:6,power:{kind:'passive',fx:[]},text:'(늘) 전기 충격: 전투 시작에 상대 포켓몬에게 1 피해를 상점 등급 횟수만큼 무작위로 (방어막도 깨요)'},
+  {id:'erika',name:'민화',img:'tr:erika',armor:9,power:{kind:'passive',fx:[{k:'firstDrTwice'}]},text:'(늘) 전투마다 처음 발동하는 "쓰러지면"이 두 번'},
+  {id:'koga',name:'독수',img:'tr:koga',armor:7,power:{kind:'passive',fx:[]},text:'(늘) 독침 반격: 전투마다 내 포켓몬이 처음 쓰러지면, 쓰러뜨린 포켓몬도 함께 쓰러져요'},
+  {id:'sabrina',name:'초련',img:'tr:sabrina',armor:7,power:{cost:1,kind:'target',fx:[{k:'swapAH'}]},text:'(1코인) 뒤바꾸기: 내 포켓몬 하나의 공격과 체력을 서로 맞바꿔요'},
+  {id:'blaine',name:'강연',img:'tr:blaine',armor:7,power:{cost:1,kind:'now',fx:[{k:'quiz'}]},text:'(1코인) 불꽃 퀴즈: 상점 포켓몬 하나가 무작위로 걸려요 — 맞히면(반반) 공짜로 손에, 틀리면 사라져요'},
+  {id:'bugsy',name:'호일',img:'tr:bugsy',armor:7,unlock:{games:2},power:{kind:'passive',fx:[]},text:'(늘) 진화한 포켓몬을 내면 진화 보상을 두 장 받아요'},
+  {id:'clair',name:'이향',img:'tr:clair',armor:6,unlock:{top4:1},power:{kind:'passive',fx:[]},text:'(늘) 상점 마지막 칸에는 한 등급 위 포켓몬이 나와요'},
+  {id:'giovanni',name:'비주기',img:'tr:giovanni',armor:5,power:{kind:'passive',fx:[]},text:'(늘) 로켓단 자금: 포켓몬을 2코인에 사요 · 대신 새로고침 2코인, 등급 올리는 값 +1'},
+  {id:'pryce',name:'류옹',img:'tr:pryce',armor:7,unlock:{games:4},power:{kind:'passive',fx:[]},text:'(늘) 꽁꽁 숙성: 얼려 둔 상점 포켓몬은 다음 턴에 +2/+2 (계속 얼리면 계속 커져요)'},
+  {id:'karen',name:'카렌',img:'tr:karen',armor:6,unlock:{top4:3},power:{cost:1,kind:'target',fx:[{k:'sacrifice'}]},text:'(1코인) 떠나보내기: 내 포켓몬 하나를 보내고, 남은 포켓몬 모두 그 포켓몬 등급만큼 +공격/+체력'}
 ];
 /* AI 성격 — 사람 공략(레벨 곡선·체력을 자원으로)에서 가져온 것 */
 const BG_STYLES=[

@@ -182,3 +182,7 @@
 .pkrow{flex-wrap:wrap;row-gap:4px}.pkjs{flex:1 1 auto;min-width:0;gap:3px}.pkis{flex:0 0 auto;margin-left:auto}
 .pkj{flex:0 1 50px;min-width:0;width:auto;height:auto;aspect-ratio:1}.pkj img{width:92%;height:92%;object-fit:contain}
 .pkhand{max-width:100%;box-sizing:border-box}
+.pkj-pin{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:12px}
+.pkpin{font-style:normal;font-size:10.5px;font-weight:bold;border-radius:6px;padding:1px 5px;margin-left:3px;background:#7a5a2a;color:#ffe2b0}
+.pkch{width:100%;text-align:left;color:inherit;font:inherit;border:0;border-left:4px solid #ffd54f}.pkch.ok{border-left-color:#7cf0a0}.pkch b small{color:#7cf0a0}
+.pks-btns .bgbig small{font-size:11px;font-weight:normal;opacity:.8;margin-left:4px}

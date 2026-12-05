@@ -29,5 +29,8 @@ await p.click('#pkNext');ok(await p.evaluate(()=>PK.run.phase==='select'&&PK.run
   await p.click('#pkRunInfo');ok(await p.locator('.sheet .pkul').count()>=1,'가방·도구 정보');await p.evaluate(()=>window.__arena.closeLayer?window.__arena.closeLayer():document.querySelectorAll('#layer>*').forEach(e=>e.remove()));
   await p.click('#pkX');await p.click('#pkDex');for(const t of ['joker','voucher','bag','item','boss']){await p.click(`[data-tab="${t}"]`);ok(await p.locator('.pkdx,.pkgl').count()>0,'도감 '+t);}
   await p.click('[data-tab="joker"]');ok(await p.locator('.pkdx.q').count()>0,'잠긴 동료 ? 표시');
+  await p.click('#pkBk');await p.evaluate(()=>{const S=window.__arena.PKS();S.life.wins=3;window.__arena.pkSetup();});await p.click('#pkChal');ok(await p.locator('[data-ch]').count()===1,'챌린지 1개 열림 (클리어 3번)');
+  await p.click('[data-ch="c_glass"]');await p.click('#pkYes');ok(await p.evaluate(()=>PK.run.ch==='c_glass'&&PK.run.deck.every(c=>c.e==='glass')),'챌린지 시작');
+  await p.evaluate(()=>{PK.run.jokers=[{u:950,id:'rattata',v:0,eternal:1}];window.__arena.pkRoute();});await p.click('[data-j="0"]');ok(await p.locator('#pkSell').count()===0,'고집 동료는 팔기 버튼 없음');await p.evaluate(()=>document.querySelectorAll('#layer>*').forEach(e=>e.remove()));
   ok(!errs.length,'오류 없음'+(errs.length?': '+errs.join(' | '):''));
   await b.close();srv.close();console.log(fail?'포커몬 화면 테스트 실패':'포커몬 화면 테스트 통과');process.exitCode=fail?1:0;})();

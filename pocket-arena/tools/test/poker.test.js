@@ -116,6 +116,25 @@ function setE(hand,jokers,opt){const o=setup(hand.map(h=>[h[0],h[1]]),jokers,opt
   T('1단계 저장도 이어하기 (빈 칸 채움)',PK.run.bag==='red'&&PK.run.skipTags.length===2&&Array.isArray(PK.run.vouchers));PK.startBlind();T('이어서 라운드 시작',PK.run.rd.hand.length===8);}
 // 해금 기록
 {const run=PK.newRun({seed:38});PK.startBlind();run.rd.target=1e9;PK.play(run.rd.hand.slice(0,2));T('기록: 손패 낸 횟수',run.ctr.hands===1);}
+// 도전 단계 목표 배수
+T('도전 3단계: 배지 8 ×1.7',Math.abs(PK.stakeMul(3,8)-1.7)<1e-9&&PK.stakeMul(3,1)===1&&PK.stakeMul(2,8)===1);
+T('도전 5단계: 배지 8 ×2.75',Math.abs(PK.stakeMul(5,8)-2.75)<1e-9);
+{PK.newRun({seed:51,stake:5});const r=PK.run;r.ante=8;T('5단계 배지 8 목표가 1단계보다 2.75배',Math.abs(PK.targetOf(0)/ (PK.newRun({seed:51}),PK.run.ante=8,PK.targetOf(0)) -2.75)<0.01);}
+// 고집 동료
+{const run=PK.newRun({seed:52});run.jokers.push({u:800,id:'rattata',v:0,eternal:1});run.phase='shop';T('📌고집 동료는 팔 수 없음',PK.sellJoker(0)===false&&run.jokers.length===1);}
+{let n=0,t=0;for(let s=1;s<=30;s++){PK.newRun({seed:s,stake:6});PK.startBlind();PK.run.rd.target=1;PK.play(PK.run.rd.hand.slice(0,1));PK.cashOut();PK.run.shop.cards.forEach(c=>{if(c&&c.kind==='joker'){t++;if(c.eternal)n++;}});}T('6단계 상점에 고집 동료가 섞여 나옴',n>0&&n<t);}
+// 챌린지
+{const run=PK.newRun({seed:53,ch:'c_glass',bag:'blue',stake:5});T('챌린지: 빨간 가방·1단계로 고정',run.bag==='red'&&run.stake===1&&run.ch==='c_glass');T('유리 대포: 모든 카드 유리',run.deck.every(c=>c.e==='glass'));}
+{const run=PK.newRun({seed:54,ch:'c_karp'});T('잉어킹 낚시: 고집 잉어킹 5마리',run.jokers.length===5&&run.jokers.every(J=>J.id==='magikarp'&&J.eternal));
+  let jk=0;for(let i=0;i<30;i++){run.phase='shop';PK.run.shop={cards:[],packs:[],reroll:0,vch:[],free:30};PK.reroll();jk+=PK.run.shop.cards.filter(c=>c.kind==='joker').length;}T('잉어킹 낚시: 상점에 동료 없음',jk===0);}
+{const run=PK.newRun({seed:55,ch:'c_even'});T('짝수의 밤: 24장 짝수',run.deck.length===24&&run.deck.every(c=>[2,4,6,8,10,12].includes(c.r)));}
+{const run=PK.newRun({seed:56,ch:'c_fire'});PK.startBlind();const cs=run.deck.slice(0,5);cs.forEach((c,i)=>{c.r=[2,5,7,9,12][i];});run.rd.hand=cs.map(c=>c.u);const res=PK.scorePlay(run.rd.hand,true);T('불꽃 축제: 플러시는 0점',res.blocked&&res.total===0);}
+{const run=PK.newRun({seed:57,ch:'c_volt'});T('전기 쇼크: 불 카드 무효, 전기 카드는 유효',PK.debuffed({u:1,r:5,s:'f'})&&!PK.debuffed({u:2,r:5,s:'e'}));}
+{const run=PK.newRun({seed:58,ch:'c_one'});T('한 방 승부: 내기 1번',PK.mods().hands===1);}
+{let err=0;for(const c of PK.CHALLENGES)for(let s=1;s<=2;s++){try{PK.newRun({seed:s*91,ch:c.id});PK.aiRun(8);}catch(e){err++;console.log(c.id,e);}}T('챌린지 8종 AI 오류 없음',err===0);}
+{const run=PK.newRun({seed:59,ch:'c_shuffle'});T('챌린지 클리어는 일반 클리어로 안 셈',(()=>{run.ante=8;run.blind=2;run.phase='cash';run.cash={total:0,lines:[],evo:[]};PK.cashOut();return run.won&&run.ctr.chwins===1&&!run.ctr.wins;})());}
+// 전설: 잠겨 있으면 무지개깃털이 대신 희귀 동료
+{const run=PK.newRun({seed:60,locked:['hooh','lugia','mewtwo','mew','celebi']});run.cons=['sp_wing'];run.phase='shop';const out=PK.useCons(0,[]);T('전설이 모두 잠기면 희귀 동료',out&&!PK.JOKER[run.jokers[0].id].legend&&PK.JOKER[run.jokers[0].id].r==='R');}
 // 시뮬: 가방·단계 섞어서 오류 없이
 {let err=0;const bags=PK.BAGS.map(b=>b.id);for(let s=1;s<=14;s++){try{PK.newRun({seed:s*77,bag:bags[s%bags.length],stake:1+s%8});PK.aiRun(8);}catch(e){err++;console.log(e);}}T('가방·도전 단계 AI 14판 오류 없음',err===0);}
 // 시뮬: 오류 없이 끝까지

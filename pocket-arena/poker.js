@@ -433,59 +433,82 @@ const PK_BAGS=[
   {id:'plasma',name:'플라즈마 가방',color:'#9b5de5',text:'칩과 배수를 반씩 섞어요 · 목표 점수 2배',mods:m=>{m.plasma=1;m.tmul*=2;}}];
 const PK_BAG=Object.fromEntries(PK_BAGS.map(b=>[b.id,b]));
 
-/* ---------- 도전 단계 (누적) ---------- */
+/* ---------- 도전 단계 (누적) ----------
+   발라트로처럼 높은 단계일수록 후반 목표가 크게 오른다. 6단계부터는 '고집(📌)' 동료가 섞여 나온다 (팔 수 없음). */
 const PK_STAKES=[
   {n:1,name:'1단계',text:'기본'},
   {n:2,name:'2단계',text:'꼬마 트레이너를 이겨도 보상이 없어요'},
-  {n:3,name:'3단계',text:'배지 2부터 목표 점수 ×1.2'},
+  {n:3,name:'3단계',text:'목표 점수가 배지마다 더 빨리 커져요 (배지 8에서 ×1.7)'},
   {n:4,name:'4단계',text:'버리기 −1'},
-  {n:5,name:'5단계',text:'배지 2부터 목표 점수 ×1.45 (3단계 대신)'},
-  {n:6,name:'6단계',text:'상점 물건 가격 +💰1'},
-  {n:7,name:'7단계',text:'이자 최대 −💰2'},
+  {n:5,name:'5단계',text:'목표 점수가 훨씬 빨리 커져요 (배지 8에서 ×2.75, 3단계 대신)'},
+  {n:6,name:'6단계',text:'상점·팩의 동료 셋 중 하나는 📌고집 — 팔 수 없어요'},
+  {n:7,name:'7단계',text:'상점 가격 +💰1 · 이자 최대 −💰2'},
   {n:8,name:'8단계',text:'내기 −1'}];
+// 도전 단계에 따른 목표 배수 (배지 1은 그대로)
+const pkStakeMul=(st,ante)=>ante<2||st<3?1:1+(st>=5?0.25:0.1)*(Math.min(ante,8)-1)+(ante>8?(st>=5?0.25:0.1)*(ante-8):0);
+
+/* ---------- 챌린지 (정해진 규칙으로 하는 특별 판) ----------
+   클리어 횟수(wins)가 need 이상이면 열린다. 가방은 빨간 가방, 도전 1단계. */
+const PK_CHALLENGES=[
+  {id:'c_glass',icon:'💎',name:'유리 대포',need:3,text:'덱의 모든 카드가 💎 유리 카드예요. 점수가 크게 나지만 쉽게 깨져요',deck:d=>{d.forEach(c=>{c.e='glass';});return d;}},
+  {id:'c_shuffle',icon:'🌀',name:'뒤죽박죽',need:4,text:'카드를 낼 때마다 동료 순서가 섞여요. 고급 동료 2마리와 시작',amber:1,start:(run,api)=>{api.addJoker(api.randJoker('U'));api.addJoker(api.randJoker('U'));}},
+  {id:'c_even',icon:'🌗',name:'짝수의 밤',need:5,text:'덱에 짝수 카드(2·4·6·8·10·Q) 24장만 있어요',deck:d=>d.filter(c=>c.r<=10?c.r%2===0:c.r===12)},
+  {id:'c_karp',icon:'🐟',name:'잉어킹 낚시',need:6,text:'📌잉어킹 5마리와 시작해요. 상점·팩에서 동료를 얻을 수 없어요',noJk:1,start:run=>{for(let i=0;i<5;i++)run.jokers.push({u:++run.uid,id:'magikarp',v:0,n:0,eternal:1});}},
+  {id:'c_one',icon:'🎯',name:'한 방 승부',need:7,text:'라운드마다 내기는 1번뿐! 대신 버리기 +3, 손패 +2',mods:m=>{m.hands=1;m.disc+=3;m.hand+=2;}},
+  {id:'c_fire',icon:'🔥',name:'불꽃 축제',need:8,text:'덱이 모두 🔥 불 타입인데, 플러시 계열은 점수가 0이에요',deck:d=>{d.forEach(c=>{c.s='f';});return d;},ban:['flush','sflush','fhouse','ffive']},
+  {id:'c_volt',icon:'⚡',name:'전기 쇼크',need:9,text:'⚡ 전기 카드만 점수를 내요. 다른 타입은 무효',debuff:c=>c.s!=='e'&&c.e!=='wild'},
+  {id:'c_none',icon:'🫥',name:'맨손',need:10,text:'동료 없이 끝까지! 대신 아이템 칸 +2, 손패 +1',noJk:1,mods:m=>{m.cs+=2;m.hand++;}}];
+const PK_CHAL=Object.fromEntries(PK_CHALLENGES.map(c=>[c.id,c]));
 
 /* ---------- 해금 조건 ----------
-   L = 평생 기록 (SAVE.pk.life). k 는 그 기록 이름, n 은 목표. 한 판 기록은 mx_ 로 시작 (최고값) */
+   L = 평생 기록 (SAVE.pk.life). k 는 그 기록 이름, n 은 목표. 한 판 기록은 mx_ 로 시작 (최고값).
+   bagwins = 클리어한 가방 종류 수 (화면이 계산). 횟수만 채우면 열리는 것보다, 실력이 드는 조건을 섞었다. */
 const PK_UNLOCKS=[
   // 동료
-  {id:'farfetchd',kind:'joker',k:'runs',n:2,text:'2판 하기'},
-  {id:'gastly',kind:'joker',k:'bosses',n:6,text:'관장 6명 이기기'},
-  {id:'hitmonlee',kind:'joker',k:'p_flush',n:15,text:'플러시 15번 내기'},
-  {id:'hoppip',kind:'joker',k:'p_straight',n:15,text:'스트레이트 15번 내기'},
-  {id:'marill',kind:'joker',k:'p_hc',n:25,text:'하이카드 25번 내기'},
-  {id:'igglybuff',kind:'joker',k:'p_pair',n:50,text:'원페어 50번 내기'},
+  {id:'farfetchd',kind:'joker',k:'runs',n:3,text:'3판 하기'},
+  {id:'gastly',kind:'joker',k:'bosses',n:10,text:'관장 10명 이기기'},
+  {id:'hitmonlee',kind:'joker',k:'p_flush',n:25,text:'플러시 25번 내기'},
+  {id:'hoppip',kind:'joker',k:'p_straight',n:25,text:'스트레이트 25번 내기'},
+  {id:'marill',kind:'joker',k:'p_hc',n:40,text:'하이카드 40번 내기'},
+  {id:'igglybuff',kind:'joker',k:'p_pair',n:80,text:'원페어 80번 내기'},
   {id:'clefable',kind:'joker',k:'p_fhouse',n:1,text:'플러시 하우스 내기'},
   {id:'porygon2',kind:'joker',k:'p_five',n:1,text:'파이브 카드 내기'},
-  {id:'porygon',kind:'joker',k:'sold',n:8,text:'동료·아이템 8번 팔기'},
-  {id:'houndour',kind:'joker',k:'sold',n:25,text:'동료·아이템 25번 팔기'},
-  {id:'steelix',kind:'joker',k:'enh_steel',n:4,text:'강철 카드 4장 만들기'},
-  {id:'larvitar',kind:'joker',k:'enh_stone',n:4,text:'바위 카드 4장 만들기'},
-  {id:'girafarig',kind:'joker',k:'enh_gold',n:4,text:'황금 카드 4장 만들기'},
-  {id:'jynx',kind:'joker',k:'glass',n:3,text:'유리 카드 3장 깨뜨리기'},
-  {id:'teddiursa',kind:'joker',k:'lucky',n:6,text:'행운 카드 6번 터뜨리기'},
-  {id:'chansey',kind:'joker',k:'hands',n:120,text:'손패 120번 내기'},
-  {id:'phanpy',kind:'joker',k:'scored',n:500,text:'카드 500장으로 점수 내기'},
-  {id:'smoochum',kind:'joker',k:'faces',n:120,text:'진화 카드 120장으로 점수 내기'},
-  {id:'magmar',kind:'joker',k:'discCards',n:250,text:'카드 250장 버리기'},
+  {id:'porygon',kind:'joker',k:'sold',n:12,text:'동료·아이템 12번 팔기'},
+  {id:'houndour',kind:'joker',k:'sold',n:30,text:'동료·아이템 30번 팔기'},
+  {id:'steelix',kind:'joker',k:'enh_steel',n:6,text:'강철 카드 6장 만들기'},
+  {id:'larvitar',kind:'joker',k:'enh_stone',n:6,text:'바위 카드 6장 만들기'},
+  {id:'girafarig',kind:'joker',k:'enh_gold',n:6,text:'황금 카드 6장 만들기'},
+  {id:'jynx',kind:'joker',k:'glass',n:5,text:'유리 카드 5장 깨뜨리기'},
+  {id:'teddiursa',kind:'joker',k:'lucky',n:10,text:'행운 카드 10번 터뜨리기'},
+  {id:'chansey',kind:'joker',k:'hands',n:200,text:'손패 200번 내기'},
+  {id:'phanpy',kind:'joker',k:'scored',n:800,text:'카드 800장으로 점수 내기'},
+  {id:'smoochum',kind:'joker',k:'faces',n:200,text:'진화 카드 200장으로 점수 내기'},
+  {id:'magmar',kind:'joker',k:'discCards',n:400,text:'카드 400장 버리기'},
   {id:'electabuzz',kind:'joker',k:'rerolls',n:25,text:'상점 새로고침 25번'},
-  {id:'miltank',kind:'joker',k:'mx_money',n:50,text:'한 판에 💰50 모으기'},
-  {id:'sandslash',kind:'joker',k:'mx_money',n:30,text:'한 판에 💰30 모으기'},
-  {id:'rhydon',kind:'joker',k:'mx_best',n:50000,text:'한 방에 5만 점'},
-  {id:'slowking',kind:'joker',k:'mx_best',n:500000,text:'한 방에 50만 점'},
+  {id:'miltank',kind:'joker',k:'mx_money',n:60,text:'한 판에 💰60 모으기'},
+  {id:'sandslash',kind:'joker',k:'mx_money',n:35,text:'한 판에 💰35 모으기'},
+  {id:'rhydon',kind:'joker',k:'mx_best',n:100000,text:'한 방에 10만 점'},
+  {id:'slowking',kind:'joker',k:'mx_best',n:1000000,text:'한 방에 100만 점'},
   {id:'tyrogue',kind:'joker',k:'mx_uncom',n:3,text:'고급 동료 3마리를 함께 데리고 있기'},
   {id:'wobbuffet',kind:'joker',k:'mx_nojk',n:2,text:'한 판에 동료 없이 관장 2명 이기기'},
-  {id:'sneasel',kind:'joker',k:'nodiscBoss',n:1,text:'버리기를 안 쓰고 관장 이기기'},
-  {id:'marowak',kind:'joker',k:'losses',n:4,text:'4판 지기'},
-  {id:'cleffa',kind:'joker',k:'berries',n:20,text:'열매 20개 쓰기'},
-  {id:'drowzee',kind:'joker',k:'tms',n:15,text:'기술머신 15개 쓰기'},
-  {id:'xatu',kind:'joker',k:'tms',n:40,text:'기술머신 40개 쓰기'},
-  {id:'sudowoodo',kind:'joker',k:'stones',n:3,text:'신비한 돌 3개 쓰기'},
-  {id:'natu',kind:'joker',k:'pk_card',n:4,text:'카드 팩 4개 열기'},
-  {id:'grimer',kind:'joker',k:'destroyed',n:10,text:'카드 10장 없애기'},
-  {id:'delibird',kind:'joker',k:'tags',n:4,text:'보너스 쿠폰 4장 받기'},
-  {id:'shuckle',kind:'joker',k:'vouchers',n:5,text:'도구 5개 사기'},
-  {id:'unown',kind:'joker',k:'seen',n:40,text:'동료 40종 만나기'},
+  {id:'sneasel',kind:'joker',k:'nodiscBoss',n:3,text:'버리기를 안 쓰고 관장 3명 이기기'},
+  {id:'marowak',kind:'joker',k:'losses',n:5,text:'5판 지기'},
+  {id:'cleffa',kind:'joker',k:'berries',n:30,text:'열매 30개 쓰기'},
+  {id:'drowzee',kind:'joker',k:'tms',n:25,text:'기술머신 25개 쓰기'},
+  {id:'xatu',kind:'joker',k:'tms',n:60,text:'기술머신 60개 쓰기'},
+  {id:'sudowoodo',kind:'joker',k:'stones',n:5,text:'신비한 돌 5개 쓰기'},
+  {id:'natu',kind:'joker',k:'pk_card',n:6,text:'카드 팩 6개 열기'},
+  {id:'grimer',kind:'joker',k:'destroyed',n:15,text:'카드 15장 없애기'},
+  {id:'delibird',kind:'joker',k:'skips',n:5,text:'트레이너 5번 건너뛰기'},
+  {id:'shuckle',kind:'joker',k:'vouchers',n:8,text:'도구 8개 사기'},
+  {id:'unown',kind:'joker',k:'seen',n:60,text:'동료 60종 만나기'},
   {id:'pichu',kind:'joker',k:'ev_raichu',n:1,text:'피카츄를 라이츄로 진화시키기'},
+  // 전설 (실력 조건)
+  {id:'hooh',kind:'joker',k:'mx_stake',n:4,text:'도전 4단계 클리어'},
+  {id:'celebi',kind:'joker',k:'mx_evoRun',n:5,text:'한 판에 동료 5번 진화시키기'},
+  {id:'lugia',kind:'joker',k:'mx_ante',n:13,text:'무한 모드에서 배지 12개 모으기'},
+  {id:'mewtwo',kind:'joker',k:'mx_stake',n:6,text:'도전 6단계 클리어'},
+  {id:'mew',kind:'joker',k:'bagwins',n:6,text:'가방 6종으로 클리어'},
   // 출발 가방
   {id:'blue',kind:'bag',k:'mx_ante',n:3,text:'배지 2개 모으기'},
   {id:'yellow',kind:'bag',k:'mx_ante',n:4,text:'배지 3개 모으기'},
@@ -496,21 +519,21 @@ const PK_UNLOCKS=[
   {id:'nebula',kind:'bag',k:'berries',n:25,text:'열매 25개 쓰기'},
   {id:'ghost',kind:'bag',k:'stones',n:5,text:'신비한 돌 5개 쓰기'},
   {id:'abandon',kind:'bag',k:'wins',n:1,text:'한 번 클리어하기'},
-  {id:'checker',kind:'bag',k:'p_flush',n:30,text:'플러시 30번 내기'},
+  {id:'checker',kind:'bag',k:'p_flush',n:50,text:'플러시 50번 내기'},
   {id:'erratic',kind:'bag',k:'wins',n:2,text:'2번 클리어하기'},
-  {id:'painted',kind:'bag',k:'vouchers',n:12,text:'도구 12개 사기'},
-  {id:'plasma',kind:'bag',k:'mx_stake',n:3,text:'도전 3단계 클리어'},
+  {id:'painted',kind:'bag',k:'win3jk',n:1,text:'동료 3마리 이하로 클리어'},
+  {id:'plasma',kind:'bag',k:'mx_stake',n:5,text:'도전 5단계 클리어'},
   // 도구 업그레이드
   {id:'bike2',kind:'voucher',k:'rerolls',n:40,text:'새로고침 40번'},
-  {id:'learn2',kind:'voucher',k:'buys',n:50,text:'상점에서 50번 사기'},
-  {id:'coupon2',kind:'voucher',k:'buysJ',n:25,text:'동료 25마리 사기'},
-  {id:'rod2',kind:'voucher',k:'scored',n:1000,text:'카드 1000장으로 점수 내기'},
-  {id:'shoes2',kind:'voucher',k:'hands',n:300,text:'손패 300번 내기'},
-  {id:'vac2',kind:'voucher',k:'disc',n:150,text:'버리기 150번'},
-  {id:'piggy2',kind:'voucher',k:'mx_money',n:60,text:'한 판에 💰60 모으기'},
-  {id:'pc2',kind:'voucher',k:'tms',n:30,text:'기술머신 30개 쓰기'},
+  {id:'learn2',kind:'voucher',k:'buys',n:80,text:'상점에서 80번 사기'},
+  {id:'coupon2',kind:'voucher',k:'buysJ',n:30,text:'동료 30마리 사기'},
+  {id:'rod2',kind:'voucher',k:'scored',n:1500,text:'카드 1500장으로 점수 내기'},
+  {id:'shoes2',kind:'voucher',k:'hands',n:400,text:'손패 400번 내기'},
+  {id:'vac2',kind:'voucher',k:'disc',n:200,text:'버리기 200번'},
+  {id:'piggy2',kind:'voucher',k:'mx_money',n:75,text:'한 판에 💰75 모으기'},
+  {id:'pc2',kind:'voucher',k:'tms',n:40,text:'기술머신 40개 쓰기'},
   {id:'shiny2',kind:'voucher',k:'buysEd',n:4,text:'반짝이 동료 4마리 사기'},
-  {id:'scope2',kind:'voucher',k:'berries',n:40,text:'열매 40개 쓰기'},
+  {id:'scope2',kind:'voucher',k:'berries',n:60,text:'열매 60개 쓰기'},
   {id:'tmcase2',kind:'voucher',k:'pk_tm',n:12,text:'기술머신 팩 12개 열기'},
   {id:'pouch2',kind:'voucher',k:'pk_berry',n:12,text:'열매 팩 12개 열기'},
   {id:'rope2',kind:'voucher',k:'bossRR',n:6,text:'관장 6번 바꾸기'}];
@@ -545,19 +568,20 @@ const ctr=(k,n)=>{const c=run.ctr||(run.ctr={});c[k]=(c[k]||0)+(n==null?1:n);};
 const cmax=(k,v)=>{const c=run.ctr||(run.ctr={});if(!(c[k]>=v))c[k]=v;};
 const meet=id=>{run.seen=run.seen||[];if(!run.seen.includes(id))run.seen.push(id);};
 const hasJ=id=>run.jokers.some(J=>J.id===id);
+const chOf=()=>run&&run.ch?PK_CHAL[run.ch]||null:null;
 const each=(hook,...a)=>run.jokers.slice().forEach(J=>{const d=JK[J.id];if(d[hook])d[hook](J,...a);});
 
 /* ---------- 한 판 시작 ---------- */
 function newRun(opt){opt=opt||{};const seed=(opt.seed>>>0)||1;
   run={v:2,seed,rs:seed,uid:0,ante:1,blind:0,money:R.startMoney,deck:[],levels:{},plays:{},jokers:[],cons:[],
     phase:'select',rd:null,shop:null,pack:null,cash:null,boss:null,usedBoss:[],won:false,over:false,
-    bag:BAG[opt.bag]?opt.bag:'red',stake:Math.max(1,Math.min(8,opt.stake||1)),locked:(opt.locked||[]).slice(),
+    ch:PK_CHAL[opt.ch]?opt.ch:null,bag:PK_CHAL[opt.ch]?'red':BAG[opt.bag]?opt.bag:'red',stake:PK_CHAL[opt.ch]?1:Math.max(1,Math.min(8,opt.stake||1)),locked:(opt.locked||[]).slice(),
     vouchers:[],tags:[],skipTags:[],vch:null,skips:0,invest:0,dbl:0,hmod:0,anteUsed:[],bossRR:0,lastItem:null,pq:[],nojk:0,ctr:{},seen:[],
     stats:{hands:0,best:0,bestHand:'',rounds:0,berries:0,tms:0,stones:0,sold:0,evolved:0,maxMoney:0}};
   for(const s of PK_SUIT_KEYS)for(let r=2;r<=14;r++)run.deck.push({u:++run.uid,r,s});
-  const B=BAG[run.bag];if(B.deck)run.deck=B.deck(run.deck,rnd);
+  const B=BAG[run.bag],C=chOf();if(B.deck)run.deck=B.deck(run.deck,rnd);if(C&&C.deck)run.deck=C.deck(run.deck,rnd);
   PK_HANDS.forEach(h=>{run.levels[h.id]=1;run.plays[h.id]=0;});
-  if(B.start)B.start(run,{addJoker,randJoker});
+  if(B.start)B.start(run,{addJoker,randJoker});if(C&&C.start)C.start(run,{addJoker,randJoker});
   newAnte();return run;}
 // 예전 저장(1단계)에 없는 칸 채우기
 function migrate(r){const d={bag:'red',stake:1,locked:[],vouchers:[],tags:[],skipTags:[],vch:null,skips:0,invest:0,dbl:0,hmod:0,anteUsed:[],bossRR:0,lastItem:null,pq:[],nojk:0,ctr:{},seen:[]};
@@ -586,7 +610,8 @@ const blindInfo=i=>{const boss=i===2?bossDef(run.boss):null;return{i,name:boss?b
 function mods(){const m={hands:R.hands,disc:R.discards,hand:R.handSize,js:R.jokerSlots,cs:R.consSlots,imax:R.interestMax,irate:1,reroll:R.reroll,shop:2,discount:0,priceAdd:0,
     edRate:1,tmW:4,berryW:4,stoneW:0,debt:0,tmul:1,noInt:0,green:0,plasma:0,scope:0,obs:0,bossRR:0};
   const B=BAG[run.bag];if(B&&B.mods)B.mods(m);
-  const st=run.stake||1;if(st>=3&&run.ante>=2)m.tmul*=st>=5?1.45:1.2;if(st>=4)m.disc--;if(st>=6)m.priceAdd++;if(st>=7)m.imax-=2;if(st>=8)m.hands--;
+  const st=run.stake||1;m.tmul*=pkStakeMul(st,run.ante);if(st>=4)m.disc--;if(st>=7){m.priceAdd++;m.imax-=2;}if(st>=8)m.hands--;
+  const C=chOf();if(C&&C.mods)C.mods(m);
   (run.vouchers||[]).forEach(id=>{const v=VC[id];if(v&&v.mods)v.mods(m);});
   run.jokers.forEach(J=>{const d=JK[J.id];if(d.mods)d.mods(m,J);if(J.ed==='gold')m.js++;});
   m.hand-=run.hmod||0;m.hands=Math.max(1,m.hands);m.disc=Math.max(0,m.disc);m.hand=Math.max(1,m.hand);m.reroll=Math.max(0,m.reroll);m.imax=Math.max(0,m.imax);m.cs=Math.max(0,m.cs);
@@ -597,7 +622,7 @@ const canPay=c=>run.money-c>=-mods().debt;
 /* ---------- 카드 ---------- */
 const card=u=>run.deck.find(c=>c.u===u);
 const cardsOf=us=>us.map(card).filter(Boolean);
-function debuffed(c){const b=bossFx();if(!b)return false;
+function debuffed(c){const C=chOf();if(C&&C.debuff&&c.r>0&&c.e!=='stone'&&C.debuff(c))return true;const b=bossFx();if(!b)return false;
   if(b.verdant&&run.rd&&!run.rd.vsold)return true;
   if(b.pillar&&run.anteUsed.includes(c.u))return true;
   if(c.e==='stone'||!b.debuff)return false;flags();
@@ -658,6 +683,7 @@ function scorePlay(uids,dry){const rd=run.rd,fl=flags(),m=mods(),played=cardsOf(
   let {chips,mult}=handChips(ev.id,lv);if(boss&&boss.flint){chips=Math.ceil(chips/2);mult=Math.max(1,Math.ceil(mult/2));}
   steps.push({k:'hand',id:ev.id,lv,chips,mult});
   if(boss&&boss.eye&&rd.types.includes(ev.id)){steps.push({k:'block',text:'그린: 이번 라운드에 이미 낸 족보예요'});return{id:ev.id,total:0,chips:0,mult:0,steps,ev,lv,blocked:1,money:0,lucky:[],x:null,sleep:-1};}
+  {const C=chOf();if(C&&C.ban&&C.ban.includes(ev.id)){steps.push({k:'block',text:`${C.name}: ${HAND[ev.id].name}는 점수가 없어요`});return{id:ev.id,total:0,chips:0,mult:0,steps,ev,lv,blocked:1,money:0,lucky:[],x:null,sleep:-1};}}
   const js=dry?run.jokers.map(J=>Object.assign({},J)):run.jokers;
   const sleep=rd.sleepIdx!=null?rd.sleepIdx:-1;
   const scV=ev.scoring.map(viewOf);
@@ -708,7 +734,7 @@ function startBlind(){if(run.phase!=='select')return false;const b=bossFx(),m=mo
 function canPlay(uids){const rd=run.rd;if(run.phase!=='play'||!uids.length||uids.length>R.maxPlay)return false;if(!uids.every(u=>rd.hand.includes(u)))return false;
   const b=bossFx();if(b&&b.must5&&uids.length<Math.min(5,rd.hand.length))return false;return true;}
 function play(uids){if(!canPlay(uids))return null;const rd=run.rd,b=bossFx();
-  if(b&&b.amber&&run.jokers.length>1)shuffle(run.jokers);
+  if(((b&&b.amber)||(chOf()&&chOf().amber))&&run.jokers.length>1)shuffle(run.jokers);
   rd.sleepIdx=b&&b.sleep&&run.jokers.length?Math.floor(rnd()*run.jokers.length):null;
   const id0=evalHand(cardsOf(uids),flags()).id;if(b&&b.arm&&run.levels[id0]>1)run.levels[id0]--;
   const res=scorePlay(uids,false);
@@ -767,14 +793,14 @@ function winRound(saved){const rd=run.rd,m=mods();logRound(0);run.stats.rounds++
     if(d.rtick)J.n=(J.n||0)+(d.rtick(run,J)||0);
     if(d.end){const r=d.end(run,J,rnd);if(r){if(r.money)lines.push({t:d.name,m:r.money,j:J.u});if(r.gone){gone.push(J.id);run.jokers=run.jokers.filter(x=>x!==J);return;}}}
     if(d.evo){const have=d.evo.on==='v'?(J.v||0):(J.n||0);if(have>=d.evo.goal){const to=typeof d.evo.to==='function'?d.evo.to(J):d.evo.to;
-      evo.push({from:J.id,to,u:J.u});J.id=to;J.n=0;if(!d.evo.keepV)J.v=0;J.sell=null;delete J.t;run.stats.evolved++;ctr('evo');ctr('ev_'+to);meet(to);}}});
+      evo.push({from:J.id,to,u:J.u});J.id=to;J.n=0;if(!d.evo.keepV)J.v=0;J.sell=null;delete J.t;run.stats.evolved++;ctr('evo');cmax('mx_evoRun',run.stats.evolved);ctr('ev_'+to);meet(to);}}});
   if(!m.noInt){const it=Math.min(m.imax,Math.floor(Math.max(0,run.money)/R.interestPer))*m.irate;if(it>0)lines.push({t:`이자 (💰${R.interestPer}마다 ${m.irate})`,m:it});}
   run.cash={lines,total:lines.reduce((s,l)=>s+l.m,0),evo,gone,blue};run.phase='cash';}
 function cashOut(){if(run.phase!=='cash')return false;run.money+=run.cash.total;run.stats.maxMoney=Math.max(run.stats.maxMoney,run.money);cmax('mx_money',run.money);
   const wasBoss=run.blind===2,wasFinal=wasBoss&&run.ante===8;run.cash=null;
   if(wasBoss){run.ante++;run.blind=0;newAnte();}else run.blind++;
   cmax('mx_ante',run.ante);
-  if(wasFinal&&!run.won){run.won=true;ctr('wins');cmax('mx_stake',run.stake);}
+  if(wasFinal&&!run.won){run.won=true;if(run.ch){ctr('chwins');ctr('ch_'+run.ch);}else{ctr('wins');cmax('mx_stake',run.stake);if(run.jokers.length<=3)ctr('win3jk');}}
   run.rd=null;openShop();return true;}
 
 /* ---------- 건너뛰기 · 보너스 쿠폰 ---------- */
@@ -787,7 +813,7 @@ function giveTag(id){const T=TG[id];const n=id==='t_double'?1:1+(run.dbl||0);if(
     else if(T.now==='invest')run.invest++;
     else if(T.now==='boss'){pickBoss(run.boss);out.boss=run.boss;}
     else if(T.now==='double')run.dbl=(run.dbl||0)+1;
-    else if(T.pack)run.pq.push({pk:T.pack,sz:T.pack==='stone'?'n':'m'});
+    else if(T.pack)run.pq.push({pk:T.pack==='joker'&&chOf()&&chOf().noJk?'berry':T.pack,sz:T.pack==='stone'?'n':'m'});
     else run.tags.push(id);}
   if(run.pq.length&&run.phase==='select'){const q=run.pq.shift();openPack(q.pk,q.sz,'select');out.pack=1;}
   return out;}
@@ -798,23 +824,25 @@ function rerollBoss(){const m=mods();if(run.phase!=='select'&&run.phase!=='shop'
 function randJoker(rarity){const own=new Set(run.jokers.map(J=>J.id)),lk=new Set(run.locked||[]);
   const ok=j=>!j.evoOnly&&!j.legend&&!lk.has(j.id)&&(!rarity||j.r===rarity);
   let pool=PK_JOKERS.filter(j=>ok(j)&&!own.has(j.id));if(!pool.length)pool=PK_JOKERS.filter(ok);if(!pool.length)pool=PK_JOKERS.filter(j=>!j.evoOnly&&!j.legend);return pick(pool).id;}
-function randLegend(){const L=PK_JOKERS.filter(j=>j.legend),p=L.filter(j=>!hasJ(j.id));return pick(p.length?p:L).id;}
+function randLegend(){const lk=new Set(run.locked||[]),L=PK_JOKERS.filter(j=>j.legend&&!lk.has(j.id)),p=L.filter(j=>!hasJ(j.id));if(!L.length)return randJoker('R');return pick(p.length?p:L).id;}
 const randRarity=()=>wpick([['C',70],['U',25],['R',5]]);
 function randBerry(){const pool=PK_BERRIES.filter(b=>!b.secret||run.plays[b.hand]>0);return pick(pool).id;}
 const randTM=()=>pick(PK_TMS).id;
-const randStone=()=>rnd()<0.03?'sp_wing':pick(PK_STONES.filter(s=>!s.rare)).id;
+const randStone=()=>rnd()<0.03&&!(chOf()&&chOf().noJk)?'sp_wing':pick(PK_STONES.filter(s=>!s.rare)).id;
 function randVoucher(excl){const own=new Set(run.vouchers||[]),lk=new Set(run.locked||[]),ex=new Set(excl||[]);
   const pool=PK_VOUCHERS.filter(v=>!own.has(v.id)&&!lk.has(v.id)&&!ex.has(v.id)&&(!v.up||own.has(v.up)));return pool.length?pick(pool).id:null;}
 function rollEd(){const r=rnd(),k=mods().edRate;if(r<0.003*k)return 'gold';if(r<0.006*k)return 'rainbow';if(r<0.02*k)return 'anim';if(r<0.04*k)return 'holo';return null;}
-function jokerItem(rar,ed){const id=randJoker(rar);meet(id);const e=ed===undefined?rollEd():ed;return{kind:'joker',id,ed:e||null,base:JK[id].cost+(e?PK_ED[e].cost:0)};}
-function shopCard(){const m=mods();const k=wpick([['joker',20],['berry',m.berryW],['tm',m.tmW],['stone',m.stoneW]]);
+const rollEternal=()=>run.stake>=6&&rnd()<1/3?1:0;
+function jokerItem(rar,ed){const id=randJoker(rar);meet(id);const e=ed===undefined?rollEd():ed;const it={kind:'joker',id,ed:e||null,base:JK[id].cost+(e?PK_ED[e].cost:0)};if(rollEternal())it.eternal=1;return it;}
+function shopCard(){const m=mods();const k=wpick([['joker',chOf()&&chOf().noJk?0:20],['berry',m.berryW],['tm',m.tmW],['stone',m.stoneW]]);
   if(k==='joker')return jokerItem(randRarity());if(k==='berry')return{kind:'berry',id:randBerry(),base:3};if(k==='tm')return{kind:'tm',id:randTM(),base:3};return{kind:'stone',id:randStone(),base:4};}
-function packItem(){const pk=wpick([['berry',4],['tm',4],['joker',1.2],['card',4],['stone',0.6]]),sz=wpick([['n',6],['j',3],['m',1]]);return{kind:'pack',pk,sz,base:PK_PSIZE[sz].cost};}
+function packItem(){const pk=wpick([['berry',4],['tm',4],['joker',chOf()&&chOf().noJk?0:1.2],['card',4],['stone',0.6]]),sz=wpick([['n',6],['j',3],['m',1]]);return{kind:'pack',pk,sz,base:PK_PSIZE[sz].cost};}
 function refreshCosts(){const S=run.shop;if(!S)return;S.cards.forEach(c=>{if(c)c.cost=price(c.base);});S.packs.forEach(p=>{if(p)p.cost=price(p.base);});S.vcost=price(10);}
 function openShop(){const m=mods();const S=run.shop={cards:[],packs:[packItem(),packItem()],reroll:m.reroll,vch:run.vch?[run.vch]:[],free:run.jokers.filter(J=>J.id==='aipom').length};
   for(let i=0;i<m.shop;i++)S.cards.push(shopCard());
   let freeAll=false;
   run.tags=run.tags.filter(t=>{const T=TG[t];if(!T)return false;
+    if(T.shop&&chOf()&&chOf().noJk)return false;
     if(T.shop){S.cards.unshift(Object.assign(jokerItem(T.shop,T.ed||null),{base:0,gift:1}));return false;}
     if(T.fx==='d6'){S.reroll=0;return false;}if(T.fx==='free'){freeAll=true;return false;}
     if(T.fx==='vch'){const v=randVoucher(S.vch);if(v)S.vch.push(v);return false;}return true;});
@@ -823,9 +851,9 @@ function openShop(){const m=mods();const S=run.shop={cards:[],packs:[packItem(),
 function reroll(){const S=run.shop;if(run.phase!=='shop')return false;const free=S.free>0,cost=free?0:S.reroll;if(!canPay(cost))return false;
   if(free)S.free--;else{run.money-=cost;S.reroll++;}
   const m=mods();S.cards=[];for(let i=0;i<m.shop;i++)S.cards.push(shopCard());refreshCosts();ctr('rerolls');each('onReroll');return true;}
-function addJoker(id,ed){const m=mods();if(run.jokers.length>=m.js+(ed==='gold'?1:0))return false;run.jokers.push({u:++run.uid,id,v:0,n:0,ed:ed||null});meet(id);return true;}
+function addJoker(id,ed,eternal){const m=mods();if(chOf()&&chOf().noJk)return false;if(run.jokers.length>=m.js+(ed==='gold'?1:0))return false;const J={u:++run.uid,id,v:0,n:0,ed:ed||null};if(eternal)J.eternal=1;run.jokers.push(J);meet(id);return true;}
 function buy(i){const S=run.shop,it=S&&S.cards[i];if(run.phase!=='shop'||!it||!canPay(it.cost))return false;
-  if(it.kind==='joker'){if(!addJoker(it.id,it.ed))return false;ctr('buysJ');if(it.ed)ctr('buysEd');}else{if(run.cons.length>=mods().cs)return false;run.cons.push(it.id);}
+  if(it.kind==='joker'){if(!addJoker(it.id,it.ed,it.eternal))return false;ctr('buysJ');if(it.ed)ctr('buysEd');}else{if(run.cons.length>=mods().cs)return false;run.cons.push(it.id);}
   run.money-=it.cost;S.cards[i]=null;ctr('buys');return true;}
 function buyVoucher(i){const S=run.shop,id=S&&S.vch[i];if(run.phase!=='shop'||!id)return false;const c=price(10);if(!canPay(c))return false;
   run.money-=c;run.vouchers.push(id);if(run.vch===id)run.vch=null;S.vch[i]=null;ctr('vouchers');
@@ -837,14 +865,14 @@ function favHand(){const e=Object.entries(run.plays).filter(x=>x[1]>0).sort((a,b
 function openPack(pk,sz,ret){const n=PK_PACKS[pk].n+PK_PSIZE[sz].add,opts=[],m=mods();
   for(let k=0;k<n;k++){let o,guard=0;
     do{if(pk==='berry')o=(k===0&&m.scope&&favHand())?PK_BERRIES.find(b=>b.hand===favHand()).id:randBerry();else if(pk==='tm')o=randTM();else if(pk==='stone')o=randStone();
-      else if(pk==='joker'){const id=randJoker(randRarity());o={id,ed:rollEd()};}else o=randPlayCard();}
+      else if(pk==='joker'){const id=randJoker(randRarity());o={id,ed:rollEd()};if(rollEternal())o.eternal=1;}else o=randPlayCard();}
     while(guard++<20&&(typeof o==='string'?opts.includes(o):pk==='joker'&&opts.some(x=>x.id===o.id)));
     if(pk==='joker')meet(o.id);opts.push(o);}
   const needHand=pk==='tm'||pk==='stone';
   run.pack={pk,sz,opts,left:PK_PSIZE[sz].pick,picked:0,hand:needHand?(run.rd&&run.phase==='play'?run.rd.hand.slice():shuffle(run.deck.map(c=>c.u)).slice(0,mods().hand)):[],ret:ret||'shop'};
   run.phase='pack';}
 function pickPack(i,uids){const P=run.pack;if(run.phase!=='pack'||!P)return false;const o=P.opts[i];if(o==null)return false;
-  if(P.pk==='joker'){if(!addJoker(o.id,o.ed))return false;}
+  if(P.pk==='joker'){if(!addJoker(o.id,o.ed,o.eternal))return false;}
   else if(P.pk==='card'){addCard(o);ctr('added');}
   else if(P.pk==='berry'){useItem(o,[]);}
   else{const t=ITEM[o];uids=(uids||[]).filter(u=>P.hand.includes(u));if(uids.length<t.need[0]||uids.length>t.need[1])return false;if(!itemReady(t,uids))return false;useItem(o,uids);}
@@ -853,7 +881,7 @@ function pickPack(i,uids){const P=run.pack;if(run.phase!=='pack'||!P)return fals
 function closePack(skipped){const P=run.pack,ret=P?P.ret:'shop';if(skipped&&P&&!P.picked){ctr('pkSkip');each('onSkipPack');}run.pack=null;
   if(run.pq&&run.pq.length){const q=run.pq.shift();openPack(q.pk,q.sz,ret);return;}run.phase=ret;}
 function skipPack(){if(run.phase!=='pack')return false;closePack(true);return true;}
-function sellJoker(j){if(!['shop','play','select'].includes(run.phase))return false;const J=run.jokers[j];if(!J)return false;run.money+=sellOf(J);run.jokers.splice(j,1);run.stats.sold++;ctr('sold');
+function sellJoker(j){if(!['shop','play','select'].includes(run.phase))return false;const J=run.jokers[j];if(!J||J.eternal)return false;run.money+=sellOf(J);run.jokers.splice(j,1);run.stats.sold++;ctr('sold');
   if(run.rd)run.rd.vsold=true;each('onSell');return true;}
 function sellCons(i){if(!run.cons[i])return false;run.money+=1;run.cons.splice(i,1);ctr('sold');each('onSell');return true;}
 function moveJoker(j,dir){const k=j+dir;if(k<0||k>=run.jokers.length)return false;[run.jokers[j],run.jokers[k]]=[run.jokers[k],run.jokers[j]];return true;}
@@ -862,7 +890,7 @@ function nextBlind(){if(run.phase!=='shop')return false;run.jokers.slice().forEa
 /* ---------- 열매 · 기술머신 · 신비한 돌 쓰기 ---------- */
 function itemReady(t){const m=mods(),free=m.js-run.jokers.length;
   if((t.sigil||t.ouija||t.immolate||t.fossil)&&!handOf().length)return false;
-  if((t.wraith||t.soul)&&free<1)return false;if(t.ankh&&(!run.jokers.length||free<1))return false;
+  if((t.wraith||t.soul||t.ankh)&&chOf()&&chOf().noJk)return false;if((t.wraith||t.soul)&&free<1)return false;if(t.ankh&&(!run.jokers.length||free<1))return false;
   if((t.ecto||t.hex)&&!run.jokers.length)return false;if(t.shine&&!run.jokers.some(J=>!J.ed))return false;
   if(t.mimic&&(!run.lastItem||run.lastItem==='tm_mimic'))return false;return true;}
 function canUse(id,uids){const t=ITEM[id];if(!t)return false;if(t.kind==='berry')return true;const n=(uids||[]).length;return n>=t.need[0]&&n<=t.need[1]&&itemReady(t);}
@@ -897,8 +925,8 @@ function useItem(id,uids){const t=ITEM[id],out={id},m=mods();
   if(t.ouija){const r=2+Math.floor(rnd()*13);cardsOf(H).forEach(c=>{c.r=r;if(c.e==='stone')delete c.e;});run.hmod=(run.hmod||0)+1;out.rank=r;}
   if(t.immolate){const del=shuffle(H.slice()).slice(0,5);del.forEach(destroyCard);run.money+=20;out.money=20;}
   if(t.ecto){const c=run.jokers.filter(J=>!J.ed);const J=c.length?pick(c):null;if(J)J.ed='gold';run.hmod=(run.hmod||0)+1;}
-  if(t.ankh){const J=pick(run.jokers);const cp=Object.assign({},J,{u:++run.uid,ed:J.ed==='gold'?null:J.ed});run.jokers=[J,cp];}
-  if(t.hex){const J=pick(run.jokers);J.ed='rainbow';run.jokers=[J];}
+  if(t.ankh){const J=pick(run.jokers);const cp=Object.assign({},J,{u:++run.uid,ed:J.ed==='gold'?null:J.ed});delete cp.eternal;run.jokers=[J,cp].concat(run.jokers.filter(x=>x!==J&&x.eternal));}
+  if(t.hex){const J=pick(run.jokers);J.ed='rainbow';run.jokers=[J].concat(run.jokers.filter(x=>x!==J&&x.eternal));}
   if(t.cryptid&&cs[0]){for(let k=0;k<t.cryptid;k++)addCard(cs[0],true);}
   if(t.fossil){const H2=H.slice();if(H2.length)destroyCard(pick(H2));for(let k=0;k<2;k++)addCard({r:14,s:pick(PK_SUIT_KEYS),e:pick(['bonus','mult','glass','steel','gold','lucky','wild'])},true);}
   if(t.blackhole)PK_HANDS.forEach(h=>run.levels[h.id]++);
@@ -945,7 +973,7 @@ function aiShop(){let guard=0;const S=run.shop;
   for(let i=run.cons.length-1;i>=0;i--){const t=ITEM[run.cons[i]];if(t.kind==='berry'||(t.kind==='tm'&&t.need[1]===0))useCons(i,[]);}
   const tryJoker=(id,cost,doBuy)=>{const cur=valueOf(run.jokers);const cand={u:-99,id,v:0};
     if(run.jokers.length<mods().js){const nv=valueOf(run.jokers.concat([cand]));if(nv>cur*1.02||run.jokers.length<2){doBuy();return true;}return false;}
-    let bestJ=-1,bestV=cur*1.08;run.jokers.forEach((J,j)=>{const js=run.jokers.slice();js[j]=cand;const v=valueOf(js);if(v>bestV){bestV=v;bestJ=j;}});
+    let bestJ=-1,bestV=cur*1.08;run.jokers.forEach((J,j)=>{if(J.eternal)return;const js=run.jokers.slice();js[j]=cand;const v=valueOf(js);if(v>bestV){bestV=v;bestJ=j;}});
     if(bestJ>=0&&run.money+sellOf(run.jokers[bestJ])>=cost){sellJoker(bestJ);doBuy();return true;}return false;};
   // 도구: 돈이 넉넉하면 산다 (손패·내기·칸 위주)
   const good=['shoes','shoes2','rod','rod2','pc2','vac','learn','bike','coupon','piggy'];
@@ -969,7 +997,7 @@ function aiRun(maxAnte){maxAnte=maxAnte||8;let guard=0;while(!run.over&&guard++<
   return score();}
 
 root.PK={RULES:R,HANDS:PK_HANDS,HAND,JOKERS:PK_JOKERS,JOKER:JK,BERRIES:PK_BERRIES,TMS:PK_TMS,STONES:PK_STONES,ITEM,SUITS:PK_SUITS,SUIT_KEYS:PK_SUIT_KEYS,ART:PK_ART,BOSSES:PK_BOSSES,FINALS:PK_FINALS,SMALL:PK_SMALL,BIG:PK_BIG,
-  ENH:PK_ENH,ED:PK_ED,RIB:PK_RIB,VOUCHERS:PK_VOUCHERS,VOUCHER:VC,TAGS:PK_TAGS,TAG:TG,PACKS:PK_PACKS,PSIZE:PK_PSIZE,BAGS:PK_BAGS,BAG,STAKES:PK_STAKES,UNLOCKS:PK_UNLOCKS,
+  ENH:PK_ENH,ED:PK_ED,RIB:PK_RIB,VOUCHERS:PK_VOUCHERS,VOUCHER:VC,TAGS:PK_TAGS,TAG:TG,PACKS:PK_PACKS,PSIZE:PK_PSIZE,BAGS:PK_BAGS,BAG,STAKES:PK_STAKES,UNLOCKS:PK_UNLOCKS,CHALLENGES:PK_CHALLENGES,CHAL:PK_CHAL,chOf,stakeMul:pkStakeMul,
   rankLabel:pkRankLabel,rankChips:pkRankChips,get run(){return run;},use(r){run=r?migrate(r):r;return run;},newRun,blindInfo,bossDef,curBoss,bossFx,targetOf,mods,price,canPay,card,cardsOf,debuffed,evalHand,handChips,flags,
   preview,scorePlay,startBlind,canPlay,play,discard,cashOut,reroll,buy,buyVoucher,buyPack,pickPack,skipPack,skipBlind,rerollBoss,sellJoker,sellCons,sellOf,moveJoker,nextBlind,canUse,useCons,endless,score,
   bestPlay,aiRound,aiShop,aiRun,effOf};

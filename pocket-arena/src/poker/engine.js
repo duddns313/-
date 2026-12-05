@@ -18,19 +18,20 @@ const ctr=(k,n)=>{const c=run.ctr||(run.ctr={});c[k]=(c[k]||0)+(n==null?1:n);};
 const cmax=(k,v)=>{const c=run.ctr||(run.ctr={});if(!(c[k]>=v))c[k]=v;};
 const meet=id=>{run.seen=run.seen||[];if(!run.seen.includes(id))run.seen.push(id);};
 const hasJ=id=>run.jokers.some(J=>J.id===id);
+const chOf=()=>run&&run.ch?PK_CHAL[run.ch]||null:null;
 const each=(hook,...a)=>run.jokers.slice().forEach(J=>{const d=JK[J.id];if(d[hook])d[hook](J,...a);});
 
 /* ---------- 한 판 시작 ---------- */
 function newRun(opt){opt=opt||{};const seed=(opt.seed>>>0)||1;
   run={v:2,seed,rs:seed,uid:0,ante:1,blind:0,money:R.startMoney,deck:[],levels:{},plays:{},jokers:[],cons:[],
     phase:'select',rd:null,shop:null,pack:null,cash:null,boss:null,usedBoss:[],won:false,over:false,
-    bag:BAG[opt.bag]?opt.bag:'red',stake:Math.max(1,Math.min(8,opt.stake||1)),locked:(opt.locked||[]).slice(),
+    ch:PK_CHAL[opt.ch]?opt.ch:null,bag:PK_CHAL[opt.ch]?'red':BAG[opt.bag]?opt.bag:'red',stake:PK_CHAL[opt.ch]?1:Math.max(1,Math.min(8,opt.stake||1)),locked:(opt.locked||[]).slice(),
     vouchers:[],tags:[],skipTags:[],vch:null,skips:0,invest:0,dbl:0,hmod:0,anteUsed:[],bossRR:0,lastItem:null,pq:[],nojk:0,ctr:{},seen:[],
     stats:{hands:0,best:0,bestHand:'',rounds:0,berries:0,tms:0,stones:0,sold:0,evolved:0,maxMoney:0}};
   for(const s of PK_SUIT_KEYS)for(let r=2;r<=14;r++)run.deck.push({u:++run.uid,r,s});
-  const B=BAG[run.bag];if(B.deck)run.deck=B.deck(run.deck,rnd);
+  const B=BAG[run.bag],C=chOf();if(B.deck)run.deck=B.deck(run.deck,rnd);if(C&&C.deck)run.deck=C.deck(run.deck,rnd);
   PK_HANDS.forEach(h=>{run.levels[h.id]=1;run.plays[h.id]=0;});
-  if(B.start)B.start(run,{addJoker,randJoker});
+  if(B.start)B.start(run,{addJoker,randJoker});if(C&&C.start)C.start(run,{addJoker,randJoker});
   newAnte();return run;}
 // 예전 저장(1단계)에 없는 칸 채우기
 function migrate(r){const d={bag:'red',stake:1,locked:[],vouchers:[],tags:[],skipTags:[],vch:null,skips:0,invest:0,dbl:0,hmod:0,anteUsed:[],bossRR:0,lastItem:null,pq:[],nojk:0,ctr:{},seen:[]};
@@ -59,7 +60,8 @@ const blindInfo=i=>{const boss=i===2?bossDef(run.boss):null;return{i,name:boss?b
 function mods(){const m={hands:R.hands,disc:R.discards,hand:R.handSize,js:R.jokerSlots,cs:R.consSlots,imax:R.interestMax,irate:1,reroll:R.reroll,shop:2,discount:0,priceAdd:0,
     edRate:1,tmW:4,berryW:4,stoneW:0,debt:0,tmul:1,noInt:0,green:0,plasma:0,scope:0,obs:0,bossRR:0};
   const B=BAG[run.bag];if(B&&B.mods)B.mods(m);
-  const st=run.stake||1;if(st>=3&&run.ante>=2)m.tmul*=st>=5?1.45:1.2;if(st>=4)m.disc--;if(st>=6)m.priceAdd++;if(st>=7)m.imax-=2;if(st>=8)m.hands--;
+  const st=run.stake||1;m.tmul*=pkStakeMul(st,run.ante);if(st>=4)m.disc--;if(st>=7){m.priceAdd++;m.imax-=2;}if(st>=8)m.hands--;
+  const C=chOf();if(C&&C.mods)C.mods(m);
   (run.vouchers||[]).forEach(id=>{const v=VC[id];if(v&&v.mods)v.mods(m);});
   run.jokers.forEach(J=>{const d=JK[J.id];if(d.mods)d.mods(m,J);if(J.ed==='gold')m.js++;});
   m.hand-=run.hmod||0;m.hands=Math.max(1,m.hands);m.disc=Math.max(0,m.disc);m.hand=Math.max(1,m.hand);m.reroll=Math.max(0,m.reroll);m.imax=Math.max(0,m.imax);m.cs=Math.max(0,m.cs);
@@ -70,7 +72,7 @@ const canPay=c=>run.money-c>=-mods().debt;
 /* ---------- 카드 ---------- */
 const card=u=>run.deck.find(c=>c.u===u);
 const cardsOf=us=>us.map(card).filter(Boolean);
-function debuffed(c){const b=bossFx();if(!b)return false;
+function debuffed(c){const C=chOf();if(C&&C.debuff&&c.r>0&&c.e!=='stone'&&C.debuff(c))return true;const b=bossFx();if(!b)return false;
   if(b.verdant&&run.rd&&!run.rd.vsold)return true;
   if(b.pillar&&run.anteUsed.includes(c.u))return true;
   if(c.e==='stone'||!b.debuff)return false;flags();
@@ -131,6 +133,7 @@ function scorePlay(uids,dry){const rd=run.rd,fl=flags(),m=mods(),played=cardsOf(
   let {chips,mult}=handChips(ev.id,lv);if(boss&&boss.flint){chips=Math.ceil(chips/2);mult=Math.max(1,Math.ceil(mult/2));}
   steps.push({k:'hand',id:ev.id,lv,chips,mult});
   if(boss&&boss.eye&&rd.types.includes(ev.id)){steps.push({k:'block',text:'그린: 이번 라운드에 이미 낸 족보예요'});return{id:ev.id,total:0,chips:0,mult:0,steps,ev,lv,blocked:1,money:0,lucky:[],x:null,sleep:-1};}
+  {const C=chOf();if(C&&C.ban&&C.ban.includes(ev.id)){steps.push({k:'block',text:`${C.name}: ${HAND[ev.id].name}는 점수가 없어요`});return{id:ev.id,total:0,chips:0,mult:0,steps,ev,lv,blocked:1,money:0,lucky:[],x:null,sleep:-1};}}
   const js=dry?run.jokers.map(J=>Object.assign({},J)):run.jokers;
   const sleep=rd.sleepIdx!=null?rd.sleepIdx:-1;
   const scV=ev.scoring.map(viewOf);
@@ -181,7 +184,7 @@ function startBlind(){if(run.phase!=='select')return false;const b=bossFx(),m=mo
 function canPlay(uids){const rd=run.rd;if(run.phase!=='play'||!uids.length||uids.length>R.maxPlay)return false;if(!uids.every(u=>rd.hand.includes(u)))return false;
   const b=bossFx();if(b&&b.must5&&uids.length<Math.min(5,rd.hand.length))return false;return true;}
 function play(uids){if(!canPlay(uids))return null;const rd=run.rd,b=bossFx();
-  if(b&&b.amber&&run.jokers.length>1)shuffle(run.jokers);
+  if(((b&&b.amber)||(chOf()&&chOf().amber))&&run.jokers.length>1)shuffle(run.jokers);
   rd.sleepIdx=b&&b.sleep&&run.jokers.length?Math.floor(rnd()*run.jokers.length):null;
   const id0=evalHand(cardsOf(uids),flags()).id;if(b&&b.arm&&run.levels[id0]>1)run.levels[id0]--;
   const res=scorePlay(uids,false);
@@ -240,14 +243,14 @@ function winRound(saved){const rd=run.rd,m=mods();logRound(0);run.stats.rounds++
     if(d.rtick)J.n=(J.n||0)+(d.rtick(run,J)||0);
     if(d.end){const r=d.end(run,J,rnd);if(r){if(r.money)lines.push({t:d.name,m:r.money,j:J.u});if(r.gone){gone.push(J.id);run.jokers=run.jokers.filter(x=>x!==J);return;}}}
     if(d.evo){const have=d.evo.on==='v'?(J.v||0):(J.n||0);if(have>=d.evo.goal){const to=typeof d.evo.to==='function'?d.evo.to(J):d.evo.to;
-      evo.push({from:J.id,to,u:J.u});J.id=to;J.n=0;if(!d.evo.keepV)J.v=0;J.sell=null;delete J.t;run.stats.evolved++;ctr('evo');ctr('ev_'+to);meet(to);}}});
+      evo.push({from:J.id,to,u:J.u});J.id=to;J.n=0;if(!d.evo.keepV)J.v=0;J.sell=null;delete J.t;run.stats.evolved++;ctr('evo');cmax('mx_evoRun',run.stats.evolved);ctr('ev_'+to);meet(to);}}});
   if(!m.noInt){const it=Math.min(m.imax,Math.floor(Math.max(0,run.money)/R.interestPer))*m.irate;if(it>0)lines.push({t:`이자 (💰${R.interestPer}마다 ${m.irate})`,m:it});}
   run.cash={lines,total:lines.reduce((s,l)=>s+l.m,0),evo,gone,blue};run.phase='cash';}
 function cashOut(){if(run.phase!=='cash')return false;run.money+=run.cash.total;run.stats.maxMoney=Math.max(run.stats.maxMoney,run.money);cmax('mx_money',run.money);
   const wasBoss=run.blind===2,wasFinal=wasBoss&&run.ante===8;run.cash=null;
   if(wasBoss){run.ante++;run.blind=0;newAnte();}else run.blind++;
   cmax('mx_ante',run.ante);
-  if(wasFinal&&!run.won){run.won=true;ctr('wins');cmax('mx_stake',run.stake);}
+  if(wasFinal&&!run.won){run.won=true;if(run.ch){ctr('chwins');ctr('ch_'+run.ch);}else{ctr('wins');cmax('mx_stake',run.stake);if(run.jokers.length<=3)ctr('win3jk');}}
   run.rd=null;openShop();return true;}
 
 /* ---------- 건너뛰기 · 보너스 쿠폰 ---------- */
@@ -260,7 +263,7 @@ function giveTag(id){const T=TG[id];const n=id==='t_double'?1:1+(run.dbl||0);if(
     else if(T.now==='invest')run.invest++;
     else if(T.now==='boss'){pickBoss(run.boss);out.boss=run.boss;}
     else if(T.now==='double')run.dbl=(run.dbl||0)+1;
-    else if(T.pack)run.pq.push({pk:T.pack,sz:T.pack==='stone'?'n':'m'});
+    else if(T.pack)run.pq.push({pk:T.pack==='joker'&&chOf()&&chOf().noJk?'berry':T.pack,sz:T.pack==='stone'?'n':'m'});
     else run.tags.push(id);}
   if(run.pq.length&&run.phase==='select'){const q=run.pq.shift();openPack(q.pk,q.sz,'select');out.pack=1;}
   return out;}
@@ -271,23 +274,25 @@ function rerollBoss(){const m=mods();if(run.phase!=='select'&&run.phase!=='shop'
 function randJoker(rarity){const own=new Set(run.jokers.map(J=>J.id)),lk=new Set(run.locked||[]);
   const ok=j=>!j.evoOnly&&!j.legend&&!lk.has(j.id)&&(!rarity||j.r===rarity);
   let pool=PK_JOKERS.filter(j=>ok(j)&&!own.has(j.id));if(!pool.length)pool=PK_JOKERS.filter(ok);if(!pool.length)pool=PK_JOKERS.filter(j=>!j.evoOnly&&!j.legend);return pick(pool).id;}
-function randLegend(){const L=PK_JOKERS.filter(j=>j.legend),p=L.filter(j=>!hasJ(j.id));return pick(p.length?p:L).id;}
+function randLegend(){const lk=new Set(run.locked||[]),L=PK_JOKERS.filter(j=>j.legend&&!lk.has(j.id)),p=L.filter(j=>!hasJ(j.id));if(!L.length)return randJoker('R');return pick(p.length?p:L).id;}
 const randRarity=()=>wpick([['C',70],['U',25],['R',5]]);
 function randBerry(){const pool=PK_BERRIES.filter(b=>!b.secret||run.plays[b.hand]>0);return pick(pool).id;}
 const randTM=()=>pick(PK_TMS).id;
-const randStone=()=>rnd()<0.03?'sp_wing':pick(PK_STONES.filter(s=>!s.rare)).id;
+const randStone=()=>rnd()<0.03&&!(chOf()&&chOf().noJk)?'sp_wing':pick(PK_STONES.filter(s=>!s.rare)).id;
 function randVoucher(excl){const own=new Set(run.vouchers||[]),lk=new Set(run.locked||[]),ex=new Set(excl||[]);
   const pool=PK_VOUCHERS.filter(v=>!own.has(v.id)&&!lk.has(v.id)&&!ex.has(v.id)&&(!v.up||own.has(v.up)));return pool.length?pick(pool).id:null;}
 function rollEd(){const r=rnd(),k=mods().edRate;if(r<0.003*k)return 'gold';if(r<0.006*k)return 'rainbow';if(r<0.02*k)return 'anim';if(r<0.04*k)return 'holo';return null;}
-function jokerItem(rar,ed){const id=randJoker(rar);meet(id);const e=ed===undefined?rollEd():ed;return{kind:'joker',id,ed:e||null,base:JK[id].cost+(e?PK_ED[e].cost:0)};}
-function shopCard(){const m=mods();const k=wpick([['joker',20],['berry',m.berryW],['tm',m.tmW],['stone',m.stoneW]]);
+const rollEternal=()=>run.stake>=6&&rnd()<1/3?1:0;
+function jokerItem(rar,ed){const id=randJoker(rar);meet(id);const e=ed===undefined?rollEd():ed;const it={kind:'joker',id,ed:e||null,base:JK[id].cost+(e?PK_ED[e].cost:0)};if(rollEternal())it.eternal=1;return it;}
+function shopCard(){const m=mods();const k=wpick([['joker',chOf()&&chOf().noJk?0:20],['berry',m.berryW],['tm',m.tmW],['stone',m.stoneW]]);
   if(k==='joker')return jokerItem(randRarity());if(k==='berry')return{kind:'berry',id:randBerry(),base:3};if(k==='tm')return{kind:'tm',id:randTM(),base:3};return{kind:'stone',id:randStone(),base:4};}
-function packItem(){const pk=wpick([['berry',4],['tm',4],['joker',1.2],['card',4],['stone',0.6]]),sz=wpick([['n',6],['j',3],['m',1]]);return{kind:'pack',pk,sz,base:PK_PSIZE[sz].cost};}
+function packItem(){const pk=wpick([['berry',4],['tm',4],['joker',chOf()&&chOf().noJk?0:1.2],['card',4],['stone',0.6]]),sz=wpick([['n',6],['j',3],['m',1]]);return{kind:'pack',pk,sz,base:PK_PSIZE[sz].cost};}
 function refreshCosts(){const S=run.shop;if(!S)return;S.cards.forEach(c=>{if(c)c.cost=price(c.base);});S.packs.forEach(p=>{if(p)p.cost=price(p.base);});S.vcost=price(10);}
 function openShop(){const m=mods();const S=run.shop={cards:[],packs:[packItem(),packItem()],reroll:m.reroll,vch:run.vch?[run.vch]:[],free:run.jokers.filter(J=>J.id==='aipom').length};
   for(let i=0;i<m.shop;i++)S.cards.push(shopCard());
   let freeAll=false;
   run.tags=run.tags.filter(t=>{const T=TG[t];if(!T)return false;
+    if(T.shop&&chOf()&&chOf().noJk)return false;
     if(T.shop){S.cards.unshift(Object.assign(jokerItem(T.shop,T.ed||null),{base:0,gift:1}));return false;}
     if(T.fx==='d6'){S.reroll=0;return false;}if(T.fx==='free'){freeAll=true;return false;}
     if(T.fx==='vch'){const v=randVoucher(S.vch);if(v)S.vch.push(v);return false;}return true;});
@@ -296,9 +301,9 @@ function openShop(){const m=mods();const S=run.shop={cards:[],packs:[packItem(),
 function reroll(){const S=run.shop;if(run.phase!=='shop')return false;const free=S.free>0,cost=free?0:S.reroll;if(!canPay(cost))return false;
   if(free)S.free--;else{run.money-=cost;S.reroll++;}
   const m=mods();S.cards=[];for(let i=0;i<m.shop;i++)S.cards.push(shopCard());refreshCosts();ctr('rerolls');each('onReroll');return true;}
-function addJoker(id,ed){const m=mods();if(run.jokers.length>=m.js+(ed==='gold'?1:0))return false;run.jokers.push({u:++run.uid,id,v:0,n:0,ed:ed||null});meet(id);return true;}
+function addJoker(id,ed,eternal){const m=mods();if(chOf()&&chOf().noJk)return false;if(run.jokers.length>=m.js+(ed==='gold'?1:0))return false;const J={u:++run.uid,id,v:0,n:0,ed:ed||null};if(eternal)J.eternal=1;run.jokers.push(J);meet(id);return true;}
 function buy(i){const S=run.shop,it=S&&S.cards[i];if(run.phase!=='shop'||!it||!canPay(it.cost))return false;
-  if(it.kind==='joker'){if(!addJoker(it.id,it.ed))return false;ctr('buysJ');if(it.ed)ctr('buysEd');}else{if(run.cons.length>=mods().cs)return false;run.cons.push(it.id);}
+  if(it.kind==='joker'){if(!addJoker(it.id,it.ed,it.eternal))return false;ctr('buysJ');if(it.ed)ctr('buysEd');}else{if(run.cons.length>=mods().cs)return false;run.cons.push(it.id);}
   run.money-=it.cost;S.cards[i]=null;ctr('buys');return true;}
 function buyVoucher(i){const S=run.shop,id=S&&S.vch[i];if(run.phase!=='shop'||!id)return false;const c=price(10);if(!canPay(c))return false;
   run.money-=c;run.vouchers.push(id);if(run.vch===id)run.vch=null;S.vch[i]=null;ctr('vouchers');
@@ -310,14 +315,14 @@ function favHand(){const e=Object.entries(run.plays).filter(x=>x[1]>0).sort((a,b
 function openPack(pk,sz,ret){const n=PK_PACKS[pk].n+PK_PSIZE[sz].add,opts=[],m=mods();
   for(let k=0;k<n;k++){let o,guard=0;
     do{if(pk==='berry')o=(k===0&&m.scope&&favHand())?PK_BERRIES.find(b=>b.hand===favHand()).id:randBerry();else if(pk==='tm')o=randTM();else if(pk==='stone')o=randStone();
-      else if(pk==='joker'){const id=randJoker(randRarity());o={id,ed:rollEd()};}else o=randPlayCard();}
+      else if(pk==='joker'){const id=randJoker(randRarity());o={id,ed:rollEd()};if(rollEternal())o.eternal=1;}else o=randPlayCard();}
     while(guard++<20&&(typeof o==='string'?opts.includes(o):pk==='joker'&&opts.some(x=>x.id===o.id)));
     if(pk==='joker')meet(o.id);opts.push(o);}
   const needHand=pk==='tm'||pk==='stone';
   run.pack={pk,sz,opts,left:PK_PSIZE[sz].pick,picked:0,hand:needHand?(run.rd&&run.phase==='play'?run.rd.hand.slice():shuffle(run.deck.map(c=>c.u)).slice(0,mods().hand)):[],ret:ret||'shop'};
   run.phase='pack';}
 function pickPack(i,uids){const P=run.pack;if(run.phase!=='pack'||!P)return false;const o=P.opts[i];if(o==null)return false;
-  if(P.pk==='joker'){if(!addJoker(o.id,o.ed))return false;}
+  if(P.pk==='joker'){if(!addJoker(o.id,o.ed,o.eternal))return false;}
   else if(P.pk==='card'){addCard(o);ctr('added');}
   else if(P.pk==='berry'){useItem(o,[]);}
   else{const t=ITEM[o];uids=(uids||[]).filter(u=>P.hand.includes(u));if(uids.length<t.need[0]||uids.length>t.need[1])return false;if(!itemReady(t,uids))return false;useItem(o,uids);}
@@ -326,7 +331,7 @@ function pickPack(i,uids){const P=run.pack;if(run.phase!=='pack'||!P)return fals
 function closePack(skipped){const P=run.pack,ret=P?P.ret:'shop';if(skipped&&P&&!P.picked){ctr('pkSkip');each('onSkipPack');}run.pack=null;
   if(run.pq&&run.pq.length){const q=run.pq.shift();openPack(q.pk,q.sz,ret);return;}run.phase=ret;}
 function skipPack(){if(run.phase!=='pack')return false;closePack(true);return true;}
-function sellJoker(j){if(!['shop','play','select'].includes(run.phase))return false;const J=run.jokers[j];if(!J)return false;run.money+=sellOf(J);run.jokers.splice(j,1);run.stats.sold++;ctr('sold');
+function sellJoker(j){if(!['shop','play','select'].includes(run.phase))return false;const J=run.jokers[j];if(!J||J.eternal)return false;run.money+=sellOf(J);run.jokers.splice(j,1);run.stats.sold++;ctr('sold');
   if(run.rd)run.rd.vsold=true;each('onSell');return true;}
 function sellCons(i){if(!run.cons[i])return false;run.money+=1;run.cons.splice(i,1);ctr('sold');each('onSell');return true;}
 function moveJoker(j,dir){const k=j+dir;if(k<0||k>=run.jokers.length)return false;[run.jokers[j],run.jokers[k]]=[run.jokers[k],run.jokers[j]];return true;}
@@ -335,7 +340,7 @@ function nextBlind(){if(run.phase!=='shop')return false;run.jokers.slice().forEa
 /* ---------- 열매 · 기술머신 · 신비한 돌 쓰기 ---------- */
 function itemReady(t){const m=mods(),free=m.js-run.jokers.length;
   if((t.sigil||t.ouija||t.immolate||t.fossil)&&!handOf().length)return false;
-  if((t.wraith||t.soul)&&free<1)return false;if(t.ankh&&(!run.jokers.length||free<1))return false;
+  if((t.wraith||t.soul||t.ankh)&&chOf()&&chOf().noJk)return false;if((t.wraith||t.soul)&&free<1)return false;if(t.ankh&&(!run.jokers.length||free<1))return false;
   if((t.ecto||t.hex)&&!run.jokers.length)return false;if(t.shine&&!run.jokers.some(J=>!J.ed))return false;
   if(t.mimic&&(!run.lastItem||run.lastItem==='tm_mimic'))return false;return true;}
 function canUse(id,uids){const t=ITEM[id];if(!t)return false;if(t.kind==='berry')return true;const n=(uids||[]).length;return n>=t.need[0]&&n<=t.need[1]&&itemReady(t);}
@@ -370,8 +375,8 @@ function useItem(id,uids){const t=ITEM[id],out={id},m=mods();
   if(t.ouija){const r=2+Math.floor(rnd()*13);cardsOf(H).forEach(c=>{c.r=r;if(c.e==='stone')delete c.e;});run.hmod=(run.hmod||0)+1;out.rank=r;}
   if(t.immolate){const del=shuffle(H.slice()).slice(0,5);del.forEach(destroyCard);run.money+=20;out.money=20;}
   if(t.ecto){const c=run.jokers.filter(J=>!J.ed);const J=c.length?pick(c):null;if(J)J.ed='gold';run.hmod=(run.hmod||0)+1;}
-  if(t.ankh){const J=pick(run.jokers);const cp=Object.assign({},J,{u:++run.uid,ed:J.ed==='gold'?null:J.ed});run.jokers=[J,cp];}
-  if(t.hex){const J=pick(run.jokers);J.ed='rainbow';run.jokers=[J];}
+  if(t.ankh){const J=pick(run.jokers);const cp=Object.assign({},J,{u:++run.uid,ed:J.ed==='gold'?null:J.ed});delete cp.eternal;run.jokers=[J,cp].concat(run.jokers.filter(x=>x!==J&&x.eternal));}
+  if(t.hex){const J=pick(run.jokers);J.ed='rainbow';run.jokers=[J].concat(run.jokers.filter(x=>x!==J&&x.eternal));}
   if(t.cryptid&&cs[0]){for(let k=0;k<t.cryptid;k++)addCard(cs[0],true);}
   if(t.fossil){const H2=H.slice();if(H2.length)destroyCard(pick(H2));for(let k=0;k<2;k++)addCard({r:14,s:pick(PK_SUIT_KEYS),e:pick(['bonus','mult','glass','steel','gold','lucky','wild'])},true);}
   if(t.blackhole)PK_HANDS.forEach(h=>run.levels[h.id]++);
@@ -418,7 +423,7 @@ function aiShop(){let guard=0;const S=run.shop;
   for(let i=run.cons.length-1;i>=0;i--){const t=ITEM[run.cons[i]];if(t.kind==='berry'||(t.kind==='tm'&&t.need[1]===0))useCons(i,[]);}
   const tryJoker=(id,cost,doBuy)=>{const cur=valueOf(run.jokers);const cand={u:-99,id,v:0};
     if(run.jokers.length<mods().js){const nv=valueOf(run.jokers.concat([cand]));if(nv>cur*1.02||run.jokers.length<2){doBuy();return true;}return false;}
-    let bestJ=-1,bestV=cur*1.08;run.jokers.forEach((J,j)=>{const js=run.jokers.slice();js[j]=cand;const v=valueOf(js);if(v>bestV){bestV=v;bestJ=j;}});
+    let bestJ=-1,bestV=cur*1.08;run.jokers.forEach((J,j)=>{if(J.eternal)return;const js=run.jokers.slice();js[j]=cand;const v=valueOf(js);if(v>bestV){bestV=v;bestJ=j;}});
     if(bestJ>=0&&run.money+sellOf(run.jokers[bestJ])>=cost){sellJoker(bestJ);doBuy();return true;}return false;};
   // 도구: 돈이 넉넉하면 산다 (손패·내기·칸 위주)
   const good=['shoes','shoes2','rod','rod2','pc2','vac','learn','bike','coupon','piggy'];
@@ -442,7 +447,7 @@ function aiRun(maxAnte){maxAnte=maxAnte||8;let guard=0;while(!run.over&&guard++<
   return score();}
 
 root.PK={RULES:R,HANDS:PK_HANDS,HAND,JOKERS:PK_JOKERS,JOKER:JK,BERRIES:PK_BERRIES,TMS:PK_TMS,STONES:PK_STONES,ITEM,SUITS:PK_SUITS,SUIT_KEYS:PK_SUIT_KEYS,ART:PK_ART,BOSSES:PK_BOSSES,FINALS:PK_FINALS,SMALL:PK_SMALL,BIG:PK_BIG,
-  ENH:PK_ENH,ED:PK_ED,RIB:PK_RIB,VOUCHERS:PK_VOUCHERS,VOUCHER:VC,TAGS:PK_TAGS,TAG:TG,PACKS:PK_PACKS,PSIZE:PK_PSIZE,BAGS:PK_BAGS,BAG,STAKES:PK_STAKES,UNLOCKS:PK_UNLOCKS,
+  ENH:PK_ENH,ED:PK_ED,RIB:PK_RIB,VOUCHERS:PK_VOUCHERS,VOUCHER:VC,TAGS:PK_TAGS,TAG:TG,PACKS:PK_PACKS,PSIZE:PK_PSIZE,BAGS:PK_BAGS,BAG,STAKES:PK_STAKES,UNLOCKS:PK_UNLOCKS,CHALLENGES:PK_CHALLENGES,CHAL:PK_CHAL,chOf,stakeMul:pkStakeMul,
   rankLabel:pkRankLabel,rankChips:pkRankChips,get run(){return run;},use(r){run=r?migrate(r):r;return run;},newRun,blindInfo,bossDef,curBoss,bossFx,targetOf,mods,price,canPay,card,cardsOf,debuffed,evalHand,handChips,flags,
   preview,scorePlay,startBlind,canPlay,play,discard,cashOut,reroll,buy,buyVoucher,buyPack,pickPack,skipPack,skipBlind,rerollBoss,sellJoker,sellCons,sellOf,moveJoker,nextBlind,canUse,useCons,endless,score,
   bestPlay,aiRound,aiShop,aiRun,effOf};

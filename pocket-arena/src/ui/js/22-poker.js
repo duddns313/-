@@ -7,7 +7,7 @@
 function PKS(){const S=SAVE.pk||(SAVE.pk={run:null,stats:{runs:0,wins:0,bestAnte:0,bestScore:0},hist:[]});
   if(!S.life){S.life={runs:S.stats.runs||0,wins:S.stats.wins||0,mx_ante:S.stats.bestAnte||0,mx_best:S.stats.bestScore||0,losses:(S.hist||[]).filter(h=>!h.won&&!h.quit).length};
     (S.hist||[]).forEach(h=>{Object.entries(h.plays||{}).forEach(([k,v])=>{S.life['p_'+k]=(S.life['p_'+k]||0)+v;});(h.jk||[]).forEach(id=>{S.seen=S.seen||[];if(!S.seen.includes(id))S.seen.push(id);});});}
-  S.unl=S.unl||[];S.seen=S.seen||[];S.stk=S.stk||{};S.fresh=S.fresh||[];return S;}
+  S.unl=S.unl||[];S.seen=S.seen||[];S.stk=S.stk||{};S.fresh=S.fresh||[];S.chw=S.chw||{};return S;}
 let PKsel=[],PKsort='rank',PKbusy=false,PKtip=null;
 const pkWait=ms=>new Promise(r=>setTimeout(r,ms));
 const pkFmt=n=>Math.floor(n).toLocaleString('ko-KR');
@@ -20,7 +20,7 @@ const pkRun=()=>PK.run;
 function pkSave(){pkSync();PKS().run=PK.run&&!PK.run.over&&!PK.run.ended?PK.run:null;save();}
 
 /* ---------- 해금 ---------- */
-function pkLife(){const S=PKS();return Object.assign({},S.life,{seen:S.seen.length});}
+function pkLife(){const S=PKS();return Object.assign({},S.life,{seen:S.seen.length,bagwins:Object.values(S.stk).filter(v=>v>0).length});}
 function pkSync(){const S=PKS(),r=PK.run;
   if(r){const c=r.ctr||{},s=r.ctrS||{};for(const k in c){if(k.startsWith('mx_'))S.life[k]=Math.max(S.life[k]||0,c[k]);else S.life[k]=(S.life[k]||0)+c[k]-(s[k]||0);}r.ctrS=Object.assign({},c);
     (r.seen||[]).forEach(id=>{if(!S.seen.includes(id))S.seen.push(id);});}
@@ -55,7 +55,7 @@ const PK_RAR={C:['일반','var(--r-C)'],U:['고급','var(--r-U)'],R:['희귀','v
 function pkJBadge(J){const d=PK.JOKER[J.id];if(d.evo){const have=d.evo.on==='v'?(J.v||0):(J.n||0);return{t:`${Math.min(have,d.evo.goal)}/${d.evo.goal}`,evo:1};}
   if(d.show)return J.v?{t:d.show(J)}:null;return d.grow&&J.v?{t:'+'+J.v}:null;}
 function pkJoker(J,i,o){o=o||{};const d=PK.JOKER[J.id];const b=pkJBadge(J);
-  return `<button type="button" class="pkj${o.sleep?' sleep':''}${J.ed?' ed-'+J.ed:''}${d.legend?' leg':''}" style="--rc:${PK_RAR[d.r][1]}" data-j="${i}"><img src="${spr(d.dex)}" alt="">${b?`<i class="pkj-v${b.evo?' evo':''}">${b.evo?'⬆':''}${b.t}</i>`:''}${o.sleep?'<i class="pkj-z">💤</i>':''}</button>`;}
+  return `<button type="button" class="pkj${o.sleep?' sleep':''}${J.ed?' ed-'+J.ed:''}${d.legend?' leg':''}" style="--rc:${PK_RAR[d.r][1]}" data-j="${i}"><img src="${spr(d.dex)}" alt="">${b?`<i class="pkj-v${b.evo?' evo':''}">${b.evo?'⬆':''}${b.t}</i>`:''}${o.sleep?'<i class="pkj-z">💤</i>':''}${J.eternal?'<i class="pkj-pin">📌</i>':''}</button>`;}
 const pkItemIcon=id=>({berry:'🫐',tm:'💿',stone:'🔮'})[PK.ITEM[id].kind];
 const PK_IKIND={berry:'열매',tm:'기술머신',stone:'신비한 돌'};
 function pkItemText(id){const t=PK.ITEM[id];if(t.kind==='berry'){const h=PK.HAND[t.hand],r=pkRun(),lv=r?r.levels[t.hand]:1;return `<b>${h.name}</b> 레벨업 (Lv.${lv} → ${lv+1}) · +${h.lc}칩 +${h.lm}배수`;}return t.text;}
@@ -65,13 +65,14 @@ function pkJokerRow(o){o=o||{};const r=pkRun(),m=PK.mods(),sl=r.rd&&r.rd.sleepId
   const cons=r.cons.map((id,i)=>`<button type="button" class="pki k-${PK.ITEM[id].kind}" data-ci="${i}"><span>${pkItemIcon(id)}</span><small>${PK.ITEM[id].name}</small></button>`).join('')+Array(Math.max(0,m.cs-r.cons.length)).fill('<span class="pki empty"></span>').join('');
   return `<div class="pkrow"><div class="pkjs">${js}${empty}</div><div class="pkis">${cons}</div></div>`;}
 function pkTop(){const r=pkRun(),B=PK.BAG[r.bag]||PK.BAG.red;return `<div class="pktop"><button type="button" class="bgbtn" id="pkX">←</button><span class="pkbadge">🏅 <b>${Math.min(r.ante,8)}</b>/8${r.ante>8?` · ♾${r.ante-8}`:''}</span>
-  <button type="button" class="pkbagchip" id="pkRunInfo" style="--bc:${B.color}">🎒${r.stake>1?` ${r.stake}단계`:''}${r.vouchers.length?` · 🧰${r.vouchers.length}`:''}</button><span class="pkmoney">💰<b>${r.money}</b></span><button type="button" class="bgbtn" id="pkHelp">족보</button></div>`;}
+  <button type="button" class="pkbagchip" id="pkRunInfo" style="--bc:${B.color}">${r.ch?PK.CHAL[r.ch].icon+' 챌린지':'🎒'}${r.stake>1?` ${r.stake}단계`:''}${r.vouchers.length?` · 🧰${r.vouchers.length}`:''}</button><span class="pkmoney">💰<b>${r.money}</b></span><button type="button" class="bgbtn" id="pkHelp">족보</button></div>`;}
 function pkBindCommon(R){const x=R.querySelector('#pkX');if(x)x.onclick=()=>{pkSave();pkHome();};const h=R.querySelector('#pkHelp');if(h)h.onclick=pkRules;const ri=R.querySelector('#pkRunInfo');if(ri)ri.onclick=pkRunInfo;
   R.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>pkJokerSheet(+b.dataset.j));R.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>pkConsSheet(+b.dataset.ci));}
 const pkTrImg=img=>trImg(img);
 function pkRunInfo(){const r=pkRun(),B=PK.BAG[r.bag],st=PK.STAKES.filter(s=>s.n<=r.stake&&s.n>1),m=PK.mods();
   const tags=r.tags.map(t=>`<li>${PK.TAG[t].icon} <b>${PK.TAG[t].name}</b> — ${PK.TAG[t].text}</li>`).join('');
-  openLayer(`<div class="sheet"><h3>🎒 ${B.name} · 도전 ${r.stake}단계</h3><p>${B.text}</p>${st.length?`<ul class="pkul">${st.map(s=>`<li>${s.name}: ${s.text}</li>`).join('')}</ul>`:''}
+  const CH=r.ch?PK.CHAL[r.ch]:null;
+  openLayer(`<div class="sheet">${CH?`<h3>${CH.icon} 챌린지: ${CH.name}</h3><p>${CH.text}</p>`:`<h3>🎒 ${B.name} · 도전 ${r.stake}단계</h3><p>${B.text}</p>`}${st.length?`<ul class="pkul">${st.map(s=>`<li>${s.name}: ${s.text}</li>`).join('')}</ul>`:''}
     <h4>🧰 산 도구</h4>${r.vouchers.length?`<ul class="pkul">${r.vouchers.map(v=>`<li>${PK.VOUCHER[v].icon} <b>${PK.VOUCHER[v].name}</b> — ${PK.VOUCHER[v].text}</li>`).join('')}</ul>`:'<p class="hint">아직 없어요. 상점에서 배지마다 하나씩 나와요.</p>'}
     ${tags?`<h4>🎫 가진 쿠폰</h4><ul class="pkul">${tags}</ul>`:''}${r.dbl?`<p>✌ 다음 쿠폰 ×${1+r.dbl}</p>`:''}
     <p class="hint">덱 ${r.deck.length}장 · 손패 ${m.hand}장 · 내기 ${m.hands}번 · 버리기 ${m.disc}번</p>
@@ -82,7 +83,7 @@ function pkDeckView(){const r=pkRun(),so=PK.SUIT_KEYS;const cs=r.deck.slice().so
 
 /* ---------- 첫 화면 ---------- */
 function pkHome(){PKbusy=false;const S=PKS(),st=S.stats,live=S.run&&!S.run.over;pkSync();
-  const hist=(S.hist||[]).slice(0,6).map(h=>`<div class="pkh-row"><b>${h.won?'🏆':'🏅 '+Math.min(h.ante,8)}</b><span>${h.won?'클리어':`배지 ${h.ante-1}개`}${h.bag&&h.bag!=='red'&&PK.BAG[h.bag]?` · ${PK.BAG[h.bag].name}`:''}${h.stake>1?` · ${h.stake}단계`:''} · 최고 한 방 ${pkFmt(h.best)}</span><span class="pkh-mons">${(h.jokers||[]).map(d=>`<img src="${spr(d)}" alt="">`).join('')}</span></div>`).join('');
+  const hist=(S.hist||[]).slice(0,6).map(h=>`<div class="pkh-row"><b>${h.won?'🏆':'🏅 '+Math.min(h.ante,8)}</b><span>${h.won?'클리어':`배지 ${h.ante-1}개`}${h.ch&&PK.CHAL[h.ch]?` · ${PK.CHAL[h.ch].icon} ${PK.CHAL[h.ch].name}`:h.bag&&h.bag!=='red'&&PK.BAG[h.bag]?` · ${PK.BAG[h.bag].name}`:''}${h.stake>1?` · ${h.stake}단계`:''} · 최고 한 방 ${pkFmt(h.best)}</span><span class="pkh-mons">${(h.jokers||[]).map(d=>`<img src="${spr(d)}" alt="">`).join('')}</span></div>`).join('');
   const nU=S.unl.length,tU=PK.UNLOCKS.length,seenN=S.seen.length,tJ=PK.JOKERS.length;
   const R=pkShow(`<div class="pk pkhome"><div class="pktop"><button type="button" class="bgbtn" id="pkOut">← 나가기</button><b>🃏 포커몬</b></div>
     <div class="pkh-hero"><h2>족보로 관장을 이겨라!</h2><p>포켓몬 카드로 포커 족보를 만들어 <b>목표 점수</b>를 넘기면 이겨요.<br>점수는 <b class="c">칩</b> × <b class="m">배수</b>. <b>동료 포켓몬</b>을 모으면 점수가 폭발해요.</p>
@@ -110,14 +111,15 @@ function pkSetup(){const S=PKS();let bag=S.lastBag&&PK.BAG[S.lastBag]&&!pkIsLock
       <h3 class="pk-t">도전 단계</h3><div class="pkstakes">${PK.STAKES.map(s=>`<button type="button" class="pkst${s.n===stake?' on':''}" data-st="${s.n}" ${s.n>mx?'disabled':''}>${s.n>mx?'🔒':s.n}</button>`).join('')}</div>
       <ul class="pkstake-d">${PK.STAKES.filter(s=>s.n<=stake).map(s=>`<li>${s.n===1?'⭐':'➕'} ${s.text}</li>`).join('')}</ul>
       <p class="bghint">${mx<8?`클리어하면 다음 도전 단계가 열려요 (지금 ${mx}단계까지).`:'모든 도전 단계가 열렸어요!'}</p>
-      <div class="pks-btns"><button type="button" class="bgbig" id="pkGoRun">이 가방으로 시작!</button></div></div>`);
+      <div class="pks-btns"><button type="button" class="bgbig" id="pkGoRun">이 가방으로 시작!</button>${pkChalBtn()}</div></div>`);
     R.querySelector('#pkBk').onclick=pkHome;
     R.querySelectorAll('[data-bag]').forEach(b=>b.onclick=()=>{if(b.classList.contains('lock')){pkNote('아직 잠겨 있어요. 조건을 채우면 열려요.');return;}bag=b.dataset.bag;draw();});
     R.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{stake=+b.dataset.st;draw();});
-    R.querySelector('#pkGoRun').onclick=()=>{S.lastBag=bag;S.lastStake=stake;pkNew(bag,stake);};};
+    R.querySelector('#pkGoRun').onclick=()=>{S.lastBag=bag;S.lastStake=stake;pkNew(bag,stake);};
+    const cb=R.querySelector('#pkChal');if(cb)cb.onclick=pkChal;};
   draw();}
-function pkNew(bag,stake){const S=PKS();if(S.run&&!S.run.over){PK.use(S.run);pkFinish(S.run,true);}
-  PK.newRun({seed:(Date.now()^Math.floor(Math.random()*1e9))>>>0,bag:bag||'red',stake:stake||1,locked:pkLocked()});PKsel=[];S.stats.runs++;S.life.runs=(S.life.runs||0)+1;S.fresh=[];pkSave();pkRoute();}
+function pkNew(bag,stake,ch){const S=PKS();if(S.run&&!S.run.over){PK.use(S.run);pkFinish(S.run,true);}
+  PK.newRun({seed:(Date.now()^Math.floor(Math.random()*1e9))>>>0,bag:bag||'red',stake:stake||1,ch:ch||null,locked:pkLocked()});PKsel=[];S.stats.runs++;S.life.runs=(S.life.runs||0)+1;S.fresh=[];pkSave();pkRoute();}
 function pkRoute(){const r=pkRun();if(!r){pkHome();return;}
   ({select:pkSelect,play:pkPlay,cash:pkCash,shop:pkShop,pack:pkPack,over:pkOver}[r.phase]||pkHome)();}
 
@@ -212,7 +214,7 @@ async function pkDoPlay(){if(PKbusy)return;const r=pkRun(),uids=PKsel.slice();if
   PKbusy=true;PKtip=null;const played=PK.cardsOf(uids).map(c=>Object.assign({},c));const R=$('#rogue');
   const P=R.querySelector('#pkPlayed');P.innerHTML=played.map(c=>pkCard(c)).join('');fixImgs();uids.forEach(u=>{const h=R.querySelector(`#pkHand [data-u="${u}"]`);if(h)h.classList.add('gone');});
   R.querySelectorAll('.pkctl button').forEach(b=>b.disabled=true);SND.card&&SND.card();
-  const amber=PK.bossFx()&&PK.bossFx().amber;
+  const amber=(PK.bossFx()&&PK.bossFx().amber)||(PK.chOf()&&PK.chOf().amber);
   const jBefore=r.jokers.slice();
   const res=PK.play(uids);PKsel=[];
   if(amber){const row=R.querySelector('.pkrow');if(row){row.outerHTML=pkJokerRow({showSleep:1});fixImgs();pkBindCommon(R);}}
@@ -271,7 +273,7 @@ function pkCash(){const r=pkRun(),C=r.cash;
 /* ---------- 상점 ---------- */
 function pkShopItem(it,i){if(!it)return `<div class="pks-it sold">팔렸어요</div>`;const can=PK.canPay(it.cost);
   const btn=`<button type="button" class="pkbuy" data-buy="${i}" ${can?'':'disabled'}>${it.cost?'💰'+it.cost:'공짜'}</button>`;
-  if(it.kind==='joker'){const d=PK.JOKER[it.id];return `<div class="pks-it jk${it.ed?' ed-'+it.ed:''}" style="--rc:${PK_RAR[d.r][1]}"><img src="${spr(d.dex)}" alt=""><div><b>${d.name}</b> <small class="rar">${PK_RAR[d.r][0]}</small>${pkEdTag(it.ed)}${it.gift?' <small class="rar">🎫 쿠폰</small>':''}<p>${d.text}${it.ed?` · <b>${PK.ED[it.ed].name}</b>: ${PK.ED[it.ed].text}`:''}</p>${d.evo?`<small class="pkevo-t">⬆ ${d.evo.what} ${d.evo.goal}번이면 진화</small>`:''}</div>${btn}</div>`;}
+  if(it.kind==='joker'){const d=PK.JOKER[it.id];return `<div class="pks-it jk${it.ed?' ed-'+it.ed:''}" style="--rc:${PK_RAR[d.r][1]}"><img src="${spr(d.dex)}" alt=""><div><b>${d.name}</b> <small class="rar">${PK_RAR[d.r][0]}</small>${pkEdTag(it.ed)}${it.eternal?' <small class="pkpin">📌 고집</small>':''}${it.gift?' <small class="rar">🎫 쿠폰</small>':''}<p>${d.text}${it.ed?` · <b>${PK.ED[it.ed].name}</b>: ${PK.ED[it.ed].text}`:''}</p>${d.evo?`<small class="pkevo-t">⬆ ${d.evo.what} ${d.evo.goal}번이면 진화</small>`:''}</div>${btn}</div>`;}
   const t=PK.ITEM[it.id];return `<div class="pks-it it k-${t.kind}"><span class="ic">${pkItemIcon(it.id)}</span><div><b>${t.name}</b> <small class="rar">${PK_IKIND[t.kind]}</small><p>${pkItemText(it.id)}</p></div>${btn}</div>`;}
 function pkPackName(p){return `${PK.PSIZE[p.sz].name}${PK.PACKS[p.pk].name}`;}
 function pkPackDesc(p){const n=PK.PACKS[p.pk].n+PK.PSIZE[p.sz].add,k=PK.PSIZE[p.sz].pick;return `${PK.PACKS[p.pk].text} ${n}개 중 ${k}개`;}
@@ -296,7 +298,7 @@ function pkShop(){const r=pkRun(),S=r.shop,m=PK.mods();
 function pkPack(){const r=pkRun(),P=r.pack;const useHand=P.pk==='tm'||P.pk==='stone';PKsel=PKsel.filter(u=>P.hand.includes(u));
   const maxSel=Math.max(1,...P.opts.filter(o=>typeof o==='string'&&PK.ITEM[o].kind!=='berry').map(o=>PK.ITEM[o].need[1]));
   const opt=(o,i)=>{if(o==null)return `<div class="pks-it sold">골랐어요</div>`;
-    if(P.pk==='joker'){const d=PK.JOKER[o.id];return `<div class="pks-it jk${o.ed?' ed-'+o.ed:''}" style="--rc:${PK_RAR[d.r][1]}"><img src="${spr(d.dex)}" alt=""><div><b>${d.name}</b> <small class="rar">${PK_RAR[d.r][0]}</small>${pkEdTag(o.ed)}<p>${d.text}</p></div><button type="button" class="pkbuy" data-pick="${i}">고르기</button></div>`;}
+    if(P.pk==='joker'){const d=PK.JOKER[o.id];return `<div class="pks-it jk${o.ed?' ed-'+o.ed:''}" style="--rc:${PK_RAR[d.r][1]}"><img src="${spr(d.dex)}" alt=""><div><b>${d.name}</b> <small class="rar">${PK_RAR[d.r][0]}</small>${pkEdTag(o.ed)}${o.eternal?' <small class="pkpin">📌 고집</small>':''}<p>${d.text}</p></div><button type="button" class="pkbuy" data-pick="${i}">고르기</button></div>`;}
     if(P.pk==='card'){const c=Object.assign({u:-100-i},o);return `<div class="pks-it cd">${pkCard(c)}<div><b>${c.e==='stone'?'🪨 바위':PK.SUITS[c.s].icon+' '+PK.rankLabel(c.r)}</b><p>${pkCardInfo(c)||'보통 카드'}</p></div><button type="button" class="pkbuy" data-pick="${i}">덱에 넣기</button></div>`;}
     const t=PK.ITEM[o];return `<div class="pks-it it k-${t.kind}"><span class="ic">${pkItemIcon(o)}</span><div><b>${t.name}</b><p>${pkItemText(o)}</p></div><button type="button" class="pkbuy" data-pick="${i}">${useHand?'쓰기':'고르기'}</button></div>`;};
   const R=pkShow(`<div class="pk pkpack">${pkTop()}${pkJokerRow()}<h3 class="pk-t">${PK.PACKS[P.pk].icon} ${PK.PSIZE[P.sz].name}${PK.PACKS[P.pk].name} — ${P.left>1?`${P.left}개 골라요`:'하나 골라요'}</h3>
@@ -320,12 +322,12 @@ function pkJokerSheet(j){const r=pkRun(),J=r.jokers[j];if(!J||PKbusy)return;cons
   if(d.grow&&J.v)extra+=`<p class="pkjs-v">지금: ${b&&!b.evo?b.t:d.show?d.show(J):'+'+J.v} ${d.grow}</p>`;
   if(J.id==='delibird'&&J.h)extra+=`<p class="pkjs-v">이번 라운드 족보: ${PK.HAND[J.h].name}</p>`;
   if(J.id==='unown'&&J.h)extra+=`<p class="pkjs-v">이번 라운드 카드: ${PK.SUITS[J.h.s].icon} ${PK.rankLabel(J.h.r)}</p>`;
-  if(J.ed)extra+=`<p>${pkEdTag(J.ed)} ${PK.ED[J.ed].text}</p>`;
+  if(J.ed)extra+=`<p>${pkEdTag(J.ed)} ${PK.ED[J.ed].text}</p>`;if(J.eternal)extra+='<p><small class="pkpin">📌 고집</small> 팔 수 없어요 (자리는 옮길 수 있어요)</p>';
   const canSell=['shop','play','select'].includes(r.phase);
   const L=openLayer(`<div class="sheet pkjsheet"><div class="pkjs-h"><img src="${spr(d.dex)}" alt=""><div><b>${d.name}</b><small style="color:${PK_RAR[d.r][1]}">${PK_RAR[d.r][0]} 동료 · ${j+1}번째 칸</small></div></div><p>${d.text}</p>${extra}
     <p class="hint">동료는 왼쪽부터 차례로 발동해요.</p>
     <div class="btns"><button type="button" class="btn" id="pkL" ${j>0?'':'disabled'}>◀</button><button type="button" class="btn" id="pkR" ${j<r.jokers.length-1?'':'disabled'}>▶</button>
-      ${canSell?`<button type="button" class="btn" id="pkSell">팔기 💰${PK.sellOf(J)}</button>`:''}<button type="button" class="btn primary" data-close>닫기</button></div></div>`);
+      ${canSell&&!J.eternal?`<button type="button" class="btn" id="pkSell">팔기 💰${PK.sellOf(J)}</button>`:''}<button type="button" class="btn primary" data-close>닫기</button></div></div>`);
   fixImgs();const re=()=>{closeLayer();pkSave();pkRoute();};
   L.querySelector('#pkL').onclick=()=>{PK.moveJoker(j,-1);re();pkJokerSheet(j-1);};L.querySelector('#pkR').onclick=()=>{PK.moveJoker(j,1);re();pkJokerSheet(j+1);};
   const s=L.querySelector('#pkSell');if(s)s.onclick=()=>{PK.sellJoker(j);SND.sparkle&&SND.sparkle();re();};}
@@ -344,9 +346,9 @@ function pkConsSheet(i){const r=pkRun(),id=r.cons[i];if(!id||PKbusy)return;const
 /* ---------- 끝 ---------- */
 function pkFinish(run,quit){const S=PKS();if(run.rewarded)return null;run.rewarded=true;pkSync();
   const badges=Math.min(8,run.ante-1)+(run.won&&run.ante<=8?1:0);let coin=badges*10+(run.won?100:0)+Math.max(0,run.ante-9)*20+(run.won?((run.stake||1)-1)*20:0);
-  if(!quit||run.won)SAVE.coins+=coin;else coin=0;S.stats.bestAnte=Math.max(S.stats.bestAnte,run.ante);if(run.won){S.stats.wins++;S.stk[run.bag]=Math.max(S.stk[run.bag]||0,run.stake||1);}
+  if(!quit||run.won)SAVE.coins+=coin;else coin=0;S.stats.bestAnte=Math.max(S.stats.bestAnte,run.ante);if(run.won){S.stats.wins++;if(run.ch){S.chw[run.ch]=1;coin+=50;if(!quit||run.won)SAVE.coins+=50;}else S.stk[run.bag]=Math.max(S.stk[run.bag]||0,run.stake||1);}
   if(!run.won&&!quit)S.life.losses=(S.life.losses||0)+1;pkSync();
-  S.hist.unshift({ante:run.ante,won:run.won,best:run.stats.best,bestHand:run.stats.bestHand,bag:run.bag,stake:run.stake,jokers:run.jokers.map(J=>PK.JOKER[J.id].dex),jk:run.jokers.map(J=>J.id),vch:(run.vouchers||[]).slice(),
+  S.hist.unshift({ante:run.ante,won:run.won,best:run.stats.best,bestHand:run.stats.bestHand,bag:run.bag,stake:run.stake,ch:run.ch||null,jokers:run.jokers.map(J=>PK.JOKER[J.id].dex),jk:run.jokers.map(J=>J.id),vch:(run.vouchers||[]).slice(),
     lv:Object.fromEntries(Object.entries(run.levels).filter(x=>x[1]>1)),plays:Object.fromEntries(Object.entries(run.plays).filter(x=>x[1])),rlog:run.rlog||[],st:run.stats,deck:run.deck.length,quit:!!quit,t:Date.now()});
   S.hist=S.hist.slice(0,20);S.hist.forEach((h,i)=>{if(i>=5){delete h.rlog;}}); // 자세한 라운드 기록은 최근 5판만
   return coin;}
@@ -361,9 +363,9 @@ function pkOver(){const r=pkRun();const coin=pkFinish(r)||0;r.ended=true;pkSave(
     <p class="pkend-rw">🎁 보상 🪙 +${coin}</p>${pkFreshHTML()}
     <div class="bgh-btns"><button type="button" class="bgbig" id="pkAgain">다시 하기</button><button type="button" class="bgbig sub" id="pkHomeB">처음으로</button></div></div></div>`);
   R.querySelector('#pkAgain').onclick=pkSetup;R.querySelector('#pkHomeB').onclick=pkHome;}
-function pkWon(){const r=pkRun();const pre=80+100+((r.stake||1)-1)*20;
-  const S=PKS();S.stk[r.bag]=Math.max(S.stk[r.bag]||0,r.stake||1);pkSave();
-  const R=pkShow(`<div class="pk"><div class="pkend win"><div class="pkend-trophy">🏆</div><h2>배지 8개! 클리어!</h2><p>${PK.BAG[r.bag].name} · 도전 ${r.stake}단계 — 관장들을 모두 이겼어요.${r.stake<8&&pkMaxStake()>r.stake?`<br><b>도전 ${r.stake+1}단계</b>가 열렸어요!`:''}</p>
+function pkWon(){const r=pkRun();const pre=80+100+((r.stake||1)-1)*20+(r.ch?50:0);
+  const S=PKS();if(r.ch)S.chw[r.ch]=1;else S.stk[r.bag]=Math.max(S.stk[r.bag]||0,r.stake||1);pkSave();
+  const R=pkShow(`<div class="pk"><div class="pkend win"><div class="pkend-trophy">🏆</div><h2>배지 8개! 클리어!</h2><p>${r.ch?`${PK.CHAL[r.ch].icon} 챌린지 「${PK.CHAL[r.ch].name}」 성공!`:`${PK.BAG[r.bag].name} · 도전 ${r.stake}단계 — 관장들을 모두 이겼어요.${r.stake<8&&pkMaxStake()>r.stake?`<br><b>도전 ${r.stake+1}단계</b>가 열렸어요!`:''}`}</p>
     <div class="pkend-js">${r.jokers.map(J=>`<img src="${spr(PK.JOKER[J.id].dex)}" alt="">`).join('')}</div>
     <div class="pkend-st"><span>최고 한 방<b>${pkFmt(r.stats.best)}</b></span><span>${r.stats.bestHand?PK.HAND[r.stats.bestHand].name:'-'}<b>${r.stats.hands}번 냄</b></span></div>
     ${pkFreshHTML()}<p class="hint">무한 모드로 계속하면 목표가 점점 더 커져요. 어디까지 갈 수 있을까요?</p>
@@ -374,3 +376,15 @@ function pkWon(){const r=pkRun();const pre=80+100+((r.stake||1)-1)*20;
 /* 짧은 알림: 화면을 막지 않는 띠 (여러 개면 아래로 쌓임) */
 function pkNote(msg){let box=document.querySelector('.pknotes');if(!box){box=document.createElement('div');box.className='pknotes';document.body.appendChild(box);}
   const el=document.createElement('div');el.className='pknote';el.innerHTML=msg;box.appendChild(el);setTimeout(()=>el.remove(),Math.min(4500,1800+msg.length*40));}
+
+/* ---------- 챌린지 ---------- */
+function pkChalBtn(){const w=PKS().life.wins||0,first=PK.CHALLENGES[0].need;
+  return w>=first?`<button type="button" class="bgbig sub" id="pkChal">🏆 챌린지 <small>${Object.keys(PKS().chw).length}/${PK.CHALLENGES.length} 성공</small></button>`:`<p class="bghint">🔒 챌린지는 클리어 ${first}번이면 열려요 (지금 ${w}번)</p>`;}
+function pkChal(){const S=PKS(),w=S.life.wins||0;
+  const R=pkShow(`<div class="pk pkchal"><div class="pktop"><button type="button" class="bgbtn" id="pkBk">←</button><b>🏆 챌린지</b><small style="margin-left:auto">${Object.keys(S.chw).length}/${PK.CHALLENGES.length} 성공</small></div>
+    <p class="bghint">정해진 규칙으로 하는 특별한 판이에요. 빨간 가방·도전 1단계로 시작하고, 성공하면 🪙50을 더 받아요.</p>
+    <div class="pkdx-g" style="margin:0 12px">${PK.CHALLENGES.map(c=>{const lk=w<c.need,ok=S.chw[c.id];
+      return lk?`<div class="pkdx q"><span class="pkq">?</span><div><b>클리어 ${c.need}번이면 열려요</b><i class="pkbar2"><i style="width:${Math.min(1,w/c.need)*100}%"></i></i><em>${w} / ${c.need}</em></div></div>`
+        :`<button type="button" class="pkdx pkch${ok?' ok':''}" data-ch="${c.id}"><span class="pkvi">${c.icon}</span><div><b>${c.name}${ok?' <small>✔ 성공</small>':''}</b><p>${c.text}</p></div></button>`;}).join('')}</div></div>`);
+  R.querySelector('#pkBk').onclick=pkSetup;
+  R.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const c=PK.CHAL[b.dataset.ch];pkAsk(`${c.icon} <b>${c.name}</b><br>${c.text}<br><br>이 챌린지를 시작할까요?`,()=>pkNew('red',1,c.id));});}

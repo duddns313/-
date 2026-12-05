@@ -11,7 +11,10 @@ function PKS(){const S=SAVE.pk||(SAVE.pk={run:null,stats:{runs:0,wins:0,bestAnte
 let PKsel=[],PKsort='rank',PKbusy=false,PKtip=null;
 const pkWait=ms=>new Promise(r=>setTimeout(r,ms));
 const pkFmt=n=>Math.floor(n).toLocaleString('ko-KR');
-function pkShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;fixImgs();SND.music('route');return R;}
+function pkShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.querySelectorAll('.pkhand').forEach(pkFitHand);fixImgs();SND.music('route');return R;}
+// 손패가 몇 장이든 화면 너비 안에 들어가게 카드 겹침을 정한다 (8장 → 살짝, 10장 이상 → 더 많이)
+function pkFitHand(el){const n=el.querySelectorAll('.pkc').length;if(n<2)return;const cw=el.querySelector('.pkc').offsetWidth||58,w=el.clientWidth-16;
+  const step=Math.min(cw+4,(w-cw)/(n-1));el.style.setProperty('--ov',Math.min(4,step-cw)+'px');}
 function pkExit(){PKsel=[];PKbusy=false;const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
 const pkRun=()=>PK.run;
 function pkSave(){pkSync();PKS().run=PK.run&&!PK.run.over&&!PK.run.ended?PK.run:null;save();}

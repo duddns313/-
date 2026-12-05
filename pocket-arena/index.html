@@ -1327,7 +1327,7 @@ body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08
 .pkcm span.pop{animation:pkpop2 .25s}@keyframes pkpop2{50%{transform:scale(1.18)}}
 .pkplayed{display:flex;justify-content:center;gap:4px;min-height:96px;align-items:flex-end;padding:4px 0}
 .pkhand{display:flex;justify-content:center;padding:20px 8px 4px;margin-top:auto}
-.pkhand .pkc+.pkc{margin-left:-11px}
+.pkhand .pkc+.pkc{margin-left:var(--ov,-11px)}
 .pkpack .pkhand{margin-top:6px}
 .pkinfo{display:flex;justify-content:space-between;align-items:center;margin:4px 12px;font-size:12px;opacity:.9}
 .pksort{background:#ffffff1c;color:#fff;border:1px solid #ffffff30;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px}
@@ -1456,6 +1456,10 @@ body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08
 .pknotes{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;display:flex;flex-direction:column;gap:6px;width:min(360px,calc(100vw - 32px));pointer-events:none}
 .pknote{background:#14241cf2;color:#fff;border:1px solid #ffd54f88;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4;text-align:center;box-shadow:0 6px 16px #0008;animation:pknote .25s}
 @keyframes pknote{from{opacity:0;transform:translateY(10px)}}
+/* 칸이 늘어나도 잘리지 않게: 동료가 먼저, 아이템은 자리가 없으면 아랫줄로. 동료가 아주 많으면 조금씩 작아짐 */
+.pkrow{flex-wrap:wrap;row-gap:4px}.pkjs{flex:1 1 auto;min-width:0;gap:3px}.pkis{flex:0 0 auto;margin-left:auto}
+.pkj{flex:0 1 50px;min-width:0;width:auto;height:auto;aspect-ratio:1}.pkj img{width:92%;height:92%;object-fit:contain}
+.pkhand{max-width:100%;box-sizing:border-box}
 </style>
 
 <div id="home" hidden>
@@ -4202,7 +4206,10 @@ function PKS(){const S=SAVE.pk||(SAVE.pk={run:null,stats:{runs:0,wins:0,bestAnte
 let PKsel=[],PKsort='rank',PKbusy=false,PKtip=null;
 const pkWait=ms=>new Promise(r=>setTimeout(r,ms));
 const pkFmt=n=>Math.floor(n).toLocaleString('ko-KR');
-function pkShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;fixImgs();SND.music('route');return R;}
+function pkShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.querySelectorAll('.pkhand').forEach(pkFitHand);fixImgs();SND.music('route');return R;}
+// 손패가 몇 장이든 화면 너비 안에 들어가게 카드 겹침을 정한다 (8장 → 살짝, 10장 이상 → 더 많이)
+function pkFitHand(el){const n=el.querySelectorAll('.pkc').length;if(n<2)return;const cw=el.querySelector('.pkc').offsetWidth||58,w=el.clientWidth-16;
+  const step=Math.min(cw+4,(w-cw)/(n-1));el.style.setProperty('--ov',Math.min(4,step-cw)+'px');}
 function pkExit(){PKsel=[];PKbusy=false;const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
 const pkRun=()=>PK.run;
 function pkSave(){pkSync();PKS().run=PK.run&&!PK.run.over&&!PK.run.ended?PK.run:null;save();}

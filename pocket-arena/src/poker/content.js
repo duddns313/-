@@ -303,13 +303,13 @@ const pkStakeMul=(st,ante)=>ante<2||st<3?1:1+(st>=5?0.15:0.06)*(ante-1);
 /* ---------- 챌린지 (정해진 규칙으로 하는 특별 판) ----------
    클리어 횟수(wins)가 need 이상이면 열린다. 가방은 빨간 가방, 도전 1단계. */
 const PK_CHALLENGES=[
-  {id:'c_glass',icon:'💎',name:'유리 대포',need:3,text:'덱의 모든 카드가 💎 유리 카드예요. 점수가 크게 나지만 쉽게 깨져요',deck:d=>{d.forEach(c=>{c.e='glass';});return d;}},
-  {id:'c_shuffle',icon:'🌀',name:'뒤죽박죽',need:4,text:'카드를 낼 때마다 동료 순서가 섞여요. 고급 동료 2마리와 시작',amber:1,start:(run,api)=>{api.addJoker(api.randJoker('U'));api.addJoker(api.randJoker('U'));}},
-  {id:'c_even',icon:'🌗',name:'짝수의 밤',need:5,text:'덱에 짝수 카드(2·4·6·8·10·Q) 24장만 있어요',deck:d=>d.filter(c=>c.r<=10?c.r%2===0:c.r===12)},
+  {id:'c_glass',icon:'💎',name:'유리 대포',need:3,text:'덱의 모든 카드가 💎 유리 카드예요. 대신 목표 점수가 3배',deck:d=>{d.forEach(c=>{c.e='glass';});return d;},mods:m=>{m.tmul*=3;}},
+  {id:'c_shuffle',icon:'🌀',name:'뒤죽박죽',need:4,text:'카드를 낼 때마다 동료 순서가 섞여요. 동료 칸 −1',amber:1,mods:m=>{m.js--;}},
+  {id:'c_even',icon:'🌗',name:'짝수의 밤',need:5,text:'덱에 짝수 카드(2·4·6·8·10·Q) 24장만 있어요. 대신 목표 점수가 2배',deck:d=>d.filter(c=>c.r<=10?c.r%2===0:c.r===12),mods:m=>{m.tmul*=2;}},
   {id:'c_karp',icon:'🐟',name:'잉어킹 낚시',need:6,text:'📌잉어킹 5마리와 시작해요. 상점·팩에서 동료를 얻을 수 없어요',noJk:1,start:run=>{for(let i=0;i<5;i++)run.jokers.push({u:++run.uid,id:'magikarp',v:0,n:0,eternal:1});}},
-  {id:'c_one',icon:'🎯',name:'한 방 승부',need:7,text:'라운드마다 내기는 1번뿐! 대신 버리기 +3, 손패 +2',mods:m=>{m.hands=1;m.disc+=3;m.hand+=2;}},
-  {id:'c_fire',icon:'🔥',name:'불꽃 축제',need:8,text:'덱이 모두 🔥 불 타입인데, 플러시 계열은 점수가 0이에요',deck:d=>{d.forEach(c=>{c.s='f';});return d;},ban:['flush','sflush','fhouse','ffive']},
-  {id:'c_volt',icon:'⚡',name:'전기 쇼크',need:9,text:'⚡ 전기 카드만 점수를 내요. 다른 타입은 무효',debuff:c=>c.s!=='e'&&c.e!=='wild'},
+  {id:'c_fire',icon:'🔥',name:'불꽃 축제',need:7,text:'덱이 모두 🔥 불 타입인데, 플러시 계열은 점수가 0이에요',deck:d=>{d.forEach(c=>{c.s='f';});return d;},ban:['flush','sflush','fhouse','ffive']},
+  {id:'c_volt',icon:'⚡',name:'전기 쇼크',need:8,text:'⚡ 전기 카드만 점수를 내요. 다른 타입은 무효',debuff:c=>c.s!=='e'&&c.e!=='wild'},
+  {id:'c_one',icon:'🎯',name:'한 방 승부',need:9,text:'라운드마다 내기는 1번뿐! 대신 버리기 +3, 손패 +2',mods:m=>{m.hands=1;m.disc+=3;m.hand+=2;}},
   {id:'c_none',icon:'🫥',name:'맨손',need:10,text:'동료 없이 끝까지! 대신 아이템 칸 +2, 손패 +1',noJk:1,mods:m=>{m.cs+=2;m.hand++;}}];
 const PK_CHAL=Object.fromEntries(PK_CHALLENGES.map(c=>[c.id,c]));
 

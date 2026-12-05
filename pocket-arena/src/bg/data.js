@@ -126,7 +126,7 @@ const BG_CHAL=[null,
 /* 트레이너(영웅): 능력 + 방어도(센 능력일수록 적게) — 방어도는 tools/test/bg.sim.js 로 맞춘다 */
 const BG_TRAINERS=[
   {id:'brock',name:'웅',img:'tr:brock',armor:6,power:{cost:1,kind:'target',fx:[{k:'fossil'}]},text:'(1코인) 화석 복원: 내 포켓몬 하나를 보내고, 그보다 한 등급 위 포켓몬 3마리 중 하나를 골라 받아요'},
-  {id:'misty',name:'이슬',img:'tr:misty',armor:6,power:{cost:2,kind:'now',fx:[{k:'tide'}]},text:'(2코인) 끌어당기는 물살: 상점을 내가 가진 포켓몬과 같은 종류로 다시 채워요'},
+  {id:'misty',name:'이슬',img:'tr:misty',armor:3,power:{cost:2,kind:'now',fx:[{k:'tide'}]},text:'(2코인) 끌어당기는 물살: 상점을 내가 가진 포켓몬과 같은 종류로 다시 채워요'},
   {id:'surge',name:'마티스',img:'tr:ltsurge',armor:8,power:{kind:'passive',fx:[]},text:'(늘) 전기 충격: 전투 시작에 상대 포켓몬에게 1 피해를 (상점 등급+1)번 무작위로 (방어막도 깨요)'},
   {id:'erika',name:'민화',img:'tr:erika',armor:12,power:{kind:'passive',fx:[{k:'firstDrTwice'}]},text:'(늘) 전투마다 처음 발동하는 "쓰러지면"이 두 번'},
   {id:'koga',name:'독수',img:'tr:koga',armor:7,power:{kind:'passive',fx:[]},text:'(늘) 독침 반격: 전투마다 내 포켓몬이 처음 쓰러지면, 쓰러뜨린 포켓몬도 함께 쓰러져요'},

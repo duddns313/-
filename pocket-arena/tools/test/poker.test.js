@@ -107,7 +107,7 @@ function setE(hand,jokers,opt){const o=setup(hand.map(h=>[h[0],h[1]]),jokers,opt
 {const run=PK.newRun({seed:32,bag:'blue'});PK.startBlind();T('파란 가방: 내기 5',run.rd.hands===5);}
 {const run=PK.newRun({seed:33,bag:'checker'});T('체크 가방: 불꽃·물만',run.deck.every(c=>c.s==='f'||c.s==='w'));}
 {const run=PK.newRun({seed:34,stake:2});PK.startBlind();run.rd.target=1;PK.play([run.rd.hand[0]]);T('도전 2단계: 작은 블라인드 보상 0',run.cash.lines[0].m===0);}
-{const run=PK.newRun({seed:35,stake:8});PK.startBlind();T('도전 8단계: 내기 3 · 버리기 2 · 배지 1은 목표 그대로',run.rd.hands===3&&run.rd.disc===2&&run.rd.target===300);}
+{const run=PK.newRun({seed:35,stake:8});PK.startBlind();T('도전 8단계: 내기 4 · 버리기 2 · 배지 1은 목표 그대로 · 관장 +25%',run.rd.hands===4&&run.rd.disc===2&&run.rd.target===300&&PK.targetOf(2)===Math.round(300*2*1.25));}
 {const run=PK.newRun({seed:36,locked:['hitmonlee']});let seen=false;for(let k=0;k<400;k++){run.phase='shop';PK.reroll&&0;}
   const ids=new Set();for(let k=0;k<300;k++){run.money=99;run.phase='cash';run.cash={lines:[],total:0,evo:[]};PK.cashOut();run.shop.cards.forEach(c=>c&&c.kind==='joker'&&ids.add(c.id));}
   T('잠긴 동료는 상점에 안 나옴',!ids.has('hitmonlee')&&ids.size>30);}
@@ -117,9 +117,9 @@ function setE(hand,jokers,opt){const o=setup(hand.map(h=>[h[0],h[1]]),jokers,opt
 // 해금 기록
 {const run=PK.newRun({seed:38});PK.startBlind();run.rd.target=1e9;PK.play(run.rd.hand.slice(0,2));T('기록: 손패 낸 횟수',run.ctr.hands===1);}
 // 도전 단계 목표 배수
-T('도전 3단계: 배지 8 ×1.7',Math.abs(PK.stakeMul(3,8)-1.7)<1e-9&&PK.stakeMul(3,1)===1&&PK.stakeMul(2,8)===1);
-T('도전 5단계: 배지 8 ×2.75',Math.abs(PK.stakeMul(5,8)-2.75)<1e-9);
-{PK.newRun({seed:51,stake:5});const r=PK.run;r.ante=8;T('5단계 배지 8 목표가 1단계보다 2.75배',Math.abs(PK.targetOf(0)/ (PK.newRun({seed:51}),PK.run.ante=8,PK.targetOf(0)) -2.75)<0.01);}
+T('도전 3단계: 배지 8 ×1.42',Math.abs(PK.stakeMul(3,8)-1.42)<1e-9&&PK.stakeMul(3,1)===1&&PK.stakeMul(2,8)===1);
+T('도전 5단계: 배지 8 ×2.05',Math.abs(PK.stakeMul(5,8)-2.05)<1e-9);
+{PK.newRun({seed:51,stake:5});const r=PK.run;r.ante=8;T('5단계 배지 8 목표가 1단계보다 2.05배',Math.abs(PK.targetOf(0)/ (PK.newRun({seed:51}),PK.run.ante=8,PK.targetOf(0)) -2.05)<0.01);}
 // 고집 동료
 {const run=PK.newRun({seed:52});run.jokers.push({u:800,id:'rattata',v:0,eternal:1});run.phase='shop';T('📌고집 동료는 팔 수 없음',PK.sellJoker(0)===false&&run.jokers.length===1);}
 {let n=0,t=0;for(let s=1;s<=30;s++){PK.newRun({seed:s,stake:6});PK.startBlind();PK.run.rd.target=1;PK.play(PK.run.rd.hand.slice(0,1));PK.cashOut();PK.run.shop.cards.forEach(c=>{if(c&&c.kind==='joker'){t++;if(c.eternal)n++;}});}T('6단계 상점에 고집 동료가 섞여 나옴',n>0&&n<t);}

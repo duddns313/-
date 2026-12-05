@@ -438,14 +438,14 @@ const PK_BAG=Object.fromEntries(PK_BAGS.map(b=>[b.id,b]));
 const PK_STAKES=[
   {n:1,name:'1단계',text:'기본'},
   {n:2,name:'2단계',text:'꼬마 트레이너를 이겨도 보상이 없어요'},
-  {n:3,name:'3단계',text:'목표 점수가 배지마다 더 빨리 커져요 (배지 8에서 ×1.7)'},
+  {n:3,name:'3단계',text:'목표 점수가 배지마다 더 빨리 커져요 (배지 8에서 ×1.4)'},
   {n:4,name:'4단계',text:'버리기 −1'},
-  {n:5,name:'5단계',text:'목표 점수가 훨씬 빨리 커져요 (배지 8에서 ×2.75, 3단계 대신)'},
+  {n:5,name:'5단계',text:'목표 점수가 훨씬 빨리 커져요 (배지 8에서 ×2, 3단계 대신)'},
   {n:6,name:'6단계',text:'상점·팩의 동료 셋 중 하나는 📌고집 — 팔 수 없어요'},
   {n:7,name:'7단계',text:'상점 가격 +💰1 · 이자 최대 −💰2'},
-  {n:8,name:'8단계',text:'내기 −1'}];
+  {n:8,name:'8단계',text:'관장 목표 점수 +25%'}];
 // 도전 단계에 따른 목표 배수 (배지 1은 그대로)
-const pkStakeMul=(st,ante)=>ante<2||st<3?1:1+(st>=5?0.25:0.1)*(Math.min(ante,8)-1)+(ante>8?(st>=5?0.25:0.1)*(ante-8):0);
+const pkStakeMul=(st,ante)=>ante<2||st<3?1:1+(st>=5?0.15:0.06)*(ante-1);
 
 /* ---------- 챌린지 (정해진 규칙으로 하는 특별 판) ----------
    클리어 횟수(wins)가 need 이상이면 열린다. 가방은 빨간 가방, 도전 1단계. */
@@ -600,7 +600,7 @@ const noBoss=()=>run.jokers.some(J=>JK[J.id].flag==='noboss');
 // 지금 실제로 작동하는 관장 능력 (루기아가 있으면 없음)
 function bossFx(){const b=curBoss();if(!b||noBoss())return null;return b;}
 const baseOf=a=>a<=8?R.base[a-1]:R.endless(a);
-function targetOf(blind){const b=baseOf(run.ante),t=mods().tmul;if(blind<2)return Math.round(b*R.blindMult[blind]*t);
+function targetOf(blind){const b=baseOf(run.ante),t=mods().tmul*(blind===2&&run.stake>=8?1.25:1);if(blind<2)return Math.round(b*R.blindMult[blind]*t);
   const d=bossDef(run.boss);return Math.round(b*(!noBoss()&&d&&d.mult||2)*t);}
 const rewardOf=i=>run.stake>=2&&i===0?0:R.reward[i];
 const blindInfo=i=>{const boss=i===2?bossDef(run.boss):null;return{i,name:boss?boss.name:i?PK_BIG.name:PK_SMALL.name,img:boss?boss.img:i?PK_BIG.img:PK_SMALL.img,
@@ -610,7 +610,7 @@ const blindInfo=i=>{const boss=i===2?bossDef(run.boss):null;return{i,name:boss?b
 function mods(){const m={hands:R.hands,disc:R.discards,hand:R.handSize,js:R.jokerSlots,cs:R.consSlots,imax:R.interestMax,irate:1,reroll:R.reroll,shop:2,discount:0,priceAdd:0,
     edRate:1,tmW:4,berryW:4,stoneW:0,debt:0,tmul:1,noInt:0,green:0,plasma:0,scope:0,obs:0,bossRR:0};
   const B=BAG[run.bag];if(B&&B.mods)B.mods(m);
-  const st=run.stake||1;m.tmul*=pkStakeMul(st,run.ante);if(st>=4)m.disc--;if(st>=7){m.priceAdd++;m.imax-=2;}if(st>=8)m.hands--;
+  const st=run.stake||1;m.tmul*=pkStakeMul(st,run.ante);if(st>=4)m.disc--;if(st>=7){m.priceAdd++;m.imax-=2;}
   const C=chOf();if(C&&C.mods)C.mods(m);
   (run.vouchers||[]).forEach(id=>{const v=VC[id];if(v&&v.mods)v.mods(m);});
   run.jokers.forEach(J=>{const d=JK[J.id];if(d.mods)d.mods(m,J);if(J.ed==='gold')m.js++;});

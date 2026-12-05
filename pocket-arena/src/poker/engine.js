@@ -50,7 +50,7 @@ const noBoss=()=>run.jokers.some(J=>JK[J.id].flag==='noboss');
 // 지금 실제로 작동하는 관장 능력 (루기아가 있으면 없음)
 function bossFx(){const b=curBoss();if(!b||noBoss())return null;return b;}
 const baseOf=a=>a<=8?R.base[a-1]:R.endless(a);
-function targetOf(blind){const b=baseOf(run.ante),t=mods().tmul;if(blind<2)return Math.round(b*R.blindMult[blind]*t);
+function targetOf(blind){const b=baseOf(run.ante),t=mods().tmul*(blind===2&&run.stake>=8?1.25:1);if(blind<2)return Math.round(b*R.blindMult[blind]*t);
   const d=bossDef(run.boss);return Math.round(b*(!noBoss()&&d&&d.mult||2)*t);}
 const rewardOf=i=>run.stake>=2&&i===0?0:R.reward[i];
 const blindInfo=i=>{const boss=i===2?bossDef(run.boss):null;return{i,name:boss?boss.name:i?PK_BIG.name:PK_SMALL.name,img:boss?boss.img:i?PK_BIG.img:PK_SMALL.img,
@@ -60,7 +60,7 @@ const blindInfo=i=>{const boss=i===2?bossDef(run.boss):null;return{i,name:boss?b
 function mods(){const m={hands:R.hands,disc:R.discards,hand:R.handSize,js:R.jokerSlots,cs:R.consSlots,imax:R.interestMax,irate:1,reroll:R.reroll,shop:2,discount:0,priceAdd:0,
     edRate:1,tmW:4,berryW:4,stoneW:0,debt:0,tmul:1,noInt:0,green:0,plasma:0,scope:0,obs:0,bossRR:0};
   const B=BAG[run.bag];if(B&&B.mods)B.mods(m);
-  const st=run.stake||1;m.tmul*=pkStakeMul(st,run.ante);if(st>=4)m.disc--;if(st>=7){m.priceAdd++;m.imax-=2;}if(st>=8)m.hands--;
+  const st=run.stake||1;m.tmul*=pkStakeMul(st,run.ante);if(st>=4)m.disc--;if(st>=7){m.priceAdd++;m.imax-=2;}
   const C=chOf();if(C&&C.mods)C.mods(m);
   (run.vouchers||[]).forEach(id=>{const v=VC[id];if(v&&v.mods)v.mods(m);});
   run.jokers.forEach(J=>{const d=JK[J.id];if(d.mods)d.mods(m,J);if(J.ed==='gold')m.js++;});

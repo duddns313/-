@@ -48,8 +48,8 @@ function setup(hand,jokers,opt){opt=opt||{};const run=PK.newRun({seed:5});run.bl
   const r0=run.money;PK.reroll();T('새로고침 💰5, 다음은 6',run.money===r0-5&&run.shop.reroll===6);
   T('다음 블라인드',PK.nextBlind()&&run.phase==='select');}
 // 잉어킹 진화
-{const run=PK.newRun({seed:3});run.jokers=[{u:1,id:'magikarp',v:0}];for(let k=0;k<6;k++){run.phase='select';PK.startBlind();run.rd.target=1;PK.play([run.rd.hand[0]]);PK.cashOut();}
-  T('잉어킹 6라운드 → 갸라도스',run.jokers[0].id==='gyarados');}
+{const run=PK.newRun({seed:3});run.jokers=[{u:1,id:'magikarp',v:0}];for(let k=0;k<8;k++){run.phase='select';PK.startBlind();run.rd.target=1;PK.play([run.rd.hand[0]]);PK.cashOut();}
+  T('잉어킹 8라운드 → 갸라도스',run.jokers[0].id==='gyarados');}
 // 기술머신
 {const run=PK.newRun({seed:4});PK.startBlind();run.cons=['tm_fire'];const h=run.rd.hand.slice(0,3);PK.useCons(0,h);T('화염방사: 3장 불꽃으로',PK.cardsOf(h).every(c=>c.s==='f'));
   run.cons=['tm_boom'];const n=run.deck.length;PK.useCons(0,[run.rd.hand[0]]);T('대폭발: 덱에서 1장 없앰',run.deck.length===n-1&&run.rd.hand.length===7);

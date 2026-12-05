@@ -97,12 +97,12 @@ const PK_JOKERS=[
   {id:'oddish',dex:43,name:'뚜벅쵸',r:'C',cost:4,text:'짝수 카드(10·8·6·4·2)가 점수를 낼 때마다 +4 배수',card:c=>c.r>0&&c.r<=10&&c.r%2===0?{mult:4}:null},
   {id:'weedle',dex:13,name:'뿔충이',r:'C',cost:4,text:'홀수 카드(A·9·7·5·3)가 점수를 낼 때마다 +31 칩',card:c=>c.r===14||(c.r<=9&&c.r%2===1)?{chips:31}:null},
   {id:'zubat',dex:41,name:'주뱃',r:'C',cost:4,text:'A가 점수를 낼 때마다 +20 칩 · +4 배수',card:c=>c.r===14?{chips:20,mult:4}:null},
-  {id:'magikarp',dex:129,name:'잉어킹',r:'C',cost:4,text:'아무것도 안 해요… 하지만 언젠가는!',evo:{to:'gyarados',goal:6,what:'라운드 깨기'},rtick:()=>1},
+  {id:'magikarp',dex:129,name:'잉어킹',r:'C',cost:4,text:'아무것도 안 해요… 하지만 언젠가는!',evo:{to:'gyarados',goal:8,what:'라운드 깨기'},rtick:()=>1},
   {id:'gyarados',dex:130,name:'갸라도스',r:'R',cost:10,text:'×3 배수 (잉어킹이 진화)',evoOnly:1,main:()=>({x:3})},
   // 고급
   {id:'vulpix',dex:37,name:'식스테일',r:'U',cost:6,text:'카드를 낼 때마다 +1 배수가 쌓여요. 버리면 1 줄어요',grow:'배수',before:(x,J)=>{J.v=(J.v||0)+1;},discard:(x,J)=>{J.v=Math.max(0,(J.v||0)-1);},main:(x,J)=>J.v?{mult:J.v}:null},
   {id:'rapidash',dex:78,name:'날쌩마',r:'U',cost:6,text:'스트레이트를 낼 때마다 +15 칩이 쌓여요',grow:'칩',before:(x,J)=>{if(x.has.has('straight'))J.v=(J.v||0)+15;},main:(x,J)=>J.v?{chips:J.v}:null},
-  {id:'machop',dex:66,name:'알통몬',r:'U',cost:6,text:'원페어가 들어 있으면 +2 배수가 쌓여요',grow:'배수',before:(x,J)=>{if(x.has.has('pair'))J.v=(J.v||0)+2;},main:(x,J)=>J.v?{mult:J.v}:null},
+  {id:'machop',dex:66,name:'알통몬',r:'U',cost:6,text:'원페어가 들어 있으면 +1 배수가 쌓여요',grow:'배수',before:(x,J)=>{if(x.has.has('pair'))J.v=(J.v||0)+1;},main:(x,J)=>J.v?{mult:J.v}:null},
   {id:'slowpoke',dex:79,name:'야돈',r:'U',cost:6,text:'덱에 남은 카드 1장마다 +2 칩',main:x=>({chips:2*x.deckLeft})},
   {id:'omanyte',dex:138,name:'암나이트',r:'U',cost:7,text:'A·2·3·5·8 카드가 점수를 낼 때마다 +8 배수 (소용돌이 껍질!)',card:c=>[14,2,3,5,8].includes(c.r)?{mult:8}:null},
   {id:'abra',dex:63,name:'캐이시',r:'U',cost:6,text:'2·3·4·5 카드를 한 번 더 발동',retrig:c=>c.r>=2&&c.r<=5?1:0},
@@ -196,7 +196,7 @@ Object.assign(PK_JOKER.geodude,pkEvo('graveler',8,'원페어 내기'),{tick:x=>x
 Object.assign(PK_JOKER.zubat,pkEvo('golbat',8,'A 점수'),{tick:x=>x.scoring.filter(c=>c.r===14).length});
 Object.assign(PK_JOKER.oddish,pkEvo('gloom',20,'짝수 카드 점수'),{tick:x=>x.scoring.filter(c=>c.r>0&&c.r<=10&&c.r%2===0).length});
 Object.assign(PK_JOKER.weedle,pkEvo('kakuna',20,'홀수 카드 점수'),{tick:x=>x.scoring.filter(c=>c.r===14||(c.r>0&&c.r<=9&&c.r%2===1)).length});
-Object.assign(PK_JOKER.vulpix,pkEvo('ninetales',12,'쌓인 배수',{on:'v',keepV:1}));
+Object.assign(PK_JOKER.vulpix,pkEvo('ninetales',20,'쌓인 배수',{on:'v',keepV:1}));
 Object.assign(PK_JOKER.pidgey,pkEvo('pidgeotto',8,'원페어 내기'),{tick:x=>x.has.has('pair')?1:0});
 Object.assign(PK_JOKER.psyduck,pkEvo('golduck',6,'버리기 0번일 때 내기'),{tick:x=>x.discLeft===0?1:0});
 Object.assign(PK_JOKER.slowpoke,pkEvo('slowbro',6,'라운드 깨기'),{rtick:()=>1});
@@ -227,10 +227,10 @@ PK_JOKERS.push(
   {id:'vileplume',dex:45,name:'라플레시아',r:'R',cost:9,evoOnly:1,text:'짝수 카드가 점수를 낼 때마다 +9 배수',card:c=>c.r>0&&c.r<=10&&c.r%2===0?{mult:9}:null},
   {id:'kakuna',dex:14,name:'딱충이',r:'U',cost:6,evoOnly:1,text:'단단해지기! 홀수 카드가 점수를 낼 때마다 +50 칩',card:c=>c.r===14||(c.r>0&&c.r<=9&&c.r%2===1)?{chips:50}:null,...pkEvo('beedrill',30,'홀수 카드 점수'),tick:x=>x.scoring.filter(c=>c.r===14||(c.r>0&&c.r<=9&&c.r%2===1)).length},
   {id:'beedrill',dex:15,name:'독침붕',r:'R',cost:9,evoOnly:1,text:'홀수 카드가 점수를 낼 때마다 +31 칩 · +6 배수',card:c=>c.r===14||(c.r>0&&c.r<=9&&c.r%2===1)?{chips:31,mult:6}:null},
-  {id:'ninetales',dex:38,name:'나인테일',r:'R',cost:9,evoOnly:1,text:'카드를 낼 때마다 +2 배수가 쌓여요. 버려도 안 줄어요',grow:'배수',before:(x,J)=>{J.v=(J.v||0)+2;},main:(x,J)=>J.v?{mult:J.v}:null},
+  {id:'ninetales',dex:38,name:'나인테일',r:'R',cost:9,evoOnly:1,text:'카드를 낼 때마다 +1 배수가 쌓여요. 버려도 안 줄어요',grow:'배수',before:(x,J)=>{J.v=(J.v||0)+1;},main:(x,J)=>J.v?{mult:J.v}:null},
   {id:'pidgeotto',dex:17,name:'피죤',r:'U',cost:6,evoOnly:1,text:'원페어가 들어 있으면 +12 배수',...pkHas('pair',{mult:12}),...pkEvo('pidgeot',12,'원페어 내기'),tick:x=>x.has.has('pair')?1:0},
   {id:'pidgeot',dex:18,name:'피죤투',r:'R',cost:9,evoOnly:1,text:'원페어가 들어 있으면 +18 배수 · ×1.5 배수',...pkHas('pair',{mult:18,x:1.5})},
-  {id:'golduck',dex:55,name:'골덕',r:'R',cost:9,evoOnly:1,text:'버리기가 0번 남았으면 ×2.5 배수',main:x=>x.discLeft===0?{x:2.5}:null},
+  {id:'golduck',dex:55,name:'골덕',r:'R',cost:9,evoOnly:1,text:'버리기가 0번 남았으면 ×2 배수',main:x=>x.discLeft===0?{x:2}:null},
   {id:'slowbro',dex:80,name:'야도란',r:'R',cost:8,evoOnly:1,text:'덱에 남은 카드 1장마다 +4 칩',main:x=>({chips:4*x.deckLeft})},
   {id:'magneton',dex:82,name:'레어코일',r:'U',cost:7,evoOnly:1,text:'진화 카드가 점수를 낼 때마다 +50 칩 · +3 배수',card:c=>pkFace(c)?{chips:50,mult:3}:null},
   {id:'gastly',dex:92,name:'고오스',r:'C',cost:4,text:'라운드 마지막 손패면 +12 배수',main:x=>x.last?{mult:12}:null,...pkEvo('haunter',4,'마지막 손패로 내기'),tick:x=>x.last?1:0},

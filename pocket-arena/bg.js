@@ -120,7 +120,7 @@ const BG_CHAL=[null,
   {icon:'🎁',text:'진화 보상이 한 등급 위가 아니라 지금 상점 등급에서 나와요'},
   {icon:'🪙',text:'포켓몬을 팔아도 코인을 못 받아요'},
   {icon:'⬆️',text:'상점 등급 올리는 값 +1'},
-  {icon:'🛒',text:'상점 칸이 하나 적어요 (2등급부터)'},
+  {icon:'🔄',text:'새로고침이 2코인이에요'},
   {icon:'🛡️',text:'트레이너 방어도가 없어요'}];
 /* 트레이너(영웅): 능력 + 방어도(센 능력일수록 적게) — 방어도는 tools/test/bg.sim.js 로 맞춘다 */
 const BG_TRAINERS=[
@@ -294,7 +294,7 @@ function L(P,s){if(P.ai||!G.my)return;const r=G.my[G.my.length-1];if(r)r.acts.pu
 function drawOne(tier){const ids=Object.keys(G.pool).filter(id=>G.pool[id]>0&&CARD[id].tier<=tier);const tot=ids.reduce((n,id)=>n+G.pool[id],0);if(!tot)return null;
   let r=rnd()*tot;for(const id of ids){r-=G.pool[id];if(r<0){G.pool[id]--;return id;}}return null;}
 function giveBack(m){if(m.nc||CARD[m.id].token)return;if(G.pool[m.id]!=null)G.pool[m.id]+=m.ev?(m.pc??3):1;} // pc: 진화에 쓴 진짜(풀에서 온) 장수
-function fillShop(P){const n=R.shopSize[P.tier]-(ch(P,5)&&P.tier>=2?1:0);while(P.shop.length<n){const id=drawOne(P.tier);if(!id)break;const m=mk(id);const b=P.shopBuff[m.t];if(b){m.a+=b.a;m.h+=b.h;}P.shop.push(m);}}
+function fillShop(P){const n=R.shopSize[P.tier];while(P.shop.length<n){const id=drawOne(P.tier);if(!id)break;const m=mk(id);const b=P.shopBuff[m.t];if(b){m.a+=b.a;m.h+=b.h;}P.shop.push(m);}}
 function startTurn(P){if(G.round>1&&P.tier<6)P.upCost=Math.max(0,P.upCost-1);
   P.gold=Math.min(R.goldMax,R.goldStart+G.round-1)+P.goldNext;P.goldNext=0;P.buys=0;P.powerUsed=false;
   if(P.frozen)P.frozen=false;else{P.shop.forEach(giveBack);P.shop=[];}fillShop(P);
@@ -304,7 +304,8 @@ const buyCost=P=>Math.max(0,R.buy-(P.tr==='surge'&&P.buys===0?1:0));
 function buy(P,i){const m=P.shop[i];if(!m||P.pend)return'없어요';if(P.gold<buyCost(P))return'코인이 모자라요';if(P.hand.length>=R.handMax)return'손이 가득 찼어요';
   P.gold-=buyCost(P);P.buys++;P.shop.splice(i,1);P.hand.push(m);L(P,'b:'+m.id);checkTriple(P);return'';}
 function sell(P,i){const m=P.board[i];if(!m)return'없어요';P.board.splice(i,1);P.gold+=ch(P,3)?0:R.sell;L(P,'s:'+mStr(m));giveBack(m);fxOf(m,'sell').forEach(([L,k])=>doFx(L,k,{self:m,ally:P.board,P,rng:rnd}));return'';}
-function roll(P,free){if(!free){if(P.freeRolls>0)P.freeRolls--;else{if(P.gold<R.roll)return'코인이 모자라요';P.gold-=R.roll;}}
+const rollCost=P=>R.roll+(ch(P,5)?1:0);
+function roll(P,free){if(!free){if(P.freeRolls>0)P.freeRolls--;else{const rc=rollCost(P);if(P.gold<rc)return'코인이 모자라요';P.gold-=rc;}}
   P.shop.forEach(giveBack);P.shop=[];P.frozen=false;fillShop(P);if(!free)L(P,'r>'+P.shop.map(m=>m.id).join(','));return'';}
 function up(P){if(P.tier>=6)return'최고 등급이에요';if(P.gold<P.upCost)return'코인이 모자라요';P.gold-=P.upCost;P.tier++;L(P,'u'+P.tier);P.upCost=P.tier<6?R.upBase[P.tier+1]+(ch(P,4)?1:0):0;
   if(P.shop.length<R.shopSize[P.tier]&&!P.frozen)fillShop(P);return'';}
@@ -406,7 +407,7 @@ function aiTurn(P){const t=BG_TRAINERS.find(x=>x.id===P.tr);let leveled=false;
       const w=P.board.map((x,i)=>[score(P,x),i]).sort((p,q)=>p[0]-q[0])[0];
       if(w&&best[0]>w[0]*kn(P).rep+1){buy(P,best[1]);continue;}}
     if(t&&t.id==='misty'&&!P.powerUsed&&P.gold>=1&&(P.gold>=cost+1||P.gold<cost)){power(P);continue;}
-    if(P.freeRolls>0||P.gold>=cost+R.roll){roll(P);continue;}
+    if(P.freeRolls>0||P.gold>=cost+rollCost(P)){roll(P);continue;}
     break;}
   if(t&&!P.powerUsed&&t.power.kind!=='passive'&&P.gold>=t.power.cost){
     if(t.id==='brock'&&P.board.length){const b=P.board.reduce((p,q,i)=>q.a+q.h>P.board[p].a+P.board[p].h?i:p,0);power(P,b);}
@@ -426,6 +427,6 @@ function aiArrange(P){const B=P.board;if(B.length<2)return;const n=G.ai.samples|
   P.board=cands[best];}
 
 root.BG={CHAL:BG_CHAL,RULES:R,CARDS:BG_CARDS,CARD,TYPES:BG_TYPES,KW:BG_KW,TRAINERS:BG_TRAINERS,STYLES:BG_STYLES,
-  get G(){return G;},use(g){G=g;return g;},newGame,chooseTrainer,startRound,endRecruit,finishAi,buy,sell,play,roll,up,freeze,move,power,powerCost,pickDiscover,buyCost,
+  get G(){return G;},use(g){G=g;return g;},newGame,chooseTrainer,startRound,endRecruit,finishAi,buy,sell,play,roll,rollCost,up,freeze,move,power,powerCost,pickDiscover,buyCost,
   fight,nameOf,dexOf,tierOf,fxOf,score,aiTurn,alive,mk:id=>mk(id)};
 })(typeof window!=='undefined'?window:globalThis);

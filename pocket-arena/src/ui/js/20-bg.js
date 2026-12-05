@@ -97,7 +97,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
     <section class="bgsec bgshop${P.frozen?' frozen':''}"><div class="bgsec-h"><b>상점 ${'⭐'.repeat(P.tier)}</b><span class="bgtypes mini">${g.types.map(t=>BG.TYPES[t].icon).join('')}</span></div>
       <div class="bgshopcards">${P.shop.map((m,j)=>{const c=bgCopies(P,m.id);return bgTok(m,'s',j,{name:1,sel:sel&&sel.w==='s'&&sel.i===j,pair:c>=2?2:c===1?1:0});}).join('')||'<p class="bgempty">비었어요 — 새로고침!</p>'}</div>
       <div class="bgshopbtn"><button type="button" id="bgUp"${P.tier>=6?' disabled':''} class="${P.tier<6&&P.gold>=P.upCost?'can':''}">⬆️ ${P.tier>=6?'최고 등급':`${P.tier+1}등급 <i>🪙${P.upCost}</i>`}</button>
-        <button type="button" id="bgRoll">🔄 새로고침 <i>${P.freeRolls?'무료':'🪙1'}</i></button><button type="button" id="bgFrz" class="${P.frozen?'on':''}">❄️ ${P.frozen?'얼림':'얼리기'}</button></div></section>
+        <button type="button" id="bgRoll">🔄 새로고침 <i>${P.freeRolls?'무료':'🪙'+BG.rollCost(P)}</i></button><button type="button" id="bgFrz" class="${P.frozen?'on':''}">❄️ ${P.frozen?'얼림':'얼리기'}</button></div></section>
     <section class="bgsec bgboard${placing?' placing':''}"><div class="bgsec-h"><b>내 진 ${P.board.length}/7</b><span>${placing?'놓을 자리(＋)를 눌러요':'왼쪽부터 공격해요'}</span></div><div class="bgrow">${boardHTML}</div></section>
     <section class="bgsec bghand"><div class="bgsec-h"><b>손 ${P.hand.length}/10</b></div><div class="bgrow scroll${P.hand.length?'':' none'}">${P.hand.map((m,j)=>bgTok(m,'h',j,{sel:(sel&&sel.w==='h'&&sel.i===j)||BGplace===j})).join('')||'<p class="bgempty">산 포켓몬은 여기로 와요</p>'}</div></section>
     <div class="bgdock"><div class="bginfo" id="bgInfo"></div>

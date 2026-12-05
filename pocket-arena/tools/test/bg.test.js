@@ -60,5 +60,5 @@ G0();
   T('도전: 체력 -5 · 방어도 0',P.hp===(t.hp||30)-5&&P.armor===0&&Q.hp===(BG.TRAINERS.find(x=>x.id===Q.tr).hp||30));
   P.board=[BG.mk('pikachu')];const g0=P.gold;BG.sell(P,0);T('도전: 팔아도 코인 0',P.gold===g0);
   T('도전: 등급 올리는 값 +1 · AI는 그대로',P.upCost===Q.upCost+1);
-  P.tier=2;P.shop=[];P.frozen=false;G.round=2;BG.roll(P,true);T('도전: 상점 칸 하나 적음',P.shop.length===BG.RULES.shopSize[2]-1);}
+  P.freeRolls=0;P.gold=5;BG.roll(P);T('도전: 새로고침 2코인 · AI는 1코인',P.gold===3&&BG.rollCost(Q)===1&&P.shop.length===BG.RULES.shopSize[P.tier]);}
 console.log(bad?`전장 테스트 ${ok}개 통과 · ${bad}개 실패`:`✅ 전장 테스트 ${ok}개 모두 통과`);process.exitCode=bad?1:0;

@@ -61,6 +61,63 @@ function setup(hand,jokers,opt){opt=opt||{};const run=PK.newRun({seed:5});run.bl
 {const run=PK.newRun({seed:6});run.blind=2;run.boss='koga';PK.startBlind();run.rd.target=1e9;const r=PK.play([run.rd.hand[0]]);T('독수: 낼 때 2장 버려짐',r.hooked.length===2);}
 // 저장 (JSON 왕복)
 {const run=PK.newRun({seed:11});PK.aiRun(2);const j=JSON.parse(JSON.stringify(run));PK.use(j);T('JSON 저장 후 이어하기',typeof PK.run.ante==='number'&&(PK.run.phase!=='play'||PK.run.rd.hand.length>0));}
+
+// ===== 2단계: 카드 강화 · 반짝이 · 리본 =====
+function setE(hand,jokers,opt){const o=setup(hand.map(h=>[h[0],h[1]]),jokers,opt);hand.forEach((h,i)=>{const c=PK.card(o.u[i]);if(h[2])c.e=h[2];if(h[3])c.ed=h[3];if(h[4])c.rb=h[4];});return o;}
+{const {u}=setE([[13,'f','bonus'],[13,'w']]);T('보너스 카드 +30칩: (10+40+10)×2=120',PK.scorePlay(u,true).total===120);}
+{const {u}=setE([[13,'f','mult'],[13,'w']]);T('배수 카드 +4: 30×6=180',PK.scorePlay(u,true).total===180);}
+{const {u}=setE([[13,'f','glass'],[13,'w']]);T('유리 카드 ×2: 30×4=120',PK.scorePlay(u,true).total===120);}
+{const {u}=setE([[13,'f'],[13,'w'],[5,'g','steel']]);T('강철 카드(손에 남음) ×1.5: 30×3=90',PK.scorePlay(u.slice(0,2),true).total===90);}
+{const {u}=setE([[13,'f'],[13,'w'],[5,'g','stone']]);T('바위 카드는 항상 점수 +50: (10+10+10+50)×2=160',PK.scorePlay(u,true).total===160);}
+{const {u}=setE([[2,'w'],[5,'w'],[9,'w'],[11,'w'],[13,'f','wild']]);T('와일드는 모든 타입 → 플러시',PK.scorePlay(u,true).id==='flush');}
+{const {u}=setE([[13,'f',null,'holo'],[13,'w']]);T('홀로 카드 +50칩: 80×2=160',PK.scorePlay(u,true).total===160);}
+{const {u}=setE([[13,'f',null,'rainbow'],[13,'w']]);T('레인보우 카드 ×1.5: 30×3=90',PK.scorePlay(u,true).total===90);}
+{const {u}=setE([[13,'f',null,null,'red'],[13,'w']]);T('빨간 리본: 한 번 더 → 40×2=80',PK.scorePlay(u,true).total===80);}
+{const {run,u}=setE([[13,'f',null,null,'gold'],[13,'w'],[2,'g'],[3,'g']]);const m0=run.money;PK.play(u.slice(0,2));T('금색 리본: 낼 때 💰3',run.money===m0+3);}
+// 동료 반짝이 · 특수 규칙
+{const {run,u}=setup([[13,'f'],[13,'w']],['rattata']);run.jokers[0].ed='anim';T('움직이는 동료 +10배수: 30×16=480',PK.scorePlay(u,true).total===480);}
+{const {u}=setup([[5,'f'],[6,'w'],[7,'g'],[8,'e'],[13,'f']],['hitmonlee']);T('시라소몬: 4장 스트레이트',PK.scorePlay(u,true).id==='straight');}
+{const {u}=setup([[3,'f'],[5,'w'],[7,'g'],[8,'e'],[9,'f']],['hoppip']);T('통통코: 1칸 건너뛴 스트레이트',PK.scorePlay(u,true).id==='straight');}
+{const {u}=setup([[13,'f'],[13,'w'],[2,'g']],['marill']);T('마릴: 낸 카드 모두 점수 (32×2=64)',PK.scorePlay(u,true).total===64);}
+{const {u}=setup([[13,'f'],[13,'w']],['rattata','slowking']);T('야도킹: 맨 왼쪽(꼬렛) 따라 함 → 30×10=300',PK.scorePlay(u,true).total===300);}
+{const {u}=setup([[13,'w'],[13,'f']],['lugia'],{blind:2,boss:'misty'});T('루기아: 이슬 능력 무효 → 30×2=60',PK.scorePlay(u,true).total===60);}
+{const {u}=setup([[13,'w'],[12,'f']],['hooh']);T('칠색조: K·Q 하나마다 ×2 (하이카드 K) → 15×2=30',PK.scorePlay(u,true).total===30);}
+// 진화
+{const run=PK.newRun({seed:21});run.jokers=[{u:1,id:'charmander',v:0,n:14}];PK.startBlind();run.rd.target=1;const c=PK.card(run.rd.hand[0]);c.s='f';c.e=undefined;PK.play([c.u]);PK.cashOut();
+  T('파이리 → 리자드 진화 (불꽃 점수 15)',run.jokers[0].id==='charmeleon');}
+{const run=PK.newRun({seed:22});run.jokers=[{u:1,id:'eevee',v:0,n:4,t:{e:9,f:1}}];PK.startBlind();run.rd.target=1;PK.play([run.rd.hand[0]]);PK.cashOut();
+  T('이브이 → 가장 많이 낸 타입(전기)으로 쥬피썬더',run.jokers[0].id==='jolteon');}
+// 도구 · 건너뛰기 · 팩 · 신비한 돌
+{const run=PK.newRun({seed:23});run.vouchers=['rod','shoes'];PK.startBlind();T('낚싯대·러닝슈즈: 손패 9 · 내기 5',run.rd.hand.length===9&&run.rd.hands===5);}
+{const run=PK.newRun({seed:24});run.skipTags=['t_money','t_money'];run.money=10;const r=PK.skipBlind();T('작은 블라인드 건너뛰기 → 저금 쿠폰 💰10→20, 큰 블라인드로',r&&run.money===20&&run.blind===1);}
+{const run=PK.newRun({seed:25});run.skipTags=['t_card','t_card'];PK.skipBlind();T('카드 쿠폰: 메가 카드 팩 열림 (5장 중 2장)',run.phase==='pack'&&run.pack.pk==='card'&&run.pack.opts.length===5&&run.pack.left===2);
+  const n=run.deck.length;PK.pickPack(0,[]);PK.pickPack(1,[]);T('카드 2장이 덱에 들어가고 블라인드 고르기로',run.deck.length===n+2&&run.phase==='select');}
+{const run=PK.newRun({seed:26});run.cons=['sp_meteor'];PK.useCons(0,[]);T('운석: 모든 족보 +1',run.levels.pair===2&&run.levels.flush===2);}
+{const run=PK.newRun({seed:27});PK.startBlind();run.cons=['tm_reflect'];const u=run.rd.hand[0];PK.useCons(0,[u]);T('리플렉터: 유리 카드로',PK.card(u).e==='glass');}
+{const run=PK.newRun({seed:28});run.money=50;run.shop=null;run.phase='cash';run.cash={lines:[],total:0,evo:[]};PK.cashOut();run.shop.vch=['coupon'];T('도구 사기 💰10',PK.buyVoucher(0)&&run.money===40&&run.vouchers.includes('coupon'));
+  run.shop.cards[0]={kind:'joker',id:'rattata',base:4,cost:4};}
+// 보스 추가
+{const run=PK.newRun({seed:29});run.blind=2;run.boss='chuck';PK.startBlind();T('사도: 내기 1번 · 목표 1배',run.rd.hands===1&&run.rd.target===300);}
+{const {run,u}=setup([[13,'w'],[13,'f'],[2,'g'],[3,'g']],[],{blind:2,boss:'nurse'});const m0=run.money;PK.play(u.slice(0,2));T('간호순: 낸 카드 2장 → 💰2 냄',run.money===m0-2);}
+{const {u}=setup([[13,'w'],[13,'f']],[],{blind:2,boss:'whitney'});T('꼭두: 기본 칩·배수 반 (5+20)×1=25',PK.scorePlay(u,true).total===25);}
+{const run=PK.newRun({seed:30});run.jokers=[{u:1,id:'marowak',v:0}];PK.startBlind();run.rd.target=40;run.rd.hands=1;const r=PK.play([run.rd.hand[0]]);
+  T('텅구리: 25% 넘으면 살아남고 떠남',r.win&&r.saved&&!run.jokers.length&&run.phase==='cash');}
+// 가방 · 도전 단계
+{const run=PK.newRun({seed:31,bag:'abandon'});T('버려진 가방: 40장 · 진화 카드 없음',run.deck.length===40&&!run.deck.some(c=>c.r>=11&&c.r<=13));}
+{const run=PK.newRun({seed:32,bag:'blue'});PK.startBlind();T('파란 가방: 내기 5',run.rd.hands===5);}
+{const run=PK.newRun({seed:33,bag:'checker'});T('체크 가방: 불꽃·물만',run.deck.every(c=>c.s==='f'||c.s==='w'));}
+{const run=PK.newRun({seed:34,stake:2});PK.startBlind();run.rd.target=1;PK.play([run.rd.hand[0]]);T('도전 2단계: 작은 블라인드 보상 0',run.cash.lines[0].m===0);}
+{const run=PK.newRun({seed:35,stake:8});PK.startBlind();T('도전 8단계: 내기 3 · 버리기 2 · 배지 1은 목표 그대로',run.rd.hands===3&&run.rd.disc===2&&run.rd.target===300);}
+{const run=PK.newRun({seed:36,locked:['hitmonlee']});let seen=false;for(let k=0;k<400;k++){run.phase='shop';PK.reroll&&0;}
+  const ids=new Set();for(let k=0;k<300;k++){run.money=99;run.phase='cash';run.cash={lines:[],total:0,evo:[]};PK.cashOut();run.shop.cards.forEach(c=>c&&c.kind==='joker'&&ids.add(c.id));}
+  T('잠긴 동료는 상점에 안 나옴',!ids.has('hitmonlee')&&ids.size>30);}
+// 예전 저장 이어하기
+{const run=PK.newRun({seed:37});const old=JSON.parse(JSON.stringify(run));['bag','stake','vouchers','tags','skipTags','ctr','seen','locked','anteUsed'].forEach(k=>delete old[k]);PK.use(old);
+  T('1단계 저장도 이어하기 (빈 칸 채움)',PK.run.bag==='red'&&PK.run.skipTags.length===2&&Array.isArray(PK.run.vouchers));PK.startBlind();T('이어서 라운드 시작',PK.run.rd.hand.length===8);}
+// 해금 기록
+{const run=PK.newRun({seed:38});PK.startBlind();run.rd.target=1e9;PK.play(run.rd.hand.slice(0,2));T('기록: 손패 낸 횟수',run.ctr.hands===1);}
+// 시뮬: 가방·단계 섞어서 오류 없이
+{let err=0;const bags=PK.BAGS.map(b=>b.id);for(let s=1;s<=14;s++){try{PK.newRun({seed:s*77,bag:bags[s%bags.length],stake:1+s%8});PK.aiRun(8);}catch(e){err++;console.log(e);}}T('가방·도전 단계 AI 14판 오류 없음',err===0);}
 // 시뮬: 오류 없이 끝까지
 {let err=0;for(let s=1;s<=15;s++){try{PK.newRun({seed:s*31});PK.aiRun(8);}catch(e){err++;console.log(e);}}T('AI 15판 오류 없음',err===0);}
 console.log(bad?`❌ 포커몬 테스트 ${bad}개 실패 (${ok}개 통과)`:`✅ 포커몬 테스트 ${ok}개 모두 통과`);process.exitCode=bad?1:0;

@@ -9,6 +9,11 @@ const PK_SUIT_KEYS=['f','w','g','e'];
 const PK_RANK_LABEL={11:'J',12:'Q',13:'K',14:'A'};
 const pkRankLabel=r=>PK_RANK_LABEL[r]||String(r);
 const pkRankChips=r=>r>=14?11:r>=11?10:r;
+/* 카드 판정 도우미: 바위 카드는 숫자·타입이 없고(r=0), 와일드는 모든 타입. PK_CTX.face = 모든 카드가 진화 카드(뽀뽀라) */
+const PK_CTX={face:false};
+const pkIsS=(c,s)=>c.r>0&&(c.s===s||c.e==='wild');
+const pkFace=c=>c.r>0&&(PK_CTX.face||(c.r>=11&&c.r<=13));
+const pkTypes=cs=>{const set=new Set(cs.filter(c=>c.r>0&&c.e!=='wild').map(c=>c.s));return Math.min(4,set.size+cs.filter(c=>c.r>0&&c.e==='wild').length);};
 /* 카드 그림: 타입마다 13마리. J·Q·K 는 진화형, A 는 그 타입 대표 */
 const PK_ART={
   f:{2:218,3:155,4:58,5:240,6:228,7:77,8:37,9:126,10:136,11:5,12:38,13:59,14:6},
@@ -67,7 +72,7 @@ const PK_FINALS=[{id:'lance',name:'목호',img:'lance',final:1,text:'카드를 �
      discard(x,J,cards) 버릴 때 · end(run,J) 라운드를 깼을 때 → 돈 · 성장 · 진화
    x = {type, has:Set(포함 족보), played, scoring, held, run, handsLeft, discLeft, last}
    J = 그 동료 (J.v = 쌓인 값) */
-const pkS=(s,n)=>({card:c=>c.s===s?{mult:n}:null});
+const pkS=(s,n)=>({card:c=>pkIsS(c,s)?{mult:n}:null});
 const pkHas=(t,o)=>({main:x=>x.has.has(t)?o:null});
 const PK_JOKERS=[
   // 일반
@@ -88,11 +93,11 @@ const PK_JOKERS=[
   {id:'psyduck',dex:54,name:'고라파덕',r:'C',cost:5,text:'버리기가 0번 남았으면 +15 배수',main:x=>x.discLeft===0?{mult:15}:null},
   {id:'meowth',dex:52,name:'나옹',r:'C',cost:6,text:'라운드를 깰 때마다 💰4',end:()=>({money:4})},
   {id:'eevee',dex:133,name:'이브이',r:'C',cost:5,text:'3장 이하로 내면 +20 배수',main:x=>x.played.length<=3?{mult:20}:null},
-  {id:'magnemite',dex:81,name:'코일',r:'C',cost:4,text:'진화 카드(J·Q·K)가 점수를 낼 때마다 +30 칩',card:c=>c.r>=11&&c.r<=13?{chips:30}:null},
-  {id:'oddish',dex:43,name:'뚜벅쵸',r:'C',cost:4,text:'짝수 카드(10·8·6·4·2)가 점수를 낼 때마다 +4 배수',card:c=>c.r<=10&&c.r%2===0?{mult:4}:null},
+  {id:'magnemite',dex:81,name:'코일',r:'C',cost:4,text:'진화 카드(J·Q·K)가 점수를 낼 때마다 +30 칩',card:c=>pkFace(c)?{chips:30}:null},
+  {id:'oddish',dex:43,name:'뚜벅쵸',r:'C',cost:4,text:'짝수 카드(10·8·6·4·2)가 점수를 낼 때마다 +4 배수',card:c=>c.r>0&&c.r<=10&&c.r%2===0?{mult:4}:null},
   {id:'weedle',dex:13,name:'뿔충이',r:'C',cost:4,text:'홀수 카드(A·9·7·5·3)가 점수를 낼 때마다 +31 칩',card:c=>c.r===14||(c.r<=9&&c.r%2===1)?{chips:31}:null},
   {id:'zubat',dex:41,name:'주뱃',r:'C',cost:4,text:'A가 점수를 낼 때마다 +20 칩 · +4 배수',card:c=>c.r===14?{chips:20,mult:4}:null},
-  {id:'magikarp',dex:129,name:'잉어킹',r:'C',cost:4,text:'아무것도 안 해요… 라운드를 6번 깨면 <b>갸라도스로 진화</b>',grow:'라운드',goal:6,end:(run,J)=>{J.v=(J.v||0)+1;return J.v>=6?{evolve:'gyarados'}:null;}},
+  {id:'magikarp',dex:129,name:'잉어킹',r:'C',cost:4,text:'아무것도 안 해요… 하지만 언젠가는!',evo:{to:'gyarados',goal:6,what:'라운드 깨기'},rtick:()=>1},
   {id:'gyarados',dex:130,name:'갸라도스',r:'R',cost:10,text:'×3 배수 (잉어킹이 진화)',evoOnly:1,main:()=>({x:3})},
   // 고급
   {id:'vulpix',dex:37,name:'식스테일',r:'U',cost:6,text:'카드를 낼 때마다 +1 배수가 쌓여요. 버리면 1 줄어요',grow:'배수',before:(x,J)=>{J.v=(J.v||0)+1;},discard:(x,J)=>{J.v=Math.max(0,(J.v||0)-1);},main:(x,J)=>J.v?{mult:J.v}:null},
@@ -102,14 +107,14 @@ const PK_JOKERS=[
   {id:'omanyte',dex:138,name:'암나이트',r:'U',cost:7,text:'A·2·3·5·8 카드가 점수를 낼 때마다 +8 배수 (소용돌이 껍질!)',card:c=>[14,2,3,5,8].includes(c.r)?{mult:8}:null},
   {id:'abra',dex:63,name:'캐이시',r:'U',cost:6,text:'2·3·4·5 카드를 한 번 더 발동',retrig:c=>c.r>=2&&c.r<=5?1:0},
   {id:'hoothoot',dex:163,name:'부우부',r:'U',cost:6,text:'라운드 마지막 손패의 카드를 한 번 더 발동',retrig:(c,x)=>x.last?1:0},
-  {id:'jigglypuff',dex:39,name:'푸린',r:'U',cost:7,text:'진화 카드(J·Q·K)를 한 번 더 발동',retrig:c=>c.r>=11&&c.r<=13?1:0},
+  {id:'jigglypuff',dex:39,name:'푸린',r:'U',cost:7,text:'진화 카드(J·Q·K)를 한 번 더 발동',retrig:c=>pkFace(c)?1:0},
   {id:'tauros',dex:128,name:'켄타로스',r:'U',cost:6,text:'가진 돈 💰1마다 +2 칩',main:x=>x.run.money>0?{chips:2*x.run.money}:null},
-  {id:'kangaskhan',dex:115,name:'캥카',r:'U',cost:6,text:'낸 카드에 4타입이 모두 있으면 ×3 배수',main:x=>new Set(x.scoring.map(c=>c.s)).size>=4?{x:3}:null},
+  {id:'kangaskhan',dex:115,name:'캥카',r:'U',cost:6,text:'낸 카드에 4타입이 모두 있으면 ×3 배수',main:x=>pkTypes(x.scoring)>=4?{x:3}:null},
   {id:'mrmime',dex:122,name:'마임맨',r:'U',cost:6,text:'이번 라운드에 이미 낸 족보를 또 내면 ×3 배수',main:x=>x.repeat?{x:3}:null},
   {id:'gengar',dex:94,name:'팬텀',r:'U',cost:6,text:'라운드 마지막 손패면 ×3 배수',main:x=>x.last?{x:3}:null},
   {id:'exeggcute',dex:102,name:'아라리',r:'U',cost:4,text:'라운드를 깰 때마다 파는 값이 💰3 올라요',end:(run,J)=>{J.sell=(J.sell||2)+3;return null;}},
   {id:'clefairy',dex:35,name:'삐삐',r:'U',cost:6,text:'열매를 쓸 때마다 ×0.1 배수가 쌓여요 (×1부터)',grow:'×배수',main:(x,J)=>J.v?{x:1+J.v/10}:null},
-  {id:'lapras',dex:131,name:'라프라스',r:'U',cost:6,text:'처음 점수를 내는 진화 카드가 ×2 배수',card:(c,x)=>c.r>=11&&c.r<=13&&x.firstFace===c.u?{x:2}:null},
+  {id:'lapras',dex:131,name:'라프라스',r:'U',cost:6,text:'처음 점수를 내는 진화 카드가 ×2 배수',card:(c,x)=>pkFace(c)&&x.firstFace===c.u?{x:2}:null},
   // 희귀
   {id:'machamp',dex:68,name:'괴력몬',r:'R',cost:8,text:'원페어가 들어 있으면 ×2 배수',...pkHas('pair',{x:2})},
   {id:'dugtrio',dex:51,name:'닥트리오',r:'R',cost:8,text:'트리플이 들어 있으면 ×3 배수',...pkHas('three',{x:3})},

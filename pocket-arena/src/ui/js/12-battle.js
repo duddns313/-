@@ -399,7 +399,7 @@ const FIELDS={brock:['earthycave','#af9573',500/753],misty:['beach','#eef1c0',50
   will:['city','#b1b1a7',500/753],koga2:['dampcave','#7e9aa1',500/753],bruno2:['mountain','#c3a46b',500/753],karen:['deepsea','#566870',500/753],lance2:['volcanocave','#c17a68',500/753],
   jasmine:['river','#baa962',500/753],pryce:['icecave','#a4e3df',500/753],clair:['deepsea','#566870',500/753]};
 function setField(gym){
-  const [img,gc,ratio]=FIELDS[gym.id]||['meadow','#9cb780',500/753],g=$('#game');
+  const [img,gc,ratio]=styField()||FIELDS[gym.id]||['meadow','#9cb780',500/753],g=$('#game');
   g.style.setProperty('--bgimg',`url(bg/${img}.png)`);g.style.setProperty('--gc',gc);
   document.body.style.setProperty('--gc',gc);document.body.classList.add('battle');
   const fit=()=>g.style.setProperty('--sh',Math.round(g.clientWidth*ratio)+'px');fit();

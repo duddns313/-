@@ -32,7 +32,8 @@
     "src/ui/css/07-home-screen.css",
     "src/ui/css/08-rogue.css",
     "src/ui/css/09-bg.css",
-    "src/ui/css/10-bg-drag.css"
+    "src/ui/css/10-bg-drag.css",
+    "src/ui/css/11-style.css"
    ],
    "/*@JS*/": [
     "src/ui/js/00-prelude.js",
@@ -50,6 +51,7 @@
     "src/ui/js/12-battle.js",
     "src/ui/js/13-adventure-lab.js",
     "src/ui/js/14-home.js",
+    "src/ui/js/14b-style.js",
     "src/ui/js/15-pack-reveal.js",
     "src/ui/js/16-dex.js",
     "src/ui/js/17-deck-editor.js",

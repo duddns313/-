@@ -1,0 +1,59 @@
+/* ===== 꾸미기 ===== */
+.tc-style{font:inherit;font-size:11px;font-weight:bold;letter-spacing:0;border:0;border-radius:999px;padding:3px 10px;background:#fff8;color:var(--ink);box-shadow:0 2px 0 #0002;cursor:pointer}
+.hero .walker{display:flex;align-items:flex-end;gap:2px}
+.hero .walker .wtr{width:72px;height:72px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0003);margin-right:-6px}
+.styshop{max-height:86vh;overflow-y:auto}
+.sty-head{display:flex;align-items:center;justify-content:space-between}
+.sty-head h3{margin:0}
+.sty-coin{background:#2a2f55;color:#ffd54f;border-radius:999px;padding:4px 12px;font-weight:bold}
+.sty-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 6px;position:sticky;top:-16px;z-index:2;background:inherit;padding:6px 0}
+.sty-tabs button{font:inherit;font-size:12px;border:0;border-radius:10px;padding:8px 2px;background:#0001;color:inherit;cursor:pointer}
+.sty-tabs button.on{background:var(--ink,#2a2f55);color:#fff;font-weight:bold}
+.sty-hint{font-size:13px;margin:4px 0 10px;opacity:.85;line-height:1.45}
+.stygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stygrid.tr{grid-template-columns:repeat(3,1fr)}
+.styit{background:#0000000d;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.styit b{font-size:13px}
+.sty-pv{position:relative;border-radius:10px;overflow:hidden;background:#1b2140}
+.sty-pv.scene{aspect-ratio:16/10;background-size:cover;background-position:50% 30%;image-rendering:pixelated}
+.sty-pv.bkpv{aspect-ratio:1/1;display:grid;place-items:center;background:radial-gradient(circle,#3a4170,#1b2140)}
+.sty-pv.trpv{aspect-ratio:1/1;display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,#9fd28a,#4d8a5a)}
+.sty-pv.trpv img{width:80%;image-rendering:pixelated}
+.styit.lock .sty-pv{filter:saturate(.35) brightness(.75)}
+.styit.lock .sty-pv.trpv img{filter:brightness(0) opacity(.55)}
+.sty-on{position:absolute;top:4px;left:4px;font-style:normal;background:#fffe;border-radius:999px;padding:1px 6px;font-size:12px}
+.sty-on.f{left:auto;right:4px}
+.sty-two{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sty-two button,.sty-use,.sty-buy,.sty-wide{font:inherit;font-size:12px;border:0;border-radius:9px;padding:7px 4px;cursor:pointer;background:#fff;color:var(--ink,#2a2f55);box-shadow:0 2px 0 #0002}
+.sty-two button.on,.sty-use.on,.sty-wide.on{background:#3d8b5a;color:#fff;font-weight:bold}
+.sty-buy{background:#ffd54f;font-weight:bold}
+.sty-buy:disabled{opacity:.45}
+.sty-wide{display:block;width:100%;margin-top:10px;padding:10px}
+.sty-fins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.sty-fins div{background:#0000000d;border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;gap:3px}
+.sty-fc{display:flex;justify-content:center;min-height:90px;align-items:center}
+.sty-fins b{font-size:12px}
+/* ---- 카드 뒷면 (미리보기 .cbk · 팩 열기 .flip .bk · 상대 손패) ---- */
+.cbk{width:62%;aspect-ratio:5/7;border-radius:10px;border:4px solid #f3eee0;box-shadow:0 4px 0 #0004,inset 0 0 0 2px #0000001a}
+.cb-classic{background:radial-gradient(circle at 50% 50%,#fff 0 13%,#22261f 13% 17%,transparent 17%),linear-gradient(#e14c3c 0 48%,#22261f 48% 52%,#f3eee0 52%)}
+.cb-great,body[data-back=great] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 13%,#22261f 13% 17%,transparent 17%),linear-gradient(transparent 48%,#22261f 48% 52%,#f3eee0 52%),linear-gradient(90deg,transparent 18%,#e14c3c 18% 30%,transparent 30% 70%,#e14c3c 70% 82%,transparent 82%),linear-gradient(#3b7bd8,#2a5fb0 48%)}
+.cb-ultra,body[data-back=ultra] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 13%,#22261f 13% 17%,transparent 17%),linear-gradient(transparent 48%,#22261f 48% 52%,#f3eee0 52%),radial-gradient(ellipse 30% 40% at 50% 0,#2b2b2b 98%,transparent 100%),linear-gradient(90deg,transparent 10%,#f2c230 10% 36%,transparent 36% 64%,#f2c230 64% 90%,transparent 90%),linear-gradient(#2b2b2b,#1c1c1c 48%)}
+.cb-master,body[data-back=master] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 13%,#22261f 13% 17%,transparent 17%),linear-gradient(transparent 48%,#22261f 48% 52%,#f3eee0 52%),radial-gradient(circle at 24% 24%,#e85aa8 0 9%,transparent 9.5%),radial-gradient(circle at 76% 24%,#e85aa8 0 9%,transparent 9.5%),linear-gradient(#8a4cd0,#5d2ea0 48%)}
+.cb-master::after,body[data-back=master] .flip .bk::after{content:'M';position:absolute;left:0;right:0;top:9%;text-align:center;color:#fff;font:900 1.5em/1 system-ui,sans-serif;opacity:.95}
+.cb-master,body[data-back=master] .flip .bk{position:relative}
+.cb-premier,body[data-back=premier] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 11%,#e14c3c 11% 14%,#f7f4ec 14% 17%,transparent 17%),linear-gradient(transparent 48.5%,#e14c3c 48.5% 51.5%,transparent 51.5%),linear-gradient(160deg,#fffdf6,#ece6d6)}
+.cb-night,body[data-back=night] .flip .bk{background:radial-gradient(circle at 70% 22%,#fff6c8 0 9%,transparent 9.5%),radial-gradient(circle at 76% 18%,#1d2a5a 0 9%,transparent 9.5%),radial-gradient(1.5px 1.5px at 20% 15%,#fff,transparent),radial-gradient(1px 1px at 40% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 55%,#fff,transparent),radial-gradient(1px 1px at 80% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 80%,#fff,transparent),radial-gradient(1px 1px at 15% 85%,#fff,transparent),radial-gradient(circle at 50% 58%,#fff3 0 13%,#fff6 13% 15%,transparent 15%),linear-gradient(#1d2a5a,#3a2a6a 60%,#6a3a7a);border-color:#c8b8ff}
+.cb-kanto,body[data-back=kanto] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 11%,#22261f 11% 14%,transparent 14%),radial-gradient(circle,transparent 45%,#0006),url(bg/kanto.png) 50% 50%/cover;border-color:#e8d9a8;image-rendering:pixelated}
+.cb-gold,body[data-back=gold] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff8d0 0 12%,#7a5a10 12% 15%,transparent 15%),linear-gradient(transparent 48.5%,#7a5a10 48.5% 51.5%,transparent 51.5%),linear-gradient(115deg,#8a6a1f,#f7e08a 25%,#c99a2e 40%,#fff3b0 50%,#b8860b 62%,#f7e08a 80%,#8a6a1f) 0 0/250% 100%;border-color:#fff3b0;animation:cbgold 3.5s linear infinite}
+@keyframes cbgold{to{background-position:0 0,0 0,250% 0}}
+@media (prefers-reduced-motion:reduce){.cb-gold,body[data-back=gold] .flip .bk{animation:none}}
+body[data-back=great] .opphand i{background:linear-gradient(#3b7bd8 0 47%,#22261f 47% 53%,#f3eee0 53%)}
+body[data-back=ultra] .opphand i{background:linear-gradient(#2b2b2b 0 47%,#22261f 47% 53%,#f3eee0 53%);border-color:#f2c230}
+body[data-back=master] .opphand i{background:linear-gradient(#8a4cd0 0 47%,#22261f 47% 53%,#f3eee0 53%)}
+body[data-back=premier] .opphand i{background:linear-gradient(#f7f4ec 0 45%,#e14c3c 45% 55%,#f7f4ec 55%)}
+body[data-back=night] .opphand i{background:linear-gradient(#1d2a5a,#6a3a7a);border-color:#c8b8ff}
+body[data-back=kanto] .opphand i{background:url(bg/kanto.png) 50% 50%/cover;border-color:#e8d9a8}
+body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08a,#b8860b);border-color:#fff3b0}
+/* 뒷면 공통 광택 */
+.cbk{position:relative;overflow:hidden}
+.cbk::before,.flip .bk::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 28% 12%,#ffffff55,transparent 60%),linear-gradient(160deg,transparent 60%,#0000001f)}

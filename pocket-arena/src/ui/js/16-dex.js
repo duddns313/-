@@ -146,12 +146,16 @@ function collectionDetail(id,after){
     ${finPicker(id)}
     ${c.story?'<p class="muted">📖 모험 전용 카드예요. 모험 이야기를 클리어하면 받고, 일반 덱에는 넣을 수 없어요. 대신 모험 보스전에서 내 덱에 자동으로 함께 들어가 싸워요.</p>':`<b class="fl" style="display:block;margin:10px 0 6px">만들기 <small class="muted">${n<mx?'카드 1장 + 고른 모습':'이미 다 가져서 모습만 입혀요'}</small></b>`}
     <div class="craftpick">${craftOpts(c,n,mx).map(o=>`<button type="button" data-cf="${o.f}" ${o.ok?'':'disabled'}><span>${o.i} ${o.n}</span><b>✨${o.cost}</b>${o.note?`<small>${o.note}</small>`:''}</button>`).join('')}</div>
+    ${n>0&&!c.story?`<b class="fl" style="display:block;margin:10px 0 6px">🪙 코인으로 반짝이 입히기 <small class="muted">가진 코인 ${SAVE.coins}</small></b>
+    <div class="craftpick">${FINS.filter(F=>!(F.id==='anim'&&c.kind!=='pokemon')).map(F=>{const got=((SAVE.fins||{})[id]||[]).includes(F.id),cost=FIN_COIN[F.id];return `<button type="button" data-cc="${F.id}" ${!got&&SAVE.coins>=cost?'':'disabled'}><span>${F.i} ${F.n}</span><b>🪙${cost}</b>${got?'<small>이미 가짐</small>':''}</button>`;}).join('')}</div>`:''}
     <div class="btns"><button type="button" class="btn" id="cDis" ${n>0?'':'disabled'}>갈기 (✨+${gain})</button></div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{const o=craftOpts(c,n,mx).find(x=>x.f===b.dataset.cf);if(!o||!o.ok)return;
     SAVE.dust-=o.cost;if(n<mx)SAVE.collection[id]=n+1;missionEvent('craft',1);const f=o.f?o.f:rollFin(c);if(f){addFin(id,f);if(o.f){SAVE.finShow=SAVE.finShow||{};SAVE.finShow[id]=f;}}save();refresh();collectionDetail(id,after);
     if(f)setTimeout(()=>finBurst(document.querySelector('#layer .dtop .cf'),f),350);
     const cf=document.querySelector('#layer .dtop .cf');if(cf){const r=cf.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;cf.classList.add('crafted');ring(x,y,RCOLOR[c.r],200);particles(x,y,RCOLOR[c.r],18+rankOf(c)*6,100);particles(x,y,'#fff',8,60);floatText(x,r.top,'✨ 만들었어요!','info rare',0,20);if(rankOf(c)>=3)flash(rankOf(c)===4?'legend':'epic');}});
+  L.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{const f=b.dataset.cc,cost=FIN_COIN[f];if(SAVE.coins<cost||n<=0||((SAVE.fins||{})[id]||[]).includes(f))return;
+    SAVE.coins-=cost;addFin(id,f);SAVE.finShow=SAVE.finShow||{};SAVE.finShow[id]=f;save();refresh();collectionDetail(id,after);setTimeout(()=>finBurst(document.querySelector('#layer .dtop .cf'),f),300);});
   L.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>{SAVE.finShow=SAVE.finShow||{};if(b.dataset.fin)SAVE.finShow[id]=b.dataset.fin;else delete SAVE.finShow[id];save();refresh();collectionDetail(id,after);});
   L.querySelector('#cDis').onclick=()=>{if(n<=0)return;SAVE.collection[id]=n-1;SAVE.dust+=gain;save();refresh();collectionDetail(id,after);};
 }

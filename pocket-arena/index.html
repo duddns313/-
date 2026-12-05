@@ -618,9 +618,9 @@ body.battle{background:var(--gc)}
 
 /* ===== 홈 화면 ===== */
 /* 탭마다 다른 배경 */
-body[data-tab=battle]{background:linear-gradient(transparent 250px,#2b5547 380px),url(bg/route.png) 50% 0/max(100%,560px) auto no-repeat,linear-gradient(#7cc6f0 0,#5fa77d 260px,#2b5547 420px,#1d3a32 640px)}
-body[data-tab=battle][data-tod=eve]{background:linear-gradient(transparent 250px,#3a3550 380px),linear-gradient(#ff9a5a55,#7a3fa040 300px,transparent 420px),url(bg/route.png) 50% 0/max(100%,560px) auto no-repeat,linear-gradient(#f2a46a 0,#8a5a6a 260px,#3a3550 420px,#1f2236 640px)}
-body[data-tab=battle][data-tod=night]{background:radial-gradient(1px 1px at 12% 8%,#fff,transparent),radial-gradient(1px 1px at 30% 4%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 10%,#fff,transparent),radial-gradient(1px 1px at 76% 5%,#fff,transparent),radial-gradient(1px 1px at 90% 12%,#fff,transparent),linear-gradient(#0b1440cc,#14204ab3 300px,transparent 420px),linear-gradient(transparent 250px,#151c33 380px),url(bg/route.png) 50% 0/max(100%,560px) auto no-repeat,linear-gradient(#1a2552 0,#1e2a4a 260px,#151c33 420px,#10162a 640px)}
+body[data-tab=battle]{background:linear-gradient(transparent 250px,var(--hometail,#2b5547) 380px),var(--homebg,url(bg/route.png)) 50% 0/max(100%,560px) auto no-repeat,linear-gradient(#7cc6f0 0,#5fa77d 260px,var(--hometail,#2b5547) 420px,#1d3a32 640px)}
+body[data-tab=battle][data-tod=eve]{background:linear-gradient(transparent 250px,#3a3550 380px),linear-gradient(#ff9a5a55,#7a3fa040 300px,transparent 420px),var(--homebg,url(bg/route.png)) 50% 0/max(100%,560px) auto no-repeat,linear-gradient(#f2a46a 0,#8a5a6a 260px,#3a3550 420px,#1f2236 640px)}
+body[data-tab=battle][data-tod=night]{background:radial-gradient(1px 1px at 12% 8%,#fff,transparent),radial-gradient(1px 1px at 30% 4%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 10%,#fff,transparent),radial-gradient(1px 1px at 76% 5%,#fff,transparent),radial-gradient(1px 1px at 90% 12%,#fff,transparent),linear-gradient(#0b1440cc,#14204ab3 300px,transparent 420px),linear-gradient(transparent 250px,#151c33 380px),var(--homebg,url(bg/route.png)) 50% 0/max(100%,560px) auto no-repeat,linear-gradient(#1a2552 0,#1e2a4a 260px,#151c33 420px,#10162a 640px)}
 body[data-tab=packs]{background:radial-gradient(1.5px 1.5px at 10% 12%,#fff,transparent),radial-gradient(1px 1px at 24% 30%,#fffc,transparent),radial-gradient(2px 2px at 70% 8%,#fff,transparent),radial-gradient(1px 1px at 84% 26%,#fffc,transparent),radial-gradient(1.5px 1.5px at 46% 18%,#fff,transparent),radial-gradient(1px 1px at 60% 44%,#fff9,transparent),radial-gradient(1px 1px at 16% 56%,#fff9,transparent),radial-gradient(ellipse at 50% 0,#6b3fa0,#2a1850 55%,#140c2a)}
 body[data-tab=cards]{background:linear-gradient(#ffffff0a 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#ffffff0a 1px,transparent 1px) 0 0/22px 22px,linear-gradient(#b8242c,#7e1520 60%,#5a0f17)}
 body[data-tab=decks]{background:repeating-linear-gradient(90deg,#0000 0 3px,#00000012 3px 4px,#0000 4px 11px),repeating-linear-gradient(0deg,#6b4428 0 58px,#5e3b22 58px 60px),linear-gradient(#7a5032,#5a3820)}
@@ -1217,6 +1217,65 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .bgrec .bgdock{transition:transform .18s,opacity .18s}
 .bgd-live .bgdock{transform:translateY(105%);opacity:0;pointer-events:none}
 .bgrec.nosell .bgshop.bgd-hot::after{content:'팔기'}
+/* ===== 꾸미기 ===== */
+.tc-style{font:inherit;font-size:11px;font-weight:bold;letter-spacing:0;border:0;border-radius:999px;padding:3px 10px;background:#fff8;color:var(--ink);box-shadow:0 2px 0 #0002;cursor:pointer}
+.hero .walker{display:flex;align-items:flex-end;gap:2px}
+.hero .walker .wtr{width:72px;height:72px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0003);margin-right:-6px}
+.styshop{max-height:86vh;overflow-y:auto}
+.sty-head{display:flex;align-items:center;justify-content:space-between}
+.sty-head h3{margin:0}
+.sty-coin{background:#2a2f55;color:#ffd54f;border-radius:999px;padding:4px 12px;font-weight:bold}
+.sty-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 6px;position:sticky;top:-16px;z-index:2;background:inherit;padding:6px 0}
+.sty-tabs button{font:inherit;font-size:12px;border:0;border-radius:10px;padding:8px 2px;background:#0001;color:inherit;cursor:pointer}
+.sty-tabs button.on{background:var(--ink,#2a2f55);color:#fff;font-weight:bold}
+.sty-hint{font-size:13px;margin:4px 0 10px;opacity:.85;line-height:1.45}
+.stygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stygrid.tr{grid-template-columns:repeat(3,1fr)}
+.styit{background:#0000000d;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.styit b{font-size:13px}
+.sty-pv{position:relative;border-radius:10px;overflow:hidden;background:#1b2140}
+.sty-pv.scene{aspect-ratio:16/10;background-size:cover;background-position:50% 30%;image-rendering:pixelated}
+.sty-pv.bkpv{aspect-ratio:1/1;display:grid;place-items:center;background:radial-gradient(circle,#3a4170,#1b2140)}
+.sty-pv.trpv{aspect-ratio:1/1;display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,#9fd28a,#4d8a5a)}
+.sty-pv.trpv img{width:80%;image-rendering:pixelated}
+.styit.lock .sty-pv{filter:saturate(.35) brightness(.75)}
+.styit.lock .sty-pv.trpv img{filter:brightness(0) opacity(.55)}
+.sty-on{position:absolute;top:4px;left:4px;font-style:normal;background:#fffe;border-radius:999px;padding:1px 6px;font-size:12px}
+.sty-on.f{left:auto;right:4px}
+.sty-two{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sty-two button,.sty-use,.sty-buy,.sty-wide{font:inherit;font-size:12px;border:0;border-radius:9px;padding:7px 4px;cursor:pointer;background:#fff;color:var(--ink,#2a2f55);box-shadow:0 2px 0 #0002}
+.sty-two button.on,.sty-use.on,.sty-wide.on{background:#3d8b5a;color:#fff;font-weight:bold}
+.sty-buy{background:#ffd54f;font-weight:bold}
+.sty-buy:disabled{opacity:.45}
+.sty-wide{display:block;width:100%;margin-top:10px;padding:10px}
+.sty-fins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.sty-fins div{background:#0000000d;border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;gap:3px}
+.sty-fc{display:flex;justify-content:center;min-height:90px;align-items:center}
+.sty-fins b{font-size:12px}
+/* ---- 카드 뒷면 (미리보기 .cbk · 팩 열기 .flip .bk · 상대 손패) ---- */
+.cbk{width:62%;aspect-ratio:5/7;border-radius:10px;border:4px solid #f3eee0;box-shadow:0 4px 0 #0004,inset 0 0 0 2px #0000001a}
+.cb-classic{background:radial-gradient(circle at 50% 50%,#fff 0 13%,#22261f 13% 17%,transparent 17%),linear-gradient(#e14c3c 0 48%,#22261f 48% 52%,#f3eee0 52%)}
+.cb-great,body[data-back=great] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 13%,#22261f 13% 17%,transparent 17%),linear-gradient(transparent 48%,#22261f 48% 52%,#f3eee0 52%),linear-gradient(90deg,transparent 18%,#e14c3c 18% 30%,transparent 30% 70%,#e14c3c 70% 82%,transparent 82%),linear-gradient(#3b7bd8,#2a5fb0 48%)}
+.cb-ultra,body[data-back=ultra] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 13%,#22261f 13% 17%,transparent 17%),linear-gradient(transparent 48%,#22261f 48% 52%,#f3eee0 52%),radial-gradient(ellipse 30% 40% at 50% 0,#2b2b2b 98%,transparent 100%),linear-gradient(90deg,transparent 10%,#f2c230 10% 36%,transparent 36% 64%,#f2c230 64% 90%,transparent 90%),linear-gradient(#2b2b2b,#1c1c1c 48%)}
+.cb-master,body[data-back=master] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 13%,#22261f 13% 17%,transparent 17%),linear-gradient(transparent 48%,#22261f 48% 52%,#f3eee0 52%),radial-gradient(circle at 24% 24%,#e85aa8 0 9%,transparent 9.5%),radial-gradient(circle at 76% 24%,#e85aa8 0 9%,transparent 9.5%),linear-gradient(#8a4cd0,#5d2ea0 48%)}
+.cb-master::after,body[data-back=master] .flip .bk::after{content:'M';position:absolute;left:0;right:0;top:9%;text-align:center;color:#fff;font:900 1.5em/1 system-ui,sans-serif;opacity:.95}
+.cb-master,body[data-back=master] .flip .bk{position:relative}
+.cb-premier,body[data-back=premier] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 11%,#e14c3c 11% 14%,#f7f4ec 14% 17%,transparent 17%),linear-gradient(transparent 48.5%,#e14c3c 48.5% 51.5%,transparent 51.5%),linear-gradient(160deg,#fffdf6,#ece6d6)}
+.cb-night,body[data-back=night] .flip .bk{background:radial-gradient(circle at 70% 22%,#fff6c8 0 9%,transparent 9.5%),radial-gradient(circle at 76% 18%,#1d2a5a 0 9%,transparent 9.5%),radial-gradient(1.5px 1.5px at 20% 15%,#fff,transparent),radial-gradient(1px 1px at 40% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 55%,#fff,transparent),radial-gradient(1px 1px at 80% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 80%,#fff,transparent),radial-gradient(1px 1px at 15% 85%,#fff,transparent),radial-gradient(circle at 50% 58%,#fff3 0 13%,#fff6 13% 15%,transparent 15%),linear-gradient(#1d2a5a,#3a2a6a 60%,#6a3a7a);border-color:#c8b8ff}
+.cb-kanto,body[data-back=kanto] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff 0 11%,#22261f 11% 14%,transparent 14%),radial-gradient(circle,transparent 45%,#0006),url(bg/kanto.png) 50% 50%/cover;border-color:#e8d9a8;image-rendering:pixelated}
+.cb-gold,body[data-back=gold] .flip .bk{background:radial-gradient(circle at 50% 50%,#fff8d0 0 12%,#7a5a10 12% 15%,transparent 15%),linear-gradient(transparent 48.5%,#7a5a10 48.5% 51.5%,transparent 51.5%),linear-gradient(115deg,#8a6a1f,#f7e08a 25%,#c99a2e 40%,#fff3b0 50%,#b8860b 62%,#f7e08a 80%,#8a6a1f) 0 0/250% 100%;border-color:#fff3b0;animation:cbgold 3.5s linear infinite}
+@keyframes cbgold{to{background-position:0 0,0 0,250% 0}}
+@media (prefers-reduced-motion:reduce){.cb-gold,body[data-back=gold] .flip .bk{animation:none}}
+body[data-back=great] .opphand i{background:linear-gradient(#3b7bd8 0 47%,#22261f 47% 53%,#f3eee0 53%)}
+body[data-back=ultra] .opphand i{background:linear-gradient(#2b2b2b 0 47%,#22261f 47% 53%,#f3eee0 53%);border-color:#f2c230}
+body[data-back=master] .opphand i{background:linear-gradient(#8a4cd0 0 47%,#22261f 47% 53%,#f3eee0 53%)}
+body[data-back=premier] .opphand i{background:linear-gradient(#f7f4ec 0 45%,#e14c3c 45% 55%,#f7f4ec 55%)}
+body[data-back=night] .opphand i{background:linear-gradient(#1d2a5a,#6a3a7a);border-color:#c8b8ff}
+body[data-back=kanto] .opphand i{background:url(bg/kanto.png) 50% 50%/cover;border-color:#e8d9a8}
+body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08a,#b8860b);border-color:#fff3b0}
+/* 뒷면 공통 광택 */
+.cbk{position:relative;overflow:hidden}
+.cbk::before,.flip .bk::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 28% 12%,#ffffff55,transparent 60%),linear-gradient(160deg,transparent 60%,#0000001f)}
 </style>
 
 <div id="home" hidden>
@@ -2169,7 +2228,7 @@ const FIELDS={brock:['earthycave','#af9573',500/753],misty:['beach','#eef1c0',50
   will:['city','#b1b1a7',500/753],koga2:['dampcave','#7e9aa1',500/753],bruno2:['mountain','#c3a46b',500/753],karen:['deepsea','#566870',500/753],lance2:['volcanocave','#c17a68',500/753],
   jasmine:['river','#baa962',500/753],pryce:['icecave','#a4e3df',500/753],clair:['deepsea','#566870',500/753]};
 function setField(gym){
-  const [img,gc,ratio]=FIELDS[gym.id]||['meadow','#9cb780',500/753],g=$('#game');
+  const [img,gc,ratio]=styField()||FIELDS[gym.id]||['meadow','#9cb780',500/753],g=$('#game');
   g.style.setProperty('--bgimg',`url(bg/${img}.png)`);g.style.setProperty('--gc',gc);
   document.body.style.setProperty('--gc',gc);document.body.classList.add('battle');
   const fit=()=>g.style.setProperty('--sh',Math.round(g.clientWidth*ratio)+'px');fit();
@@ -2414,7 +2473,7 @@ function showHome(tab){{const rg=$('#rogue');if(rg){rg.hidden=true;rg.innerHTML=
   G=null;if(tab)TAB=tab;
   if(CLOUD.pending){const s=CLOUD.pending;CLOUD.pending=null;adoptSave(s);return;}
   $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;document.body.classList.remove('battle');SND.stopBgm();SND.music('town');
-  document.body.dataset.tab=TAB;document.body.dataset.tod=timeOfDay();
+  document.body.dataset.tab=TAB;applyStyle();document.body.dataset.tod=timeOfDay();
   refreshFree();refreshWonder();ensureDaily();save();
   $('#cCoin').textContent=SAVE.coins;$('#cDust').textContent=SAVE.dust;
   document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===TAB);const dot=b.querySelector('.dot');if(dot)dot.remove();});
@@ -2506,10 +2565,10 @@ function viewBattle(){
   V.innerHTML=`
     <section class="hero" aria-label="관동의 길">
       <div class="bubble">${hi}, 트레이너!<br><small>${next?`다음은 ${next.g.title} ${next.g.name}`:'관동 리그를 정복했어요!'}</small></div>
-      ${partner?`<div class="walker">${partnerImg(partner)}</div>`:''}
+      ${partner||STY().tr?`<div class="walker">${walkerTr()}${partner?partnerImg(partner):''}</div>`:''}
     </section>
     <section class="tcard" aria-label="트레이너 카드">
-      <div class="tc-top"><span>TRAINER CARD</span><span>관동 리그</span></div>
+      <div class="tc-top"><span>TRAINER CARD</span><button type="button" class="tc-style" id="hStyle">🎨 꾸미기</button></div>
       <div class="tc-main">
         <button type="button" class="tc-ava" id="hPartner" aria-label="파트너 포켓몬 바꾸기" style="--c:${conceptColor(partner?PA.cardConcept(partner):deckConcept(deck))}">${partner?partnerImg(partner):''}<span class="tc-pt">파트너</span></button>
         <div class="tc-info"><span class="nm">트레이너</span>
@@ -2539,7 +2598,7 @@ function viewBattle(){
   V.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{if(b.dataset.reg==='johto'&&!johtoOpen){toast('🏆 포켓몬 리그(사천왕 4연전 → 챔피언)를 ★1 이상으로 제패하면 성도 지방으로 갈 수 있어요.');return;}SAVE.mapRegion=b.dataset.reg;save();const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;});
   V.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>오늘 미션을 모두 끝냈어요! 보너스 ${rewardText(DAILY_BONUS)}`:''}`);});
   V.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();});
-  V.querySelector('#hPartner').onclick=partnerSheet;
+  V.querySelector('#hPartner').onclick=partnerSheet;V.querySelector('#hStyle').onclick=()=>styleShop();
   V.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>advSheet(b.dataset.adv));
   V.querySelectorAll('[data-rogue]').forEach(b=>b.onclick=rogueHome);
   V.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=bgHome);
@@ -2673,6 +2732,56 @@ function wonderPick(i){
     });
   },3200*T+80);
 }
+/* ============================================================
+   꾸미기 — 코인을 쓰는 곳 (실력과는 상관없어요)
+   풍경(홈 배경·전투 배경) · 카드 뒷면 · 파트너와 함께 걷는 트레이너
+   ============================================================ */
+const STY_PRICE={scene:300,back:400,tr:500};
+const FIN_COIN={holo:150,anim:300,rainbow:600,gold:1200};
+const SCENES=[['route','1번 도로','#2b5547'],['meadow','꽃밭','#45683a'],['forest','상록숲','#24452d'],['river','강가','#4a5d3a'],['beach','바닷가','#3d6f87'],['mountain','산길','#5a4a33'],
+  ['desert','사막','#7a5a33'],['city','도시','#3d4250'],['thunderplains','번개 들판','#5a5233'],['earthycave','흙 동굴','#4d3d2d'],['dampcave','축축한 동굴','#2d3d42'],
+  ['icecave','얼음 동굴','#2f5a66'],['volcanocave','화산 동굴','#5a2a22'],['deepsea','깊은 바다','#1f3340']];
+const BACKS=[['classic','몬스터볼'],['great','슈퍼볼'],['ultra','하이퍼볼'],['master','마스터볼'],['premier','프리미어볼'],['night','별밤'],['kanto','관동 지도'],['gold','황금']];
+const STY_TRS=[['oak','오박사'],['nurse','간호순'],['blue','그린'],['brock','웅'],['misty','이슬'],['ltsurge','마티스'],['erika','민화'],['koga','독수'],['sabrina','초련'],['blaine','강연'],
+  ['giovanni','비주기'],['falkner','비상'],['bugsy','호일'],['whitney','꼭두'],['morty','유빈'],['chuck','사도'],['jasmine','규리'],['pryce','류옹'],['clair','이향'],
+  ['lorelei','칸나'],['bruno','시바'],['agatha','국화'],['lance','목호'],['will','일목'],['karen','카렌'],['teamrocket','로켓단']];
+function STY(){if(!SAVE.style)SAVE.style={own:{},home:'route',field:'',back:'classic',tr:''};return SAVE.style;}
+const styOwn=k=>k==='scene:route'||k==='back:classic'||!!STY().own[k];
+function applyStyle(){const s=STY(),sc=SCENES.find(x=>x[0]===s.home)||SCENES[0],b=document.body;
+  b.style.setProperty('--homebg',`url(bg/${sc[0]}.png)`);b.style.setProperty('--hometail',sc[2]);b.dataset.back=s.back||'classic';}
+/* 전투 배경을 직접 고른 경우: [그림, 땅 색, 세로/가로 비율] */
+function styField(){const f=STY().field;if(!f)return null;const hit=Object.values(FIELDS).find(x=>x[0]===f);return[f,hit?hit[1]:'#9cb780',f==='beach'?500/700:500/753];}
+function walkerTr(){const t=STY().tr;return t?`<img class="wtr" src="${trImg(t)}" alt="">`:'';}
+function styleShop(tab){tab=tab||'scene';const s=STY();
+  const tabs=[['scene','🏞️ 풍경'],['back','🃏 카드 뒷면'],['tr','🧢 트레이너'],['fin','✨ 반짝이']];
+  const buy=k=>`<button type="button" class="sty-buy" data-buy="${k}" ${SAVE.coins>=STY_PRICE[k.split(':')[0]]?'':'disabled'}>🪙 ${STY_PRICE[k.split(':')[0]]}</button>`;
+  let body='';
+  if(tab==='scene')body=`<p class="sty-hint">풍경을 열면 <b>홈 배경</b>과 <b>전투 배경</b> 어디에든 쓸 수 있어요.</p>
+    <div class="stygrid">${SCENES.map(([id,n])=>{const k='scene:'+id,own=styOwn(k);return `<div class="styit${own?'':' lock'}"><div class="sty-pv scene" style="background-image:url(bg/${id}.png)">${s.home===id?'<i class="sty-on">🏠</i>':''}${s.field===id?'<i class="sty-on f">⚔️</i>':''}</div><b>${n}</b>
+      ${own?`<div class="sty-two"><button type="button" data-home="${id}" class="${s.home===id?'on':''}">🏠 홈</button><button type="button" data-field="${id}" class="${s.field===id?'on':''}">⚔️ 전투</button></div>`:buy(k)}</div>`;}).join('')}</div>
+    <button type="button" class="sty-wide${s.field?'':' on'}" data-field="">⚔️ 전투 배경은 체육관마다 다르게 (기본)</button>`;
+  if(tab==='back')body=`<p class="sty-hint">카드팩을 열 때와 상대 손패에 보이는 카드 뒷면이에요.</p>
+    <div class="stygrid">${BACKS.map(([id,n])=>{const k='back:'+id,own=styOwn(k);return `<div class="styit${own?'':' lock'}"><div class="sty-pv bkpv"><div class="cbk cb-${id}"></div>${s.back===id?'<i class="sty-on">✔</i>':''}</div><b>${n}</b>
+      ${own?`<button type="button" class="sty-use${s.back===id?' on':''}" data-back="${id}">${s.back===id?'쓰는 중':'쓰기'}</button>`:buy(k)}</div>`;}).join('')}</div>`;
+  if(tab==='tr')body=`<p class="sty-hint">홈 화면에서 파트너 포켓몬과 함께 걸어요.</p>
+    <div class="stygrid tr">${STY_TRS.map(([id,n])=>{const k='tr:'+id,own=styOwn(k);return `<div class="styit${own?'':' lock'}"><div class="sty-pv trpv"><img src="${trImg(id)}" alt="">${s.tr===id?'<i class="sty-on">✔</i>':''}</div><b>${n}</b>
+      ${own?`<button type="button" class="sty-use${s.tr===id?' on':''}" data-tr="${s.tr===id?'':id}">${s.tr===id?'빼기':'함께 걷기'}</button>`:buy(k)}</div>`;}).join('')}</div>`;
+  if(tab==='fin')body=`<p class="sty-hint">가진 카드에 반짝이를 입혀요. <b>카드</b> 화면에서 카드를 누르면 코인으로 입힐 수 있어요.</p>
+    <div class="sty-fins">${(()=>{const pid=SAVE.partner&&CARDS[SAVE.partner]?SAVE.partner:'pikachu';return FINS.map(F=>`<div><div class="sty-fc">${cardFace(CARDS[pid],{w:64,fin:F.id})}</div><b>${F.i} ${F.n}</b><small>🪙 ${FIN_COIN[F.id]}</small></div>`).join('');})()}</div>
+    <button type="button" class="sty-wide on" id="styCards">🃏 카드 보러 가기</button>`;
+  const L=openLayer(`<div class="sheet styshop"><div class="sty-head"><h3>🎨 꾸미기</h3><span class="sty-coin">🪙 ${SAVE.coins}</span></div>
+    <div class="sty-tabs">${tabs.map(([id,n])=>`<button type="button" data-tab2="${id}" class="${tab===id?'on':''}">${n}</button>`).join('')}</div>${body}
+    <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  const re=()=>{const sc=L.querySelector('.sheet').scrollTop;closeLayer();styleShop(tab);const n=document.querySelector('#layer .sheet');if(n)n.scrollTop=sc;applyStyle();if(TAB==='battle')showHome('battle');};
+  L.querySelectorAll('[data-tab2]').forEach(b=>b.onclick=()=>{closeLayer();styleShop(b.dataset.tab2);});
+  L.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy,p=STY_PRICE[k.split(':')[0]];if(SAVE.coins<p||styOwn(k))return;
+    SAVE.coins-=p;s.own[k]=1;const [kind,id]=k.split(':');if(kind==='scene')s.home=id;if(kind==='back')s.back=id;if(kind==='tr')s.tr=id;save();SND.sparkle&&SND.sparkle();
+    const r=b.getBoundingClientRect();particles(r.left+r.width/2,r.top,'#ffd54f',18,90);re();});
+  L.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{s.home=b.dataset.home;save();re();});
+  L.querySelectorAll('[data-field]').forEach(b=>b.onclick=()=>{s.field=b.dataset.field;save();re();});
+  L.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{s.back=b.dataset.back;save();re();});
+  L.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{s.tr=b.dataset.tr;save();re();});
+  const gc=L.querySelector('#styCards');if(gc)gc.onclick=()=>{closeLayer();showHome('cards');};}
 /* ---------- 카드 획득 연출: 등급이 높을수록 화려하게 ---------- */
 const RCOLOR={C:'#d8d2bf',U:'#58d37a',R:'#4f9bff',E:'#c27bff',L:'#ffcf3a'};
 const rankOf=c=>RORDER.indexOf(c.r);
@@ -2939,12 +3048,16 @@ function collectionDetail(id,after){
     ${finPicker(id)}
     ${c.story?'<p class="muted">📖 모험 전용 카드예요. 모험 이야기를 클리어하면 받고, 일반 덱에는 넣을 수 없어요. 대신 모험 보스전에서 내 덱에 자동으로 함께 들어가 싸워요.</p>':`<b class="fl" style="display:block;margin:10px 0 6px">만들기 <small class="muted">${n<mx?'카드 1장 + 고른 모습':'이미 다 가져서 모습만 입혀요'}</small></b>`}
     <div class="craftpick">${craftOpts(c,n,mx).map(o=>`<button type="button" data-cf="${o.f}" ${o.ok?'':'disabled'}><span>${o.i} ${o.n}</span><b>✨${o.cost}</b>${o.note?`<small>${o.note}</small>`:''}</button>`).join('')}</div>
+    ${n>0&&!c.story?`<b class="fl" style="display:block;margin:10px 0 6px">🪙 코인으로 반짝이 입히기 <small class="muted">가진 코인 ${SAVE.coins}</small></b>
+    <div class="craftpick">${FINS.filter(F=>!(F.id==='anim'&&c.kind!=='pokemon')).map(F=>{const got=((SAVE.fins||{})[id]||[]).includes(F.id),cost=FIN_COIN[F.id];return `<button type="button" data-cc="${F.id}" ${!got&&SAVE.coins>=cost?'':'disabled'}><span>${F.i} ${F.n}</span><b>🪙${cost}</b>${got?'<small>이미 가짐</small>':''}</button>`;}).join('')}</div>`:''}
     <div class="btns"><button type="button" class="btn" id="cDis" ${n>0?'':'disabled'}>갈기 (✨+${gain})</button></div>
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{const o=craftOpts(c,n,mx).find(x=>x.f===b.dataset.cf);if(!o||!o.ok)return;
     SAVE.dust-=o.cost;if(n<mx)SAVE.collection[id]=n+1;missionEvent('craft',1);const f=o.f?o.f:rollFin(c);if(f){addFin(id,f);if(o.f){SAVE.finShow=SAVE.finShow||{};SAVE.finShow[id]=f;}}save();refresh();collectionDetail(id,after);
     if(f)setTimeout(()=>finBurst(document.querySelector('#layer .dtop .cf'),f),350);
     const cf=document.querySelector('#layer .dtop .cf');if(cf){const r=cf.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;cf.classList.add('crafted');ring(x,y,RCOLOR[c.r],200);particles(x,y,RCOLOR[c.r],18+rankOf(c)*6,100);particles(x,y,'#fff',8,60);floatText(x,r.top,'✨ 만들었어요!','info rare',0,20);if(rankOf(c)>=3)flash(rankOf(c)===4?'legend':'epic');}});
+  L.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{const f=b.dataset.cc,cost=FIN_COIN[f];if(SAVE.coins<cost||n<=0||((SAVE.fins||{})[id]||[]).includes(f))return;
+    SAVE.coins-=cost;addFin(id,f);SAVE.finShow=SAVE.finShow||{};SAVE.finShow[id]=f;save();refresh();collectionDetail(id,after);setTimeout(()=>finBurst(document.querySelector('#layer .dtop .cf'),f),300);});
   L.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>{SAVE.finShow=SAVE.finShow||{};if(b.dataset.fin)SAVE.finShow[id]=b.dataset.fin;else delete SAVE.finShow[id];save();refresh();collectionDetail(id,after);});
   L.querySelector('#cDis').onclick=()=>{if(n<=0)return;SAVE.collection[id]=n-1;SAVE.dust+=gain;save();refresh();collectionDetail(id,after);};
 }

@@ -10,7 +10,7 @@ function showHome(tab){{const rg=$('#rogue');if(rg){rg.hidden=true;rg.innerHTML=
   G=null;if(tab)TAB=tab;
   if(CLOUD.pending){const s=CLOUD.pending;CLOUD.pending=null;adoptSave(s);return;}
   $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;document.body.classList.remove('battle');SND.stopBgm();SND.music('town');
-  document.body.dataset.tab=TAB;document.body.dataset.tod=timeOfDay();
+  document.body.dataset.tab=TAB;applyStyle();document.body.dataset.tod=timeOfDay();
   refreshFree();refreshWonder();ensureDaily();save();
   $('#cCoin').textContent=SAVE.coins;$('#cDust').textContent=SAVE.dust;
   document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===TAB);const dot=b.querySelector('.dot');if(dot)dot.remove();});
@@ -102,10 +102,10 @@ function viewBattle(){
   V.innerHTML=`
     <section class="hero" aria-label="관동의 길">
       <div class="bubble">${hi}, 트레이너!<br><small>${next?`다음은 ${next.g.title} ${next.g.name}`:'관동 리그를 정복했어요!'}</small></div>
-      ${partner?`<div class="walker">${partnerImg(partner)}</div>`:''}
+      ${partner||STY().tr?`<div class="walker">${walkerTr()}${partner?partnerImg(partner):''}</div>`:''}
     </section>
     <section class="tcard" aria-label="트레이너 카드">
-      <div class="tc-top"><span>TRAINER CARD</span><span>관동 리그</span></div>
+      <div class="tc-top"><span>TRAINER CARD</span><button type="button" class="tc-style" id="hStyle">🎨 꾸미기</button></div>
       <div class="tc-main">
         <button type="button" class="tc-ava" id="hPartner" aria-label="파트너 포켓몬 바꾸기" style="--c:${conceptColor(partner?PA.cardConcept(partner):deckConcept(deck))}">${partner?partnerImg(partner):''}<span class="tc-pt">파트너</span></button>
         <div class="tc-info"><span class="nm">트레이너</span>
@@ -135,7 +135,7 @@ function viewBattle(){
   V.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{if(b.dataset.reg==='johto'&&!johtoOpen){toast('🏆 포켓몬 리그(사천왕 4연전 → 챔피언)를 ★1 이상으로 제패하면 성도 지방으로 갈 수 있어요.');return;}SAVE.mapRegion=b.dataset.reg;save();const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;});
   V.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>오늘 미션을 모두 끝냈어요! 보너스 ${rewardText(DAILY_BONUS)}`:''}`);});
   V.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();});
-  V.querySelector('#hPartner').onclick=partnerSheet;
+  V.querySelector('#hPartner').onclick=partnerSheet;V.querySelector('#hStyle').onclick=()=>styleShop();
   V.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>advSheet(b.dataset.adv));
   V.querySelectorAll('[data-rogue]').forEach(b=>b.onclick=rogueHome);
   V.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=bgHome);

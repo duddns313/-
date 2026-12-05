@@ -631,7 +631,7 @@ const RG_GLOSSARY={
   energy:{cat:'기본',icon:'⚡',name:'기력',text:'카드를 쓰는 데 드는 힘. 매 턴 3으로 다시 차요. 카드 왼쪽 위 숫자가 필요한 기력이에요.'},
   block:{cat:'기본',icon:'🛡️',name:'막기',text:'받는 피해를 먼저 막아 주는 수치. 내 턴이 시작되면 사라져요([[껍질 자세]]면 유지).'},
   exhaust:{cat:'기본',icon:'🔥',name:'소멸',text:'한 번 쓰면 이번 전투에서는 덱에서 빠지는 카드. 다음 전투에는 다시 있어요. 특성 카드도 쓰면 소멸해요.'},
-  power:{cat:'기본',icon:'🌟',name:'특성',text:'포켓몬의 특성처럼, 쓰면 이번 전투 내내 효과가 이어지는 카드. 한 번 쓰면 덱으로 돌아오지 않아요([[소멸]]). 같은 특성은 겹치지 않아요 — 하나를 쓰면 덱에 있는 같은 카드는 이번 전투에서 다시 나오지 않아요.'},
+  power:{cat:'기본',icon:'🌟',name:'특성',text:'포켓몬의 특성처럼, 쓰면 이번 전투 내내 효과가 이어지는 카드. 한 번 쓰면 덱으로 돌아오지 않아요([[소멸]]). 같은 특성을 여러 장 가졌다면 한 장씩 따로 쓸 수 있고, 수치가 있는 효과는 쌓여요.'},
   intent:{cat:'기본',icon:'❗',name:'다음 행동',text:'적의 머리 위에 보이는 다음 행동. ⚔️ 공격(숫자는 실제로 받을 피해) · 🛡️ 막기 · ⬆️ 자기 강화 · 🔻 나를 약하게 · 💤 기 모으기(다음에 큰 공격) · 💰 훔치기 · 🏃 도망 · 📣 동료 부르기 · 🃏 [[방해 카드]] 섞기.'},
   atk:{cat:'상태',icon:'⚔️',name:'공격↑',text:'공격 피해 +수치. 전투가 끝날 때까지 남는 큰 효과라 주로 특성 기술(칼춤·용의춤 등)로만 얻어요.'},
   tempatk:{cat:'상태',icon:'💪',name:'이번 턴 공격↑',text:'이번 턴에만 공격 피해 +수치. 턴이 끝나면 사라져요.'},
@@ -841,8 +841,6 @@ function needsTarget(i){const c=cardOf(C.hand[i]);return c.target==='foe'&&alive
 function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf(raw),h=C.hero;
   const tgt=c.target==='foe'?(C.foes[ti]&&C.foes[ti].hp>0?C.foes[ti]:alive()[0]):null;
   C.energy-=c.cost;C.hand.splice(i,1);log(`${h.name}의 ${c.name}!`);let dealt=0;
-  // 같은 특성은 겹치지 않음: 쓰는 순간 같은 카드는 이번 전투에서 모두 빠짐(다시 안 나옴)
-  if(c.kind==='power'){const same=x=>x.id===raw.id;for(const pile of ['draw','discard','hand']){const rest=C[pile].filter(x=>!same(x));C.exhaust.push(...C[pile].filter(same));C[pile]=rest;}}
   for(const e of c.fx){const targets=c.target==='all'?alive():tgt?[tgt]:[];
     switch(e.k){
       case 'dmg':dealt+=multiHits(c,e.n,e.hits||1,targets);

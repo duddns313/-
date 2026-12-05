@@ -144,8 +144,6 @@ function needsTarget(i){const c=cardOf(C.hand[i]);return c.target==='foe'&&alive
 function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf(raw),h=C.hero;
   const tgt=c.target==='foe'?(C.foes[ti]&&C.foes[ti].hp>0?C.foes[ti]:alive()[0]):null;
   C.energy-=c.cost;C.hand.splice(i,1);log(`${h.name}의 ${c.name}!`);let dealt=0;
-  // 같은 특성은 겹치지 않음: 쓰는 순간 같은 카드는 이번 전투에서 모두 빠짐(다시 안 나옴)
-  if(c.kind==='power'){const same=x=>x.id===raw.id;for(const pile of ['draw','discard','hand']){const rest=C[pile].filter(x=>!same(x));C.exhaust.push(...C[pile].filter(same));C[pile]=rest;}}
   for(const e of c.fx){const targets=c.target==='all'?alive():tgt?[tgt]:[];
     switch(e.k){
       case 'dmg':dealt+=multiHits(c,e.n,e.hits||1,targets);

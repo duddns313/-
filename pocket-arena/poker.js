@@ -92,7 +92,7 @@ const PK_JOKERS=[
   {id:'oddish',dex:43,name:'뚜벅쵸',r:'C',cost:4,text:'짝수 카드(10·8·6·4·2)가 점수를 낼 때마다 +4 배수',card:c=>c.r<=10&&c.r%2===0?{mult:4}:null},
   {id:'weedle',dex:13,name:'뿔충이',r:'C',cost:4,text:'홀수 카드(A·9·7·5·3)가 점수를 낼 때마다 +31 칩',card:c=>c.r===14||(c.r<=9&&c.r%2===1)?{chips:31}:null},
   {id:'zubat',dex:41,name:'주뱃',r:'C',cost:4,text:'A가 점수를 낼 때마다 +20 칩 · +4 배수',card:c=>c.r===14?{chips:20,mult:4}:null},
-  {id:'magikarp',dex:129,name:'잉어킹',r:'C',cost:3,text:'아무것도 안 해요… 라운드를 4번 깨면 <b>갸라도스로 진화</b>',grow:'라운드',goal:4,end:(run,J)=>{J.v=(J.v||0)+1;return J.v>=4?{evolve:'gyarados'}:null;}},
+  {id:'magikarp',dex:129,name:'잉어킹',r:'C',cost:4,text:'아무것도 안 해요… 라운드를 6번 깨면 <b>갸라도스로 진화</b>',grow:'라운드',goal:6,end:(run,J)=>{J.v=(J.v||0)+1;return J.v>=6?{evolve:'gyarados'}:null;}},
   {id:'gyarados',dex:130,name:'갸라도스',r:'R',cost:10,text:'×3 배수 (잉어킹이 진화)',evoOnly:1,main:()=>({x:3})},
   // 고급
   {id:'vulpix',dex:37,name:'식스테일',r:'U',cost:6,text:'카드를 낼 때마다 +1 배수가 쌓여요. 버리면 1 줄어요',grow:'배수',before:(x,J)=>{J.v=(J.v||0)+1;},discard:(x,J)=>{J.v=Math.max(0,(J.v||0)-1);},main:(x,J)=>J.v?{mult:J.v}:null},

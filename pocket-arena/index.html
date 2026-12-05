@@ -4129,7 +4129,7 @@ function pkCard(c,o){o=o||{};const S=PK.SUITS[c.s],lab=PK.rankLabel(c.r);
   return `<button type="button" class="pkc${o.sel?' sel':''}${o.dim?' dim':''}${o.deb?' deb':''}${c.r>=11&&c.r<=13?' face':''}" style="--c:${S.color};--bg:${S.bg}" data-u="${c.u}" aria-label="${S.name} ${lab}">
     <span class="pkc-rk"><b>${lab}</b><i>${S.icon}</i></span><img src="${spr(PK.ART[c.s][c.r])}" alt=""><span class="pkc-rk2">${lab}</span></button>`;}
 const PK_RAR={C:['일반','var(--r-C)'],U:['고급','var(--r-U)'],R:['희귀','var(--r-R)']};
-function pkJoker(J,i,o){o=o||{};const d=PK.JOKER[J.id];const v=d.grow&&J.v?(d.id==='clefairy'?'×'+(1+J.v/10).toFixed(1):d.id==='magikarp'?J.v+'/4':'+'+J.v):'';
+function pkJoker(J,i,o){o=o||{};const d=PK.JOKER[J.id];const v=d.grow&&J.v?(d.id==='clefairy'?'×'+(1+J.v/10).toFixed(1):d.id==='magikarp'?J.v+'/'+d.goal:'+'+J.v):'';
   return `<button type="button" class="pkj${o.sleep?' sleep':''}" style="--rc:${PK_RAR[d.r][1]}" data-j="${i}"><img src="${spr(d.dex)}" alt="">${v?`<i class="pkj-v">${v}</i>`:''}${o.sleep?'<i class="pkj-z">💤</i>':''}</button>`;}
 const pkItemIcon=id=>PK.ITEM[id].kind==='berry'?'🫐':'💿';
 function pkItemText(id){const t=PK.ITEM[id];if(t.kind==='berry'){const h=PK.HAND[t.hand],r=pkRun(),lv=r?r.levels[t.hand]:1;return `<b>${h.name}</b> 레벨업 (Lv.${lv} → ${lv+1}) · +${h.lc}칩 +${h.lm}배수`;}return t.text;}
@@ -4285,7 +4285,7 @@ function pkToastLv(hand){const r=pkRun();const el=document.createElement('div');
 
 /* ---------- 동료 · 아이템 자세히 ---------- */
 function pkJokerSheet(j){const r=pkRun(),J=r.jokers[j];if(!J||PKbusy)return;const d=PK.JOKER[J.id];
-  const grow=d.grow?`<p class="pkjs-v">지금: ${d.id==='clefairy'?'×'+(1+(J.v||0)/10).toFixed(1):d.id==='magikarp'?`라운드 ${J.v||0}/4`:`+${J.v||0} ${d.grow}`}</p>`:'';
+  const grow=d.grow?`<p class="pkjs-v">지금: ${d.id==='clefairy'?'×'+(1+(J.v||0)/10).toFixed(1):d.id==='magikarp'?`라운드 ${J.v||0}/${d.goal}`:`+${J.v||0} ${d.grow}`}</p>`:'';
   const canSell=['shop','play','select'].includes(r.phase);
   const L=openLayer(`<div class="sheet pkjsheet"><div class="pkjs-h"><img src="${spr(d.dex)}" alt=""><div><b>${d.name}</b><small style="color:${PK_RAR[d.r][1]}">${PK_RAR[d.r][0]} 동료 · ${j+1}번째 칸</small></div></div><p>${d.text}</p>${grow}
     <p class="hint">동료는 왼쪽부터 차례로 발동해요.</p>

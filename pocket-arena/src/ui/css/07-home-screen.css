@@ -196,3 +196,17 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .sdx{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff1f;color:inherit;font:inherit}
 .sdx small{font-size:11px;opacity:.8;text-align:center;line-height:1.35}
 .sdq{width:100%;aspect-ratio:5/7;display:grid;place-items:center;font-size:34px;font-weight:800;opacity:.35;border-radius:10px;background:#00000033}
+
+/* 모험 장 이동 · 장 고르기 */
+.advnav{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:6px;margin:0 0 8px}
+.advnb{border:2px solid #e3d6b8;background:#fff;color:#4a3b20;border-radius:12px;padding:8px 4px;font:inherit;font-size:13.5px;font-weight:700}
+.advnb:disabled{opacity:.35}.advnb.all{background:#ffd86b;border-color:#e0b84a;color:#3a2a00}.advnb.all small{font-weight:normal;opacity:.75}
+.advgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.advcc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:108px;padding:30px 10px 9px;border-radius:14px;border:2px solid #0002;text-align:left;font:inherit;color:#fff;
+  background:linear-gradient(180deg,#0001,#000c),var(--advbg) center/cover;image-rendering:pixelated;overflow:hidden}
+.advcc small{color:#ffd86b;font-size:12px}.advcc b{font-size:15px;line-height:1.2}
+.advcc.cur{border-color:#ffb800;box-shadow:0 0 0 2px #ffd86b}
+.advcc em{position:absolute;top:6px;right:6px;font-style:normal;font-size:11px;font-weight:700;background:#ffd86b;color:#3a2a00;border-radius:999px;padding:2px 7px}.advcc em.ok{background:#5cbf6a;color:#fff}
+.advbar{align-self:stretch;height:6px;border-radius:3px;background:#ffffff40;margin-top:4px;overflow:hidden}.advbar i{display:block;height:100%;background:#ffd86b}
+.advcc.done .advbar i{background:#5cbf6a}.advcn{font-size:11.5px;opacity:.9}
+.advcc.soon{background:#e9e2d2;color:#8a8070;border-style:dashed;justify-content:center}.advcc.soon small{color:#a89c80}

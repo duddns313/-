@@ -30,7 +30,8 @@ const svTodo=ch=>PUZZLE_SURVEY?ch.stages.filter(s=>s.kind==='puzzle'&&stDone(ch,
 function advSheet(id){const ch=chOf(id);if(ch.lab)return labSheet();
   const rows=ch.stages.map((s,i)=>{const done=stDone(ch,s),open=stOpen(ch,i);
     return `<button type="button" class="advst${done?' done':''}" data-st="${i}" ${open?'':'disabled'}><span class="ai">${open?s.icon:'🔒'}</span><span class="at"><b>${i+1}. ${s.name}${stNew(ch,s)?' <i class="newp">🆕 새 퍼즐</i>':''}</b><small>${s.kind==='puzzle'?'퍼즐':'보스전 · 내 덱으로'} · ${stNew(ch,s)?`새 퍼즐 보상 ${advRw(s.reward||{})}`:done?'✓ 클리어':advRw(s.reward||{})}</small></span>${done&&!stNew(ch,s)?'<span class="ok">✓</span>':''}</button>`;}).join('');
-  const tabs=ADV.length>1?`<div class="advtabs">${ADV.map(c=>`<button type="button" class="advtab${c===ch?' on':''}" data-ch="${c.id}">${c.icon} ${c.num}장 · ${c.name}${c.stages.every(x=>stDone(c,x))?' ✓':''}</button>`).join('')}</div>`:'';
+  const k=ADV.indexOf(ch),pv=ADV[k-1],nx=ADV[k+1];
+  const tabs=ADV.length>1?`<div class="advnav"><button type="button" class="advnb" ${pv?`data-ch="${pv.id}"`:'disabled'}>◀ ${pv?pv.num+'장':''}</button><button type="button" class="advnb all" id="advAll">📚 장 고르기 <small>${k+1}/${ADV.length}</small></button><button type="button" class="advnb" ${nx?`data-ch="${nx.id}"`:'disabled'}>${nx?nx.num+'장':''} ▶</button></div>`:'';
   const L=openLayer(`<div class="sheet advsheet">${tabs}<div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>📖 모험 · ${ch.num}장</small><h3>${ch.icon} ${ch.name}</h3></div>
     <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
     ${svTodo(ch).length?`<button type="button" class="btn sv-todo" id="advSv">📝 설문 ${svTodo(ch).length}개 남음 — 퍼즐 고치는 데 써요</button>`:''}
@@ -38,12 +39,24 @@ function advSheet(id){const ch=chOf(id);if(ch.lab)return labSheet();
   L.querySelector('#advIntro').onclick=()=>playScene(ch.intro,ch,()=>advSheet(id));
   const sv=L.querySelector('#advSv');if(sv)sv.onclick=()=>{const s0=svTodo(ch)[0];closeLayer();puzzleSurvey(ch,s0,'win',()=>advSheet(id));};
   L.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>advSheet(b.dataset.ch));
+  const all=L.querySelector('#advAll');if(all)all.onclick=()=>advChapters(id);
   L.querySelector('#advDex').onclick=()=>storyDex(()=>advSheet(id));
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.st,s=ch.stages[i];
     const go=()=>playScene(s.before,ch,()=>startStage(ch,i));
     const seen=SAVE.advSeen||(SAVE.advSeen={});
     if(i===0&&!seen[ch.id]){seen[ch.id]=1;save();playScene(ch.intro,ch,go);}else go();});
 }
+/* 장 고르기: 모든 장을 카드로 */
+function advChapters(from){const cur=curCh();
+  const cards=ADV.map(c=>{const n=c.stages.filter(s=>stDone(c,s)).length,all=n===c.stages.length,nw=c.stages.some(s=>stNew(c,s));
+    return `<button type="button" class="advcc${c===cur?' cur':''}${all?' done':''}" data-ch="${c.id}" style="--advbg:url(bg/${c.bg}.png)">
+      ${c===cur?'<em>▶ 지금 여기</em>':all?'<em class="ok">✓ 완료</em>':''}<small>${c.num}장</small><b>${c.icon} ${c.name}</b>
+      <span class="advbar"><i style="width:${Math.round(n/c.stages.length*100)}%"></i></span><span class="advcn">${n}/${c.stages.length}${nw?' · 🆕':''}</span></button>`;}).join('');
+  const L=openLayer(`<div class="sheet advsheet"><h3 style="margin:2px 0 4px">📚 장 고르기</h3><p class="muted" style="margin:0 0 10px">이미 연 장은 언제든 다시 할 수 있어요.</p>
+    <div class="advgrid">${cards}<div class="advcc soon"><small>${ADV.length}장</small><b>🔒 다음 장</b><span class="advcn">준비 중이에요</span></div></div>
+    <div class="btns"><button type="button" class="btn" id="advBack">돌아가기</button></div></div>`);
+  L.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>advSheet(b.dataset.ch));
+  L.querySelector('#advBack').onclick=()=>advSheet(from||cur.id);}
 /* 이야기 장면: 배경 · 인물 · 대사(타자 효과). 화면을 누르면 다음, 건너뛰기 가능 */
 function playScene(lines,ch,done){
   if(!lines||!lines.length){done();return;}

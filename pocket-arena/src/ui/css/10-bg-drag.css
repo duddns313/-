@@ -13,3 +13,5 @@
 .bgd-mark{position:fixed;width:4px;border-radius:3px;background:#ffd54f;box-shadow:0 0 10px #ffd54f;z-index:79;pointer-events:none}
 .bgt.bgd-mag{box-shadow:0 0 0 3px #ffd54f,0 0 14px #ffd54f}
 .bgd-tip{opacity:.75}
+.bgrec .bgdock{transition:transform .18s,opacity .18s}
+.bgd-live .bgdock{transform:translateY(105%);opacity:0;pointer-events:none}

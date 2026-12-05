@@ -46,7 +46,16 @@ function bgdStart(S,ev){
   zone.forEach(q=>{const z=document.querySelector('#rogue .bgrec '+q);if(z)z.classList.add('bgd-zone');});
   const ru=document.querySelector('#rogue .bgrec');if(ru)ru.classList.add('bgd-live');
   SND.card&&SND.card();
+  bgdAuto(S);
 }
+/* 손가락이 화면 위·아래 끝에 가까우면 저절로 스크롤 (끌면서 가려진 칸까지 닿게) */
+const BGD_EDGE=70;
+function bgdAuto(S){const box=document.getElementById('rogue');
+  const tick=()=>{if(BGD.on!==S)return;const y=S.y;
+    if(y!=null&&box){const H=innerHeight;let v=0;if(y<BGD_EDGE)v=-(BGD_EDGE-y)/5;else if(y>H-BGD_EDGE)v=(y-(H-BGD_EDGE))/5;
+      if(v){const t0=box.scrollTop;box.scrollTop+=Math.max(-14,Math.min(14,v));if(box.scrollTop!==t0&&S.ev)bgdMove(S,S.ev);}}
+    requestAnimationFrame(tick);};
+  requestAnimationFrame(tick);}
 
 /* 손가락 위치 → 어디에 놓일지 */
 function bgdWhere(S,x,y){
@@ -64,7 +73,7 @@ function bgdWhere(S,x,y){
 }
 
 function bgdMove(S,ev){
-  const x=ev.clientX,y=ev.clientY,g=S.ghost;
+  const x=ev.clientX,y=ev.clientY,g=S.ghost;S.y=y;S.ev={clientX:x,clientY:y};
   g.style.transform=`translate(${x-S.r.width/2}px,${y-S.r.height/2-BGD_LIFT}px) scale(1.08) rotate(${Math.max(-8,Math.min(8,(x-S.x0)/18))}deg)`;
   const W=bgdWhere(S,x,y);S.W=W;
   document.querySelectorAll('#rogue .bgd-hot').forEach(e=>e.classList.remove('bgd-hot'));

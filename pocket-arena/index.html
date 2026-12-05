@@ -814,6 +814,20 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .sdx{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff1f;color:inherit;font:inherit}
 .sdx small{font-size:11px;opacity:.8;text-align:center;line-height:1.35}
 .sdq{width:100%;aspect-ratio:5/7;display:grid;place-items:center;font-size:34px;font-weight:800;opacity:.35;border-radius:10px;background:#00000033}
+
+/* 모험 장 이동 · 장 고르기 */
+.advnav{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:6px;margin:0 0 8px}
+.advnb{border:2px solid #e3d6b8;background:#fff;color:#4a3b20;border-radius:12px;padding:8px 4px;font:inherit;font-size:13.5px;font-weight:700}
+.advnb:disabled{opacity:.35}.advnb.all{background:#ffd86b;border-color:#e0b84a;color:#3a2a00}.advnb.all small{font-weight:normal;opacity:.75}
+.advgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.advcc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:108px;padding:30px 10px 9px;border-radius:14px;border:2px solid #0002;text-align:left;font:inherit;color:#fff;
+  background:linear-gradient(180deg,#0001,#000c),var(--advbg) center/cover;image-rendering:pixelated;overflow:hidden}
+.advcc small{color:#ffd86b;font-size:12px}.advcc b{font-size:15px;line-height:1.2}
+.advcc.cur{border-color:#ffb800;box-shadow:0 0 0 2px #ffd86b}
+.advcc em{position:absolute;top:6px;right:6px;font-style:normal;font-size:11px;font-weight:700;background:#ffd86b;color:#3a2a00;border-radius:999px;padding:2px 7px}.advcc em.ok{background:#5cbf6a;color:#fff}
+.advbar{align-self:stretch;height:6px;border-radius:3px;background:#ffffff40;margin-top:4px;overflow:hidden}.advbar i{display:block;height:100%;background:#ffd86b}
+.advcc.done .advbar i{background:#5cbf6a}.advcn{font-size:11.5px;opacity:.9}
+.advcc.soon{background:#e9e2d2;color:#8a8070;border-style:dashed;justify-content:center}.advcc.soon small{color:#a89c80}
 /* ===== 포켓몬 로드 (로그라이크) ===== */
 #rogue{position:fixed;inset:0;overflow-y:auto;background:linear-gradient(180deg,#123b2a,#0b2219);color:#f4f1e6;z-index:5;padding-bottom:20px}
 .advent.rogue .ae-eb{color:#b9f5a8}.advent.rogue{box-shadow:0 0 0 3px #e4f7d8,0 0 0 6px #2f6b3a}
@@ -1065,12 +1079,13 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .bgl img{width:30px;height:30px;object-fit:contain}.bgl b{font-size:12px;line-height:1}.bgl i{position:absolute;top:1px;right:2px;font-style:normal;font-size:9px;color:#bcd2ff}
 .bgl.me{box-shadow:inset 0 0 0 2px #ffd54f}.bgl.last::after{content:"⚔️";position:absolute;left:1px;top:0;font-size:9px}.bgl.dead{opacity:.35;filter:grayscale(1)}
 /* 구역 */
-.bgsec{margin:6px 8px 0;padding:6px 6px 8px;border-radius:14px;background:#ffffff0d}
+.bgsec{margin:5px 8px 0;padding:5px 6px 7px;border-radius:14px;background:#ffffff0d}
 .bgsec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 5px;font-size:13px}.bgsec-h span{font-size:11.5px;opacity:.7}
 .bgshop{background:linear-gradient(180deg,#5a3d1d55,#3a281455);box-shadow:inset 0 0 0 1px #c9a06a55}
 .bgshop.frozen{background:linear-gradient(180deg,#3d7fb855,#1d4a7a55);box-shadow:inset 0 0 0 2px #9fd8ff}
-.bgshopcards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-height:96px}
-.bgshopbtn{display:grid;grid-template-columns:1.1fr 1.1fr .8fr;gap:6px;margin-top:7px}
+.bgshopcards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;min-height:84px}
+.bgshopcards .bgempty{grid-column:1/-1}
+.bgshopbtn{display:grid;grid-template-columns:1.1fr 1.1fr .8fr;gap:6px;margin-top:8px}
 .bgshopbtn button{border:0;border-radius:11px;padding:9px 4px;font:inherit;font-size:13px;font-weight:bold;background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff2e}
 .bgshopbtn button i{font-style:normal;font-weight:normal;color:#ffe27a;margin-left:2px}.bgshopbtn button:disabled{opacity:.4}
 .bgshopbtn #bgUp{background:#3f7d3f99}.bgshopbtn #bgFrz.on{background:#5bb4ff;color:#082a4a}
@@ -1090,13 +1105,13 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .bgt-pair{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:bold;background:#ffd54f;color:#3a2600;border-radius:6px;padding:0 4px;white-space:nowrap}
 .bgt.pair2{animation:bgglow 1s infinite alternate}@keyframes bgglow{to{box-shadow:0 0 0 3px #ffd54f,0 0 14px #ffd54f}}
 .bgt.magok{box-shadow:0 0 0 3px #e8c21a}
-.bgshopcards .bgt{width:auto;height:108px;flex:none}.bgshopcards .bgt img{width:54px;height:54px;margin-top:4px}
+.bgshopcards .bgt{width:auto;height:84px;flex:none}.bgshopcards .bgt img{width:46px;height:46px;margin-top:3px}
 .bgt.reward{--tc:#ffd54f;background:linear-gradient(180deg,#ffdf7a,#d69b00);color:#3a2600}.bgt.reward .bgt-img{font-size:26px;margin-top:8px}
 .bgslot{flex:0 0 16px;align-self:stretch;border:2px dashed #ffd54f;border-radius:8px;background:#ffd54f22;color:#ffd54f;font:inherit;font-size:13px;padding:0;animation:bgglow 1s infinite alternate}
 .bgboard.placing .bgt{flex-basis:44px;width:44px}.bgboard.placing .bgt img{width:38px;height:38px}
 /* 아래 고정: 정보 + 버튼 */
 .bgdock{position:sticky;bottom:0;margin:8px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0c1230f2;border-top:1px solid #ffffff22;z-index:3}
-.bginfo{min-height:74px;font-size:12.5px;line-height:1.45}
+.bginfo{min-height:40px;font-size:12.5px;line-height:1.45}
 .bginfo p{margin:2px 0}.bgi-tip{opacity:.85}.bgi-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.bgi-h b{font-size:15px}.bgi-h span{font-size:11.5px;opacity:.8}
 .bgi-ev{color:#ffd54f}.bgi-x{opacity:.75;font-size:11.5px}.bgi-kw{font-size:11.5px;color:#cfe0ff}
 .bginfo{display:flex;flex-direction:column;gap:6px}.bgi-body{flex:1}
@@ -1182,6 +1197,8 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .bgd-mark{position:fixed;width:4px;border-radius:3px;background:#ffd54f;box-shadow:0 0 10px #ffd54f;z-index:79;pointer-events:none}
 .bgt.bgd-mag{box-shadow:0 0 0 3px #ffd54f,0 0 14px #ffd54f}
 .bgd-tip{opacity:.75}
+.bgrec .bgdock{transition:transform .18s,opacity .18s}
+.bgd-live .bgdock{transform:translateY(105%);opacity:0;pointer-events:none}
 </style>
 
 <div id="home" hidden>
@@ -2170,7 +2187,8 @@ const svTodo=ch=>PUZZLE_SURVEY?ch.stages.filter(s=>s.kind==='puzzle'&&stDone(ch,
 function advSheet(id){const ch=chOf(id);if(ch.lab)return labSheet();
   const rows=ch.stages.map((s,i)=>{const done=stDone(ch,s),open=stOpen(ch,i);
     return `<button type="button" class="advst${done?' done':''}" data-st="${i}" ${open?'':'disabled'}><span class="ai">${open?s.icon:'🔒'}</span><span class="at"><b>${i+1}. ${s.name}${stNew(ch,s)?' <i class="newp">🆕 새 퍼즐</i>':''}</b><small>${s.kind==='puzzle'?'퍼즐':'보스전 · 내 덱으로'} · ${stNew(ch,s)?`새 퍼즐 보상 ${advRw(s.reward||{})}`:done?'✓ 클리어':advRw(s.reward||{})}</small></span>${done&&!stNew(ch,s)?'<span class="ok">✓</span>':''}</button>`;}).join('');
-  const tabs=ADV.length>1?`<div class="advtabs">${ADV.map(c=>`<button type="button" class="advtab${c===ch?' on':''}" data-ch="${c.id}">${c.icon} ${c.num}장 · ${c.name}${c.stages.every(x=>stDone(c,x))?' ✓':''}</button>`).join('')}</div>`:'';
+  const k=ADV.indexOf(ch),pv=ADV[k-1],nx=ADV[k+1];
+  const tabs=ADV.length>1?`<div class="advnav"><button type="button" class="advnb" ${pv?`data-ch="${pv.id}"`:'disabled'}>◀ ${pv?pv.num+'장':''}</button><button type="button" class="advnb all" id="advAll">📚 장 고르기 <small>${k+1}/${ADV.length}</small></button><button type="button" class="advnb" ${nx?`data-ch="${nx.id}"`:'disabled'}>${nx?nx.num+'장':''} ▶</button></div>`:'';
   const L=openLayer(`<div class="sheet advsheet">${tabs}<div class="advhead" style="--advbg:url(bg/${ch.bg}.png)"><small>📖 모험 · ${ch.num}장</small><h3>${ch.icon} ${ch.name}</h3></div>
     <p class="muted" style="line-height:1.5">${ch.blurb}</p><div class="advlist">${rows}</div>
     ${svTodo(ch).length?`<button type="button" class="btn sv-todo" id="advSv">📝 설문 ${svTodo(ch).length}개 남음 — 퍼즐 고치는 데 써요</button>`:''}
@@ -2178,12 +2196,24 @@ function advSheet(id){const ch=chOf(id);if(ch.lab)return labSheet();
   L.querySelector('#advIntro').onclick=()=>playScene(ch.intro,ch,()=>advSheet(id));
   const sv=L.querySelector('#advSv');if(sv)sv.onclick=()=>{const s0=svTodo(ch)[0];closeLayer();puzzleSurvey(ch,s0,'win',()=>advSheet(id));};
   L.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>advSheet(b.dataset.ch));
+  const all=L.querySelector('#advAll');if(all)all.onclick=()=>advChapters(id);
   L.querySelector('#advDex').onclick=()=>storyDex(()=>advSheet(id));
   L.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const i=+b.dataset.st,s=ch.stages[i];
     const go=()=>playScene(s.before,ch,()=>startStage(ch,i));
     const seen=SAVE.advSeen||(SAVE.advSeen={});
     if(i===0&&!seen[ch.id]){seen[ch.id]=1;save();playScene(ch.intro,ch,go);}else go();});
 }
+/* 장 고르기: 모든 장을 카드로 */
+function advChapters(from){const cur=curCh();
+  const cards=ADV.map(c=>{const n=c.stages.filter(s=>stDone(c,s)).length,all=n===c.stages.length,nw=c.stages.some(s=>stNew(c,s));
+    return `<button type="button" class="advcc${c===cur?' cur':''}${all?' done':''}" data-ch="${c.id}" style="--advbg:url(bg/${c.bg}.png)">
+      ${c===cur?'<em>▶ 지금 여기</em>':all?'<em class="ok">✓ 완료</em>':''}<small>${c.num}장</small><b>${c.icon} ${c.name}</b>
+      <span class="advbar"><i style="width:${Math.round(n/c.stages.length*100)}%"></i></span><span class="advcn">${n}/${c.stages.length}${nw?' · 🆕':''}</span></button>`;}).join('');
+  const L=openLayer(`<div class="sheet advsheet"><h3 style="margin:2px 0 4px">📚 장 고르기</h3><p class="muted" style="margin:0 0 10px">이미 연 장은 언제든 다시 할 수 있어요.</p>
+    <div class="advgrid">${cards}<div class="advcc soon"><small>${ADV.length}장</small><b>🔒 다음 장</b><span class="advcn">준비 중이에요</span></div></div>
+    <div class="btns"><button type="button" class="btn" id="advBack">돌아가기</button></div></div>`);
+  L.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>advSheet(b.dataset.ch));
+  L.querySelector('#advBack').onclick=()=>advSheet(from||cur.id);}
 /* 이야기 장면: 배경 · 인물 · 대사(타자 효과). 화면을 누르면 다음, 건너뛰기 가능 */
 function playScene(lines,ch,done){
   if(!lines||!lines.length){done();return;}
@@ -3738,7 +3768,16 @@ function bgdStart(S,ev){
   zone.forEach(q=>{const z=document.querySelector('#rogue .bgrec '+q);if(z)z.classList.add('bgd-zone');});
   const ru=document.querySelector('#rogue .bgrec');if(ru)ru.classList.add('bgd-live');
   SND.card&&SND.card();
+  bgdAuto(S);
 }
+/* 손가락이 화면 위·아래 끝에 가까우면 저절로 스크롤 (끌면서 가려진 칸까지 닿게) */
+const BGD_EDGE=70;
+function bgdAuto(S){const box=document.getElementById('rogue');
+  const tick=()=>{if(BGD.on!==S)return;const y=S.y;
+    if(y!=null&&box){const H=innerHeight;let v=0;if(y<BGD_EDGE)v=-(BGD_EDGE-y)/5;else if(y>H-BGD_EDGE)v=(y-(H-BGD_EDGE))/5;
+      if(v){const t0=box.scrollTop;box.scrollTop+=Math.max(-14,Math.min(14,v));if(box.scrollTop!==t0&&S.ev)bgdMove(S,S.ev);}}
+    requestAnimationFrame(tick);};
+  requestAnimationFrame(tick);}
 
 /* 손가락 위치 → 어디에 놓일지 */
 function bgdWhere(S,x,y){
@@ -3756,7 +3795,7 @@ function bgdWhere(S,x,y){
 }
 
 function bgdMove(S,ev){
-  const x=ev.clientX,y=ev.clientY,g=S.ghost;
+  const x=ev.clientX,y=ev.clientY,g=S.ghost;S.y=y;S.ev={clientX:x,clientY:y};
   g.style.transform=`translate(${x-S.r.width/2}px,${y-S.r.height/2-BGD_LIFT}px) scale(1.08) rotate(${Math.max(-8,Math.min(8,(x-S.x0)/18))}deg)`;
   const W=bgdWhere(S,x,y);S.W=W;
   document.querySelectorAll('#rogue .bgd-hot').forEach(e=>e.classList.remove('bgd-hot'));

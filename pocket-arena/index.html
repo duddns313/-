@@ -1152,6 +1152,9 @@ img.rlc{width:1.55em;height:1.55em;vertical-align:-.42em;image-rendering:pixelat
 @container (max-height:400px){.rgcombat .rgpot-sum i{display:none}.rgcombat .pot2{height:34px;margin-top:12px}.rgcombat .pot2 span{top:-13px;font-size:17px}.rgcombat .pot2 em{top:-25px}
   .rgcombat .rgh-name>b{font-size:13px}.rgcombat .rginc{padding:1px 8px}.rgcombat .rgheat i{height:13px}}
 @media (max-height:700px){.rgcombat .rghand .rgcard .rgc-kind{display:none}.rgcombat .rghand .rgc-text{padding-top:4px}}
+/* 카드 글 얇게: 종류는 이름 줄 오른쪽 작은 그림, 손패에서는 축 표시도 숨김(보상·상점·덱 보기에서는 보임) */
+.rgc-head .rgc-k{position:absolute;right:5px;bottom:4px;font-style:normal;font-size:13px;line-height:1;opacity:.55;pointer-events:none}.rgcard .rgc-ax{padding-right:16px}
+.rgcombat .rghand .rgc-ax{display:none}.rgcard .rgc-text{padding-top:5px}
 /* ===== 포켓몬 전장 ===== */
 .bg{min-height:100%;background:radial-gradient(120% 60% at 50% 0,#2b3f7a 0,#0000 70%),linear-gradient(180deg,#18214a,#0c1230);color:#f2f4ff;padding-bottom:12px}
 .bg .bgtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0c1230ee;border-bottom:1px solid #ffffff22;font-size:13px}
@@ -3691,7 +3694,7 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'bloom':out.push('🌸 모든 씨앗 개화');break;case 'slots':out.push(`화분 +${e.n}칸`);break;
   case 'dmgPerSeed':out.push(C?`피해 ${rgNum(RG.dmgToFoe(c,e.n*h.seeds.length,RG_DUMMY),e.n)} · 씨앗×${e.n}`:`피해 씨앗×${e.n}`);break;
   case 'blazeUp':out.push('맹화 문턱 ⅓ → ½');break;
-  case 'endure':out.push('이번 턴 체력이 1 아래로 안 떨어짐');break;
+  case 'endure':out.push('이번 턴 쓰러지지 않음');break;
   case 'heatEnergy':out.push(`열기 ${e.min} 이상이면 기력 +${e.n}`);break;
   case 'blockPerHeat':out.push(C?`막기 ${rgNum(h.heat*e.n+h.st.def,0)} · 열기×${e.n}`:`막기 열기×${e.n}`);break;
   case 'dmgHp':{const base=e.n+(C?Math.floor(e.max*h.hp/h.maxHp):e.max);const v=C?RG.dmgToFoe(c,base,RG_DUMMY):base;out.push(`모두 피해 ${rgNum(v,e.n+e.max)} · 체력이 많을수록 셈`);break;}
@@ -3699,12 +3702,12 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'dmgLow':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 체력 절반 이하 적에게 ×2`);break;}
   case 'hitsPerSeed':{const v=C?RG.dmgToFoe(c,e.n+(h.st.multiHit||0),RG_DUMMY):e.n,p=1+(e.plus||0);out.push(`피해 ${rgNum(v,e.n)}×${C?h.seeds.length+p:`(씨앗+${p})`}`);break;}
   case 'hitsSlots':{const v=C?RG.dmgToFoe(c,e.n+(h.st.multiHit||0),RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)}×${C?h.slots:'화분 칸 수'}`);break;}
-  case 'dmgPerPlayed':{const b=e.n+(C?e.per*(C.played||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`${c.target==='all'?'모두 ':''}피해 ${rgNum(v,e.n)} · 이번 턴 앞서 쓴 기술마다 +${e.per}`);break;}
-  case 'dmgPerAtk':{const b=e.n+(C?e.per*((C.kinds||{}).atk||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 이번 턴 앞서 쓴 공격 기술마다 +${e.per}`);break;}
-  case 'dmgIfDef':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 이번 턴 방어 기술을 썼으면 ×2`);break;}
+  case 'dmgPerPlayed':{const b=e.n+(C?e.per*(C.played||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`${c.target==='all'?'모두 ':''}피해 ${rgNum(v,e.n)} · 이번 턴 쓴 기술마다 +${e.per}`);break;}
+  case 'dmgPerAtk':{const b=e.n+(C?e.per*((C.kinds||{}).atk||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 이번 턴 쓴 공격마다 +${e.per}`);break;}
+  case 'dmgIfDef':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 이번 턴 방어를 썼으면 ×2`);break;}
   case 'hitsSkillHand':{const v=C?RG.dmgToFoe(c,e.n+(h.st.multiHit||0),RG_DUMMY):e.n,k=C?C.hand.filter(x=>RG.cardOf(x).kind==='skill').length:null;out.push(`피해 ${rgNum(v,e.n)}×${k!=null?k:'손의 변화 기술 수'}`);break;}
-  case 'comboBonus':out.push(`앞서 기술을 ${e.min}장 이상 썼으면 기력 +${e.energy} · ${e.draw}장 뽑기`);break;
-  case 'dmgHeat':{const b=e.n+(C?h.heat*e.per:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`모두 피해 ${rgNum(v,e.n)} · 열기마다 +${e.per} (열기 그대로)`);break;}
+  case 'comboBonus':out.push(`앞서 ${e.min}장 썼으면 기력 +${e.energy} · ${e.draw}장 뽑기`);break;
+  case 'dmgHeat':{const b=e.n+(C?h.heat*e.per:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`모두 피해 ${rgNum(v,e.n)} · 열기마다 +${e.per}`);break;}
   case 'pierce':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`${c.target==='all'?'모두 ':''}막기 무시 피해 ${rgNum(v,e.n)}`);break;}
   case 'dmgIfAtk':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 공격↑이 있으면 2번`);break;}
   case 'rampage':{const b=e.n+(C&&C.rampage?(C.rampage[c.id]||0)*e.inc:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 이번 전투에서 쓸 때마다 +${e.inc}`);break;}
@@ -3715,24 +3718,24 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'dmgRain':{const b=e.n+(C?(h.st.rain||0)*e.per:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`모두 피해 ${rgNum(v,e.n)} · 남은 비 1턴마다 +${e.per}`);break;}
   case 'rainX':out.push(`남은 비 ×${e.n}`);break;
   case 'discardRand':out.push(`손에서 무작위 ${e.n}장 버리기`);break;
-  case 'dmgPerDiscard':{const b=e.n+(C?(C.discarded||0)*e.per:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 이번 전투에 버린 카드마다 +${e.per}`);break;}
+  case 'dmgPerDiscard':{const b=e.n+(C?(C.discarded||0)*e.per:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 버린 카드마다 +${e.per}`);break;}
   case 'dmgStorm':{const b=e.n+(C?(h.st.rain||0)+(C.discarded||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`모두 피해 ${rgNum(v,e.n)} · +비 +버린 카드 수`);break;}
-  case 'dmgPerStatus':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 적의 나쁜 상태 하나마다 +${e.per}`);break;}
+  case 'dmgPerStatus':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 적의 나쁜 상태마다 +${e.per}`);break;}
   case 'dmgIfPoison':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 독 걸린 적에게 ×2`);break;}
-  case 'growth':out.push(`공격↑ ${e.atk} · 방어↑ ${e.def} 얻음 (☀️햇빛이면 두 배)`);break;
+  case 'growth':out.push(`공격↑ ${e.atk} · 방어↑ ${e.def} (☀️햇빛이면 두 배)`);break;
   case 'healSun':out.push(`체력 ${e.n} 회복 (☀️햇빛이면 두 배)`);break;
-  case 'metronome':out.push('무작위 고급·희귀 기술 하나를 공짜로 사용');break;
+  case 'metronome':out.push('무작위 고급·희귀 기술을 공짜로 사용');break;
   case 'dmgToBlock':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 준 피해만큼 막기 · 🐢껍질이면 ×2`);break;}
   case 'recoil':out.push(`나도 ${e.n} 피해`);break;case 'tired':out.push('다음 턴 기력 -2');break;case 'energyNext':out.push(`다음 턴 기력 +${e.n}`);break;case 'cleanse':out.push('내 나쁜 상태 지움');break;
-  case 'foe':case 'self':for(const [k,v] of Object.entries(e))if(e.k==='self'&&RG_SELFTXT[k])out.push(RG_SELFTXT[k](v));else if(k==='rain')out.push(`물 기술 피해 +${v}`);else if(k==='switchEnergy')out.push(`자세를 바꾸면 기력 +${v} (턴마다 한 번)`);else if(k==='ingrain')out.push(`매 턴 시작에 막기 ${v}`);else if(k!=='k'&&RG_ST[k])out.push(e.k==='self'?`${RG_ST[k][0]} ${v} 얻음`:`${c.target==='all'?'모두에게 ':''}${RG_ST[k][0]} ${v} 부여`);break;}}
-  if(c.sunFree)out.push('☀️햇빛이면 기력 0');if(c.kind==='power')out.push('<small>특성 · 전투 내내 · 여러 장이면 쌓임</small>');else if(c.exhaust)out.push('<small>소멸</small>');return out.join('<br>');}
-const RG_SELFTXT={autoSeed:v=>`특성: 매 턴 시작에 무작위 씨앗 ${v}개를 화분에 심어요 (독·생명·가시 중 하나)`,rageBlock:v=>`이번 턴 공격 기술을 쓸 때마다 막기 ${v}`,guardAtk:v=>`특성: 방어 기술을 쓸 때마다 이번 턴 공격↑ ${v} 얻음`,corruption:()=>'특성: 변화 기술 기력 0 · 대신 쓰면 소멸',leafArmor:v=>`특성: 카드가 소멸할 때마다 막기 ${v}`,tempAtk:v=>`이번 턴 공격↑ ${v} 얻음`,rain:v=>`🌧️ 비 ${v}턴 얻음`,combo:v=>`특성: 한 턴의 세 번째 기술부터 불꽃 피해 +${v}`,heatKeep:()=>'특성: 열기가 식지 않음',magmaArmor:v=>`특성: 열기 8 이상이면 받는 피해 -${v}`,counter:v=>`이번 적 턴에 나를 때린 적에게 피해 ${v}`,keepBlock:()=>'특성: 막기가 다음 턴까지 남음',rainDish:()=>'특성: 비가 오는 동안 턴 끝마다 체력 2 회복',ripple:v=>`특성: 카드를 버릴 때마다 막기 ${v}`,powderHell:()=>'특성: 나쁜 상태 걸린 적에게 씨앗 효과 ×2',chloro:v=>`특성: ☀️햇빛이면 매 턴 ${v}장 더 뽑기`,solarPower:v=>`특성: ☀️햇빛이면 공격 피해 +${v}`,multiHit:v=>`특성: 여러 번 때리는 기술은 한 번마다 피해 +${v}`,sun:v=>`☀️ 햇빛 ${v}턴 얻음`};
+  case 'foe':case 'self':for(const [k,v] of Object.entries(e))if(e.k==='self'&&RG_SELFTXT[k])out.push(RG_SELFTXT[k](v));else if(k==='rain')out.push(`물 기술 피해 +${v}`);else if(k==='switchEnergy')out.push(`자세를 바꾸면 기력 +${v} (턴마다 한 번)`);else if(k==='ingrain')out.push(`매 턴 시작에 막기 ${v}`);else if(k!=='k'&&RG_ST[k])out.push(e.k==='self'?`${RG_ST[k][0]} ${v}`:`${c.target==='all'?'모두 ':''}${RG_ST[k][0]} ${v}`);break;}}
+  if(c.sunFree)out.push('☀️햇빛이면 기력 0');if(c.kind!=='power'&&c.exhaust)out.push('<small>소멸</small>');const o2=[];for(const l of out){const t=o2[o2.length-1];if(t&&t.l===l)t.n++;else o2.push({l,n:1});}return o2.map(x=>x.n>1?`${x.l} ×${x.n}`:x.l).join('<br>');}
+const RG_SELFTXT={autoSeed:v=>`매 턴 무작위 씨앗 ${v}개 심기`,rageBlock:v=>`이번 턴 공격할 때마다 막기 ${v}`,guardAtk:v=>`방어할 때마다 그 턴 공격↑ ${v}`,corruption:()=>'변화 기술 기력 0 · 대신 쓰면 소멸',leafArmor:v=>`카드가 소멸할 때마다 막기 ${v}`,tempAtk:v=>`이번 턴 공격↑ ${v}`,rain:v=>`🌧️ 비 ${v}턴`,combo:v=>`턴의 3번째 기술부터 불꽃 피해 +${v}`,heatKeep:()=>'열기가 식지 않음',magmaArmor:v=>`열기 8 이상이면 받는 피해 -${v}`,counter:v=>`나를 때린 적에게 피해 ${v}`,keepBlock:()=>'막기가 다음 턴까지 남음',rainDish:()=>'비가 오면 턴 끝마다 체력 2 회복',ripple:v=>`카드를 버릴 때마다 막기 ${v}`,powderHell:()=>'나쁜 상태 걸린 적에게 씨앗 효과 ×2',chloro:v=>`☀️햇빛이면 매 턴 ${v}장 더 뽑기`,solarPower:v=>`☀️햇빛이면 공격 피해 +${v}`,multiHit:v=>`여러 번 때리면 한 번마다 피해 +${v}`,sun:v=>`☀️ 햇빛 ${v}턴`};
 const RG_KIND={atk:['⚔️','공격'],def:['🛡️','방어'],skill:['✨','변화'],power:['🌟','특성'],status:['🚫','방해']};
 function rgCardHTML(raw,i,opts={}){const c=RG.cardOf(raw),col=TYPE_COLOR[c.type]||'#888',k=RG_KIND[c.kind]||['',''];
   const txt=rgFxText(c,opts.hand),live=!opts.hand||RGsel===i;const rar={C:'일반',U:'고급',R:'희귀'}[c.r];
   return `<button type="button" class="rgcard k-${c.kind} r-${c.r}${opts.dim?' dim':''}${RGsel===i&&opts.hand?' sel':''}${c.up?' upg':''}" ${i!=null?`data-ci="${i}"`:''} style="--tc:${col}">
-    <span class="rgc-head"><span class="rgc-cost">${c.unplayable?'—':c.cost}</span><b class="rgc-name">${c.name}</b>${rar?`<i class="gem g-${c.r}" title="${rar}">◆</i>`:''}</span>
-    <span class="rgc-kind">${k[0]} ${c.type} · ${k[1]}</span><span class="rgc-text">${live?rgLink(txt):txt}</span>${rgAxChip(c.id,opts.sid)}</button>`;}
+    <span class="rgc-head"><span class="rgc-cost">${c.unplayable?'—':c.cost}</span><b class="rgc-name">${c.name}</b><i class="rgc-k" title="${c.type} · ${k[1]}">${k[0]}</i>${rar?`<i class="gem g-${c.r}" title="${rar}">◆</i>`:''}</span>
+    <span class="rgc-text">${live?rgLink(txt):txt}</span>${rgAxChip(c.id,opts.sid)}</button>`;}
 function rgAxChip(id,sid){sid=sid||(RGS().run&&RGS().run.starter);const a=sid&&RG.axOf(id,sid),d=a&&RG.AXES[sid][a];return d?`<span class="rgc-ax">${d[0]} ${d[1]}</span>`:'';}
 /* 고른 카드가 각 상대에게 줄 피해 미리 보기 (취약·비행·여러 번 반영) */
 function rgPreview(f){const C=RG.C;if(RGsel==null||!C.hand[RGsel]||f.hp<=0||f.fled)return '';const c=RG.cardOf(C.hand[RGsel]);let tot=0,any=false;
@@ -3740,7 +3743,7 @@ function rgPreview(f){const C=RG.C;if(RGsel==null||!C.hand[RGsel]||f.hp<=0||f.fl
   if(!any||(c.target!=='foe'&&c.target!=='all'))return '';const eff=1;
   return `<div class="rgpred">예상 -${tot}${eff>1?' <b>효과 굉장!</b>':eff<1?' <i>효과 별로</i>':''}</div>`;}
 const RG_TRAIT={fly:['🪶','비행','받는 피해 절반. 맞을 때마다 1씩 줄고, 0이 되면 떨어져서 한 턴 쉬어요. 여러 번 때리는 기술이 좋아요.'],curl:['🐚','웅크리기','처음 맞으면 막기를 얻어요. 약한 공격으로 먼저 벗겨 내요.'],
-  rage:['😡','분노','맞을 때마다 공격↑. 여러 번 나눠 때리면 손해, 한 방이 좋아요.'],poisonSkin:['🌵','독가시','때릴 때마다 나도 독 1. 적은 횟수로 크게 때려요.'],thorns:['🌵','가시','때릴 때마다 나도 피해.'],phase:['🔥','2단계','체력이 절반이 되면 패턴이 바뀌어요.']};
+  rage:['😡','분노','맞을 때마다 공격↑.'],poisonSkin:['🌵','독가시','때릴 때마다 나도 독 1.'],thorns:['🌵','가시','때릴 때마다 나도 피해.'],phase:['🔥','2단계','체력이 절반이 되면 패턴이 바뀌어요.']};
 function rgTraits(f){const t=f.tr||{},o=[];if(f.fly>0)o.push(`<i class="rgst tr" data-kw="fly">🪶${f.fly}</i>`);if(t.curl&&!f.curlUsed)o.push(`<i class="rgst tr" data-kw="curl">🐚${t.curl}</i>`);if(t.rage)o.push('<i class="rgst tr" data-kw="rage">😡</i>');if(t.poisonSkin)o.push('<i class="rgst tr" data-kw="pskin">🌵</i>');
   if(t.phase)o.push(`<i class="rgst tr" data-kw="phase">${f.phase2?'🔥2단계':'🔥½'}</i>`);if(f.stolen)o.push(`<i class="rgst neg">💰${f.stolen}</i>`);return o.join('');}
 function rgIntentKind(f){const m=f.intent||{};if(m.intent==='stun'||m.intent==='charge')return 'idle';if(m.dmg)return 'atk';if(m.st||m.addCards||m.steal)return 'debuff';if(m.block||m.allyBlock)return 'def';if(m.selfst||m.summon)return 'buff';return 'idle';}

@@ -768,7 +768,7 @@ const RG_RELICS={
   bigroot:{r:'U',name:'큰뿌리',icon:'🌳',for:'garden',text:'전투 시작 때 생명씨앗 1개를 심고 시작'},
   // 희귀: 판의 방향을 바꾸는 물건
   choiceband:{r:'R',name:'구애머리띠',icon:'🎀',text:'공격 기술 피해 +3 · 대신 매 턴 카드를 1장 덜 뽑음'},
-  lifeorb:{r:'R',name:'생명의구슬',icon:'🔮',text:'모든 피해 ×1.3 · 공격 기술을 쓸 때마다 체력 1 잃음'},
+  lifeorb:{r:'R',name:'생명의구슬',icon:'🔮',text:'기술로 주는 피해 ×1.3 · 공격 기술을 쓸 때마다 체력 1 잃음'},
   flameorb:{r:'R',name:'불꽃구슬',icon:'🔥',for:'heat',text:'열기 최대 15 · 맹화가 체력 ½부터'},
   shellarmor:{r:'R',name:'조개갑옷',icon:'🐢',for:'stance',text:'자세를 바꿀 때마다 카드 1장 뽑기'},
   potset:{r:'R',name:'화분 세트',icon:'🪴',for:'garden',text:'화분 +1칸으로 시작'},

@@ -82,13 +82,14 @@ const log=t=>{C.log.push(t);if(C.log.length>400)C.log.shift();};
 const fx=(target,text,cls,extra)=>{C.fx.push({target,text,cls,...(extra||{})});fxLog(target,text,cls);};
 // 전투 기록: 화면에 뜨는 숫자(피해·막기·회복·상태)를 글로도 남김
 function fxLog(target,text,cls){if(!C||!C.log||!text)return;const f=target==='hero'?C.hero:C.foes[+String(target).slice(1)];if(!f)return;const t=String(text).replace(/!$/,'');if(cls==='info'&&(C.log[C.log.length-1]||'').includes(t))return;
-  log('   · '+f.name+' '+(cls==='dmg'?(t[0]==='-'?t.slice(1)+' 피해':t):cls==='block'?'막기 '+t:cls==='heal'?'체력 '+t:t));} // 화면 연출 큐: kind = hit·faint·hurt·blocked·block·heal·stance·plant·bloom·heat·lunge·debuff·fbuff
+  log('   · '+f.name+' '+(cls==='dmg'?(t[0]==='-'?t.slice(1)+' 피해':t):cls==='block'?'막기 '+t:cls==='heal'?'체력 '+t:t)+(C.src&&cls==='dmg'?` (${C.src})`:''));}
+const bySrc=(src,fn)=>{C.src=src;try{fn();}finally{C.src=null;}}; // 기록에 피해 원인(독·화상·반동·생명의구슬) 표시 // 화면 연출 큐: kind = hit·faint·hurt·blocked·block·heal·stance·plant·bloom·heat·lunge·debuff·fbuff
 function drawN(n){for(let i=0;i<n;i++){if(!C.draw.length){if(!C.discard.length)break;C.draw=shuffle(C.discard);C.discard=[];}if(C.hand.length>=10)break;C.hand.push(C.draw.pop());}}
 function startTurn(){C.turn++;log(`— ${C.turn}턴 —`);const h=C.hero;if(!(C.turn===1&&has('brightpowder'))&&!h.st.keepBlock)h.block=(h.stance==='shell'||h.st.keepHalf)?Math.floor(h.block/2):0; // 껍질 자세면 막기가 다음 턴까지 남는다
   C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;C.swE=false;for(const f of C.foes){f.turnDmg=0;if(f.hp>0){if(f.gim==='veil')f.veil=1;if(f.gim==='tailwind'&&!f.grounded)f.fly=2;}}C.played=0;C.kinds={};C.hbUsed=false;h.st.rageBlock=0;C.atkUsed=false;h.st.counter=0;C.blockedLast=C.blockedNow||0;C.blockedNow=0;h.ghost=false;h.st.reflectAll=0;
   if(has('waterorb')&&(h.st.rain||0)>0){h.block+=4;}
   if(h.st.ingrain)h.block+=h.st.ingrain;C.fsDraw=has('firestone')&&h.heat>=7?1:0;
-  if(h.st.poison>0){hurtHero(h.st.poison,true);h.st.poison--;}
+  if(h.st.poison>0){bySrc('독',()=>hurtHero(h.st.poison,true));h.st.poison--;}
   drawN(5+(C.turn===1&&has('quickclaw')?2:0)-(has('choiceband')?1:0)+(C.pearl?1:0)+(h.st.chloro&&h.st.sun>0?h.st.chloro:0)+(C.fsDraw||0)+(C.turn===1&&C.qp?C.qp:0));C.pearl=false;
   if(has('sparkcrown')&&C.hand.length<10)C.hand.push({id:'sparkt',up:false,temp:true});h.endure=false;
   C.hitLast=C.hitNow||0;C.hitNow=0;if(h.gimmick==='fury'){C.trophy=0;h.st.bide=0;if(h.tf){C.tfTurns=(C.tfTurns||0)+1;if(h.st.surgePower){C.energy+=h.st.surgePower;fx('hero','⚡+'+h.st.surgePower,'info');}}
@@ -236,7 +237,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
       case 'blockToDmg':C.noStance=true;for(const f of targets)dealt+=hitFoe(c,h.block,f);C.noStance=false;break;
       case 'poisonX':for(const f of targets)f.st.poison*=e.n;break;
       case 'lifesteal':{const n=Math.ceil(dealt/3);h.hp=Math.min(h.maxHp,h.hp+n);break;} // 준 피해의 ⅓ 회복 (회복이 판 전체를 지배하지 않게)
-      case 'recoil':hurtHero(e.n,true);break;
+      case 'recoil':bySrc('반동',()=>hurtHero(e.n,true));break;
       case 'tired':C.tired+=2;break;
       case 'energyNext':C.energyNext+=e.n;break;
       case 'cleanse':h.st.weak=0;h.st.vuln=0;h.st.poison=0;h.st.burn=0;break;
@@ -344,7 +345,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
     if(c.kind==='atk'&&K.atk===3&&has('triplecharm')){h.block+=4;fx('hero','+4','block',{kind:'block'});}}
   if(c.kind==='atk')C.atkUsed=true;if(has('phoenixfeather')&&C.played===5){C.energy+=1;fx('hero','⚡+1','info');}
   if(c.type==='불꽃'&&has('magmaheart')&&h.heat>=(h.heatMax||10)){const f=randFoe();if(f)hurtFoe(f,5);}
-  if(c.kind==='atk'&&has('lifeorb'))hurtHero(1,true);if(c.kind==='atk'&&h.stance==='surge'&&has('wavebell'))h.block+=3;
+  if(c.kind==='atk'&&has('lifeorb'))bySrc('생명의구슬',()=>hurtHero(1,true));if(c.kind==='atk'&&h.stance==='surge'&&has('wavebell'))h.block+=3;
   if(h.gimmick==='heat'&&c.type==='불꽃'&&!c.fx.some(e=>e.k==='heatBlast'))h.heat=Math.min(h.heatMax||10,h.heat+1+(h.st.sun?1:0));fx('hero','','info',{kind:'heat'});
   if(c.kind==='power'||c.exhaust||c.kind==='status'||raw.temp)exhaustCard(raw);else C.discard.push(raw);
   checkOver();return true;}
@@ -354,19 +355,19 @@ function endTurn(){if(C.over)return;log('— 상대 차례 —');const h=C.hero;
   {const hw=alive().find(f=>f.gim==='heatwave');if(hw&&C.hand.length){log(`열풍! 손에 남은 카드 ${C.hand.length}장`);hurtHero(3*C.hand.length);}}
   for(const f of alive())if(f.gim==='claw'&&f.intent&&f.intent.key==='charge'&&f.turnDmg>=Math.round(f.maxHp*0.15)){f.skipNext=true;fx('f'+C.foes.indexOf(f),'🦀집게 빠짐!','info');log(`${f.name}의 집게가 빠졌다!`);}
   for(const raw of C.hand){const c=cardOf(raw);if(c.endDmg)hurtHero(c.endDmg);if(c.ethereal||raw.temp)exhaustCard(raw);else C.discard.push(raw);}C.hand=[];
-  if(h.st.burn>0){hurtHero(4,true);h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
+  if(h.st.burn>0){bySrc('화상',()=>hurtHero(4,true));h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
   for(const sd of h.seeds)seedTick(sd,false);if(h.gimmick==='heat'&&h.heat>0&&!h.st.heatKeep)h.heat--;if(h.st.rainDish&&h.st.rain>0){h.hp=Math.min(h.maxHp,h.hp+2);fx('hero','+2','heal',{kind:'heal'});}
   for(const f of alive())if(f.st.seed>0){const d=Math.min(f.hp,f.st.seed);f.hp-=d;f.st.seed--;h.hp=Math.min(h.maxHp,h.hp+Math.floor(d/2));fx('f'+C.foes.indexOf(f),'씨 -'+d,'dmg');if(f.hp<=0)log(`${f.name} 쓰러짐!`);}
   if(h.st.nmGrow)for(const f of alive())if(f.st.sleep>0)f.st.nightmare+=h.st.nmGrow;
   if(h.gimmick==='fury'&&h.tf){h.fury-=Math.max(1,FURY.drain-(h.st.longFury||0));if(h.fury<=0)revert();}
   checkOver();if(C.over)return;C.inFoe=true;
   for(const f of alive()){f.block=0;
-    if(f.st.poison>0){hurtFoe(f,f.st.poison);if(!(f.st.sleep>0&&has('sludgeheart')))f.st.poison--;if(f.hp<=0)continue;}
+    if(f.st.poison>0){bySrc('독',()=>hurtFoe(f,f.st.poison));if(!(f.st.sleep>0&&has('sludgeheart')))f.st.poison--;if(f.hp<=0)continue;}
     if(f.st.curse>0){hurtFoe(f,f.st.curse);fx('f'+C.foes.indexOf(f),'💀','info');if(f.hp<=0)continue;}
     if(f.grounded){f.grounded=false;f.fly=f.tr.fly||0;log(`${f.name}이(가) 다시 날아올랐다.`);}
     else if(f.st.sleep>0){f.st.sleep--;log(`${f.name}은(는) 잠들어 있다.`);const nm=(f.st.nightmare||0)+(h.st.badDreams||0);if(nm>0){fx('f'+C.foes.indexOf(f),'🌙','info');hurtFoe(f,nm);}if(f.hp>0&&f.st.sleep===0){f.shadow=false;fx('f'+C.foes.indexOf(f),'깼다!','info',{kind:'wake'});}}
     else foeAct(f);
-    if(f.hp>0&&f.st.burn>0){hurtFoe(f,4);f.st.burn--;}
+    if(f.hp>0&&f.st.burn>0){bySrc('화상',()=>hurtFoe(f,4));f.st.burn--;}
     checkOver();if(C.over){C.inFoe=false;return;}}
   C.inFoe=false;for(const t of [h,...C.foes]){if(t.st.weak>0)t.st.weak--;if(t.st.vuln>0)t.st.vuln--;if(t.st.frail>0)t.st.frail--;}if(h.st.rain>0)h.st.rain--;if(h.st.sun>0)h.st.sun--;h.st.tempAtk=0;
   for(const f of alive()){if(f.gim==='moon')f.moon=(f.moon+2)%3;nextIntent(f);}

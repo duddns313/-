@@ -1023,7 +1023,7 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .sndbtn.off,.rgmus.off{opacity:.45;text-decoration:line-through}
 /* v3.2 도전 단계 */
 .rgs-head:has(.rgs-asc){grid-template-columns:56px 1fr auto auto}
-.rgs-asc b{color:#c2321d}
+.rgs-asc b{color:#c2321d}.rgs-asc.lock{opacity:.55}.rgs-asc.lock b{font-size:14px}
 .rgtop .rgasc-tag{font-style:normal;font-weight:800;color:#ffb46b;white-space:nowrap}
 .rgasc-sel{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0}
 .rgasc-sel b{font-size:22px;min-width:84px;text-align:center;color:#c2321d}
@@ -3951,7 +3951,7 @@ function rgStarterPick(){rgSyncLocks();
   const card=s=>{const g=rgGauge(s.id),ax=Object.values(RG.AXES[s.id]);
     return `<button type="button" class="rgst2" data-s="${s.id}" style="--tc:${TYPE_COLOR[s.type]}">
       <div class="rgs-head"><img${rgShinyOn(s.id)?` class="shiny s-${s.id}"`:''} src="${spr(s.dex)}" alt=""><div class="rgs-id"><b>${s.name}</b><span><i class="rgs-tp">${s.type}</i>❤️ ${s.hp}</span></div>
-        <div class="rgs-lv"><small>해금</small><b>Lv ${g.lv}</b><small>${g.next?`${g.xp}/${g.next}`:'완료'}</small></div>${rgAscMax(s.id)?`<div class="rgs-lv rgs-asc"><small>도전</small><b>🔥${rgAscMax(s.id)}</b><small>단계</small></div>`:''}</div>
+        <div class="rgs-lv"><small>해금</small><b>Lv ${g.lv}</b><small>${g.next?`${g.xp}/${g.next}`:'완료'}</small></div>${rgAscMax(s.id)?`<div class="rgs-lv rgs-asc"><small>도전</small><b>🔥${rgAscMax(s.id)}</b><small>단계</small></div>`:`<div class="rgs-lv rgs-asc lock"><small>도전</small><b>🔒</b><small>완주 시</small></div>`}</div>
       <div class="rgs-bar"><i style="width:${g.pct}%"></i></div>
       <p class="rgs-gim">${rgLink(s.gimShort.replace(/\[\[|\]\]/g,''))}</p>
       <div class="rgs-axes">${ax.map((a,i)=>`<span class="${i>=3?'new':''}">${a[0]} ${a[1]}</span>`).join('')}</div></button>`;};

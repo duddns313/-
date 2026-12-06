@@ -235,7 +235,7 @@ function rgStarterPick(){rgSyncLocks();
   const card=s=>{const g=rgGauge(s.id),ax=Object.values(RG.AXES[s.id]);
     return `<button type="button" class="rgst2" data-s="${s.id}" style="--tc:${TYPE_COLOR[s.type]}">
       <div class="rgs-head"><img${rgShinyOn(s.id)?` class="shiny s-${s.id}"`:''} src="${spr(s.dex)}" alt=""><div class="rgs-id"><b>${s.name}</b><span><i class="rgs-tp">${s.type}</i>❤️ ${s.hp}</span></div>
-        <div class="rgs-lv"><small>해금</small><b>Lv ${g.lv}</b><small>${g.next?`${g.xp}/${g.next}`:'완료'}</small></div>${rgAscMax(s.id)?`<div class="rgs-lv rgs-asc"><small>도전</small><b>🔥${rgAscMax(s.id)}</b><small>단계</small></div>`:''}</div>
+        <div class="rgs-lv"><small>해금</small><b>Lv ${g.lv}</b><small>${g.next?`${g.xp}/${g.next}`:'완료'}</small></div>${rgAscMax(s.id)?`<div class="rgs-lv rgs-asc"><small>도전</small><b>🔥${rgAscMax(s.id)}</b><small>단계</small></div>`:`<div class="rgs-lv rgs-asc lock"><small>도전</small><b>🔒</b><small>완주 시</small></div>`}</div>
       <div class="rgs-bar"><i style="width:${g.pct}%"></i></div>
       <p class="rgs-gim">${rgLink(s.gimShort.replace(/\[\[|\]\]/g,''))}</p>
       <div class="rgs-axes">${ax.map((a,i)=>`<span class="${i>=3?'new':''}">${a[0]} ${a[1]}</span>`).join('')}</div></button>`;};

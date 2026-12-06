@@ -247,9 +247,9 @@ const RG_CARDS=[
   {id:'cursedream',name:'흉몽',type:'고스트',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'foe',curse:2,doze:2}],up:{fx:[{k:'foe',curse:3,doze:3}]}},
   {id:'perishsong',name:'멸망의노래',type:'노말',cost:2,kind:'skill',r:'R',target:'all',exhaust:true,fx:[{k:'foe',curse:5}],up:{fx:[{k:'foe',curse:7}]}},
   // 해금 ☠️독: 독도 잠을 깨우지 않음
-  {id:'sludge',name:'오물공격',type:'독',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:6},{k:'foe',poison:3}],up:{fx:[{k:'dmg',n:8},{k:'foe',poison:4}]}},
+  {id:'sludge',name:'오물공격',type:'독',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:6},{k:'foe',poison:2}],up:{fx:[{k:'dmg',n:8},{k:'foe',poison:3}]}},
   {id:'poisongas',name:'독가스',type:'독',cost:1,kind:'skill',r:'C',target:'all',fx:[{k:'foe',poison:2}],up:{fx:[{k:'foe',poison:4}]}},
-  {id:'toxicdream',name:'독몽',type:'독',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'foe',poison:3,doze:2}],up:{fx:[{k:'foe',poison:5,doze:3}]}},
+  {id:'toxicdream',name:'독몽',type:'독',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'foe',poison:2,doze:2}],up:{fx:[{k:'foe',poison:3,doze:3}]}},
   {id:'gunkshot',name:'더스트슈트',type:'독',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:14},{k:'foe',poison:3}],up:{fx:[{k:'dmg',n:18},{k:'foe',poison:4}]}},
   // 해금 🌑숨기: 그림자 속에서 버팀
   {id:'shadowhide',name:'그림자 숨기',type:'고스트',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:7},{k:'blockIfSleep',n:4}],up:{fx:[{k:'block',n:10},{k:'blockIfSleep',n:4}]}},

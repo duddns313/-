@@ -24,7 +24,7 @@ const V={ // 효과별 가치 (적 1명 기준, 모두 대상이면 ×1.5)
   comboBonus:()=>4,
   // 팬텀: 잠든 적 조건부 피해는 평균(반쯤 잠들어 있음)으로 · 메타몽: 흉내 카드 1장 ≈ 기력 1짜리 기술(약 6점)
   dmgSleep:e=>e.n*(1+(e.mul||2))/2,nightmareX:e=>e.n*4,blockIfSleep:e=>e.n*0.6,dmgIfFoeAtk:e=>(e.n+e.hi)/2+1,ghost:()=>20,endure:()=>4,metronome:()=>7,
-  mimic:()=>6,drawMimic:e=>e.n*4.5,addMimic:e=>e.n*5,copyIntent:()=>8,repeatMimic:()=>7,cloneMimic:()=>6,dmgTf:e=>e.n+e.per*1.5,blockIfTf:e=>(e.n+e.bonus*0.7)*1.2,
+  mimic:()=>6,drawMimic:e=>e.n*4.5,addMimic:e=>e.n*5,copyIntent:()=>8,repeatMimic:()=>13,cloneMimic:()=>6,dmgTf:e=>e.n+e.per*1.5,blockIfTf:e=>(e.n+e.bonus*0.7)*1.2,
   copyAtk:()=>6,stealBlock:()=>5,stealAtk:()=>10,dmgIntent:e=>e.n+4,reflectAll:()=>14,sketch:()=>8,dmgPerSketch:e=>e.n+e.per*1.5,blockPerSketch:e=>(e.n+e.per*1.5)*1.2,
   fetchSketch:e=>e.n*4,drawPerSketch:e=>Math.min(e.max,2)*4,heatEnergy:()=>3,dmgStance:e=>e.n*1.3+3,poisonX:()=>8,burnX:()=>10,dmgPerSeedX:()=>0,lifestealX:()=>0,
 };

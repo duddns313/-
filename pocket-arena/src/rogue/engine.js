@@ -18,6 +18,7 @@ const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0
 function cardOf(c){const b=RG_CARD[c.id];let o;if(!c.up||!b.up)o={...b,up:!!c.up};else{o={...b,...b.up,up:true,name:b.up.name||b.name+'+'};if(b.up.text===null)delete o.text;}
   if(o.tf&&C&&!C.over&&C.hero&&C.hero.tf){Object.assign(o,o.tf);o.tfOn=true;} // 잉어킹: 격노 중에는 다른 효과
   if(o.mimic){const live=C&&!C.over&&C.hero,mv=c.mv||o.mv||(live&&C.hero.mim?mimSlot(c):null);if(mv){const m=mimCard(mv.foe,mv.key,{...o,mimDisc:(o.sketch&&has('masterbrush')?1:0)},live?(C.hero.mimMul||1)*(C.hero.mimBoss?MIM.boss:1):1,(o.up?3:0)+(live?(C.hero.st.mimicPlus||0)+(o.sketch?C.hero.st.gallery||0:0)+(has('mimicmask')?1:0):0));if(m)o=m;}} // 메타몽: 흉내 중이면 그 적의 기술
+  if(o.fx.some(e=>e.k==='repeatMimic')&&C&&!C.over&&C.hero){const L=C.lastMim;if(L){const m=cardOf(L);o.target=m.target;o.repName=m.name;}else o.noRep=true;} // 되풀이: 이번 전투에서 마지막으로 쓴 흉내 기술
   if(o.sunFree&&C&&!C.over&&C.hero&&C.hero.st.sun>0)o.cost=0;
   if(o.kind==='skill'&&C&&!C.over&&C.hero&&C.hero.st.corruption){o.cost=0;o.exhaust=true;}
   return o;}
@@ -80,7 +81,7 @@ const log=t=>{C.log.push(t);if(C.log.length>60)C.log.shift();};
 const fx=(target,text,cls,extra)=>C.fx.push({target,text,cls,...(extra||{})}); // 화면 연출 큐: kind = hit·faint·hurt·blocked·block·heal·stance·plant·bloom·heat·lunge·debuff·fbuff
 function drawN(n){for(let i=0;i<n;i++){if(!C.draw.length){if(!C.discard.length)break;C.draw=shuffle(C.discard);C.discard=[];}if(C.hand.length>=10)break;C.hand.push(C.draw.pop());}}
 function startTurn(){C.turn++;const h=C.hero;if(!(C.turn===1&&has('brightpowder'))&&!h.st.keepBlock)h.block=(h.stance==='shell'||h.st.keepHalf)?Math.floor(h.block/2):0; // 껍질 자세면 막기가 다음 턴까지 남는다
-  C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;C.swE=false;for(const f of C.foes){f.turnDmg=0;if(f.hp>0){if(f.gim==='veil')f.veil=1;if(f.gim==='tailwind'&&!f.grounded)f.fly=2;}}C.played=0;C.kinds={};C.hbUsed=false;h.st.rageBlock=0;C.atkUsed=false;h.st.counter=0;C.blockedLast=C.blockedNow||0;C.blockedNow=0;h.ghost=false;h.st.reflectAll=0;C.lastMim=null;
+  C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;C.swE=false;for(const f of C.foes){f.turnDmg=0;if(f.hp>0){if(f.gim==='veil')f.veil=1;if(f.gim==='tailwind'&&!f.grounded)f.fly=2;}}C.played=0;C.kinds={};C.hbUsed=false;h.st.rageBlock=0;C.atkUsed=false;h.st.counter=0;C.blockedLast=C.blockedNow||0;C.blockedNow=0;h.ghost=false;h.st.reflectAll=0;
   if(has('waterorb')&&(h.st.rain||0)>0){h.block+=4;}
   if(h.st.ingrain)h.block+=h.st.ingrain;C.fsDraw=has('firestone')&&h.heat>=7?1:0;
   if(h.st.poison>0){hurtHero(h.st.poison,true);h.st.poison--;}
@@ -213,7 +214,7 @@ function multiHits(c,base,hits,targets){const h=C.hero;let dealt=0;const multi=h
 /* 소멸: 낙엽 갑옷(막기) · 부엽토(씨앗) */
 function exhaustCard(raw){C.exhaust.push(raw);const h=C.hero;if(h.st.leafArmor){h.block+=h.st.leafArmor;fx('hero','+'+h.st.leafArmor,'block',{kind:'block'});}if(has('humus')&&h.gimmick==='garden')plant(pick(['poison','life','thorn']));}
 /* 카드 내기 */
-function canPlay(i){const c=cardOf(C.hand[i]);return !C.over&&!c.unplayable&&c.cost<=C.energy;}
+function canPlay(i){const c=cardOf(C.hand[i]);return !C.over&&!c.unplayable&&!c.noRep&&c.cost<=C.energy;}
 function needsTarget(i){const c=cardOf(C.hand[i]);return c.target==='foe'&&alive().length>1;}
 function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf(raw),h=C.hero;
   const tgt=c.target==='foe'?(C.foes[ti]&&C.foes[ti].hp>0?C.foes[ti]:alive()[0]):null;

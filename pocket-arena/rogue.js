@@ -262,15 +262,15 @@ const RG_CARDS=[
   // ---- 메타몽 (흉내): 「변신」으로 적 하나를 골라 그 모습이 되고, 흉내 카드가 그 적의 기술이 됨. mimX = 흉내 중에 덧붙는 효과
   {id:'transform',name:'변신',type:'노말',cost:0,kind:'skill',r:'S',target:'foe',innate:true,exhaust:true,fx:[{k:'mimic'}],up:{fx:[{k:'mimic'},{k:'drawMimic',n:1}]}},
   {id:'mimicmove',name:'흉내내기',type:'노말',cost:1,kind:'atk',r:'S',target:'foe',mimic:true,fx:[{k:'dmg',n:4}],up:{fx:[{k:'dmg',n:6}]}},
-  {id:'mimtemp',name:'따라하기',type:'노말',cost:0,kind:'skill',r:'X',target:'foe',mimic:true,fx:[]},
+  {id:'mimtemp',name:'선수 치기',type:'노말',cost:0,kind:'skill',r:'X',target:'foe',mimic:true,fx:[]},
   // 🎭흉내: 흉내 카드를 더 자주·더 세게
-  {id:'mimicplus',name:'흉내 연습',type:'노말',cost:1,kind:'atk',r:'C',target:'foe',mimic:true,mimX:[{k:'draw',n:1}],fx:[{k:'dmg',n:4},{k:'draw',n:1}],up:{fx:[{k:'dmg',n:6},{k:'draw',n:1}]}},
-  {id:'copycat',name:'따라하기',type:'노말',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'copyIntent'}],up:{cost:0}},
-  {id:'mimicfetch',name:'다시 흉내',type:'노말',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'drawMimic',n:1}],up:{fx:[{k:'drawMimic',n:1},{k:'draw',n:1}]}},
-  {id:'mirrormove',name:'따라쟁이',type:'비행',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'repeatMimic'}],up:{cost:0}},
+  {id:'mimicplus',name:'곁눈질',type:'노말',cost:1,kind:'atk',r:'C',target:'foe',mimic:true,mimX:[{k:'draw',n:1}],fx:[{k:'dmg',n:4},{k:'draw',n:1}],up:{fx:[{k:'dmg',n:6},{k:'draw',n:1}]}},
+  {id:'copycat',name:'선수 치기',type:'노말',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'copyIntent'}],up:{cost:0}},
+  {id:'mimicfetch',name:'눈여겨보기',type:'노말',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'drawMimic',n:1}],up:{fx:[{k:'drawMimic',n:1},{k:'draw',n:1}]}},
+  {id:'mirrormove',name:'되풀이',type:'비행',cost:2,kind:'skill',r:'U',target:'foe',fx:[{k:'repeatMimic'}],up:{cost:1}},
   {id:'mimicmaster',name:'흉내 달인',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',mimicPlus:2}],up:{fx:[{k:'self',mimicPlus:3}]}},
   {id:'mimicclone',name:'분열',type:'노말',cost:1,kind:'skill',r:'U',target:'self',fx:[{k:'cloneMimic'}],up:{cost:0}},
-  {id:'mimicflow',name:'흉내 연쇄',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',mimicFlow:1}],up:{cost:1}},
+  {id:'mimicflow',name:'손에 익음',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',mimicFlow:1}],up:{cost:1}},
   // 🫠말랑: 말랑한 몸으로 버팀
   {id:'acidarmor',name:'녹기',type:'독',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:8}],up:{fx:[{k:'block',n:11}]}},
   {id:'bounce',name:'말랑 튕기기',type:'노말',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:5},{k:'draw',n:1}],up:{fx:[{k:'block',n:7},{k:'draw',n:1}]}},
@@ -280,7 +280,7 @@ const RG_CARDS=[
   {id:'reform',name:'원래대로',type:'노말',cost:1,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'heal',n:7},{k:'cleanse'}],up:{fx:[{k:'heal',n:10},{k:'cleanse'}]}},
   {id:'elastic',name:'탄성',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',keepHalf:1}],up:{cost:1}},
   // 🔁재변신: 여러 적을 흉내 낼수록
-  {id:'retransform',name:'다시 변신',type:'노말',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'mimic'},{k:'draw',n:1}],up:{cost:0}},
+  {id:'retransform',name:'모습 바꾸기',type:'노말',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'mimic'},{k:'draw',n:1}],up:{cost:0}},
   {id:'tfguard',name:'변신 방패',type:'노말',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'blockIfTf',n:6,bonus:4}],up:{fx:[{k:'blockIfTf',n:8,bonus:5}]}},
   {id:'tfjoy',name:'변신의 기쁨',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',tfJoy:6}],up:{fx:[{k:'self',tfJoy:9}]}},
   {id:'quicktf',name:'순간 변신',type:'노말',cost:0,kind:'skill',r:'U',target:'foe',exhaust:true,fx:[{k:'mimic'},{k:'drawMimic',n:1}],up:{fx:[{k:'mimic'},{k:'drawMimic',n:2}]}},
@@ -337,7 +337,7 @@ const RG_STARTERS=[
    evo:[{dex:93,name:'고우스트',hp:10},{dex:94,name:'팬텀',hp:12}],learn:['yawn','confuseray','meanlook','disable','deepsleep','dreamland','hypnomist','nightmare','dreameater','hex','baddreams','nightmarex','dreamfeast','nmlord','shadowpunch','astonish','shadowsneak','shadowball','ominouswind','suckerpunch','phantomforce']},
   {id:'ditto',gimShort:'🎭 [[흉내]] — 「변신」으로 고른 적의 기술을 내 카드로',dex:132,name:'메타몽',type:'노말',hp:82,gimmick:'mimic',deck:['transform','mimicmove','mimicmove','mimicmove','mimicmove','tackle','tackle','curl','curl','curl'],
    gimText:'🎭 흉내: 전투를 시작하면 「변신」이 늘 손에 있어요. 적 하나를 골라 쓰면 그 적의 모습이 되고, 흉내 카드(흉내내기 등)가 그 적의 기술로 바뀌어요 — 카드마다 그 적의 기술 하나씩. 기술의 세기는 막에 따라 커지고, 비용은 세기에 따라 0~3. 보스의 기술은 조금 약하게(×0.85) 흉내 내요.',
-   paths:['흉내 — 흉내 연습·따라하기·흉내 달인','말랑 — 녹기·끈적끈적·탄성','다시 변신 — 다시 변신·변신의 기쁨·변신 폭발'],
+   paths:['흉내 — 곁눈질·선수 치기·흉내 달인','말랑 — 녹기·끈적끈적·탄성','다시 변신 — 모습 바꾸기·변신의 기쁨·변신 폭발'],
    evo:[{dex:132,name:'메타몽',hp:10,mim:1},{dex:132,name:'메타몽',hp:12,mim:2}],learn:['mimicplus','copycat','mimicfetch','mirrormove','mimicmaster','mimicclone','mimicflow','acidarmor','bounce','stickybody','stretch','gooey','reform','elastic','retransform','tfguard','tfjoy','quicktf','tfstrike','tfburst','perfecttf']},
 ];
 /* 노말(무색): 어느 덱에서나 늘 이득인 유틸만. 보상 화면엔 안 나오고 상점·이벤트에서만 */
@@ -955,7 +955,7 @@ const RG_GLOSSARY={
   innate:{cat:'메타몽',icon:'✋',name:'처음부터 손에',text:'전투를 시작하면 늘 첫 손에 들어와요.'},
   sketchkw:{cat:'메타몽',icon:'🖌️',name:'스케치',aka:['스케치한'],text:'적의 다음 행동을 카드로 만들어 덱에 영구히 넣어요. 그 카드는 그 기술 그대로예요.'},
   mimicplus:{cat:'메타몽',icon:'🎭',name:'흉내 달인',text:'특성. 흉내 낸 기술의 피해·막기 +수치.'},
-  mimicflow:{cat:'메타몽',icon:'🌀',name:'흉내 연쇄',text:'특성. 흉내 낸 기술을 쓸 때마다 카드 1장 뽑기 (턴마다 2번까지).'},
+  mimicflow:{cat:'메타몽',icon:'🌀',name:'손에 익음',text:'특성. 흉내 낸 기술을 쓸 때마다 카드 1장 뽑기 (턴마다 2번까지).'},
   gooey:{cat:'메타몽',icon:'🫠',name:'끈적끈적',text:'특성. 나를 공격한 적에게 [[약화]] 수치.'},
   keephalf:{cat:'메타몽',icon:'🟣',name:'탄성',text:'특성. 턴이 바뀌어도 [[막기]]의 절반이 남아요.'},
   tfjoy:{cat:'메타몽',icon:'🎉',name:'변신의 기쁨',text:'특성. [[흉내]] 낼 때마다 [[막기]] 수치 · 카드 1장 뽑기.'},
@@ -986,6 +986,7 @@ const ST0=()=>({atk:0,def:0,weak:0,vuln:0,poison:0,burn:0,seed:0,sleep:0,regen:0
 function cardOf(c){const b=RG_CARD[c.id];let o;if(!c.up||!b.up)o={...b,up:!!c.up};else{o={...b,...b.up,up:true,name:b.up.name||b.name+'+'};if(b.up.text===null)delete o.text;}
   if(o.tf&&C&&!C.over&&C.hero&&C.hero.tf){Object.assign(o,o.tf);o.tfOn=true;} // 잉어킹: 격노 중에는 다른 효과
   if(o.mimic){const live=C&&!C.over&&C.hero,mv=c.mv||o.mv||(live&&C.hero.mim?mimSlot(c):null);if(mv){const m=mimCard(mv.foe,mv.key,{...o,mimDisc:(o.sketch&&has('masterbrush')?1:0)},live?(C.hero.mimMul||1)*(C.hero.mimBoss?MIM.boss:1):1,(o.up?3:0)+(live?(C.hero.st.mimicPlus||0)+(o.sketch?C.hero.st.gallery||0:0)+(has('mimicmask')?1:0):0));if(m)o=m;}} // 메타몽: 흉내 중이면 그 적의 기술
+  if(o.fx.some(e=>e.k==='repeatMimic')&&C&&!C.over&&C.hero){const L=C.lastMim;if(L){const m=cardOf(L);o.target=m.target;o.repName=m.name;}else o.noRep=true;} // 되풀이: 이번 전투에서 마지막으로 쓴 흉내 기술
   if(o.sunFree&&C&&!C.over&&C.hero&&C.hero.st.sun>0)o.cost=0;
   if(o.kind==='skill'&&C&&!C.over&&C.hero&&C.hero.st.corruption){o.cost=0;o.exhaust=true;}
   return o;}
@@ -1048,7 +1049,7 @@ const log=t=>{C.log.push(t);if(C.log.length>60)C.log.shift();};
 const fx=(target,text,cls,extra)=>C.fx.push({target,text,cls,...(extra||{})}); // 화면 연출 큐: kind = hit·faint·hurt·blocked·block·heal·stance·plant·bloom·heat·lunge·debuff·fbuff
 function drawN(n){for(let i=0;i<n;i++){if(!C.draw.length){if(!C.discard.length)break;C.draw=shuffle(C.discard);C.discard=[];}if(C.hand.length>=10)break;C.hand.push(C.draw.pop());}}
 function startTurn(){C.turn++;const h=C.hero;if(!(C.turn===1&&has('brightpowder'))&&!h.st.keepBlock)h.block=(h.stance==='shell'||h.st.keepHalf)?Math.floor(h.block/2):0; // 껍질 자세면 막기가 다음 턴까지 남는다
-  C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;C.swE=false;for(const f of C.foes){f.turnDmg=0;if(f.hp>0){if(f.gim==='veil')f.veil=1;if(f.gim==='tailwind'&&!f.grounded)f.fly=2;}}C.played=0;C.kinds={};C.hbUsed=false;h.st.rageBlock=0;C.atkUsed=false;h.st.counter=0;C.blockedLast=C.blockedNow||0;C.blockedNow=0;h.ghost=false;h.st.reflectAll=0;C.lastMim=null;
+  C.energy=Math.max(0,C.maxEnergy+C.energyNext-C.tired);C.energyNext=0;C.tired=0;C.swE=false;for(const f of C.foes){f.turnDmg=0;if(f.hp>0){if(f.gim==='veil')f.veil=1;if(f.gim==='tailwind'&&!f.grounded)f.fly=2;}}C.played=0;C.kinds={};C.hbUsed=false;h.st.rageBlock=0;C.atkUsed=false;h.st.counter=0;C.blockedLast=C.blockedNow||0;C.blockedNow=0;h.ghost=false;h.st.reflectAll=0;
   if(has('waterorb')&&(h.st.rain||0)>0){h.block+=4;}
   if(h.st.ingrain)h.block+=h.st.ingrain;C.fsDraw=has('firestone')&&h.heat>=7?1:0;
   if(h.st.poison>0){hurtHero(h.st.poison,true);h.st.poison--;}
@@ -1181,7 +1182,7 @@ function multiHits(c,base,hits,targets){const h=C.hero;let dealt=0;const multi=h
 /* 소멸: 낙엽 갑옷(막기) · 부엽토(씨앗) */
 function exhaustCard(raw){C.exhaust.push(raw);const h=C.hero;if(h.st.leafArmor){h.block+=h.st.leafArmor;fx('hero','+'+h.st.leafArmor,'block',{kind:'block'});}if(has('humus')&&h.gimmick==='garden')plant(pick(['poison','life','thorn']));}
 /* 카드 내기 */
-function canPlay(i){const c=cardOf(C.hand[i]);return !C.over&&!c.unplayable&&c.cost<=C.energy;}
+function canPlay(i){const c=cardOf(C.hand[i]);return !C.over&&!c.unplayable&&!c.noRep&&c.cost<=C.energy;}
 function needsTarget(i){const c=cardOf(C.hand[i]);return c.target==='foe'&&alive().length>1;}
 function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf(raw),h=C.hero;
   const tgt=c.target==='foe'?(C.foes[ti]&&C.foes[ti].hp>0?C.foes[ti]:alive()[0]):null;

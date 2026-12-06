@@ -3,7 +3,7 @@
    규칙은 rogue.js(RG). 한 판은 SAVE.rogue.run 에 노드마다 저장(전투 중에 나가면 그 전투를 처음부터)
    ============================================================ */
 const RGS=()=>SAVE.rogue||(SAVE.rogue={run:null,stats:{runs:0,clears:0,best:0}});
-const RG_ST={doze:['잠기운','😪'],nightmare:['가위눌림','🌙'],curse:['저주받음','💀'],deepSleep:['깊은 잠','💤'],dreamland:['꿈나라','☁️'],badDreams:['나쁜 꿈','😈'],nmGrow:['악몽의 주인','👁️'],sleepGuard:['밤의 장막','🌑'],curseDoll:['저주 인형','🪆'],mimicPlus:['흉내 달인','🎭'],mimicFlow:['흉내 연쇄','🌀'],gooey:['끈적끈적','🫠'],keepHalf:['탄성','🟣'],tfJoy:['변신의 기쁨','🎉'],mirrorBody:['거울 몸','🪞'],gallery:['화랑','🖼️'],copyBuff:['복제 세포','🧬'],reflectAll:['거울 반사','🪞'],furyGuard:['단단한 비늘','🐟'],brink:['벼랑 끝','🩸'],longFury:['끓어오르는 분노','♨️'],surgePower:['용의 기세','🐲'],karpPride:['잉어킹의 자존심','🎣'],legendKarp:['전설의 잉어킹','🌟'],moxie:['자기과신','😤'],intimidate:['위협','😱'],bide:['참기','🫸'],chill:['냉기','❄️'],rageBlock:['분노','😤'],guardAtk:['껍질 단련','🐚'],corruption:['꽃가루 폭주','🌼'],leafArmor:['낙엽 갑옷','🍂'],frail:['손상','🩹'],tempAtk:['이번 턴 공격↑','💪'],combo:['불꽃 연무','🌫️'],heatKeep:['불씨 보관','🏺'],magmaArmor:['마그마 갑옷','🪨'],counter:['카운터','↩️'],keepBlock:['거북이 요새','🏯'],rainDish:['젖은접시','🍽️'],ripple:['물결','〰️'],powderHell:['가루 지옥','😵'],chloro:['엽록소','🍃'],solarPower:['솔라파워','🔆'],multiHit:['덩굴 뻗기','🌿'],rain:['비(턴)','🌧️'],switchEnergy:['파도의 기세','⚡'],ingrain:['뿌리박기','🌾'],autoSeed:['그래스필드','🌿'],switchBlock:['자세 바꿀 때 막기','🔄'],switchDmg:['자세 바꿀 때 피해','💥'],atk:['공격↑','⚔️'],def:['방어↑','🛡️'],weak:['약화','🔻'],vuln:['취약','💔'],poison:['독','☠️'],burn:['화상','🔥'],seed:['씨뿌리기','🌱'],sleep:['잠듦','💤'],regen:['아쿠아링','💧'],sun:['햇빛(턴)','☀️'],blaze:['맹화','🔆']};
+const RG_ST={doze:['잠기운','😪'],nightmare:['가위눌림','🌙'],curse:['저주받음','💀'],deepSleep:['깊은 잠','💤'],dreamland:['꿈나라','☁️'],badDreams:['나쁜 꿈','😈'],nmGrow:['악몽의 주인','👁️'],sleepGuard:['밤의 장막','🌑'],curseDoll:['저주 인형','🪆'],mimicPlus:['흉내 달인','🎭'],mimicFlow:['손에 익음','🌀'],gooey:['끈적끈적','🫠'],keepHalf:['탄성','🟣'],tfJoy:['변신의 기쁨','🎉'],mirrorBody:['거울 몸','🪞'],gallery:['화랑','🖼️'],copyBuff:['복제 세포','🧬'],reflectAll:['거울 반사','🪞'],furyGuard:['단단한 비늘','🐟'],brink:['벼랑 끝','🩸'],longFury:['끓어오르는 분노','♨️'],surgePower:['용의 기세','🐲'],karpPride:['잉어킹의 자존심','🎣'],legendKarp:['전설의 잉어킹','🌟'],moxie:['자기과신','😤'],intimidate:['위협','😱'],bide:['참기','🫸'],chill:['냉기','❄️'],rageBlock:['분노','😤'],guardAtk:['껍질 단련','🐚'],corruption:['꽃가루 폭주','🌼'],leafArmor:['낙엽 갑옷','🍂'],frail:['손상','🩹'],tempAtk:['이번 턴 공격↑','💪'],combo:['불꽃 연무','🌫️'],heatKeep:['불씨 보관','🏺'],magmaArmor:['마그마 갑옷','🪨'],counter:['카운터','↩️'],keepBlock:['거북이 요새','🏯'],rainDish:['젖은접시','🍽️'],ripple:['물결','〰️'],powderHell:['가루 지옥','😵'],chloro:['엽록소','🍃'],solarPower:['솔라파워','🔆'],multiHit:['덩굴 뻗기','🌿'],rain:['비(턴)','🌧️'],switchEnergy:['파도의 기세','⚡'],ingrain:['뿌리박기','🌾'],autoSeed:['그래스필드','🌿'],switchBlock:['자세 바꿀 때 막기','🔄'],switchDmg:['자세 바꿀 때 피해','💥'],atk:['공격↑','⚔️'],def:['방어↑','🛡️'],weak:['약화','🔻'],vuln:['취약','💔'],poison:['독','☠️'],burn:['화상','🔥'],seed:['씨뿌리기','🌱'],sleep:['잠듦','💤'],regen:['아쿠아링','💧'],sun:['햇빛(턴)','☀️'],blaze:['맹화','🔆']};
 let RGmapSel=null;
 const RG_NODE_INFO={weak:'야생 포켓몬과 싸워요. 이기면 코인과 새 기술을 골라요.',strong:'더 강한 야생 포켓몬 무리와 싸워요. 그만큼 보상도 좋아요.',elite:'아주 강한 포켓몬과 싸워요. 이기면 지닌 물건도 하나 얻어요.',event:'무슨 일이 생길지 몰라요. 대부분 이벤트지만 가끔 전투·상점·보물이 나와요.',shop:'코인으로 기술과 지닌 물건을 사거나, 필요 없는 기술을 지울 수 있어요.',rest:'푹 쉬어서 체력을 회복하거나, 기술 하나를 강화해요.',treasure:'지닌 물건 하나를 얻어요.',boss:'이 지역의 마지막 상대예요.'};
 const RG_NODE={weak:['🐾','야생'],strong:['⚔️','강한 야생'],elite:['😈','강적'],event:['❓','이벤트'],shop:['🛒','상점'],rest:['🏥','포켓몬센터'],treasure:['🎁','보물'],boss:['👑','보스']};
@@ -106,7 +106,7 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'mimic':out.push('이 적을 흉내');break;
   case 'drawMimic':out.push(`흉내 카드 ${e.n}장을 손으로`);break;
   case 'copyIntent':out.push('이 적의 다음 행동을 지금 내가 씀');break;
-  case 'repeatMimic':out.push('이번 턴에 마지막으로 쓴 흉내 기술을 한 번 더');break;
+  case 'repeatMimic':out.push('마지막으로 쓴 흉내 기술을 한 번 더'+(c.repName?` (지금: ${c.repName})`:''));break;
   case 'cloneMimic':out.push('손의 흉내 카드 1장 복사 (이번 턴만)');break;
   case 'addMimic':out.push(`흉내내기 ${e.n}장을 손에 (이번 턴만)`);break;
   case 'dmgTf':{const b=e.n+(C?e.per*(C.tfCount||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`${c.target==='all'?'모두 ':''}피해 ${rgNum(v,e.n)} · 이번 전투에서 흉내 낸 횟수마다 +${e.per}`);break;}
@@ -315,7 +315,7 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
     <p class="rghint">${rgSelHint()}</p>
     <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div></div></div>`);
   rgBindTop(R);rgGhosts(R);
-  R.querySelectorAll('.rghand [data-ci]').forEach(b=>b.onclick=()=>{if(RGbusy)return;const i=+b.dataset.ci;if(!RG.canPlay(i)){rgHint('기력이 모자라요');return;}
+  R.querySelectorAll('.rghand [data-ci]').forEach(b=>b.onclick=()=>{if(RGbusy)return;const i=+b.dataset.ci;if(!RG.canPlay(i)){rgHint(RG.cardOf(C.hand[i]).noRep?'아직 쓴 흉내 기술이 없어요':'기력이 모자라요');return;}
     // 한 번 누르면 선택(숫자·대상 미리 보기), 한 번 더 누르면 사용. 대상이 필요한 카드는 상대를 눌러 사용
     if(RGsel===i){if(RG.needsTarget(i)){RGsel=null;rgCombat();return;}RGsel=null;rgPlay(i,0);return;}RGsel=i;rgCombat();});
   R.querySelectorAll('[data-pile]').forEach(b=>b.onclick=()=>{const list=b.dataset.pile==='draw'?[...C.draw].sort((x,y)=>RG.CARD[x.id].cost-RG.CARD[y.id].cost):C.discard;

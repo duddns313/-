@@ -80,7 +80,7 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'metronome':out.push('무작위 고급·희귀 기술을 공짜로 사용');break;
   case 'fury':out.push(`💢 격분 +${e.n}`);break;
   case 'dmgLost':{const b=e.n+(C?Math.floor((h.maxHp-h.hp)/e.per):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 잃은 체력 ${e.per}마다 +1`);break;}
-  case 'dmgLostHalf':{const b=e.n+(C?Math.floor((h.maxHp-h.hp)/2):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 잃은 체력의 절반만큼 +`);break;}
+  case 'dmgLostHalf':{const b=e.n+(C?Math.floor((h.maxHp-h.hp)/3):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 잃은 체력의 ⅓만큼 +`);break;}
   case 'dmgHalfHp':{const v=C?RG.dmgToFoe(c,h.hp<=h.maxHp/2?e.low:e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 체력이 절반 이하면 ${e.low}`);break;}
   case 'dmgIfHit':{const v=C?RG.dmgToFoe(c,C.hitLast>0?e.n*2:e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 지난 적 턴에 맞았으면 ×2`);break;}
   case 'dmgHitCount':{const b=e.n+(C?e.per*(C.hitTotal||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`모두 피해 ${rgNum(v,e.n)} · 이번 전투에서 맞은 횟수마다 +${e.per}`);break;}
@@ -226,6 +226,7 @@ const rgMonImg=(run,cls='',back)=>`<img class="${cls}${back?' back':''}${run.shi
 function rgUnlockSheet(sid){rgSyncLocks();const S=RG.STARTERS,cur=sid||S[0].id,g=rgGauge(cur),T=RG.UNLOCK_XP;
   const L=openLayer(`<div class="sheet rgsheet"><h3>🔓 해금 목록</h3><div class="rgutabs">${S.map(s=>`<button type="button" class="${s.id===cur?'on':''}" data-u="${s.id}"><img src="${spr(s.dex)}" alt="">${s.name} <small>Lv${rgGauge(s.id).lv}</small></button>`).join('')}</div>
     ${rgGaugeHTML(cur)}
+    <p class="rgfam">⭐ 숙련 Lv${g.lv}: 레벨이 오를수록 보상에 좋은 카드와 강화된 카드가 더 자주 나와요</p>
     <div class="rgaxlist">${Object.values(RG.AXES[cur]).map((a,i)=>`<span class="${i>=3?'new':''}">${a[0]} ${a[1]}</span>`).join('')}</div>
     ${RG.UNLOCKS[cur].map((u,i)=>`<div class="rgulv${i<g.lv?' open':''}"><b>${i<g.lv?'✅':'🔒'} Lv ${i+1} <small>${T[i]}점</small></b>${rgUnlockItems(u,i>=g.lv,cur)}</div>`).join('')}
     <div class="btns"><button type="button" class="btn" id="rgUback">돌아가기</button></div></div>`);
@@ -393,10 +394,10 @@ function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=r
   run.pend={title:`${{weak:'🐾',strong:'⚔️',elite:'😈'}[node.type]} 승리!`,lines:[`🪙 +${coins}`,relic?`⟦${relic}⟧ ${RG.RELICS[relic].name} — ${RG.RELICS[relic].text}`:''].filter(Boolean),choices:RG.cardChoices(run,node.type==='elite'?'elite':'normal')};save();rgPend();}
 function rgReward(title,lines,choices,done0){const run=RGS().run;let fired=false;const done=()=>{if(fired)return;fired=true;done0();}; // 두 번 눌러도 한 번만
   const R=rgShow(`${rgTop(run)}<div class="rgreward"><h2>${title}</h2>${lines.map(l=>`<p class="rgrw">${rgIcTok(rgLink(l))}</p>`).join('')}
-    ${choices&&choices.length?`<h3>기술 하나를 배워요</h3><div class="rggrid">${choices.map((id,i)=>rgCardHTML({id,up:false},i)).join('')}</div>`:''}
+    ${choices&&choices.length?`<h3>기술 하나를 배워요</h3><div class="rggrid">${choices.map((id,i)=>rgCardHTML({id:id.replace(/\+$/,''),up:id.endsWith('+')},i)).join('')}</div>`:''}
     <div class="btns"><button type="button" class="btn" id="rgSkip">${choices&&choices.length?'배우지 않기':'계속'}</button></div></div>`);rgBindTop(R);
-  R.querySelectorAll('.rgreward [data-ci]').forEach(b=>b.onclick=()=>{if(b.dataset.taken)return;const id=choices[+b.dataset.ci];
-    rgConfirmCard({id,up:false},'이 기술을 배울까요?','배우기',()=>{b.dataset.taken=1;run.deck.push({id,up:false});if(run.pend&&run.pend.choices===choices){run.pend.choices=null;run.pend.lines=[];}save();const {x,y}=rgCenter(b);b.classList.add('upglow');particles(x,y,'#ffe066',16,100);ring(x,y,'#ffd84d',160);SND.card&&SND.card();setTimeout(done,450);});});
+  R.querySelectorAll('.rgreward [data-ci]').forEach(b=>b.onclick=()=>{if(b.dataset.taken)return;const raw=choices[+b.dataset.ci],id=raw.replace(/\+$/,''),up=raw.endsWith('+');
+    rgConfirmCard({id,up},'이 기술을 배울까요?','배우기',()=>{b.dataset.taken=1;run.deck.push({id,up});if(run.pend&&run.pend.choices===choices){run.pend.choices=null;run.pend.lines=[];}save();const {x,y}=rgCenter(b);b.classList.add('upglow');particles(x,y,'#ffe066',16,100);ring(x,y,'#ffd84d',160);SND.card&&SND.card();setTimeout(done,450);});});
   R.querySelector('#rgSkip').onclick=()=>{save();done();};}
 /* ---------- 상점 ---------- */
 function rgShop(){const run=RGS().run;if(!run.shop||run.shop.node!==run.pos){run.shop={node:run.pos,...RG.shopOffers(run)};save();}const S=run.shop;

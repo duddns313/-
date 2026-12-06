@@ -352,3 +352,5 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 .rglog .lg-act{font-weight:600}.rglog .lg-act.me{color:#2a6fd6}
 .rglog .lg-sub{padding-left:14px;font-size:12.5px;opacity:.8}
 .rglog .lg-title:empty{display:none}
+
+.rgfam{margin:6px 0 4px;font-size:12.5px;opacity:.85}

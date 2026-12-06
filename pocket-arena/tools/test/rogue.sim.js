@@ -4,7 +4,7 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');const ctx={console,Math,JSON,Date};ctx.globalThis=ctx;vm.createContext(ctx);
 for(const f of ['engine.js','rogue.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..',f),'utf8'),ctx);
 const SMART=!!process.env.SMART;const RG=ctx.RG,N=+process.argv[2]||40;if(process.env.LOCKED)RG.setProgress(process.env.LOCKED.startsWith("{")?JSON.parse(process.env.LOCKED):{});/* LOCKED=1: 해금 전 상태로 */ if(process.argv[3])Object.assign(RG.SCALE,JSON.parse(process.argv[3]));if(process.env.FURY)Object.assign(RG.FURY,JSON.parse(process.env.FURY));/* FURY='{"karp":0.8}': 잉어킹 수치 실험 */
-if(process.env.MOD){const M=JSON.parse(process.env.MOD);/* MOD='{"card":{"lick":{...}},"starter":{"gastly":{"hp":76}},"dream":{...},"mim":{...}}': 수치 실험 */for(const [id,o] of Object.entries(M.card||{}))Object.assign(RG.CARD[id],o);for(const [id,o] of Object.entries(M.starter||{}))Object.assign(RG.STARTERS.find(x=>x.id===id),o);if(M.dream)for(const [k,v] of Object.entries(M.dream))RG.DREAM[k]=typeof v==='object'?Object.assign(RG.DREAM[k],v):v;if(M.mim)Object.assign(RG.MIM,M.mim);}
+if(process.env.MOD){const M=JSON.parse(process.env.MOD);/* MOD='{"card":{"lick":{...}},"relic":{"id":{"r":"X"}},"starter":{"gastly":{"hp":76}},"dream":{...},"mim":{...}}': 수치 실험 */for(const [id,o] of Object.entries(M.card||{}))Object.assign(RG.CARD[id],o);for(const [id,o] of Object.entries(M.relic||{}))Object.assign(RG.RELICS[id],o);for(const [id,o] of Object.entries(M.starter||{}))Object.assign(RG.STARTERS.find(x=>x.id===id),o);if(M.dream)for(const [k,v] of Object.entries(M.dream))RG.DREAM[k]=typeof v==='object'?Object.assign(RG.DREAM[k],v):v;if(M.mim)Object.assign(RG.MIM,M.mim);if(M.fam)Object.assign(RG.FAM,M.fam);}
 // 사람 대신 두는 간단한 플레이어: 들어올 피해만큼 막고, 남는 기력으로 가장 아픈 곳을 친다
 function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
   const inc=C.foes.filter(f=>f.hp>0&&f.intent&&f.intent.dmg).reduce((t,f)=>t+RG.dmgToHero(f,f.intent.dmg)*(f.intent.hits||1),0);
@@ -84,12 +84,12 @@ for(const s of RG.STARTERS){if(process.env.STARTER&&!process.env.STARTER.split('
 console.log('== 1장 전체 (지도 평균 구성: 야생4·강한4·강적2·쉼터2·이벤트2·상점1·보물1·보스, 보상 자동)');
 // AXES=1: 축마다 그 축 카드를 우선하는 플레이어(맞지 않으면 건너뜀)로 따로 잰다
 let AXIS=null;
-const smartPick=(run,ch)=>{const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const ax=id=>RG.axOf(id,run.starter);const cnt={};for(const c of run.deck){const a=ax(c.id);if(a)cnt[a]=(cnt[a]||0)+1;}
+const smartPick=(run,ch)=>{const UP=new Set(ch.filter(x=>x.endsWith('+')).map(x=>x.slice(0,-1)));ch=ch.map(x=>x.replace(/\+$/,''));const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const ax=id=>RG.axOf(id,run.starter);const cnt={};for(const c of run.deck){const a=ax(c.id);if(a)cnt[a]=(cnt[a]||0)+1;}
   const score=id=>{const c=RG.CARD[id];return {C:1,U:2.2,R:3.5}[c.r]+(c.kind==='atk'&&run.deck.filter(x=>RG.CARD[x.id].kind==='atk'&&RG.CARD[x.id].r!=='S').length<4?1.5:0)+(ax(id)?Math.min(3,(cnt[ax(id)]||0)*0.8):0)+(c.kind==='power'&&run.deck.some(x=>x.id===id)?-4:0)+(AXIS&&ax(id)===AXIS?4:0);};
-  const b=ch.slice().sort((a,b)=>score(b)-score(a))[0];if(!b)return;if(run.deck.length>=14&&score(b)<2.5)return;if(run.deck.length<24)run.deck.push({id:b,up:false});};
-const pickCard=(run,ch)=>{if(SMART)return smartPick(run,ch);const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const ax=id=>RG.axOf(id,run.starter);
+  const b=ch.slice().sort((a,b)=>score(b)-score(a))[0];if(!b)return;if(run.deck.length>=14&&score(b)<2.5)return;if(run.deck.length<24)run.deck.push({id:b,up:UP.has(b)});};
+const pickCard=(run,ch)=>{if(SMART)return smartPick(run,ch);const UP=new Set(ch.filter(x=>x.endsWith('+')).map(x=>x.slice(0,-1)));ch=ch.map(x=>x.replace(/\+$/,''));const own=RG.STARTERS.find(x=>x.id===run.starter).learn;const ax=id=>RG.axOf(id,run.starter);
   const score=id=>{const c=RG.CARD[id];return {C:1,U:2,R:3}[c.r]+(c.kind==='atk'?1:0)+(own.includes(id)?1.5:0)+(AXIS&&ax(id)===AXIS?5:0);};
-  const b=ch.sort((a,b)=>score(b)-score(a))[0];if(!b||run.deck.length>=22)return;run.deck.push({id:b,up:false});};
+  const b=ch.sort((a,b)=>score(b)-score(a))[0];if(!b||run.deck.length>=22)return;run.deck.push({id:b,up:UP.has(b)});};
 const byCard={}; // CARDS=1: 기술별로 덱에 있을 때의 클리어율
 const CONF=[];for(const s of RG.STARTERS){if(process.env.STARTER&&!process.env.STARTER.split(',').includes(s.id))continue;CONF.push([s,null]);if(process.env.AXES)for(const a of Object.keys(RG.AXES[s.id]))CONF.push([s,a]);}
 const NACT=+process.env.ACTS||3; // ACTS=1이면 1막만

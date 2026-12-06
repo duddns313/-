@@ -37,7 +37,7 @@ for(const s of RG.STARTERS){const pool=[...new Set([...s.learn,...s.deck])].filt
 // 팬텀 규칙: 잠기운이 다 차면 잠듦 · 잠든 적은 행동 안 함 · 기술(공격 아님)은 안 깨움 · 공격하면 깸
 {const run=RG.newRun('gastly',3,0);run.deck=Array.from({length:10},()=>({id:'curl',up:false}));const C=RG.startCombat(run,['rattata'],'weak');const f=C.foes[0];
   assert.strictEqual(RG.dozeMax(f),3);C.hand=[{id:'yawn'},{id:'hypnosis'}];C.energy=3;RG.playCard(0,0);assert.strictEqual(f.st.doze,2);assert(!(f.st.sleep>0));
-  RG.playCard(0,0);assert.strictEqual(f.st.sleep,2,'asleep 2');assert.strictEqual(f.dozeMax,6,'threshold grows by 3');
+  RG.playCard(0,0);assert.strictEqual(f.st.sleep,2,'asleep 2');assert.strictEqual(f.dozeMax,7,'threshold grows by 4');
   const hp=C.hero.hp;f.intent={key:'bite',name:'물기',dmg:9};RG.endTurn();assert.strictEqual(C.hero.hp,hp,'sleeping foe skips');assert.strictEqual(f.st.sleep,1);
   C.hand=[{id:'curl'},{id:'lick'}];C.energy=3;RG.playCard(0,0);assert.strictEqual(f.st.sleep,1,'skill does not wake');RG.playCard(0,0);assert.strictEqual(f.st.sleep,0,'attack wakes');}
 // 메타몽 규칙: 「변신」은 처음부터 손에 · 흉내 카드는 고른 적의 기술이 됨 · 스케치는 덱에 남음

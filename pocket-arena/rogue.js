@@ -248,13 +248,13 @@ const RG_CARDS=[
   {id:'perishsong',name:'멸망의노래',type:'노말',cost:2,kind:'skill',r:'R',target:'all',exhaust:true,fx:[{k:'foe',curse:5}],up:{fx:[{k:'foe',curse:7}]}},
   // 해금 ☠️독: 독도 잠을 깨우지 않음
   {id:'sludge',name:'오물공격',type:'독',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:6},{k:'foe',poison:3}],up:{fx:[{k:'dmg',n:8},{k:'foe',poison:4}]}},
-  {id:'poisongas',name:'독가스',type:'독',cost:1,kind:'skill',r:'C',target:'all',fx:[{k:'foe',poison:3}],up:{fx:[{k:'foe',poison:5}]}},
-  {id:'toxicdream',name:'독몽',type:'독',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'foe',poison:4,doze:2}],up:{fx:[{k:'foe',poison:6,doze:3}]}},
-  {id:'gunkshot',name:'더스트슈트',type:'독',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:18},{k:'foe',poison:4}],up:{fx:[{k:'dmg',n:24},{k:'foe',poison:5}]}},
+  {id:'poisongas',name:'독가스',type:'독',cost:1,kind:'skill',r:'C',target:'all',fx:[{k:'foe',poison:2}],up:{fx:[{k:'foe',poison:4}]}},
+  {id:'toxicdream',name:'독몽',type:'독',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'foe',poison:3,doze:2}],up:{fx:[{k:'foe',poison:5,doze:3}]}},
+  {id:'gunkshot',name:'더스트슈트',type:'독',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:14},{k:'foe',poison:3}],up:{fx:[{k:'dmg',n:18},{k:'foe',poison:4}]}},
   // 해금 🌑숨기: 그림자 속에서 버팀
   {id:'shadowhide',name:'그림자 숨기',type:'고스트',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:7},{k:'blockIfSleep',n:4}],up:{fx:[{k:'block',n:10},{k:'blockIfSleep',n:4}]}},
   {id:'vanish',name:'사라지기',type:'고스트',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:5},{k:'draw',n:1}],up:{fx:[{k:'block',n:7},{k:'draw',n:1}]}},
-  {id:'substitute',name:'대타출동',type:'노말',cost:1,kind:'def',r:'U',target:'self',fx:[{k:'hpLoss',n:4},{k:'block',n:14}],up:{fx:[{k:'hpLoss',n:4},{k:'block',n:18}]}},
+  {id:'substitute',name:'대타출동',type:'노말',cost:1,kind:'def',r:'U',target:'self',fx:[{k:'hpLoss',n:4},{k:'block',n:12}],up:{fx:[{k:'hpLoss',n:4},{k:'block',n:15}]}},
   {id:'nightveil',name:'밤의 장막',type:'고스트',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',sleepGuard:3}],up:{fx:[{k:'self',sleepGuard:4}]}},
   {id:'shadowdance',name:'그림자 춤',type:'고스트',cost:0,kind:'def',r:'U',target:'self',fx:[{k:'block',n:4},{k:'draw',n:1}],up:{fx:[{k:'block',n:6},{k:'draw',n:1}]}},
   {id:'perfectdark',name:'칠흑',type:'고스트',cost:2,kind:'def',r:'R',target:'self',exhaust:true,fx:[{k:'ghost'}],up:{cost:1}},
@@ -332,7 +332,7 @@ const RG_STARTERS=[
    paths:['버티기 — 비늘 세우기·참기·되받아치기','벼랑 끝 — 바둥바둥·이를 악물기·죽기살기','폭주 — 각성·끓어오르는 분노·분풀이'],
    evo:[{dex:130,name:'갸라도스',hp:10},{dex:130,name:'갸라도스',hp:8}],learn:['brace','revenge','bide','scalearmor','protect','counterstrike','thrash','grit','doubleedge','reversal','karprest','brink','endeavor','bite','twister','awaken','hurricane','longfury','hyperbeam','furyblast','surgepower']},
   {id:'gastly',gimShort:'😪 [[잠기운]] — 쌓이면 적이 [[잠듦]]. 잠든 적은 공격 기술에 맞으면 깨요',dex:92,name:'고오스',type:'고스트',hp:78,gimmick:'dream',deck:['lick','lick','lick','lick','curl','curl','curl','hypnosis','hypnosis','nightshade'],
-   gimText:'😪 잠기운: 최면 기술로 쌓여요. 적마다 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 잠들어서 행동을 2번 건너뛰어요. 잠들 때마다 기준이 3씩 올라가요. 잠든 적은 공격 기술에 맞으면 깨요 — 변화 기술·독·저주받음·가위눌림은 깨우지 않아요. 고우스트로 진화하면 기준 -1, 팬텀으로 진화하면 잠든 적이 처음 맞는 공격 한 번은 깨지 않아요.',
+   gimText:'😪 잠기운: 최면 기술로 쌓여요. 적마다 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 잠들어서 행동을 2번(보스는 1번) 건너뛰어요. 잠들 때마다 기준이 4씩 올라가요. 잠든 적은 공격 기술에 맞으면 깨요 — 변화 기술·독·저주받음·가위눌림은 깨우지 않아요. 고우스트로 진화하면 기준 -1, 팬텀으로 진화하면 잠든 적이 처음 맞는 공격 한 번은 깨지 않아요.',
    paths:['최면 — 하품·이상한빛·꿈나라','악몽 — 악몽·꿈먹기·나쁜 꿈','그림자 — 놀래키기·섀도볼·섀도다이브(잠든 적을 깨우며 크게)'],
    evo:[{dex:93,name:'고우스트',hp:10},{dex:94,name:'팬텀',hp:12}],learn:['yawn','confuseray','meanlook','disable','deepsleep','dreamland','hypnomist','nightmare','dreameater','hex','baddreams','nightmarex','dreamfeast','nmlord','shadowpunch','astonish','shadowsneak','shadowball','ominouswind','suckerpunch','phantomforce']},
   {id:'ditto',gimShort:'🎭 [[흉내]] — 「변신」으로 고른 적의 기술을 내 카드로',dex:132,name:'메타몽',type:'노말',hp:82,gimmick:'mimic',deck:['transform','mimicmove','mimicmove','mimicmove','mimicmove','tackle','tackle','curl','curl','curl'],
@@ -940,7 +940,7 @@ const RG_GLOSSARY={
   moxie:{cat:'잉어킹',icon:'😤',name:'자기과신',text:'특성. 적을 쓰러뜨릴 때마다 [[공격↑]] +수치.'},
   intimidate:{cat:'잉어킹',icon:'😱',name:'위협',text:'특성. 턴을 시작할 때 모든 적에게 [[약화]] 수치.'},
   taunt:{cat:'잉어킹',icon:'😠',name:'도발',text:'적의 다음 행동이 그 적의 가장 센 공격으로 바뀌어요.'},
-  doze:{cat:'팬텀',icon:'😪',name:'잠기운',text:'적에게 쌓여요. 그 적의 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 [[잠듦]]. 잠들 때마다 기준이 3씩 올라가요. 잠든 동안에는 기준 바로 아래까지만 쌓여요.'},
+  doze:{cat:'팬텀',icon:'😪',name:'잠기운',text:'적에게 쌓여요. 그 적의 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 [[잠듦]]. 잠들 때마다 기준이 4씩 올라가요. 보스는 1턴만 자요. 잠든 동안에는 기준 바로 아래까지만 쌓여요.'},
   nightmare:{cat:'팬텀',icon:'🌙',name:'가위눌림',text:'[[잠듦]] 상태로 행동을 건너뛸 때마다 피해 수치.'},
   gcurse:{cat:'팬텀',icon:'💀',name:'저주받음',text:'적의 차례가 시작될 때마다 피해 수치. 줄지 않아요.'},
   shadowsleep:{cat:'팬텀',icon:'👻',name:'고스트 진화',text:'고오스 → 고우스트([[잠기운]] 기준 -1) → 팬텀. 팬텀이 되면 [[잠듦]] 상태인 적이 처음 맞는 공격 한 번은 깨지 않아요.'},
@@ -1038,7 +1038,8 @@ const has=r=>C&&C.run.relics.includes(r);
 let LOCKED={}; // 포켓몬별 잠긴 기술·물건 (같은 기술이 한 포켓몬에겐 기본, 다른 포켓몬에겐 해금일 수 있음)
 const lockedFor=sid=>LOCKED[sid]||(LOCKED[sid]=new Set());
 const lvOf=xp=>RG_UNLOCK_XP.filter(t=>xp>=t).length;
-function setProgress(xpMap){LOCKED={};for(const [sid,levels] of Object.entries(RG_UNLOCKS)){const lv=lvOf((xpMap||{})[sid]||0),L=lockedFor(sid);levels.forEach((u,i)=>{if(i>=lv){[...(u.cards||[]),...(u.relics||[])].forEach(id=>L.add(id));if(u.bless)L.add(u.bless);}});}}
+let LVS={};const RG_FAM={up:0.04}; // 포켓몬별 해금 레벨 (숙련: 레벨마다 보상에 좋은 카드가 더 자주)
+function setProgress(xpMap){LOCKED={};LVS={};for(const [sid,levels] of Object.entries(RG_UNLOCKS)){const lv=lvOf((xpMap||{})[sid]||0),L=lockedFor(sid);LVS[sid]=lv;levels.forEach((u,i)=>{if(i>=lv){[...(u.cards||[]),...(u.relics||[])].forEach(id=>L.add(id));if(u.bless)L.add(u.bless);}});}}
 const learnOf=s=>s.learn.filter(id=>!lockedFor(s.id).has(id));
 /* 탐험 점수: 오른 층×5 · 강적 ×15 · 보스 50 */
 function runScore(run,win){const fl=((run.act||1)-1)*16+(run.floor||0);const parts=[['오른 층',fl*5],['강적',(run.elites||0)*15],['보스',(run.bosses||0)*50]];const base=parts.reduce((t,[,n])=>t+n,0);if(run.asc)parts.push([`🔥 도전 ${run.asc}단계 (+${run.asc*10}%)`,Math.round(base*run.asc*0.1)]);return {parts,total:parts.reduce((t,[,n])=>t+n,0)};}
@@ -1137,7 +1138,7 @@ function transform(){const h=C.hero;h.tf=true;h.fury=h.furyMax;
 function revert(){const h=C.hero;h.tf=false;h.fury=0;fx('hero','가라앉았다','info',{kind:'calm'});log(`${h.name}의 격노가 가라앉았다.`);}
 /* 졸음·잠(팬텀): 졸음이 기준에 닿으면 잠듦. 잠들 때마다 기준이 오름. 잠든 적은 행동을 건너뛰고, 공격 기술에 맞으면 깸.
    진화: 고우스트는 기준 -1 · 팬텀은 잠든 적이 처음 맞는 공격 한 번은 버팀 */
-const DREAM={base:{weak:3,strong:3,elite:5,boss:7},inc:3,sleep:{weak:2,strong:2,elite:2,boss:2},evo1:1}; // 수치 조정: rogue.sim.js (DREAM='{...}')
+const DREAM={base:{weak:3,strong:3,elite:5,boss:7},inc:4,sleep:{weak:2,strong:2,elite:2,boss:1},evo1:1}; // 수치 조정: rogue.sim.js (DREAM='{...}')
 function dozeMax(f){if(f.dozeMax==null)f.dozeMax=(DREAM.base[f.kind]||4)-((C.run.evo||0)>=1&&C.hero.gimmick==='dream'?DREAM.evo1:0);return f.dozeMax;}
 function addDoze(f,n){if(!f||f.hp<=0||f.fled||!(n>0))return;const mx=dozeMax(f);if(f.st.sleep>0){f.st.doze=Math.min(mx-1,f.st.doze+n);return;}
   f.st.doze+=n;fx('f'+C.foes.indexOf(f),'😪+'+n,'info',{kind:'debuff'});if(f.st.doze>=mx)fallAsleep(f);}
@@ -1251,7 +1252,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
       case 'hitsSkillHand':{const k=C.hand.filter(x=>cardOf(x).kind==='skill').length;if(k)dealt+=multiHits(c,e.n,k,targets);break;}
       case 'fury':addFury(e.n*(spl&&h.st.legendKarp?2:1));break;
       case 'dmgLost':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+Math.floor((h.maxHp-h.hp)/e.per),f);break;
-      case 'dmgLostHalf':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+Math.floor((h.maxHp-h.hp)/2),f);break;
+      case 'dmgLostHalf':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+Math.floor((h.maxHp-h.hp)/3),f);break;
       case 'dmgHalfHp':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,h.hp<=h.maxHp/2?e.low:e.n,f);break;
       case 'dmgIfHit':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,C.hitLast>0?e.n*2:e.n,f);break;
       case 'dmgHitCount':for(const f of targets.filter(x=>x.hp>0))dealt+=hitFoe(c,e.n+e.per*(C.hitTotal||0),f);break;
@@ -1405,9 +1406,9 @@ function transformCard(run,idx){const s=RG_STARTERS.find(x=>x.id===run.starter);
 function blessings(run){const base=shuffle(RG_BLESS.filter(b=>!b.starter)).slice(0,3);const own=run&&RG_BLESS.find(b=>b.starter===run.starter&&!lockedFor(run.starter).has(b.id));return own?[...base,own]:base;}
 
 function cardChoices(run,kind){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set(learnOf(s))].map(id=>RG_CARD[id]).filter(c=>c.r!=='S'&&c.r!=='X'&&c.kind!=='status');
-  const a=run.act||1,W=kind==='elite'?{C:50-5*a,U:40,R:10+5*a}:kind==='boss'?{C:0,U:40,R:60}:{C:70-5*a,U:28+3*a,R:2+2*a};const out=[];
+  const a=run.act||1,L=LVS[run.starter]||0,W=kind==='elite'?{C:50-5*a-2*L,U:40+0.5*L,R:10+5*a+1.5*L}:kind==='boss'?{C:0,U:40,R:60}:{C:70-5*a-2*L,U:28+3*a+1.2*L,R:2+2*a+0.8*L};const out=[];
   for(let t=0;t<40&&out.length<3;t++){let r=rnd()*100,rar=r<W.C?'C':r<W.C+W.U?'U':'R';const cand=pool.filter(c=>c.r===rar&&!out.includes(c.id));if(cand.length)out.push(pick(cand).id);}
-  return out;}
+  return out.map(id=>RG_CARD[id].up&&rnd()<RG_FAM.up*L?id+'+':id);} // 숙련: 레벨마다 보상 카드가 강화된 채로 나올 확률 +
 // 지닌 물건 희귀도: 일반 50 · 고급 35 · 희귀 15 (내 기믹 전용 물건은 나에게만)
 function relicChoice(run,minR){const own=new Set(run.relics);const g=(RG_STARTERS.find(x=>x.id===run.starter)||{}).gimmick;
   const ok=k=>!own.has(k)&&!lockedFor(run.starter).has(k)&&(!RG_RELICS[k].for||RG_RELICS[k].for===g);const W=minR==='R'?{R:1}:minR==='U'?{U:70,R:30}:{C:50,U:35,R:15};
@@ -1416,6 +1417,6 @@ function relicChoice(run,minR){const own=new Set(run.relics);const g=(RG_STARTER
   const any=Object.keys(RG_RELICS).filter(ok);return any.length?pick(any):null;}
 function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);run.logs=[...(run.logs||[]),{t:`${run.act||1}막 ${run.floor}층 · ${C.foes.map(f=>f.name).join('·')} · ${C.over==='win'?'승리':'패배'}`,l:C.log.slice(-300)}].slice(-3);if(C.over==='win'){if(run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);if(run.relics.includes('luckyegg'))run.hp=Math.min(run.maxHp,run.hp+4);if(run.relics.includes('expshare'))run.coins+=8;}return C.over;}
 
-root.RG={FURY,DREAM,MIM,dozeMax:f=>dozeMax(f),mimMoves,seedVal,incoming,ASC:RG_ASC,restHeal,GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,UNLOCK_XP:RG_UNLOCK_XP,UNLOCK_XP_V1:RG_UNLOCK_XP_V1,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
+root.RG={FURY,DREAM,MIM,FAM:RG_FAM,dozeMax:f=>dozeMax(f),mimMoves,seedVal,incoming,ASC:RG_ASC,restHeal,GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,UNLOCK_XP:RG_UNLOCK_XP,UNLOCK_XP_V1:RG_UNLOCK_XP_V1,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
   get C(){return C;},set C(v){C=v;},get SCALE(){return RG_SCALE;},CARDS:RG_CARDS,CARD:RG_CARD,STARTERS:RG_STARTERS,FOES:RG_FOES,ACT1:RG_ACT1,RELICS:RG_RELICS,NORMAL:RG_NORMAL};
 })(typeof window!=='undefined'?window:globalThis);

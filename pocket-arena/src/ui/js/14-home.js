@@ -108,7 +108,7 @@ function viewBattle(){
   const tod=timeOfDay(),hi={day:'좋은 아침이에요',eve:'노을이 예쁜 저녁이에요',night:'별이 빛나는 밤이에요'}[tod];
   V.innerHTML=`
     <section class="hero" aria-label="관동의 길">
-      <div class="bubble">${hi}, 트레이너!<br><small>${next?`다음은 ${next.g.title} ${next.g.name}`:'관동 리그를 정복했어요!'}</small></div>
+      <div class="bubble">${hi}, 트레이너!</div>
       ${partner||STY().tr?`<div class="walker">${walkerTr()}${partner?partnerImg(partner):''}</div>`:''}
     </section>
     <section class="tcard" aria-label="트레이너 카드">
@@ -119,8 +119,8 @@ function viewBattle(){
           <button type="button" class="tc-deck" id="hDeck">🗂 ${esc(deck?deck.name:'덱 없음')}${deckOk?'':' (미완성)'} ▾</button>
           <div class="tc-stats"><span><i>배지</i>${badges}/${KANTO.length+JOHTO.length}</span><span><i>별</i>${total}/${ROUTE.length*4}</span><span><i>카드</i>${have}/${COLLECTIBLE.length}</span></div></div>
       </div>
-      <div class="badgecase">${KANTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE)?' on':''}" title="챔피언">🏆</span></div>
-      ${johtoOpen?`<div class="badgecase johto">${JOHTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE_J)?' on':''}" title="성도 챔피언">🏆</span></div>`:''}
+      ${johtoOpen&&next&&next.g.region==='johto'?'':`<div class="badgecase">${KANTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE)?' on':''}" title="챔피언">🏆</span></div>`}
+      ${johtoOpen&&next&&next.g.region==='johto'?`<div class="badgecase johto">${JOHTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE_J)?' on':''}" title="성도 챔피언">🏆</span></div>`:''}
     </section>
     ${next?`<section class="next" style="--c:${conceptColor(next.g.concept)}">
       <div class="eb">다음 도전 · ${next.g.title}</div><h2>${next.g.name}</h2>

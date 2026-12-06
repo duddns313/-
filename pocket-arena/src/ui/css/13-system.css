@@ -123,3 +123,16 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .sheet .btns .btn{white-space:nowrap}
 /* 로드 시작 포켓몬 카드: 그림을 크게 */
 .rgs-head{grid-template-columns:64px 1fr auto}.rgs-head:has(.rgs-asc){grid-template-columns:64px 1fr auto auto}.rgs-head img{width:88px;height:88px;margin:-16px -12px -14px -14px}
+
+/* 홈 정리: 모드 칸이 첫 화면에 보이도록 위쪽(풍경·트레이너 카드·다음 도전)을 줄임. 배지는 지금 지방 한 줄만 */
+.hero{height:96px}
+.mtile,.mtile.wide{min-height:96px}.mtile.wide{min-height:96px}
+.tcard{padding:10px 12px 10px}
+.tcard .tc-top{position:absolute;top:8px;right:10px;z-index:2}.tcard .tc-top>span{display:none}
+.tcard .tc-main{margin-top:0}.tcard .tc-ava{width:60px;height:60px}
+.tcard .tc-info .nm{font-size:17px}.tcard .tc-stats span{font-size:15px;padding:3px 0}
+.tcard .badgecase{margin-top:8px;padding:5px 6px;gap:3px}
+.next{min-height:0;padding:12px 14px 12px}
+.next h2{font-size:27px}.next .meta{font-size:12.5px}
+.next .go{padding:8px 16px;font-size:15px;margin-top:6px}
+.next .nlead{height:104px;right:62px}.next .ace{width:98px;height:98px;right:-22px;bottom:-16px}

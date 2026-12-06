@@ -1161,7 +1161,7 @@ img.rlc{width:1.55em;height:1.55em;vertical-align:-.42em;image-rendering:pixelat
 .rgfury.flare{animation:rgflare .5s}
 .rgtf{display:block;margin-top:3px;padding-top:3px;border-top:1px dashed #0003;font-size:.92em;color:#1d5592}.rgtf.on{border:0;margin:0 0 2px;padding:0;font-weight:bold;color:#1d6fc0}
 img.shiny.s-magikarp{filter:hue-rotate(30deg) saturate(1.4) brightness(1.15)}img.shiny.s-magikarp.d130,img.shiny.s-magikarp.d10041{filter:hue-rotate(150deg) saturate(1.5) brightness(1.05)}
-#rogue .rghero .rgstand.me img.d130,#rogue .rghero .rgstand.me img.d10041{translate:14px 0}
+#rogue .rghero .rgstand.me img.d130{translate:14px 0}
 /* 팬텀: 잠든 적(흐리게 + 💤) · 잠기운 n/기준 · 메타몽: 흉내 중엔 앞모습을 뒤집어 적 쪽을 봄 */
 .rgfoe.asleep .rgstand img{filter:saturate(.55) brightness(.92);animation:rgsnooze 2.4s ease-in-out infinite}
 .rgfoe.asleep .rgstand::after{content:'💤';position:absolute;right:8%;top:4%;font-size:20px;animation:rgzz 2s ease-in-out infinite;pointer-events:none}
@@ -1169,9 +1169,12 @@ img.shiny.s-magikarp{filter:hue-rotate(30deg) saturate(1.4) brightness(1.15)}img
 @keyframes rgsnooze{50%{transform:translateY(3px) rotate(-3deg)}}@keyframes rgzz{0%{opacity:0;transform:translate(0,6px) scale(.8)}50%{opacity:1}100%{opacity:0;transform:translate(6px,-10px) scale(1.1)}}
 .rgst.doze{background:#5b4a8a33;color:#e7dcff}
 .rggim.dream b{color:#cdb8ff}.rggim.dream em{color:#d9c6ff}.rggim.mimic b{color:#e3c8ff}.rggim.mimic em{color:#f0d9ff}
-#rogue .rghero .rgstand.me img.mim{transform:scaleX(-1)}
+/* 잉어킹 격노: 그림은 그대로, 붉게 물들고 💢 표식 */
+#rogue .rghero .rgstand.me.rage img{filter:sepia(1) saturate(3.2) hue-rotate(-38deg) brightness(.98) drop-shadow(0 0 3px #ff2a1a) drop-shadow(0 0 10px #ff5a2acc);animation:rgRage 1.1s ease-in-out infinite alternate}
+#rogue .rghero .rgstand.me.rage::after{content:'💢';position:absolute;top:-4px;right:12%;font-size:30px;animation:rgRageMark .9s ease-in-out infinite alternate;pointer-events:none;z-index:2}
+@keyframes rgRage{from{scale:1}to{scale:1.05}}@keyframes rgRageMark{from{transform:scale(.85) rotate(-10deg)}to{transform:scale(1.12) rotate(10deg)}}
 img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{filter:hue-rotate(160deg) saturate(1.4)}
-@media (prefers-reduced-motion:reduce){.rgfoe.asleep .rgstand img,.rgfoe.asleep .rgstand::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.rgfoe.asleep .rgstand img,.rgfoe.asleep .rgstand::after,#rogue .rghero .rgstand.me.rage img,#rogue .rghero .rgstand.me.rage::after{animation:none}}
 /* ===== 포켓몬 전장 ===== */
 .bg{min-height:100%;background:radial-gradient(120% 60% at 50% 0,#2b3f7a 0,#0000 70%),linear-gradient(180deg,#18214a,#0c1230);color:#f2f4ff;padding-bottom:12px}
 .bg .bgtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0c1230ee;border-bottom:1px solid #ffffff22;font-size:13px}
@@ -3751,7 +3754,7 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'dmgFuryPer':{const b=e.n+(C?Math.floor((h.fury||0)/e.per):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 격분 ${e.per}마다 +1`);break;}
   case 'furyBlast':out.push(C?`피해 ${rgNum(RG.dmgToFoe(c,e.per*(h.fury||0),RG_DUMMY),0)} · 격분을 모두 씀`:`격분 1마다 피해 ${e.per} · 격분을 모두 씀`);break;
   case 'hpLoss':out.push(`체력 ${e.n} 잃음`);break;
-  case 'transformNow':out.push('바로 변신 (변신 중이면 격분 가득)');break;
+  case 'transformNow':out.push('바로 격노 (격노 중이면 격분 가득)');break;
   case 'killEnergy':out.push(`쓰러뜨리면 기력 +${e.n}`);break;case 'killFury':out.push(`쓰러뜨리면 💢 격분 +${e.n}`);break;
   case 'killBlock':out.push(`쓰러뜨린 적마다 막기 ${e.n}`);break;case 'killMaxHp':out.push(`쓰러뜨리면 최대 체력 +${e.n}`);break;
   case 'dmgSplash':{const b=e.n+(C?e.per*(C.splashes||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 이번 전투에서 쓴 튀어오르기마다 +${e.per}`);break;}
@@ -3794,7 +3797,7 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   if(c.mimOn)return `<span class="rgtf on">${c.sketch?'🖌️':'🎭'} ${c.mimOn}</span>${txt}`;
   if(c.mimic&&!c.mv)return txt+`<span class="rgtf">흉내 중: 그 적의 기술${(c.mimX||[]).length?' + '+rgFxText({...c,fx:c.mimX,mimic:false,exhaust:false,text:null},false):''}</span>`;
   if(c.innate)return '<small>처음부터 손에</small><br>'+txt;
-  if(c.tf&&!c.tfOn)return txt+`<span class="rgtf">변신 중: ${rgFxText({...c,...c.tf,tf:null,exhaust:false,text:null},false)}</span>`;return c.tfOn?`<span class="rgtf on">변신 중</span>${txt}`:txt;}
+  if(c.tf&&!c.tfOn)return txt+`<span class="rgtf">격노 중: ${rgFxText({...c,...c.tf,tf:null,exhaust:false,text:null},false)}</span>`;return c.tfOn?`<span class="rgtf on">격노 중</span>${txt}`:txt;}
 const RG_SELFTXT={deepSleep:v=>`적이 잠들 때 잠듦 +${v}`,dreamland:v=>`턴을 시작할 때 모든 적 잠기운 +${v}`,badDreams:v=>`잠든 채 행동을 건너뛰는 적에게 피해 ${v}`,nmGrow:v=>`턴 끝에 잠든 적마다 가위눌림 +${v}`,sleepGuard:v=>`턴을 시작할 때 잠든 적마다 막기 ${v}`,curseDoll:v=>`체력을 잃을 때마다 무작위 적 저주받음 +${v}`,mimicPlus:v=>`흉내 낸 기술의 피해·막기 +${v}`,mimicFlow:v=>`흉내 낸 기술을 쓸 때마다 카드 ${v}장 뽑기 (턴마다 2번)`,gooey:v=>`나를 공격한 적에게 약화 ${v}`,keepHalf:()=>'턴이 바뀌어도 막기의 절반이 남음',tfJoy:v=>`흉내 낼 때마다 막기 ${v} · 카드 1장 뽑기`,mirrorBody:v=>`공격을 막아 낼 때마다 그 적에게 피해 ${v}`,gallery:v=>`스케치한 기술의 피해·막기 +${v}`,copyBuff:()=>'흉내 낼 때 그 적의 공격↑만큼(최소 1) 내 공격↑',bide:()=>'이번 적 턴에 받는 피해를 때린 적에게 돌려줌',furyGuard:()=>'턴을 시작할 때 격분의 절반만큼 막기',brink:v=>`체력을 잃을 때마다 격분 +${v}`,longFury:v=>`변신 중 격분이 턴마다 ${Math.max(1,4-v)}씩 줄어요`,surgePower:v=>`변신 중이면 턴을 시작할 때 기력 +${v}`,karpPride:v=>`튀어오르기를 쓸 때마다 무작위 적 피해 ${v}`,legendKarp:()=>'튀어오르기의 막기·격분 두 배',moxie:v=>`적을 쓰러뜨릴 때마다 공격↑ ${v}`,intimidate:v=>`턴을 시작할 때 모든 적 약화 ${v}`,autoSeed:v=>`매 턴 무작위 씨앗 ${v}개 심기`,rageBlock:v=>`이번 턴 공격할 때마다 막기 ${v}`,guardAtk:v=>`방어할 때마다 그 턴 공격↑ ${v}`,corruption:()=>'변화 기술 기력 0 · 대신 쓰면 소멸',leafArmor:v=>`카드가 소멸할 때마다 막기 ${v}`,tempAtk:v=>`이번 턴 공격↑ ${v}`,rain:v=>`🌧️ 비 ${v}턴`,combo:v=>`턴의 3번째 기술부터 불꽃 피해 +${v}`,heatKeep:()=>'열기가 식지 않음',magmaArmor:v=>`열기 8 이상이면 받는 피해 -${v}`,counter:v=>`나를 때린 적에게 피해 ${v}`,keepBlock:()=>'막기가 다음 턴까지 남음',rainDish:()=>'비가 오면 턴 끝마다 체력 2 회복',ripple:v=>`카드를 버릴 때마다 막기 ${v}`,powderHell:()=>'나쁜 상태 걸린 적에게 씨앗 효과 ×2',chloro:v=>`☀️햇빛이면 매 턴 ${v}장 더 뽑기`,solarPower:v=>`☀️햇빛이면 공격 피해 +${v}`,multiHit:v=>`여러 번 때리면 한 번마다 피해 +${v}`,sun:v=>`☀️ 햇빛 ${v}턴`};
 const RG_KIND={atk:['⚔️','공격'],def:['🛡️','방어'],skill:['✨','변화'],power:['🌟','특성'],status:['🚫','방해']};
 function rgCardHTML(raw,i,opts={}){const c=RG.cardOf(raw),col=TYPE_COLOR[c.type]||'#888',k=RG_KIND[c.kind]||['',''];
@@ -3829,7 +3832,7 @@ function rgGimmick(h){
       <p class="rgpot-sum">${line?`턴 끝: <b>${line}</b>`:'씨앗을 심으면 턴 끝마다 효과'}${full?` <i>· 다음에 심으면 🌸${RG.SEED[h.seeds[0]].name} 개화(${bloom(h.seeds[0])})</i>`:''}</p></div>`;}
   if(h.gimmick==='dream'){const C=RG.C,zz=C?C.foes.filter(f=>f.hp>0&&!f.fled&&f.st.sleep>0).length:0;return `<div class="rggim dream"><span data-kw="doze">😪 잠기운</span><b>${zz?`💤 잠든 적 ${zz}`:'잠든 적 없음'}</b>${(C.run.evo||0)>=2?'<em data-kw="shadowsleep">👻 한 번 버팀</em>':(C.run.evo||0)>=1?'<em data-kw="shadowsleep">기준 -1</em>':''}</div>`;}
   if(h.gimmick==='mimic')return `<div class="rggim mimic"><span data-kw="mimic">🎭 흉내</span><b>${h.mim?h.name:'아직 안 함'}</b></div>`;
-  if(h.gimmick==='fury'){const mx=h.furyMax||10;return `<div class="rggim fury${h.tf?' tf':''}"><span data-kw="fury">💢 격분</span><span class="rgfury">${Array.from({length:mx},(_,i)=>`<i class="${i<h.fury?'on':''}"></i>`).join('')}</span><b>${h.fury}</b>${h.tf?`<em data-kw="${h.mega?'mega':'transform'}">${h.mega?'💎 메가':'🐉 변신'} ×1.5</em>`:!h.evoForm?'<em class="karp" data-kw="transform">×0.75</em>':''}</div>`;}
+  if(h.gimmick==='fury'){const mx=h.furyMax||10;return `<div class="rggim fury${h.tf?' tf':''}"><span data-kw="fury">💢 격분</span><span class="rgfury">${Array.from({length:mx},(_,i)=>`<i class="${i<h.fury?'on':''}"></i>`).join('')}</span><b>${h.fury}</b>${h.tf?`<em data-kw="transform">💢 격노 ×1.5</em>`:!h.evoForm?'<em class="karp" data-kw="transform">×0.75</em>':''}</div>`;}
   return '';}
 const RG_STKW={doze:'doze',nightmare:'nightmare',curse:'gcurse',deepSleep:'deepsleep',dreamland:'dreamland',badDreams:'baddreams',nmGrow:'nmlord',sleepGuard:'sleepguard',curseDoll:'cursedoll',mimicPlus:'mimicplus',mimicFlow:'mimicflow',gooey:'gooey',keepHalf:'keephalf',tfJoy:'tfjoy',mirrorBody:'mirrorbody',gallery:'gallery',copyBuff:'copybuff',reflectAll:'reflectall',furyGuard:'furyguard',brink:'brink',longFury:'longfury',surgePower:'surgepower',karpPride:'karppride',legendKarp:'legendkarp',moxie:'moxie',intimidate:'intimidate',bide:'bide',chill:'gim_chill',rageBlock:'rage',guardAtk:'guardatk',corruption:'corruption',leafArmor:'leafarmor',frail:'frail',tempAtk:'tempatk',combo:'combo',heatKeep:'heatkeep',magmaArmor:'magmaarmor',counter:'counter',keepBlock:'keepblock',rainDish:'raindish',ripple:'discard',powderHell:'powderhell',chloro:'chloro',solarPower:'solarpower',multiHit:'multihit',rain:'rain',switchEnergy:'switch',ingrain:'ingrain',atk:'atk',def:'def',weak:'weak',vuln:'vuln',poison:'poison',burn:'burn',seed:'leech',sleep:'sleep',regen:'regen',sun:'sun',switchBlock:'switch',switchDmg:'switch',autoSeed:'garden'};
 function rgStatus(t){const dz=t!==RG.C.hero&&RG.C.hero.gimmick==='dream'&&t.hp>0&&!(t.st.sleep>0)?`<i class="rgst doze" data-kw="doze">😪${t.st.doze||0}/${RG.dozeMax(t)}</i>`:'';return dz+Object.entries(t.st).filter(([k,v])=>v&&RG_ST[k]&&!(k==='doze'&&dz)).map(([k,v])=>`<i class="rgst${(k==='atk'||k==='def')&&v<0?' neg':''}" ${RG_STKW[k]?`data-kw="${RG_STKW[k]}"`:''}>${RG_ST[k][1]}${v}</i>`).join('');}
@@ -3974,7 +3977,7 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
     <div class="rgfi">${f.boss?'<i class="rgcrown">👑 보스</i>':''}<b>${f.name}</b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block,'f'+i)}</div>${f.gim&&f.hp>0?rgGimBadge(f):''}<div class="rgsts">${rgTraits(f)}${rgStatus(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`;}).join('');
   const incTag=inc&&inc.atk>0?`<span class="rginc${inc.after>0?'':' safe'}" title="이번 적 차례에 받을 피해">${inc.after>0?`⚔️ 받을 피해 <b>${inc.after}</b>${inc.blk&&inc.atk>inc.after?`<small>막기 전 ${inc.atk}</small>`:''}`:'🛡️ 모두 막아요'}</span>`:'';
   const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><div class="rgfoes">${foes}</div>
-    <div class="rghero"><div class="rgstand me">${rgMonImg({...run,dex:h.dex},h.mim?'mim':'',true)}</div><div class="rgh-info"><div class="rgh-name"><b>${h.name}</b>${incTag}</div>${rgBar(h.hp,h.maxHp,h.block,'h')}${rgGimmick(h)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
+    <div class="rghero"><div class="rgstand me${h.tf&&h.gimmick==='fury'?' rage':''}">${rgMonImg({...run,dex:h.dex},'',true)}</div><div class="rgh-info"><div class="rgh-name"><b>${h.name}</b>${incTag}</div>${rgBar(h.hp,h.maxHp,h.block,'h')}${rgGimmick(h)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
     <div class="rgdock"><div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 뽑을 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ 버림 <b>${C.discard.length}</b></button><button type="button" class="btn go rgend${!RGbusy&&!C.hand.some((c,i)=>RG.canPlay(i))?' ready':''}" ${RGbusy?'disabled':''}>턴 끝</button></div>
     <p class="rghint">${rgSelHint()}</p>
     <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div></div></div>`);
@@ -4024,6 +4027,9 @@ async function rgRunFx(q,seq){for(const e of q){const el=rgEl(e.target),{x,y}=rg
       case 'bloom':{const c=rgCenter(document.querySelector('#rogue .rggim .pot')||el);for(let k=0;k<3;k++)particles(c.x,c.y,['#ff9bd2','#ffd1ea','#fff'][k],12,90);ring(c.x,c.y,'#ff9bd2',160);floatText(x,y-40,e.text,'heal',0);SND.sparkle&&SND.sparkle();await rgWait(120);break;}
       case 'heat':rgAnim(document.querySelector('#rogue .rgheat'),'flare');break;
       case 'fury':rgAnim(document.querySelector('#rogue .rgfury'),'flare');floatText(x+34,y-30,e.text,'info',0);break;
+      case 'rage':case 'calm':{const st=el&&el.closest('.rgstand'),on=e.kind==='rage';if(st)st.classList.toggle('rage',on);
+        if(on){flash('se');SND.cry(RG.C?RG.C.hero.dex:129);for(const c of ['#ff3b2f','#ff9a4a','#fff'])particles(x,y,c,16,120);ring(x,y,'#ff4a3a',190);rgShake(10);}
+        rgAnim(el,'stance');floatText(x,y-50,e.text,on?'huge':'info',0,on?38:24);await rgWait(on?520:200);break;}
       case 'transform':case 'revert':{const img=el,to=sprB(e.dex),tf=e.kind==='transform';if(img&&tf&&e.from){img.src=sprB(e.from);}
         if(tf){flash('se');SND.cry(e.dex>1000?130:e.dex);const mc=RG.C&&RG.C.hero.gimmick==='mimic'?['#b98be8','#e9d6ff','#fff']:['#4a8ce0','#bfe6ff','#ff6a4a'];for(let k=0;k<3;k++)particles(x,y,mc[k],16,120);ring(x,y,'#8fd3ff',190);rgShake(10);}
         await rgWait(tf?260:80);if(img)img.src=to;rgAnim(img,'stance');floatText(x,y-50,e.text,tf?'huge':'info',0,tf?38:24);await rgWait(tf?420:160);break;}
@@ -4147,8 +4153,8 @@ function rgRest(){const run=RGS().run,heal=RG.restHeal(run);
 function rgTreasure(){const run=RGS().run,relic=RG.relicChoice(run);if(relic)run.relics.push(relic);else run.coins+=40;save();
   rgReward('🎁 보물 상자',[relic?`⟦${relic}⟧ ${RG.RELICS[relic].name} — ${RG.RELICS[relic].text}`:'🪙 +40'],null,rgMap);}
 function rgBossWin(){const run=RGS().run;run.bosses=(run.bosses||0)+1;const last=(run.act||1)>=3;const ev=last?null:RG.evolve(run);save();
-  const lines=!ev?[]:run.starter==='ditto'?[{who:'메타몽',img:'mon:132',text:`몸이 더 말랑해졌다! 최대 체력 +${ev.hp}`}]:ev.mega?[{who:ev.name,img:'mon:10041',text:'메가스톤이 반짝인다…!'},{who:ev.name,img:'mon:10041',text:`이제 격분 8이면 메가 갸라도스로 변신해요. 최대 체력 +${ev.hp}`}]
-    :[{evolve:[ev.from,ev.to],text:`${RG.STARTERS.find(s=>s.id===run.starter).name}의 모습이…!`},{who:ev.name,img:'mon:'+ev.to,text:`${ev.name}(으)로 진화했다! 최대 체력 +${ev.hp}${run.starter==='magikarp'?' · 이제 변신하면 메가 갸라도스':''}`}];
+  const lines=!ev?[]:run.starter==='ditto'?[{who:'메타몽',img:'mon:132',text:`몸이 더 말랑해졌다! 최대 체력 +${ev.hp}`}]:run.starter==='magikarp'&&ev.from===ev.to?[{who:ev.name,img:'mon:130',text:`분노가 더 깊어졌다! 이제 격분 8이면 격노해요. 최대 체력 +${ev.hp}`}]
+    :[{evolve:[ev.from,ev.to],text:`${RG.STARTERS.find(s=>s.id===run.starter).name}의 모습이…!`},{who:ev.name,img:'mon:'+ev.to,text:`${ev.name}(으)로 진화했다! 최대 체력 +${ev.hp}${run.starter==='magikarp'?' · 이제 평소에도 공격 피해 ×1':''}`}];
   const after=()=>{if(last)return rgEnd(true);rgBossReward();};
   if(lines.length)playScene(lines,{bg:RG.mapOf(run).bg},after);else after();}
 /* 보스 보상: 희귀 물건 3개 중 1개 → 희귀 기술 → 다음 막 */

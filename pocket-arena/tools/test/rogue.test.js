@@ -1,6 +1,6 @@
 // 포켓몬 로드 엔진 검사: node tools/test/rogue.test.js
 //  1) 포켓몬마다 배울 수 있는 기술을 무작위로 섞은 덱 + 무작위 지닌 물건으로 수백 번 싸워서 오류·이상한 값이 없는지
-//  2) 잉어킹 격분·변신 규칙 (맞으면 +2 · 10이면 변신 · 변신 중 턴마다 -4 · 0이면 돌아옴 · 진화 뒤 메가)
+//  2) 잉어킹 격분·격노 규칙 (맞으면 +2 · 10이면 격노 · 격노 중 턴마다 -4 · 0이면 가라앉음 · 그림은 그대로)
 //  3) 팬텀 잠기운·잠·깨기 규칙 · 메타몽 흉내·스케치 규칙
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');const ctx={console,Math,JSON,Date};ctx.globalThis=ctx;vm.createContext(ctx);
 for(const f of ['engine.js','rogue.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..',f),'utf8'),ctx);
@@ -15,7 +15,7 @@ for(const s of RG.STARTERS){const pool=[...new Set([...s.learn,...s.deck])].filt
         if(!C.over)RG.endTurn();
         const h=C.hero;assert(Number.isFinite(h.hp)&&h.hp<=h.maxHp,'hero hp '+h.hp);assert(C.hand.length<=10,'hand '+C.hand.length);
         for(const f of C.foes)assert(Number.isFinite(f.hp),'foe hp');
-        if(h.gimmick==='fury'){assert(h.fury>=0&&h.fury<=h.furyMax,'fury '+h.fury);assert(!h.tf||h.fury>0||C.over,'transformed with 0 fury');assert(h.dex===(h.tf?(h.mega?10041:130):run.dex),'form dex '+h.dex);}
+        if(h.gimmick==='fury'){assert(h.fury>=0&&h.fury<=h.furyMax,'fury '+h.fury);assert(!h.tf||h.fury>0||C.over,'transformed with 0 fury');assert(h.dex===run.dex,'rage keeps form dex '+h.dex);}
         if(h.gimmick==='dream')for(const f of C.foes){assert(f.st.doze>=0&&f.st.sleep>=0,'doze/sleep >=0');if(f.st.sleep>0&&f.dozeMax)assert(f.st.doze<f.dozeMax,'doze under max while asleep');}
         if(h.gimmick==='mimic'&&h.mim)assert(h.mimMoves&&h.mimMoves.length,'mimic without moves');}
       RG.endCombat();}catch(e){bad++;if(bad<6)console.log(`❌ ${s.name} ${kind} #${i}:`,e.message);}}}
@@ -23,13 +23,13 @@ for(const s of RG.STARTERS){const pool=[...new Set([...s.learn,...s.deck])].filt
 {const run=RG.newRun('magikarp',1,0);run.deck=Array.from({length:10},()=>({id:'curl',up:false}));const C=RG.startCombat(run,['rattata'],'weak');const h=C.hero;
   assert.strictEqual(h.fury,0);assert.strictEqual(h.furyMax,10);assert(!h.tf);
   const f=C.foes[0];f.intent={key:'x',name:'몸통박치기',intent:'atk',dmg:1,hits:5};f.hp=999;h.block=99;RG.endTurn(); // 다섯 번 맞음(다 막음) → 격분 10 → 변신
-  assert(h.tf,'5 hits (blocked) should transform');assert.strictEqual(h.dex,130);assert.strictEqual(h.fury,10);
+  assert(h.tf,'5 hits (blocked) should rage');assert.strictEqual(h.dex,129,'rage keeps magikarp sprite');assert.strictEqual(h.fury,10);
   const d1=RG.dmgToFoe(RG.cardOf({id:'tackle'}),6,f);assert.strictEqual(d1,9,'tackle ×1.5 = 9');
   f.intent={key:'y',name:'쉼',intent:'stun'};RG.endTurn();assert.strictEqual(h.fury,6);RG.endTurn();assert.strictEqual(h.fury,2);assert(h.tf);
   RG.endTurn();assert(!h.tf,'reverts at 0');assert.strictEqual(h.dex,129);assert.strictEqual(RG.dmgToFoe(RG.cardOf({id:'tackle'}),6,f),4,'magikarp ×0.75 = 4');
-  // 진화: 1막 뒤 기본 갸라도스 ×1, 변신은 메가 · 2막 뒤 격분 8
+  // 진화: 1막 뒤 기본 갸라도스 ×1, 격노해도 그림은 그대로 · 2막 뒤 격분 8
   const run2=RG.newRun('magikarp',2,0);RG.evolve(run2);let C2=RG.startCombat(run2,['rattata'],'weak');assert.strictEqual(RG.dmgToFoe(RG.cardOf({id:'tackle'}),6,C2.foes[0]),6);
-  C2.hand.push({id:'megarage',up:true});C2.energy=9;RG.playCard(C2.hand.length-1,0);assert(C2.hero.tf&&C2.hero.dex===10041,'mega');
+  C2.hand.push({id:'megarage',up:true});C2.energy=9;RG.playCard(C2.hand.length-1,0);assert(C2.hero.tf&&C2.hero.dex===130,'rage keeps gyarados sprite');
   RG.evolve(run2);C2=RG.startCombat(run2,['rattata'],'weak');assert.strictEqual(C2.hero.furyMax,8);
   // 변신 중 카드는 다른 효과: 튀어오르기 → 피해 10
   assert.strictEqual(RG.cardOf({id:'karpsplash'}).kind,'def');C2.hero.tf=true;assert.strictEqual(RG.cardOf({id:'karpsplash'}).fx[0].k,'dmg');}

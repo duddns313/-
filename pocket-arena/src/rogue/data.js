@@ -335,8 +335,8 @@ const RG_STARTERS=[
    gimText:'😪 잠기운: 최면 기술로 쌓여요. 적마다 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 잠들어서 행동을 2번 건너뛰어요. 잠들 때마다 기준이 3씩 올라가요. 잠든 적은 공격 기술에 맞으면 깨요 — 변화 기술·독·저주받음·가위눌림은 깨우지 않아요. 고우스트로 진화하면 기준 -1, 팬텀으로 진화하면 잠든 적이 처음 맞는 공격 한 번은 깨지 않아요.',
    paths:['최면 — 하품·이상한빛·꿈나라','악몽 — 악몽·꿈먹기·나쁜 꿈','그림자 — 놀래키기·섀도볼·섀도다이브(잠든 적을 깨우며 크게)'],
    evo:[{dex:93,name:'고우스트',hp:10},{dex:94,name:'팬텀',hp:12}],learn:['yawn','confuseray','meanlook','disable','deepsleep','dreamland','hypnomist','nightmare','dreameater','hex','baddreams','nightmarex','dreamfeast','nmlord','shadowpunch','astonish','shadowsneak','shadowball','ominouswind','suckerpunch','phantomforce']},
-  {id:'ditto',gimShort:'🎭 [[흉내]] — 「변신」으로 고른 적의 기술을 내 카드로',dex:132,name:'메타몽',type:'노말',hp:74,gimmick:'mimic',deck:['transform','mimicmove','mimicmove','mimicmove','mimicmove','tackle','tackle','curl','curl','curl'],
-   gimText:'🎭 흉내: 전투를 시작하면 「변신」이 늘 손에 있어요. 적 하나를 골라 쓰면 그 적의 모습이 되고, 흉내 카드(흉내내기 등)가 그 적의 기술로 바뀌어요 — 카드마다 그 적의 기술 하나씩. 기술의 세기는 막에 따라 커지고, 비용은 세기에 따라 0~3. 보스를 이길 때마다 흉내 낸 기술이 세져요(×1.25 → ×1.5).',
+  {id:'ditto',gimShort:'🎭 [[흉내]] — 「변신」으로 고른 적의 기술을 내 카드로',dex:132,name:'메타몽',type:'노말',hp:82,gimmick:'mimic',deck:['transform','mimicmove','mimicmove','mimicmove','mimicmove','tackle','tackle','curl','curl','curl'],
+   gimText:'🎭 흉내: 전투를 시작하면 「변신」이 늘 손에 있어요. 적 하나를 골라 쓰면 그 적의 모습이 되고, 흉내 카드(흉내내기 등)가 그 적의 기술로 바뀌어요 — 카드마다 그 적의 기술 하나씩. 기술의 세기는 막에 따라 커지고, 비용은 세기에 따라 0~3. 보스의 기술은 조금 약하게(×0.85) 흉내 내요.',
    paths:['흉내 — 흉내 연습·따라하기·흉내 달인','말랑 — 녹기·끈적끈적·탄성','다시 변신 — 다시 변신·변신의 기쁨·변신 폭발'],
    evo:[{dex:132,name:'메타몽',hp:10,mim:1},{dex:132,name:'메타몽',hp:12,mim:2}],learn:['mimicplus','copycat','mimicfetch','mirrormove','mimicmaster','mimicclone','mimicflow','acidarmor','bounce','stickybody','stretch','gooey','reform','elastic','retransform','tfguard','tfjoy','quicktf','tfstrike','tfburst','perfecttf']},
 ];

@@ -175,7 +175,7 @@ function fallAsleep(f,n){const h=C.hero;const k=n||(DREAM.sleep[f.kind]||2)+(h.s
 function wake(f){if(!(f.st.sleep>0))return;f.st.sleep=0;f.shadow=false;fx('f'+C.foes.indexOf(f),'깼다!','info',{kind:'wake'});log(`${f.name}이(가) 잠에서 깼다!`);}
 /* 흉내(메타몽): 「변신」으로 적 하나를 고르면 모습이 바뀌고, 흉내 카드가 그 적의 기술이 됨(카드마다 차례로 하나씩).
    기술 수치는 적의 기본값 × 막 배율(적의 만남 배율은 빼고). 비용은 세기에 따라 0~3 */
-const MIM={evo:[1,1.25,1.5],boss:1};
+const MIM={evo:[1.1,1.1,1.1],boss:0.85};
 function mimMoves(id){const d=RG_FOES[id];return Object.keys(d.moves).filter(k=>mimFx(d.moves[k],1,0).fx.length);}
 function mimSlot(raw){const L=C.hero.mimMoves||[];return L.length?{foe:C.hero.mim,key:L[(raw.slot||0)%L.length]}:null;}
 function mimFx(m,mul,plus){const am=(RG_ACT_MUL[CUR_ACT]||RG_ACT_MUL[1]).dmg,r=x=>Math.max(1,Math.round(x*am));const fx=[];let val=0;

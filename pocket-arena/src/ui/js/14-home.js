@@ -133,8 +133,8 @@ function viewBattle(){
       <div class="mapwrap">${regionMap(SAVE.mapRegion,next)}<button type="button" class="mapzoom" id="mapZoom" aria-label="지도 크게 보기">🔍 크게</button></div></div>
     <div class="rowbtns"><button type="button" class="rulesbtn" id="hRules">📖 규칙</button></div>`;
   V.querySelector('#hDeck').onclick=()=>{
-    const L=openLayer(`<div class="sheet"><h3>대전에 쓸 덱</h3><div style="display:flex;flex-direction:column;gap:8px">${SAVE.decks.map((d,i)=>{const ok=deckCheck(d.list).ok,l=deckLead(d);
-      return `<button type="button" class="lv" data-pick="${i}" ${ok?'':'disabled'} style="${i===SAVE.active?'box-shadow:inset 0 0 0 2px var(--gold)':''}${ok?'':';opacity:.5'}">${l?`<img class="spr" src="${spr(l.dex)}" alt="" style="width:48px;height:48px">`:''}<span class="li"><strong>${esc(d.name)}</strong><br>${ok?'30장 완성':'미완성 — 덱 탭에서 채워 주세요'}</span></button>`;}).join('')}</div>
+    const L=openLayer(`<div class="sheet"><h3>대전에 쓸 덱</h3><div class="dkpick">${SAVE.decks.map((d,i)=>{const ok=deckCheck(d.list).ok,l=deckLead(d);
+      return `<button type="button" class="lv" data-pick="${i}" ${ok?'':'disabled'} style="${i===SAVE.active?'box-shadow:inset 0 0 0 2px var(--gold)':''}${ok?'':';opacity:.5'}">${l?`<img class="spr" src="${spr(l.dex)}" alt="">`:''}<span class="li"><strong>${esc(d.name)}</strong><small>${ok?(i===SAVE.active?'지금 쓰는 덱 · 30장':'30장 완성'):'미완성 — 덱 탭에서 채워 주세요'}</small></span>${ok?dkMore(d):''}</button>`;}).join('')}</div>
       <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
     L.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(b.disabled)return;SAVE.active=+b.dataset.pick;save();closeLayer();showHome();});
   };

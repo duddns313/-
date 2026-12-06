@@ -240,7 +240,7 @@ const RG_CARDS=[
   {id:'suckerpunch',name:'기습',type:'악',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgIfFoeAtk',n:6,hi:12}],up:{fx:[{k:'dmgIfFoeAtk',n:8,hi:16}]}},
   {id:'phantomforce',name:'섀도다이브',type:'고스트',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmgSleep',n:13}],up:{fx:[{k:'dmgSleep',n:18}]}},
   // 해금 💀저주: 체력을 내주고 줄지 않는 피해
-  {id:'gcurse',name:'저주',type:'고스트',cost:0,kind:'skill',r:'C',target:'foe',fx:[{k:'hpLoss',n:4},{k:'foe',curse:3}],up:{fx:[{k:'hpLoss',n:4},{k:'foe',curse:4}]}},
+  {id:'gcurse',name:'저주 걸기',type:'고스트',cost:0,kind:'skill',r:'C',target:'foe',fx:[{k:'hpLoss',n:4},{k:'foe',curse:3}],up:{fx:[{k:'hpLoss',n:4},{k:'foe',curse:4}]}},
   {id:'spite',name:'원한',type:'고스트',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'dmg',n:5},{k:'foe',curse:1}],up:{fx:[{k:'dmg',n:7},{k:'foe',curse:2}]}},
   {id:'painsplit',name:'아픔나누기',type:'노말',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'dmgLostHalf',n:2}],up:{fx:[{k:'dmgLostHalf',n:5}]}},
   {id:'cursedoll',name:'저주 인형',type:'고스트',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',curseDoll:1}],up:{cost:0}},
@@ -270,7 +270,7 @@ const RG_CARDS=[
   {id:'mirrormove',name:'따라쟁이',type:'비행',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'repeatMimic'}],up:{cost:0}},
   {id:'mimicmaster',name:'흉내 달인',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',mimicPlus:2}],up:{fx:[{k:'self',mimicPlus:3}]}},
   {id:'mimicclone',name:'분열',type:'노말',cost:1,kind:'skill',r:'U',target:'self',fx:[{k:'cloneMimic'}],up:{cost:0}},
-  {id:'mimicflow',name:'흉내의 달인',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',mimicFlow:1}],up:{cost:1}},
+  {id:'mimicflow',name:'흉내 연쇄',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',mimicFlow:1}],up:{cost:1}},
   // 🫠말랑: 말랑한 몸으로 버팀
   {id:'acidarmor',name:'녹기',type:'독',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:8}],up:{fx:[{k:'block',n:11}]}},
   {id:'bounce',name:'말랑 튕기기',type:'노말',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:5},{k:'draw',n:1}],up:{fx:[{k:'block',n:7},{k:'draw',n:1}]}},
@@ -956,7 +956,7 @@ const RG_GLOSSARY={
   innate:{cat:'메타몽',icon:'✋',name:'처음부터 손에',text:'전투를 시작하면 늘 첫 손에 들어와요.'},
   sketchkw:{cat:'메타몽',icon:'🖌️',name:'스케치',aka:['스케치한'],text:'적의 다음 행동을 카드로 만들어 덱에 영구히 넣어요. 그 카드는 그 기술 그대로예요.'},
   mimicplus:{cat:'메타몽',icon:'🎭',name:'흉내 달인',text:'특성. 흉내 낸 기술의 피해·막기 +수치.'},
-  mimicflow:{cat:'메타몽',icon:'🌀',name:'흉내의 달인',text:'특성. 흉내 낸 기술을 쓸 때마다 카드 1장 뽑기 (턴마다 2번까지).'},
+  mimicflow:{cat:'메타몽',icon:'🌀',name:'흉내 연쇄',text:'특성. 흉내 낸 기술을 쓸 때마다 카드 1장 뽑기 (턴마다 2번까지).'},
   gooey:{cat:'메타몽',icon:'🫠',name:'끈적끈적',text:'특성. 나를 공격한 적에게 [[약화]] 수치.'},
   keephalf:{cat:'메타몽',icon:'🟣',name:'탄성',text:'특성. 턴이 바뀌어도 [[막기]]의 절반이 남아요.'},
   tfjoy:{cat:'메타몽',icon:'🎉',name:'변신의 기쁨',text:'특성. [[흉내]] 낼 때마다 [[막기]] 수치 · 카드 1장 뽑기.'},

@@ -1,6 +1,7 @@
 // 포켓몬 로드 엔진 검사: node tools/test/rogue.test.js
 //  1) 포켓몬마다 배울 수 있는 기술을 무작위로 섞은 덱 + 무작위 지닌 물건으로 수백 번 싸워서 오류·이상한 값이 없는지
 //  2) 잉어킹 격분·변신 규칙 (맞으면 +2 · 10이면 변신 · 변신 중 턴마다 -4 · 0이면 돌아옴 · 진화 뒤 메가)
+//  3) 팬텀 잠기운·잠·깨기 규칙 · 메타몽 흉내·스케치 규칙
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');const ctx={console,Math,JSON,Date};ctx.globalThis=ctx;vm.createContext(ctx);
 for(const f of ['engine.js','rogue.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..',f),'utf8'),ctx);
 const RG=ctx.RG;let fights=0,bad=0;
@@ -14,7 +15,9 @@ for(const s of RG.STARTERS){const pool=[...new Set([...s.learn,...s.deck])].filt
         if(!C.over)RG.endTurn();
         const h=C.hero;assert(Number.isFinite(h.hp)&&h.hp<=h.maxHp,'hero hp '+h.hp);assert(C.hand.length<=10,'hand '+C.hand.length);
         for(const f of C.foes)assert(Number.isFinite(f.hp),'foe hp');
-        if(h.gimmick==='fury'){assert(h.fury>=0&&h.fury<=h.furyMax,'fury '+h.fury);assert(!h.tf||h.fury>0||C.over,'transformed with 0 fury');assert(h.dex===(h.tf?(h.mega?10041:130):run.dex),'form dex '+h.dex);}}
+        if(h.gimmick==='fury'){assert(h.fury>=0&&h.fury<=h.furyMax,'fury '+h.fury);assert(!h.tf||h.fury>0||C.over,'transformed with 0 fury');assert(h.dex===(h.tf?(h.mega?10041:130):run.dex),'form dex '+h.dex);}
+        if(h.gimmick==='dream')for(const f of C.foes){assert(f.st.doze>=0&&f.st.sleep>=0,'doze/sleep >=0');if(f.st.sleep>0&&f.dozeMax)assert(f.st.doze<f.dozeMax,'doze under max while asleep');}
+        if(h.gimmick==='mimic'&&h.mim)assert(h.mimMoves&&h.mimMoves.length,'mimic without moves');}
       RG.endCombat();}catch(e){bad++;if(bad<6)console.log(`❌ ${s.name} ${kind} #${i}:`,e.message);}}}
 // 잉어킹 규칙
 {const run=RG.newRun('magikarp',1,0);run.deck=Array.from({length:10},()=>({id:'curl',up:false}));const C=RG.startCombat(run,['rattata'],'weak');const h=C.hero;
@@ -30,4 +33,17 @@ for(const s of RG.STARTERS){const pool=[...new Set([...s.learn,...s.deck])].filt
   RG.evolve(run2);C2=RG.startCombat(run2,['rattata'],'weak');assert.strictEqual(C2.hero.furyMax,8);
   // 변신 중 카드는 다른 효과: 튀어오르기 → 피해 10
   assert.strictEqual(RG.cardOf({id:'karpsplash'}).kind,'def');C2.hero.tf=true;assert.strictEqual(RG.cardOf({id:'karpsplash'}).fx[0].k,'dmg');}
+
+// 팬텀 규칙: 잠기운이 다 차면 잠듦 · 잠든 적은 행동 안 함 · 기술(공격 아님)은 안 깨움 · 공격하면 깸
+{const run=RG.newRun('gastly',3,0);run.deck=Array.from({length:10},()=>({id:'curl',up:false}));const C=RG.startCombat(run,['rattata'],'weak');const f=C.foes[0];
+  assert.strictEqual(RG.dozeMax(f),4);C.hand=[{id:'hypnosis'},{id:'hypnosis'}];C.energy=3;RG.playCard(0,0);assert.strictEqual(f.st.doze,3);assert(!(f.st.sleep>0));
+  RG.playCard(0,0);assert.strictEqual(f.st.sleep,2,'asleep 2');assert.strictEqual(f.dozeMax,7,'threshold grows by 3');
+  const hp=C.hero.hp;f.intent={key:'bite',name:'물기',dmg:9};RG.endTurn();assert.strictEqual(C.hero.hp,hp,'sleeping foe skips');assert.strictEqual(f.st.sleep,1);
+  C.hand=[{id:'curl'},{id:'lick'}];C.energy=3;RG.playCard(0,0);assert.strictEqual(f.st.sleep,1,'skill does not wake');RG.playCard(0,0);assert.strictEqual(f.st.sleep,0,'attack wakes');}
+// 메타몽 규칙: 「변신」은 처음부터 손에 · 흉내 카드는 고른 적의 기술이 됨 · 스케치는 덱에 남음
+{const run=RG.newRun('ditto',3,0);const C=RG.startCombat(run,['rattata'],'weak');assert(C.hand.some(c=>c.id==='transform'),'transform in opening hand');
+  assert.strictEqual(RG.cardOf({id:'mimicmove'}).name,'흉내내기');C.energy=3;RG.playCard(C.hand.findIndex(c=>c.id==='transform'),0);assert.strictEqual(C.hero.mim,'rattata');assert.strictEqual(C.hero.dex,19);
+  const m=RG.cardOf({id:'mimicmove',slot:0});assert.notStrictEqual(m.name,'흉내내기','mimic card became a foe move');
+  const f=C.foes[0];f.intent=Object.assign({key:RG.mimMoves('rattata')[0]},RG.FOES.rattata.moves[RG.mimMoves('rattata')[0]]);C.hand=[{id:'sketch'}];C.energy=3;const n=run.deck.length;RG.playCard(0,0);
+  assert.strictEqual(run.deck.length,n+1,'sketch adds to run deck');assert(run.deck[n].id.startsWith('sk_rattata_'));assert(RG.CARD[run.deck[n].id],'sketch card resolves');}
 console.log(`포켓몬 로드 무작위 전투 ${fights}번 · 오류 ${bad}`);if(bad)process.exitCode=1;else console.log('✅ rogue ok');

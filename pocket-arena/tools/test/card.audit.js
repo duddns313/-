@@ -10,7 +10,7 @@ const V={ // 효과별 가치 (적 1명 기준, 모두 대상이면 ×1.5)
   dmg:e=>e.n*(e.hits||1)+((e.hits||1)>1?(e.hits-1)*1.5:0), // 여러 번 때리기는 공격↑ 등과 곱해지는 잠재력 +1.5/타
   block:e=>e.n*1.2,draw:e=>e.n*4,heal:e=>e.n*1.5,energyNext:e=>e.n*6,recoil:e=>-e.n*0.8,tired:()=>-10,cleanse:()=>2,
   heat:e=>e.n*1.5,plant:()=>5,bloom:()=>8,slots:()=>8,stance:()=>2,stanceSwap:()=>3,
-  foe:e=>{const p=e.poison||0,sd=e.seed||0;return (e.weak||0)*2.5+(e.vuln||0)*3.5+p*(p+1)/2*0.6+(e.burn||0)*4*0.7+(e.sleep||0)*8+sd*(sd+1)/2*1.2;},
+  foe:e=>{const p=e.poison||0,sd=e.seed||0;return (e.weak||0)*2.5+(e.vuln||0)*3.5+p*(p+1)/2*0.6+(e.burn||0)*4*0.7+(e.sleep||0)*8+sd*(sd+1)/2*1.2+(e.doze||0)*2+(e.nightmare||0)*2.5+(e.curse||0)*2.5;},
   self:e=>(e.atk||0)*10+(e.def||0)*8+(e.tempAtk||0)*2.5+(e.rain||0)*2+(e.sun||0)*1.5-(e.weak||0)*3-(e.frail||0)*2.5+(e.counter||0)*0.7+(e.rageBlock||0)*2,
   pierce:e=>e.n*1.15,dmgBurn:e=>e.n+e.bonus*0.5,heatBlast:e=>e.n+e.per*4,dmgHeat:e=>e.n+e.per*4,dmgPerPlayed:e=>e.n+e.per*1.5,dmgPerAtk:e=>e.n+e.per*1,
   dmgIfAtk:e=>e.n*1.5,dmgIfDef:e=>e.n*1.5,dmgLow:e=>e.n*1.4,dmgIfPoison:e=>e.n*1.4,dmgPerStatus:e=>e.n+e.per*1.2,dmgRain:e=>e.n+e.per*2,
@@ -21,7 +21,12 @@ const V={ // 효과별 가치 (적 1명 기준, 모두 대상이면 ×1.5)
   fury:e=>e.n*1.5,hpLoss:e=>-e.n*0.8,dmgLost:e=>e.n+20/e.per,dmgLostHalf:e=>e.n+10,dmgHalfHp:e=>(e.n+e.low)/2,dmgIfHit:e=>e.n*1.6,dmgHitCount:e=>e.n+e.per*4,
   dmgFuryPer:e=>e.n+2,furyBlast:e=>e.per*5-3,dmgSplash:e=>e.n+e.per*2,hitsSplashDeck:e=>e.n*4.5,fetchSplash:()=>3,dmgIfWeak:e=>e.n*1.4,dmgPerWeak:e=>e.n+e.per*1.5,
   furyPerWeak:e=>e.n*2.2,taunt:()=>-1,transformNow:()=>12,killEnergy:e=>e.n*2.5,killFury:e=>e.n*0.7,killBlock:e=>e.n*0.6,killMaxHp:e=>e.n*3,
-  comboBonus:()=>4,heatEnergy:()=>3,dmgStance:e=>e.n*1.3+3,poisonX:()=>8,burnX:()=>10,dmgPerSeedX:()=>0,lifestealX:()=>0,
+  comboBonus:()=>4,
+  // 팬텀: 잠든 적 조건부 피해는 평균(반쯤 잠들어 있음)으로 · 메타몽: 흉내 카드 1장 ≈ 기력 1짜리 기술(약 6점)
+  dmgSleep:e=>e.n*(1+(e.mul||2))/2,nightmareX:e=>e.n*4,blockIfSleep:e=>e.n*0.6,dmgIfFoeAtk:e=>(e.n+e.hi)/2+1,ghost:()=>20,endure:()=>4,metronome:()=>7,
+  mimic:()=>6,drawMimic:e=>e.n*4.5,addMimic:e=>e.n*5,copyIntent:()=>8,repeatMimic:()=>7,cloneMimic:()=>6,dmgTf:e=>e.n+e.per*1.5,blockIfTf:e=>(e.n+e.bonus*0.7)*1.2,
+  copyAtk:()=>6,stealBlock:()=>5,stealAtk:()=>10,dmgIntent:e=>e.n+4,reflectAll:()=>14,sketch:()=>8,dmgPerSketch:e=>e.n+e.per*1.5,blockPerSketch:e=>(e.n+e.per*1.5)*1.2,
+  fetchSketch:e=>e.n*4,drawPerSketch:e=>Math.min(e.max,2)*4,heatEnergy:()=>3,dmgStance:e=>e.n*1.3+3,poisonX:()=>8,burnX:()=>10,dmgPerSeedX:()=>0,lifestealX:()=>0,
 };
 const rows=[];
 for(const c0 of RG.CARDS){if(!c0.r||'SX'.includes(c0.r)&&c0.r!=='S'||c0.kind==='status'||c0.kind==='curse')continue;

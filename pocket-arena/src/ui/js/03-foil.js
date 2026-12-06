@@ -42,11 +42,11 @@ const ODDS={s:[['L',.3],['E',1.8],['R',4.8],['U',37.8],['C',100]],f:[['L',2.5],[
 const rarOf=(slot5,r)=>(slot5?ODDS.f:ODDS.s).find(([k,v])=>r<v)[0];
 /* 카드팩 3종: 각 팩은 자기 컨셉 카드가 75% 확률로 나온다 (포켓몬 포켓의 팩 선택처럼) */
 const PACKS=[
-  {id:'char',name:'리자몽 팩',dex:[6,59,149],bg:'linear-gradient(150deg,#e14c3c,#f0a43a 55%,#f7d65c)',sh:'#8f2a21',concepts:['fire','fight','rock','dragon','steel']},
-  {id:'blast',name:'거북왕 팩',dex:[9,26,65],bg:'linear-gradient(150deg,#2f6fd1,#4fb3e8 55%,#bfe8f7)',sh:'#1f4f99',concepts:['water','ice','elec','psychic','neutral']},
-  {id:'venu',name:'이상해꽃 팩',dex:[3,94,110],bg:'linear-gradient(150deg,#3f8a4a,#8cc75a 55%,#d9ef9a)',sh:'#2a5c31',concepts:['grass','poison','ghost','bug','dark']},
-  {id:'kanto',name:'관동 팩',region:1,dex:[25,151,133],bg:'linear-gradient(150deg,#6a4fc0,#c46aa8 45%,#f2b84a 80%,#f7e08a)',sh:'#3f2a7a',concepts:'all'},
-  {id:'johto',name:'성도 팩',region:2,isNew:true,dex:[155,249,158],bg:'linear-gradient(150deg,#1d3b6e,#3f7fc9 45%,#e0b14a 80%,#f6dd8a)',sh:'#14284d',concepts:'all'},
+  {id:'char',name:'리자몽 팩',dex:[6,59,149],bg:'linear-gradient(180deg,#e14c3c00 30%,#8f2a21e6 92%),url(bg/volcanocave.png) 50% 60%/cover,#e14c3c',sh:'#8f2a21',concepts:['fire','fight','rock','dragon','steel']},
+  {id:'blast',name:'거북왕 팩',dex:[9,26,65],bg:'linear-gradient(180deg,#2f6fd100 30%,#1f4f99e6 92%),url(bg/deepsea.png) 50% 50%/cover,#2f6fd1',sh:'#1f4f99',concepts:['water','ice','elec','psychic','neutral']},
+  {id:'venu',name:'이상해꽃 팩',dex:[3,94,110],bg:'linear-gradient(180deg,#3f8a4a00 30%,#2a5c31e6 92%),url(bg/forest.png) 50% 50%/cover,#3f8a4a',sh:'#2a5c31',concepts:['grass','poison','ghost','bug','dark']},
+  {id:'kanto',name:'관동 팩',region:1,dex:[25,151,133],bg:'linear-gradient(180deg,#3f2a7a00 30%,#3f2a7ae6 92%),url(bg/kanto.png) 50% 40%/cover,#6fb24a',sh:'#3f2a7a',concepts:'all'},
+  {id:'johto',name:'성도 팩',region:2,isNew:true,dex:[155,249,158],bg:'linear-gradient(180deg,#14284d00 30%,#14284de6 92%),url(bg/johto.png) 50% 40%/cover,#3f7fc9',sh:'#14284d',concepts:'all'},
 ];
 const packOf=id=>PACKS.find(p=>p.id===(id==='all'?'kanto':id))||PACKS[0];
 /* 팩 1개 분량의 카드 5장을 굴린다 (얻지는 않음). usePity: 전설 천장 적용 */

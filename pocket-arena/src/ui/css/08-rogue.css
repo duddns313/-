@@ -286,3 +286,6 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .rghealbar{position:relative;display:block;height:10px;margin:7px 8px 2px;border-radius:999px;background:#00000040;overflow:hidden}
 .rghealbar i{position:absolute;inset:0 auto 0 0;background:#4cd07a}.rghealbar em{position:absolute;top:0;bottom:0;background:#b9f5c9;animation:rgHealPulse 1.2s ease-in-out infinite}
 @keyframes rgHealPulse{50%{opacity:.45}}
+/* 지닌 물건 = 원작 도트 아이템 그림 (이모지 대신) */
+img.rlc{width:1.55em;height:1.55em;vertical-align:-.42em;image-rendering:pixelated;margin:0 1px}
+.rgrelbar i img.rlc{width:26px;height:26px;vertical-align:middle;margin:0}

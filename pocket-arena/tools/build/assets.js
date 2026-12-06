@@ -16,3 +16,8 @@ for(const [k,o] of Object.entries(packs))fs.writeFileSync(path.join(root,`anim/p
 const sz=f=>(fs.statSync(path.join(root,f)).size/1024).toFixed(0)+'KB';
 console.log('sprites/all.json',Object.keys(spr).length,'장',sz('sprites/all.json'));
 for(const k of Object.keys(packs).sort((a,b)=>a-b))console.log(`anim/pack-${k}.json`,Object.keys(packs[k]).length,'장',sz(`anim/pack-${k}.json`));
+
+// 로드 지닌 물건 그림: assets-src/relics/<물건id>.png → items/all.json 의 'relic-<id>' (원작 도트 아이템, 이모지 대신)
+{const ip=path.join(root,'items/all.json'),items=fs.existsSync(ip)?JSON.parse(fs.readFileSync(ip,'utf8')):{};const rd=path.join(root,'assets-src/relics');
+  if(fs.existsSync(rd)){for(const k of Object.keys(items))if(k.startsWith('relic-'))delete items[k];for(const f of fs.readdirSync(rd))items['relic-'+path.basename(f,'.png')]=uri(path.join(rd,f),'image/png');}
+  fs.writeFileSync(ip,JSON.stringify(items));console.log('items/all.json',Object.keys(items).length,'장',sz('items/all.json'));}

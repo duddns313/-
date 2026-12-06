@@ -354,6 +354,7 @@ function pkFinish(run,quit){const S=PKS();if(run.rewarded)return null;run.reward
   const badges=Math.min(8,run.ante-1)+(run.won&&run.ante<=8?1:0);let coin=badges*10+(run.won?100:0)+Math.max(0,run.ante-9)*20+(run.won?((run.stake||1)-1)*20:0);
   if(!quit||run.won)SAVE.coins+=coin;else coin=0;S.stats.bestAnte=Math.max(S.stats.bestAnte,run.ante);if(run.won){S.stats.wins++;if(run.ch){S.chw[run.ch]=1;coin+=50;if(!quit||run.won)SAVE.coins+=50;}else S.stk[run.bag]=Math.max(S.stk[run.bag]||0,run.stake||1);}
   if(!run.won&&!quit)S.life.losses=(S.life.losses||0)+1;pkSync();
+  statLog({m:'pk',w:run.won?1:0,ante:run.ante,bag:run.bag,stk:run.stake||1,ch:run.ch||null,q:quit?1:0,jk:run.jokers.map(J=>J.id),bh:run.stats.bestHand||null,dk:run.deck.length});
   S.hist.unshift({ante:run.ante,won:run.won,best:run.stats.best,bestHand:run.stats.bestHand,bag:run.bag,stake:run.stake,ch:run.ch||null,jokers:run.jokers.map(J=>PK.JOKER[J.id].dex),jk:run.jokers.map(J=>J.id),vch:(run.vouchers||[]).slice(),
     lv:Object.fromEntries(Object.entries(run.levels).filter(x=>x[1]>1)),plays:Object.fromEntries(Object.entries(run.plays).filter(x=>x[1])),rlog:run.rlog||[],st:run.stats,deck:run.deck.length,quit:!!quit,t:Date.now()});
   S.hist=S.hist.slice(0,20);S.hist.forEach((h,i)=>{if(i>=5){delete h.rlog;}}); // 자세한 라운드 기록은 최근 5판만

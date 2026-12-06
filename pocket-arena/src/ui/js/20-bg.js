@@ -253,6 +253,7 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
     (S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,20);
     /* 분석용 자세한 기록: 마지막 3판만 */
     (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
+    statLog({m:'bg',tr:P.tr,pl:P.place,rd:g.round,ch:g.chal||0,tri:P.triples,tier:P.tier,types:g.types});
     prize=g.prize={coins:Math.round((BG_PRIZE[P.place]||10)*bgChalMul(g.chal||0)),tickets:0};giveReward(prize);
     {const mx=bgChalMax();if(P.place<=2&&(g.chal||0)>=mx&&mx<BG.CHAL.length-1){S.chalMax=mx+1;g.chalUp=mx+1;}}
     if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);

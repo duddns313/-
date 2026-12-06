@@ -25,7 +25,7 @@ async function cloudInit(){
     const uid=await within(user.id());if(!uid)return;
     const ref=db.doc('data/users/'+uid+'/save');
     const snap=await within(ref.get());if(!snap)return;
-    CLOUD.ref=ref;CLOUD.db=db;CLOUD.uid=uid;
+    CLOUD.ref=ref;CLOUD.db=db;CLOUD.uid=uid;setTimeout(statFlush,3000);
     let cloud=null;if(snap.exists){try{cloud=JSON.parse(snap.data().json);}catch(e){}}
     if(cloud&&(!cloud.collection||cloud.fresh))cloud=null;
     /* 진행이 확실히 더 많은 쪽(클리어·카드 수)을 먼저 보고, 비슷하면 더 최근 저장을 쓴다 */
@@ -70,3 +70,17 @@ function gainCard(id){
   /* 중복: 가루 + 코인 조금 */
   const d=DUST[CARDS[id].r],co=DUPCOIN[CARDS[id].r]||0;SAVE.dust+=d;SAVE.coins+=co;return{id,isNew:false,dust:d,coin:co,fin,finNew};
 }
+
+/* ---------- 판 결과 누적 기록 (나중에 밸런스 분석용) ----------
+   판이 끝날 때마다 짧은 요약 한 줄을 남긴다. 계정 저장소 data/users/<내 id>/stats<N> 에 약 800판씩 묶어 쌓고,
+   못 보낸 줄은 기기 저장(SAVE.statQ, 최대 500줄)에 모아 두었다가 다음에 보낸다. 저장 파일(save)은 커지지 않는다. */
+function statLog(rec){try{rec.t=Date.now();const q=SAVE.statQ||(SAVE.statQ=[]);q.push(rec);if(q.length>500)q.splice(0,q.length-500);save();statFlush();}catch(e){}}
+async function statFlush(){
+  if(!CLOUD.db||CLOUD.sBusy||!(SAVE.statQ||[]).length)return;CLOUD.sBusy=true;
+  const q=SAVE.statQ.slice(),data={};q.forEach((r,i)=>{data['r'+r.t+'_'+r.m+i]=r;});
+  const put=async b=>{const ref=CLOUD.db.doc('data/users/'+CLOUD.uid+'/stats'+b);
+    try{await ref.update(data);return b;}catch(e){if(!e||e.code!=='invalid_argument')throw e;}
+    const snap=await ref.get();if(snap.exists)return put(b+1); /* 묶음이 꽉 찼으면 다음 묶음으로 (덮어쓰지 않음) */
+    await ref.set(data);return b;};
+  try{const b=await put(SAVE.statB||0);SAVE.statQ=SAVE.statQ.slice(q.length);SAVE.statC=(b===(SAVE.statB||0)?SAVE.statC||0:0)+q.length;SAVE.statB=b;if(SAVE.statC>=800){SAVE.statB=b+1;SAVE.statC=0;}save();}catch(e){}
+  CLOUD.sBusy=false;}

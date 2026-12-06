@@ -70,7 +70,7 @@ const has=r=>C&&C.run.relics.includes(r);
 let LOCKED={}; // 포켓몬별 잠긴 기술·물건 (같은 기술이 한 포켓몬에겐 기본, 다른 포켓몬에겐 해금일 수 있음)
 const lockedFor=sid=>LOCKED[sid]||(LOCKED[sid]=new Set());
 const lvOf=xp=>RG_UNLOCK_XP.filter(t=>xp>=t).length;
-let LVS={};const RG_FAM={up:0.04}; // 포켓몬별 해금 레벨 (숙련: 레벨마다 보상에 좋은 카드가 더 자주)
+let LVS={};const RG_FAM={up:0.04}; // 포켓몬별 해금 레벨 (숙련: 레벨마다 보상 카드가 강화된 채로 나올 확률만 +, 희귀도는 그대로 — 슬더슬처럼 카드 세기는 안 바꿈)
 function setProgress(xpMap){LOCKED={};LVS={};for(const [sid,levels] of Object.entries(RG_UNLOCKS)){const lv=lvOf((xpMap||{})[sid]||0),L=lockedFor(sid);LVS[sid]=lv;levels.forEach((u,i)=>{if(i>=lv){[...(u.cards||[]),...(u.relics||[])].forEach(id=>L.add(id));if(u.bless)L.add(u.bless);}});}}
 const learnOf=s=>s.learn.filter(id=>!lockedFor(s.id).has(id));
 /* 탐험 점수: 오른 층×5 · 강적 ×15 · 보스 50 */
@@ -438,9 +438,9 @@ function transformCard(run,idx){const s=RG_STARTERS.find(x=>x.id===run.starter);
 function blessings(run){const base=shuffle(RG_BLESS.filter(b=>!b.starter)).slice(0,3);const own=run&&RG_BLESS.find(b=>b.starter===run.starter&&!lockedFor(run.starter).has(b.id));return own?[...base,own]:base;}
 
 function cardChoices(run,kind){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set(learnOf(s))].map(id=>RG_CARD[id]).filter(c=>c.r!=='S'&&c.r!=='X'&&c.kind!=='status');
-  const a=run.act||1,L=LVS[run.starter]||0,W=kind==='elite'?{C:50-5*a-2*L,U:40+0.5*L,R:10+5*a+1.5*L}:kind==='boss'?{C:0,U:40,R:60}:{C:70-5*a-2*L,U:28+3*a+1.2*L,R:2+2*a+0.8*L};const out=[];
+  const a=run.act||1,L=LVS[run.starter]||0,W=kind==='elite'?{C:50-5*a,U:40,R:10+5*a}:kind==='boss'?{C:0,U:40,R:60}:{C:70-5*a,U:28+3*a,R:2+2*a};const out=[];
   for(let t=0;t<40&&out.length<3;t++){let r=rnd()*100,rar=r<W.C?'C':r<W.C+W.U?'U':'R';const cand=pool.filter(c=>c.r===rar&&!out.includes(c.id));if(cand.length)out.push(pick(cand).id);}
-  return out.map(id=>RG_CARD[id].up&&rnd()<RG_FAM.up*L?id+'+':id);} // 숙련: 레벨마다 보상 카드가 강화된 채로 나올 확률 +
+  return out.map(id=>RG_CARD[id].up&&RG_CARD[id].r!=='R'&&rnd()<RG_FAM.up*L?id+'+':id);} // 숙련: 레벨마다 보통·고급 보상 카드가 강화된 채로 나올 확률 +4%
 // 지닌 물건 희귀도: 일반 50 · 고급 35 · 희귀 15 (내 기믹 전용 물건은 나에게만)
 function relicChoice(run,minR){const own=new Set(run.relics);const g=(RG_STARTERS.find(x=>x.id===run.starter)||{}).gimmick;
   const ok=k=>!own.has(k)&&!lockedFor(run.starter).has(k)&&(!RG_RELICS[k].for||RG_RELICS[k].for===g);const W=minR==='R'?{R:1}:minR==='U'?{U:70,R:30}:{C:50,U:35,R:15};

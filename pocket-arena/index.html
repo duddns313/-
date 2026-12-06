@@ -1865,7 +1865,7 @@ async function cloudInit(){
     const uid=await within(user.id());if(!uid)return;
     const ref=db.doc('data/users/'+uid+'/save');
     const snap=await within(ref.get());if(!snap)return;
-    CLOUD.ref=ref;CLOUD.db=db;CLOUD.uid=uid;
+    CLOUD.ref=ref;CLOUD.db=db;CLOUD.uid=uid;setTimeout(statFlush,3000);
     let cloud=null;if(snap.exists){try{cloud=JSON.parse(snap.data().json);}catch(e){}}
     if(cloud&&(!cloud.collection||cloud.fresh))cloud=null;
     /* 진행이 확실히 더 많은 쪽(클리어·카드 수)을 먼저 보고, 비슷하면 더 최근 저장을 쓴다 */
@@ -1910,6 +1910,20 @@ function gainCard(id){
   /* 중복: 가루 + 코인 조금 */
   const d=DUST[CARDS[id].r],co=DUPCOIN[CARDS[id].r]||0;SAVE.dust+=d;SAVE.coins+=co;return{id,isNew:false,dust:d,coin:co,fin,finNew};
 }
+
+/* ---------- 판 결과 누적 기록 (나중에 밸런스 분석용) ----------
+   판이 끝날 때마다 짧은 요약 한 줄을 남긴다. 계정 저장소 data/users/<내 id>/stats<N> 에 약 800판씩 묶어 쌓고,
+   못 보낸 줄은 기기 저장(SAVE.statQ, 최대 500줄)에 모아 두었다가 다음에 보낸다. 저장 파일(save)은 커지지 않는다. */
+function statLog(rec){try{rec.t=Date.now();const q=SAVE.statQ||(SAVE.statQ=[]);q.push(rec);if(q.length>500)q.splice(0,q.length-500);save();statFlush();}catch(e){}}
+async function statFlush(){
+  if(!CLOUD.db||CLOUD.sBusy||!(SAVE.statQ||[]).length)return;CLOUD.sBusy=true;
+  const q=SAVE.statQ.slice(),data={};q.forEach((r,i)=>{data['r'+r.t+'_'+r.m+i]=r;});
+  const put=async b=>{const ref=CLOUD.db.doc('data/users/'+CLOUD.uid+'/stats'+b);
+    try{await ref.update(data);return b;}catch(e){if(!e||e.code!=='invalid_argument')throw e;}
+    const snap=await ref.get();if(snap.exists)return put(b+1); /* 묶음이 꽉 찼으면 다음 묶음으로 (덮어쓰지 않음) */
+    await ref.set(data);return b;};
+  try{const b=await put(SAVE.statB||0);SAVE.statQ=SAVE.statQ.slice(q.length);SAVE.statC=(b===(SAVE.statB||0)?SAVE.statC||0:0)+q.length;SAVE.statB=b;if(SAVE.statC>=800){SAVE.statB=b+1;SAVE.statC=0;}save();}catch(e){}
+  CLOUD.sBusy=false;}
 /* ---------- 포일: 카드를 얻거나 만들 때 확률로 특별한 모습이 된다 (능력은 같음, 겉모습만) ----------
    한 장마다 굴림 (합계 2%, 팩 하나에 약 10%): 🥇골드 0.1% · 🌈레인보우 0.2% · 🎞️움직이는 0.5%(포켓몬만, 아니면 홀로) · ✨홀로 1.2% */
 const FINS=[{id:'holo',n:'홀로',i:'✨',p:1.2},{id:'anim',n:'움직이는',i:'🎞️',p:.5},{id:'rainbow',n:'레인보우',i:'🌈',p:.2},{id:'gold',n:'골드',i:'🥇',p:.1}];
@@ -2581,6 +2595,7 @@ function showResult(){
   const win=G.over==='win',gym=G.gymRef||G.gym,lv=G.level||1;
   if(!G.rewarded){SND.stopBgm();win?SND.win():SND.lose();
     G.rewarded=true;const rw=[];
+    statLog({m:'cb',g:gym&&gym.id,lv,w:win?1:0,lg:G.run?(G.run.league||'kanto')+(G.run.stage+1):null,sur:G.surrendered?1:0,turn:G.turnNo||null});
     if(G.run){
       const key=G.run.league||'kanto',L5=LG(key),node=LNODE[key],last=G.run.stage===L5.length-1;
       if(win&&!last){const c=WIN_COIN(lv);SAVE.run={league:key,lv,stage:G.run.stage+1};SAVE.coins+=c;rw.push(`🪙 +${c}`,`다음 상대: ${L5[G.run.stage+1].name}`);}
@@ -2892,6 +2907,7 @@ function failReason(){const z=G.puzzle;if(!z)return '';
 function advResult(){const ch=chOf(G.adv.ch),i=G.adv.i,s=ch.stages[i],win=G.over==='win';
   SND.stopBgm();win?SND.win():SND.lose();PA.unseedRng();
   if(G.puzzle)recordPuzzle(win?'win':'fail');
+  statLog({m:'adv',ch:G.adv.ch,st:i,w:win?1:0,pz:G.puzzle?1:0,turn:G.turnNo||null});
   if(!win){const why=G.puzzle?failReason():'사무라이 소년의 벌레 포켓몬이 한 수 위였어요.';
     const L=openLayer(`<div class="sheet advres"><div class="big">${G.puzzle?'실패…':'패배…'}</div><p class="muted" style="text-align:center">${why}</p>
       <div class="btns"><button type="button" class="btn" id="arQuit">나가기</button>${G.puzzle?'<button type="button" class="btn" id="arHint">💡 힌트</button>':''}<button type="button" class="btn go" id="arRetry">↺ 다시 하기</button></div></div>`);
@@ -3926,7 +3942,7 @@ const rgMonImg=(run,cls='',back)=>`<img class="${cls}${back?' back':''}${run.shi
 function rgUnlockSheet(sid){rgSyncLocks();const S=RG.STARTERS,cur=sid||S[0].id,g=rgGauge(cur),T=RG.UNLOCK_XP;
   const L=openLayer(`<div class="sheet rgsheet"><h3>🔓 해금 목록</h3><div class="rgutabs">${S.map(s=>`<button type="button" class="${s.id===cur?'on':''}" data-u="${s.id}"><img src="${spr(s.dex)}" alt="">${s.name} <small>Lv${rgGauge(s.id).lv}</small></button>`).join('')}</div>
     ${rgGaugeHTML(cur)}
-    <p class="rgfam">⭐ 숙련 Lv${g.lv}: 레벨이 오를수록 보상에 좋은 카드와 강화된 카드가 더 자주 나와요</p>
+    <p class="rgfam">⭐ 숙련 Lv${g.lv}: 레벨이 오를수록 보상 카드가 강화된 채로 더 자주 나와요</p>
     <div class="rgaxlist">${Object.values(RG.AXES[cur]).map((a,i)=>`<span class="${i>=3?'new':''}">${a[0]} ${a[1]}</span>`).join('')}</div>
     ${RG.UNLOCKS[cur].map((u,i)=>`<div class="rgulv${i<g.lv?' open':''}"><b>${i<g.lv?'✅':'🔒'} Lv ${i+1} <small>${T[i]}점</small></b>${rgUnlockItems(u,i>=g.lv,cur)}</div>`).join('')}
     <div class="btns"><button type="button" class="btn" id="rgUback">돌아가기</button></div></div>`);
@@ -4210,6 +4226,7 @@ function rgActIntro(){const run=RGS().run;const R=rgShow(`${rgTop(run)}<div clas
 function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(win)r.stats.clears++;r.run=null;
   /* 판 기록(최근 15판): 밸런스 점검 때 실제 플레이와 시뮬레이터를 비교하려고 남긴다 */
   (r.history||(r.history=[])).push({t:Date.now(),s:run.starter,win:!!win,act:run.act||1,map:run.mapId,floor:run.floor,hp:run.hp,max:run.maxHp,deck:run.deck.map(c=>c.id+(c.up?'+':'')),relics:run.relics,bless:run.bless||null,coins:run.coins,asc:run.asc||0,score:RG.runScore(run,win).total,killer:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,fights:run.flog||[]});if(r.history.length>15)r.history.shift();
+  statLog({m:'rg',s:run.starter,w:win?1:0,ab:silent?1:0,act:run.act||1,map:run.mapId,fl:run.floor,asc:run.asc||0,lv:RG.lvOf(RGXP()[run.starter]||0),hp:run.hp,dk:run.deck.length,up:run.deck.filter(c=>c.up).length,rl:run.relics.length,sc:RG.runScore(run,win).total,k:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,bl:run.bless||null});
   let ascNew=0;if(win){const am=r.ascMax||(r.ascMax={}),a=run.asc||0;if(a>=(am[run.starter]||0)&&a<RG.ASC.length-1){am[run.starter]=a+1;ascNew=a+1;}}
   const sc=RG.runScore(run,win),X=RGXP(),before=X[run.starter]||0,after=before+sc.total;X[run.starter]=after;save();rgSyncLocks();if(silent)return;
   const lv0=RG.lvOf(before),lv1=RG.lvOf(after),news=RG.UNLOCKS[run.starter].slice(lv0,lv1),g0=rgGauge(run.starter,before);
@@ -4479,6 +4496,7 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
     (S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,20);
     /* 분석용 자세한 기록: 마지막 3판만 */
     (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
+    statLog({m:'bg',tr:P.tr,pl:P.place,rd:g.round,ch:g.chal||0,tri:P.triples,tier:P.tier,types:g.types});
     prize=g.prize={coins:Math.round((BG_PRIZE[P.place]||10)*bgChalMul(g.chal||0)),tickets:0};giveReward(prize);
     {const mx=bgChalMax();if(P.place<=2&&(g.chal||0)>=mx&&mx<BG.CHAL.length-1){S.chalMax=mx+1;g.chalUp=mx+1;}}
     if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);
@@ -4972,6 +4990,7 @@ function pkFinish(run,quit){const S=PKS();if(run.rewarded)return null;run.reward
   const badges=Math.min(8,run.ante-1)+(run.won&&run.ante<=8?1:0);let coin=badges*10+(run.won?100:0)+Math.max(0,run.ante-9)*20+(run.won?((run.stake||1)-1)*20:0);
   if(!quit||run.won)SAVE.coins+=coin;else coin=0;S.stats.bestAnte=Math.max(S.stats.bestAnte,run.ante);if(run.won){S.stats.wins++;if(run.ch){S.chw[run.ch]=1;coin+=50;if(!quit||run.won)SAVE.coins+=50;}else S.stk[run.bag]=Math.max(S.stk[run.bag]||0,run.stake||1);}
   if(!run.won&&!quit)S.life.losses=(S.life.losses||0)+1;pkSync();
+  statLog({m:'pk',w:run.won?1:0,ante:run.ante,bag:run.bag,stk:run.stake||1,ch:run.ch||null,q:quit?1:0,jk:run.jokers.map(J=>J.id),bh:run.stats.bestHand||null,dk:run.deck.length});
   S.hist.unshift({ante:run.ante,won:run.won,best:run.stats.best,bestHand:run.stats.bestHand,bag:run.bag,stake:run.stake,ch:run.ch||null,jokers:run.jokers.map(J=>PK.JOKER[J.id].dex),jk:run.jokers.map(J=>J.id),vch:(run.vouchers||[]).slice(),
     lv:Object.fromEntries(Object.entries(run.levels).filter(x=>x[1]>1)),plays:Object.fromEntries(Object.entries(run.plays).filter(x=>x[1])),rlog:run.rlog||[],st:run.stats,deck:run.deck.length,quit:!!quit,t:Date.now()});
   S.hist=S.hist.slice(0,20);S.hist.forEach((h,i)=>{if(i>=5){delete h.rlog;}}); // 자세한 라운드 기록은 최근 5판만
@@ -5033,6 +5052,6 @@ function firstRun(){
 // 정지 그림 묶음을 받은 뒤 첫 화면을 그린다(깨진 그림이 잠깐 보이지 않게). 늦으면 1.5초 뒤 그냥 시작
 Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toast(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
-window.__arena={SND,MISSIONS,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
+window.__arena={SND,MISSIONS,statLog,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();
 </script>

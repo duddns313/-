@@ -267,6 +267,7 @@ function showResult(){
   const win=G.over==='win',gym=G.gymRef||G.gym,lv=G.level||1;
   if(!G.rewarded){SND.stopBgm();win?SND.win():SND.lose();
     G.rewarded=true;const rw=[];
+    statLog({m:'cb',g:gym&&gym.id,lv,w:win?1:0,lg:G.run?(G.run.league||'kanto')+(G.run.stage+1):null,sur:G.surrendered?1:0,turn:G.turnNo||null});
     if(G.run){
       const key=G.run.league||'kanto',L5=LG(key),node=LNODE[key],last=G.run.stage===L5.length-1;
       if(win&&!last){const c=WIN_COIN(lv);SAVE.run={league:key,lv,stage:G.run.stage+1};SAVE.coins+=c;rw.push(`🪙 +${c}`,`다음 상대: ${L5[G.run.stage+1].name}`);}

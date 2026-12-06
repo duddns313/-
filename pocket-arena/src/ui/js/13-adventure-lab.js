@@ -168,6 +168,7 @@ function failReason(){const z=G.puzzle;if(!z)return '';
 function advResult(){const ch=chOf(G.adv.ch),i=G.adv.i,s=ch.stages[i],win=G.over==='win';
   SND.stopBgm();win?SND.win():SND.lose();PA.unseedRng();
   if(G.puzzle)recordPuzzle(win?'win':'fail');
+  statLog({m:'adv',ch:G.adv.ch,st:i,w:win?1:0,pz:G.puzzle?1:0,turn:G.turnNo||null});
   if(!win){const why=G.puzzle?failReason():'사무라이 소년의 벌레 포켓몬이 한 수 위였어요.';
     const L=openLayer(`<div class="sheet advres"><div class="big">${G.puzzle?'실패…':'패배…'}</div><p class="muted" style="text-align:center">${why}</p>
       <div class="btns"><button type="button" class="btn" id="arQuit">나가기</button>${G.puzzle?'<button type="button" class="btn" id="arHint">💡 힌트</button>':''}<button type="button" class="btn go" id="arRetry">↺ 다시 하기</button></div></div>`);

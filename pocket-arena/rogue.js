@@ -680,7 +680,7 @@ const RG_UNLOCKS={
   // v2 (빌드 3개로 재정비): 해금은 새 빌드가 아니라 기존 빌드 3개를 강화한다 (docs/ROGUELIKE.md §20)
   // 파이리: 🔥화상 · 💥열기 · 🔆맹화(공격↑·용)
   charmander:[{cards:['spark','heatguard','dragonrage']},{cards:['stoke','dragonbreath','heatkeep']},{relics:['firestone','dragonfang']},
-    {cards:['fireblast','eruption','dragonclaw']},{cards:['dragondance','outrage']},{relics:['flamebody','magmaheart','dragonscale']},
+    {cards:['fireblast','eruption','dragonclaw']},{cards:['dragondance','outrage','flurry']},{relics:['flamebody','magmaheart','dragonscale']},
     {cards:['heatburst']},{cards:['dracometeor']},{relics:['sparkcrown']},{shiny:true,bless:'b_charmander'}],
   // 꼬부기: 🐢철벽 껍질 · 🔄자세 전환 · 🌊물살 연타
   squirtle:[{cards:['sturdyshell','flipturn','raindrop']},{cards:['bodyslam','tidecall','raindance']},{relics:['rockyhelmet','conch','damprock']},
@@ -720,7 +720,7 @@ const RG_CARD_AX={
     flareblitz:'blaze',blazeup:'blaze',finalflame:'blaze',rage:'blaze',doubleedge:'blaze',swordsdance:'blaze',flamewheel:'blaze',
     spark:'burn',sparkt:'burn',
     heatguard:'heat',stoke:'heat',heatkeep:'heat',eruption:'heat',heatburst:'heat',fireblast:'burn',
-    dragonrage:'blaze',dragonbreath:'blaze',dragondance:'blaze',dragonclaw:'blaze',outrage:'blaze',dracometeor:'blaze'},
+    dragonrage:'blaze',flurry:'blaze',dragonbreath:'blaze',dragondance:'blaze',dragonclaw:'blaze',outrage:'blaze',dracometeor:'blaze'},
   squirtle:{withdraw:'shell',irondefense:'shell',riptide:'shell',protect:'shell',shelter:'shell',splashguard:'shell',shelltraining:'shell',guardshot:'shell',razorshell:'shell',aquaring:'shell',
     surgestance:'switch',shellmaster:'switch',wavecrash:'switch',aquatail:'switch',
     watershuriken:'surge',aquajet:'surge',shellsmash:'surge',hydropump:'surge',bubble:'surge',surf:'surge',

@@ -39,7 +39,7 @@ function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
       if(e.k==='rampage')v+=hit(e.n+((C.rampage||{})[c.id]||0)*e.inc);if(e.k==='blockIfShell'&&H.stance==='shell')v+=Math.min(need,e.n)*1.2;
       if(e.k==='blockToDmgAll')v+=hit(H.block)-Math.min(need,H.block)*1.2;if(e.k==='dmgBlocked')v+=hit(e.n+(C.blockedLast||0));
       if(e.k==='blockRain')v+=Math.min(need,(H.st.rain||0)*e.per)*1.2;if(e.k==='dmgRain')v+=hit(e.n+(H.st.rain||0)*e.per);if(e.k==='rainX')v+=(H.st.rain||0)*3;
-      if(e.k==='discardRand')v+=1;if(e.k==='dmgPerDiscard')v+=hit(e.n+(C.discarded||0)*e.per);if(e.k==='dmgStorm')v+=hit(e.n+(H.st.rain||0)+(C.discarded||0));
+      if(e.k==='discardRand')v+=1;if(e.k==='dmgPerDiscard')v+=hit(e.n+(C.discarded||0)*e.per);if(e.k==='dmgStorm')v+=hit(e.n+(H.st.rain||0));
       if(e.k==='dmgPerStatus'&&tgt)v+=hit(e.n+['weak','vuln','poison','sleep','seed','burn'].filter(x=>tgt.st[x]>0).length*e.per);
       if(e.k==='dmgIfPoison'&&tgt)v+=hit(tgt.st.poison>0?e.n*2:e.n);if(e.k==='hitsSlots')v+=hit(e.n,TS,H.slots);
       if(e.k==='growth')v+=(C.turn<=3?5:2)*((e.atk||0)+(e.def||0))*(H.st.sun>0?2:1);if(e.k==='healSun')v+=Math.min(e.n*(H.st.sun>0?2:1),H.maxHp-H.hp)*0.8;

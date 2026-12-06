@@ -3788,7 +3788,7 @@ function rgFxText(c,live){if(c.text)return c.text;const out=[],C=live&&RG.C,h=C&
   case 'rainX':out.push(`남은 비 ×${e.n}`);break;
   case 'discardRand':out.push(`손에서 무작위 ${e.n}장 버리기`);break;
   case 'dmgPerDiscard':{const b=e.n+(C?(C.discarded||0)*e.per:0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`피해 ${rgNum(v,e.n)} · 버린 카드마다 +${e.per}`);break;}
-  case 'dmgStorm':{const b=e.n+(C?(h.st.rain||0)+(C.discarded||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`모두 피해 ${rgNum(v,e.n)} · +비 +버린 카드 수`);break;}
+  case 'dmgStorm':{const b=e.n+(C?(h.st.rain||0):0),v=C?RG.dmgToFoe(c,b,RG_DUMMY):b;out.push(`모두 피해 ${rgNum(v,e.n)} · +비`);break;}
   case 'dmgPerStatus':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 적의 나쁜 상태마다 +${e.per}`);break;}
   case 'dmgIfPoison':{const v=C?RG.dmgToFoe(c,e.n,RG_DUMMY):e.n;out.push(`피해 ${rgNum(v,e.n)} · 독 걸린 적에게 ×2`);break;}
   case 'growth':out.push(`공격↑ ${e.atk} · 방어↑ ${e.def} (☀️햇빛이면 두 배)`);break;

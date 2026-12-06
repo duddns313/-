@@ -1107,6 +1107,18 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .rghero img.back.hitflash{animation-name:rghit2b}@keyframes rghit2b{0%{filter:brightness(3) sepia(1) hue-rotate(-30deg) saturate(4)}30%{transform:translateX(-8px)}60%{transform:translateX(6px)}100%{transform:none;filter:none}}
 .rghero img.back.stance{animation-name:rgstanceb}@keyframes rgstanceb{40%{transform:scale(1.2);filter:drop-shadow(0 0 10px #8fd3ff)}}
 .rgcombat .rgheat{flex-wrap:nowrap;white-space:nowrap}.rgcombat .rgheat i{width:11px;height:16px}
+/* 지도 (UI 3단계): 종이 아래로 지역 그림이 은은히 비치고, 내 포켓몬이 지금 있는 칸 위에 서 있음 */
+.rgmap{background:linear-gradient(180deg,#f6eccbdb,#e9dcaee6),var(--bg,none) 50% 0/cover,#e9dcae;image-rendering:auto}
+.rgme{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;image-rendering:pixelated;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 0 #0005);animation:rgmeBob 1.4s ease-in-out infinite}
+@keyframes rgmeBob{50%{transform:translate(-50%,calc(-50% - 4px))}}
+@media (prefers-reduced-motion:reduce){.rgme{animation:none}}
+/* 선택지 얻음/잃음 표시 · 쉬기 체력 미리 보기 */
+.rgchoice small .tg{font-style:normal;display:inline-block;margin:2px 3px 0;padding:1px 7px;border-radius:999px;background:#ffffff14}
+.rgchoice small .tg.gain{background:#2c8a4a;color:#fff}.rgchoice small .tg.lose{background:#b8382a;color:#fff}
+
+.rghealbar{position:relative;display:block;height:10px;margin:7px 8px 2px;border-radius:999px;background:#00000040;overflow:hidden}
+.rghealbar i{position:absolute;inset:0 auto 0 0;background:#4cd07a}.rghealbar em{position:absolute;top:0;bottom:0;background:#b9f5c9;animation:rgHealPulse 1.2s ease-in-out infinite}
+@keyframes rgHealPulse{50%{opacity:.45}}
 /* ===== 포켓몬 전장 ===== */
 .bg{min-height:100%;background:radial-gradient(120% 60% at 50% 0,#2b3f7a 0,#0000 70%),linear-gradient(180deg,#18214a,#0c1230);color:#f2f4ff;padding-bottom:12px}
 .bg .bgtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0c1230ee;border-bottom:1px solid #ffffff22;font-size:13px}
@@ -1592,6 +1604,8 @@ body.calm .shake,body.calm .pkpop.shake{animation:none!important}
 /* 손패: 화면 폭에 맞춰 겹쳐서 모든 카드가 보이게 (fitBattleHand가 --hov를 정함) */
 .hand.fit{overflow-x:visible;gap:0}.hand.fit>button+button{margin-left:var(--hov,-6px)}
 .hand.fit>button{position:relative;transition:transform var(--t-move) var(--ease-out)}.hand.fit>button:active{z-index:2}
+/* 홈: "다음 도전" 버튼이 화면에서 가장 눈에 띄는 주요 버튼 (빨강) */
+.next .go{background:linear-gradient(180deg,var(--c-cta-hi),var(--c-cta));color:#fff;box-shadow:0 3px 0 var(--c-cta-dk),0 0 0 2px #ffffff55;font-size:17px;font-weight:800;padding:11px 22px;text-shadow:0 1px 1px #0005}
 </style>
 
 <div id="home" hidden>
@@ -3754,7 +3768,8 @@ function rgMap(){if(!RGS().run.mapId)return rgRegionPick();const run=RGS().run,m
   const MAP=RG.mapOf(run),BOSS=RG.FOES[MAP.boss[0]],bossDex=BOSS.dex;
   const nodes=m.nodes.map(n=>{const st=`left:${X(n.c)}%;top:${Y(n.f)}px`,cls=`rgnode t-${n.type}${reach.has(n.id)?' can':''}${vis.has(n.id)?' done':''}${run.pos===n.id?' here':''}${RGmapSel===n.id?' pick':''}`;
     return n.type==='boss'?`<button type="button" class="${cls}" data-n="${n.id}" style="${st}"><img src="${spr(bossDex)}" alt=""><small>${BOSS.name}</small></button>`:`<button type="button" class="${cls}" data-n="${n.id}" style="${st}" aria-label="${RG_NODE[n.type][1]}">${RG_NODE[n.type][0]}</button>`;}).join('');
-  const R=rgShow(`${rgTop(run)}<div class="rgactbar" style="--bg:url(bg/${MAP.bg}.png)"><b>${run.act}막 · ${MAP.name}</b><small>${MAP.desc}</small></div><div class="rgmap" style="height:${H}px"><svg width="100%" height="${H}">${lines}</svg>${nodes}</div><div class="rgmapinfo" hidden></div>`);
+  const P=run.pos!=null&&m.nodes[run.pos]?m.nodes[run.pos]:null,me=`<img class="rgme${run.shiny?` shiny s-${run.starter}`:''}" src="${spr(run.dex)}" alt="" style="left:${P?X(P.c):50}%;top:${P?Y(P.f)-30:Y(0)+50}px">`;
+  const R=rgShow(`${rgTop(run)}<div class="rgactbar" style="--bg:url(bg/${MAP.bg}.png)"><b>${run.act}막 · ${MAP.name}</b><small>${MAP.desc}</small></div><div class="rgmap" style="height:${H+(P?0:40)}px;--bg:url(bg/${MAP.bg}.png)"><svg width="100%" height="${H+(P?0:40)}">${lines}</svg>${nodes}${me}</div><div class="rgmapinfo" hidden></div>`);
   rgBindTop(R);const here=R.querySelector(RGmapSel!=null?'.rgnode.pick':'.rgnode.can');if(here)setTimeout(()=>here.scrollIntoView({block:'center'}),50);
   const info=R.querySelector('.rgmapinfo');
   const pick=id=>{RGmapSel=id;R.querySelectorAll('.rgnode.pick').forEach(b=>b.classList.remove('pick'));const b=R.querySelector(`.rgnode[data-n="${id}"]`);if(b)b.classList.add('pick');
@@ -3875,7 +3890,7 @@ function rgEvent(ev){const run=RGS().run;if(ev)run.ev={node:run.pos,id:ev.id,sta
   const label=ch=>ch.search&&est.found?'더 뒤진다':ch.esc&&est.tries?'다시 손을 넣는다':ch.label;
   const R=rgShow(`${rgTop(run)}<div class="rgreward rgevent"><h2>❓ ${ev.title}</h2><img class="rgevimg" src="${rgEvImg(ev.img)}" alt=""><p class="rgevtext">${est.msg?`<b>${est.msg}</b><br>`:''}${stg.text}</p>
     <div class="rgchoices">${stg.choices.filter(ch=>!ch.cond||!ch.cond.gimmick||rgCondOk(run,{gimmick:ch.cond.gimmick})).map((ch,i)=>{const dis=!rgCondOk(run,ch.cond)||(ch.search&&(est.found||0)>=ch.search.rewards.length);
-      return `<button type="button" class="rgchoice" data-ch="${stg.choices.indexOf(ch)}" ${dis?'disabled':''}>${label(ch)}<small>${rgLink(desc(ch))}</small></button>`;}).join('')}</div></div>`);rgBindTop(R);
+      return `<button type="button" class="rgchoice" data-ch="${stg.choices.indexOf(ch)}" ${dis?'disabled':''}>${label(ch)}<small>${rgTags(rgLink(desc(ch)))}</small></button>`;}).join('')}</div></div>`);rgBindTop(R);
   R.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const ch=stg.choices[+b.dataset.ch];
     if(ch.esc){const k=est.tries||0,p=Math.min(0.95,ch.esc.base+ch.esc.step*k),hp=ch.esc.hp+ch.esc.hpStep*k;run.hp=Math.max(1,run.hp-hp);
       if(RG.rnd()<p){run.ev=null;return rgDoEvent(ch.esc.win,'손끝에 무언가 잡혔다!');}est.tries=k+1;est.msg=`따끔! 체력 -${hp}… 아직 아무것도 없다.`;save();return rgEvent();}
@@ -3935,9 +3950,12 @@ function rgBlessing(){const run=RGS().run,opts=RG.blessings(run);
   const R=rgShow(`${rgTop(run)}<div class="rgreward rgevent"><h2>✨ 뮤가 나타났다</h2><img class="rgevimg" src="${spr(151)}" alt=""><p class="rgevtext">작고 분홍빛인 포켓몬이 ${run.name} 주위를 맴돈다. 무언가를 건네주려는 것 같다.</p>
     <div class="rgchoices">${opts.map((o,i)=>`<button type="button" class="rgchoice" data-b="${i}">${o.label}<small>${o.desc}</small></button>`).join('')}</div></div>`);rgBindTop(R);SND.cry(151);
   R.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{run.blessed=true;run.bless=opts[+b.dataset.b].id;save();rgDoEvent(opts[+b.dataset.b].fx,'✨ 뮤의 축복');});}
+/* 선택지 설명을 " · " 조각마다 얻음(초록)/잃음(빨강)/보통으로 칠함 — 무엇을 내주고 무엇을 받는지 한눈에 */
+function rgTags(html){return String(html).split(' · ').map(p=>{const t=p.replace(/<[^>]+>/g,'');
+  const k=/[-−]\d|잃|저주|빼앗|줄어|감소|버려|피해를 받|약해/.test(t)?'lose':/\+\d|얻|회복|강화|지닌 물건|배워|배움|코인|늘어|진화/.test(t)?'gain':'';return k?`<i class="tg ${k}">${p}</i>`:`<i class="tg">${p}</i>`;}).join('');}
 function rgRest(){const run=RGS().run,heal=RG.restHeal(run);
   const R=rgShow(`${rgTop(run)}<div class="rgreward"><h2>🏥 포켓몬센터</h2>
-    <div class="rgchoices"><button type="button" class="rgchoice" id="rgHeal">❤️ 쉬기<small>체력 +${heal}</small></button>
+    <div class="rgchoices"><button type="button" class="rgchoice" id="rgHeal">❤️ 쉬기<small>${run.hp>=run.maxHp?'체력이 이미 가득해요':`체력 ${run.hp} → <b>${Math.min(run.maxHp,run.hp+heal)}</b> / ${run.maxHp}`}</small>${run.hp<run.maxHp?`<span class="rghealbar"><i style="width:${run.hp/run.maxHp*100}%"></i><em style="left:${run.hp/run.maxHp*100}%;width:${(Math.min(run.maxHp,run.hp+heal)-run.hp)/run.maxHp*100}%"></em></span>`:''}</button>
     <button type="button" class="rgchoice" id="rgUp">✨ 기술 연습<small>기술 하나 강화</small></button></div></div>`);rgBindTop(R);
   R.querySelector('#rgHeal').onclick=()=>{run.hp=Math.min(run.maxHp,run.hp+heal);save();rgMap();};
   R.querySelector('#rgUp').onclick=()=>rgDeckView(run,c=>{c.up=true;save();toast(`${RG.cardOf(c).name}(으)로 강화했어요`);rgMap();});}

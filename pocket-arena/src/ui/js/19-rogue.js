@@ -230,7 +230,8 @@ function rgMap(){if(!RGS().run.mapId)return rgRegionPick();const run=RGS().run,m
   const MAP=RG.mapOf(run),BOSS=RG.FOES[MAP.boss[0]],bossDex=BOSS.dex;
   const nodes=m.nodes.map(n=>{const st=`left:${X(n.c)}%;top:${Y(n.f)}px`,cls=`rgnode t-${n.type}${reach.has(n.id)?' can':''}${vis.has(n.id)?' done':''}${run.pos===n.id?' here':''}${RGmapSel===n.id?' pick':''}`;
     return n.type==='boss'?`<button type="button" class="${cls}" data-n="${n.id}" style="${st}"><img src="${spr(bossDex)}" alt=""><small>${BOSS.name}</small></button>`:`<button type="button" class="${cls}" data-n="${n.id}" style="${st}" aria-label="${RG_NODE[n.type][1]}">${RG_NODE[n.type][0]}</button>`;}).join('');
-  const R=rgShow(`${rgTop(run)}<div class="rgactbar" style="--bg:url(bg/${MAP.bg}.png)"><b>${run.act}막 · ${MAP.name}</b><small>${MAP.desc}</small></div><div class="rgmap" style="height:${H}px"><svg width="100%" height="${H}">${lines}</svg>${nodes}</div><div class="rgmapinfo" hidden></div>`);
+  const P=run.pos!=null&&m.nodes[run.pos]?m.nodes[run.pos]:null,me=`<img class="rgme${run.shiny?` shiny s-${run.starter}`:''}" src="${spr(run.dex)}" alt="" style="left:${P?X(P.c):50}%;top:${P?Y(P.f)-30:Y(0)+50}px">`;
+  const R=rgShow(`${rgTop(run)}<div class="rgactbar" style="--bg:url(bg/${MAP.bg}.png)"><b>${run.act}막 · ${MAP.name}</b><small>${MAP.desc}</small></div><div class="rgmap" style="height:${H+(P?0:40)}px;--bg:url(bg/${MAP.bg}.png)"><svg width="100%" height="${H+(P?0:40)}">${lines}</svg>${nodes}${me}</div><div class="rgmapinfo" hidden></div>`);
   rgBindTop(R);const here=R.querySelector(RGmapSel!=null?'.rgnode.pick':'.rgnode.can');if(here)setTimeout(()=>here.scrollIntoView({block:'center'}),50);
   const info=R.querySelector('.rgmapinfo');
   const pick=id=>{RGmapSel=id;R.querySelectorAll('.rgnode.pick').forEach(b=>b.classList.remove('pick'));const b=R.querySelector(`.rgnode[data-n="${id}"]`);if(b)b.classList.add('pick');
@@ -351,7 +352,7 @@ function rgEvent(ev){const run=RGS().run;if(ev)run.ev={node:run.pos,id:ev.id,sta
   const label=ch=>ch.search&&est.found?'더 뒤진다':ch.esc&&est.tries?'다시 손을 넣는다':ch.label;
   const R=rgShow(`${rgTop(run)}<div class="rgreward rgevent"><h2>❓ ${ev.title}</h2><img class="rgevimg" src="${rgEvImg(ev.img)}" alt=""><p class="rgevtext">${est.msg?`<b>${est.msg}</b><br>`:''}${stg.text}</p>
     <div class="rgchoices">${stg.choices.filter(ch=>!ch.cond||!ch.cond.gimmick||rgCondOk(run,{gimmick:ch.cond.gimmick})).map((ch,i)=>{const dis=!rgCondOk(run,ch.cond)||(ch.search&&(est.found||0)>=ch.search.rewards.length);
-      return `<button type="button" class="rgchoice" data-ch="${stg.choices.indexOf(ch)}" ${dis?'disabled':''}>${label(ch)}<small>${rgLink(desc(ch))}</small></button>`;}).join('')}</div></div>`);rgBindTop(R);
+      return `<button type="button" class="rgchoice" data-ch="${stg.choices.indexOf(ch)}" ${dis?'disabled':''}>${label(ch)}<small>${rgTags(rgLink(desc(ch)))}</small></button>`;}).join('')}</div></div>`);rgBindTop(R);
   R.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const ch=stg.choices[+b.dataset.ch];
     if(ch.esc){const k=est.tries||0,p=Math.min(0.95,ch.esc.base+ch.esc.step*k),hp=ch.esc.hp+ch.esc.hpStep*k;run.hp=Math.max(1,run.hp-hp);
       if(RG.rnd()<p){run.ev=null;return rgDoEvent(ch.esc.win,'손끝에 무언가 잡혔다!');}est.tries=k+1;est.msg=`따끔! 체력 -${hp}… 아직 아무것도 없다.`;save();return rgEvent();}
@@ -411,9 +412,12 @@ function rgBlessing(){const run=RGS().run,opts=RG.blessings(run);
   const R=rgShow(`${rgTop(run)}<div class="rgreward rgevent"><h2>✨ 뮤가 나타났다</h2><img class="rgevimg" src="${spr(151)}" alt=""><p class="rgevtext">작고 분홍빛인 포켓몬이 ${run.name} 주위를 맴돈다. 무언가를 건네주려는 것 같다.</p>
     <div class="rgchoices">${opts.map((o,i)=>`<button type="button" class="rgchoice" data-b="${i}">${o.label}<small>${o.desc}</small></button>`).join('')}</div></div>`);rgBindTop(R);SND.cry(151);
   R.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{run.blessed=true;run.bless=opts[+b.dataset.b].id;save();rgDoEvent(opts[+b.dataset.b].fx,'✨ 뮤의 축복');});}
+/* 선택지 설명을 " · " 조각마다 얻음(초록)/잃음(빨강)/보통으로 칠함 — 무엇을 내주고 무엇을 받는지 한눈에 */
+function rgTags(html){return String(html).split(' · ').map(p=>{const t=p.replace(/<[^>]+>/g,'');
+  const k=/[-−]\d|잃|저주|빼앗|줄어|감소|버려|피해를 받|약해/.test(t)?'lose':/\+\d|얻|회복|강화|지닌 물건|배워|배움|코인|늘어|진화/.test(t)?'gain':'';return k?`<i class="tg ${k}">${p}</i>`:`<i class="tg">${p}</i>`;}).join('');}
 function rgRest(){const run=RGS().run,heal=RG.restHeal(run);
   const R=rgShow(`${rgTop(run)}<div class="rgreward"><h2>🏥 포켓몬센터</h2>
-    <div class="rgchoices"><button type="button" class="rgchoice" id="rgHeal">❤️ 쉬기<small>체력 +${heal}</small></button>
+    <div class="rgchoices"><button type="button" class="rgchoice" id="rgHeal">❤️ 쉬기<small>${run.hp>=run.maxHp?'체력이 이미 가득해요':`체력 ${run.hp} → <b>${Math.min(run.maxHp,run.hp+heal)}</b> / ${run.maxHp}`}</small>${run.hp<run.maxHp?`<span class="rghealbar"><i style="width:${run.hp/run.maxHp*100}%"></i><em style="left:${run.hp/run.maxHp*100}%;width:${(Math.min(run.maxHp,run.hp+heal)-run.hp)/run.maxHp*100}%"></em></span>`:''}</button>
     <button type="button" class="rgchoice" id="rgUp">✨ 기술 연습<small>기술 하나 강화</small></button></div></div>`);rgBindTop(R);
   R.querySelector('#rgHeal').onclick=()=>{run.hp=Math.min(run.maxHp,run.hp+heal);save();rgMap();};
   R.querySelector('#rgUp').onclick=()=>rgDeckView(run,c=>{c.up=true;save();toast(`${RG.cardOf(c).name}(으)로 강화했어요`);rgMap();});}

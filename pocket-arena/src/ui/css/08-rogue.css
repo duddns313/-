@@ -274,3 +274,15 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .rghero img.back.hitflash{animation-name:rghit2b}@keyframes rghit2b{0%{filter:brightness(3) sepia(1) hue-rotate(-30deg) saturate(4)}30%{transform:translateX(-8px)}60%{transform:translateX(6px)}100%{transform:none;filter:none}}
 .rghero img.back.stance{animation-name:rgstanceb}@keyframes rgstanceb{40%{transform:scale(1.2);filter:drop-shadow(0 0 10px #8fd3ff)}}
 .rgcombat .rgheat{flex-wrap:nowrap;white-space:nowrap}.rgcombat .rgheat i{width:11px;height:16px}
+/* 지도 (UI 3단계): 종이 아래로 지역 그림이 은은히 비치고, 내 포켓몬이 지금 있는 칸 위에 서 있음 */
+.rgmap{background:linear-gradient(180deg,#f6eccbdb,#e9dcaee6),var(--bg,none) 50% 0/cover,#e9dcae;image-rendering:auto}
+.rgme{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;image-rendering:pixelated;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 0 #0005);animation:rgmeBob 1.4s ease-in-out infinite}
+@keyframes rgmeBob{50%{transform:translate(-50%,calc(-50% - 4px))}}
+@media (prefers-reduced-motion:reduce){.rgme{animation:none}}
+/* 선택지 얻음/잃음 표시 · 쉬기 체력 미리 보기 */
+.rgchoice small .tg{font-style:normal;display:inline-block;margin:2px 3px 0;padding:1px 7px;border-radius:999px;background:#ffffff14}
+.rgchoice small .tg.gain{background:#2c8a4a;color:#fff}.rgchoice small .tg.lose{background:#b8382a;color:#fff}
+
+.rghealbar{position:relative;display:block;height:10px;margin:7px 8px 2px;border-radius:999px;background:#00000040;overflow:hidden}
+.rghealbar i{position:absolute;inset:0 auto 0 0;background:#4cd07a}.rghealbar em{position:absolute;top:0;bottom:0;background:#b9f5c9;animation:rgHealPulse 1.2s ease-in-out infinite}
+@keyframes rgHealPulse{50%{opacity:.45}}

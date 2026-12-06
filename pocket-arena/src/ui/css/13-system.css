@@ -49,3 +49,5 @@ body.calm .shake,body.calm .pkpop.shake{animation:none!important}
 /* 손패: 화면 폭에 맞춰 겹쳐서 모든 카드가 보이게 (fitBattleHand가 --hov를 정함) */
 .hand.fit{overflow-x:visible;gap:0}.hand.fit>button+button{margin-left:var(--hov,-6px)}
 .hand.fit>button{position:relative;transition:transform var(--t-move) var(--ease-out)}.hand.fit>button:active{z-index:2}
+/* 홈: "다음 도전" 버튼이 화면에서 가장 눈에 띄는 주요 버튼 (빨강) */
+.next .go{background:linear-gradient(180deg,var(--c-cta-hi),var(--c-cta));color:#fff;box-shadow:0 3px 0 var(--c-cta-dk),0 0 0 2px #ffffff55;font-size:17px;font-weight:800;padding:11px 22px;text-shadow:0 1px 1px #0005}

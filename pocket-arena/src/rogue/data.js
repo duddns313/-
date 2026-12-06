@@ -95,13 +95,13 @@ const RG_CARDS=[
   {id:'leafarmor',name:'낙엽 갑옷',type:'풀',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',leafArmor:3}],up:{fx:[{k:'self',leafArmor:4}]}},
   // ---- v2.0 해금 축 (포켓몬마다 새 축 3개 · 단계마다 축별로 하나씩 — RG_UNLOCKS)
   // 파이리 ✨불티 연타: 싼 불꽃 기술을 한 턴에 여러 장 → 앞서 쓴 기술 수만큼 강해짐
-  {id:'spark',name:'불티',type:'불꽃',cost:0,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:3}],up:{fx:[{k:'dmg',n:5}]}},
+  {id:'spark',name:'불티',type:'불꽃',cost:0,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:3},{k:'foe',burn:1}],up:{fx:[{k:'dmg',n:4},{k:'foe',burn:2}]}},
   {id:'fierydance',name:'불꽃춤',type:'불꽃',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:8},{k:'heatEnergy',min:5,n:1}],up:{fx:[{k:'dmg',n:11},{k:'heatEnergy',min:5,n:1}]}},
   {id:'flamehaze',name:'불꽃 연무',type:'불꽃',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',combo:3}],up:{fx:[{k:'self',combo:4}]}},
   {id:'flurry',name:'화염 난무',type:'불꽃',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgPerPlayed',n:4,per:3}],up:{fx:[{k:'dmgPerPlayed',n:6,per:4}]}},
   {id:'blazetempo',name:'화염 템포',type:'불꽃',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:7},{k:'comboBonus',min:3,energy:1,draw:1}],up:{fx:[{k:'dmg',n:10},{k:'comboBonus',min:3,energy:1,draw:1}]}},
   {id:'blazerush',name:'블레이즈 러시',type:'불꽃',cost:2,kind:'atk',r:'R',target:'all',fx:[{k:'dmgPerPlayed',n:4,per:3}],up:{fx:[{k:'dmgPerPlayed',n:6,per:4}]}},
-  {id:'sparkt',name:'불티',type:'불꽃',cost:0,kind:'atk',r:'X',target:'foe',exhaust:true,ethereal:true,fx:[{k:'dmg',n:3}],up:{fx:[{k:'dmg',n:5}]}},
+  {id:'sparkt',name:'불티',type:'불꽃',cost:0,kind:'atk',r:'X',target:'foe',exhaust:true,ethereal:true,fx:[{k:'dmg',n:3},{k:'foe',burn:1}],up:{fx:[{k:'dmg',n:4},{k:'foe',burn:2}]}},
   // 파이리 🌋화산: 열기를 식히지 않고 모아 두고, 열기만큼 막거나 터뜨림
   {id:'heatguard',name:'아지랑이',type:'불꽃',cost:1,kind:'def',r:'U',target:'self',fx:[{k:'blockPerHeat',n:2}],up:{fx:[{k:'blockPerHeat',n:3}]}},
   {id:'stoke',name:'부채질',type:'불꽃',cost:1,kind:'skill',r:'C',target:'self',fx:[{k:'heat',n:3},{k:'block',n:5}],up:{fx:[{k:'heat',n:4},{k:'block',n:7}]}},
@@ -677,44 +677,50 @@ const RG_SCALE={weak:{hp:1.85,dmg:1.62},strong:{hp:1.47,dmg:1.49},elite:{hp:1.29
 const RG_UNLOCK_XP=[40,120,230,370,540,740,980,1260,1580,2000]; // v3.2: 3막 점수에 맞춰 늘림 (Lv10 ≈ 포켓몬마다 10~12판)
 const RG_UNLOCK_XP_V1=[30,80,150,240,350,480,630,800,1000,1250];
 const RG_UNLOCKS={
-  charmander:[{cards:['spark','heatguard','dragonrage']},{cards:['fierydance','stoke','dragonbreath']},{cards:['flamehaze','heatkeep','dragondance']},
-    {relics:['phoenixfeather','firestone','dragonfang']},{cards:['flurry','eruption','dragonclaw']},{cards:['blazetempo','magmaarmor','outrage']},
-    {cards:['blazerush','heatburst','dracometeor']},{relics:['sparkcrown','magmaheart','dragonscale']},{cards:['fireblast'],relics:['flamebody']},{shiny:true,bless:'b_charmander'}],
-  // 꼬부기 v2 (빌드 3개로 재정비): 해금은 기존 빌드 🐢철벽 껍질 · 🔄자세 전환 · 🌊물살 연타를 강화한다
+  // v2 (빌드 3개로 재정비): 해금은 새 빌드가 아니라 기존 빌드 3개를 강화한다 (docs/ROGUELIKE.md §20)
+  // 파이리: 🔥화상 · 💥열기 · 🔆맹화(공격↑·용)
+  charmander:[{cards:['spark','heatguard','dragonrage']},{cards:['stoke','dragonbreath','heatkeep']},{relics:['firestone','dragonfang']},
+    {cards:['fireblast','eruption','dragonclaw']},{cards:['dragondance','outrage']},{relics:['flamebody','magmaheart','dragonscale']},
+    {cards:['heatburst']},{cards:['dracometeor']},{relics:['sparkcrown']},{shiny:true,bless:'b_charmander'}],
+  // 꼬부기: 🐢철벽 껍질 · 🔄자세 전환 · 🌊물살 연타
   squirtle:[{cards:['sturdyshell','flipturn','raindrop']},{cards:['bodyslam','tidecall','raindance']},{relics:['rockyhelmet','conch','damprock']},
     {cards:['counterstance','surfrider','tidalwave']},{cards:['retaliate','downpour']},{relics:['shellmirror','pearl','wavebell']},
     {cards:['fortress']},{cards:['stormsurge']},{relics:['splashplate']},{shiny:true,bless:'b_squirtle'}],
-  bulbasaur:[{cards:['stunspore','sunbask','vinebind']},{cards:['sweetscent','sunnyday','petaldance']},{cards:['weakspot','chlorophyll','vinegrow']},
-    {relics:['powderpouch','sunstone','vineglove']},{cards:['toxicseed','solarblade','powerwhip']},{cards:['venoshock','morningsun','razorwind']},
-    {cards:['powderhell','solarpower','frenzyplant']},{relics:['poisonflower','sunflower','thornyvine']},{cards:['sunvine'],relics:['seedpouch']},{shiny:true,bless:'b_bulbasaur'}],
-  magikarp:[{cards:['highsplash','finisher','scaryface']},{cards:['splashstorm','crunch','icefang']},{cards:['karppride','moxie','intimidate']},
-    {relics:['goldscale','kingsrock','blackglasses']},{cards:['flop','earthquake','roar']},{cards:['karpswarm','pursuit','taunt']},
-    {cards:['legendkarp','gluttony','tyranny']},{relics:['splashtrophy','victoryflag','intimcrest']},{cards:['megarage'],relics:['megaring']},{shiny:true,bless:'b_magikarp'}],
-  gastly:[{cards:['gcurse','sludge','shadowhide']},{cards:['spite','poisongas','vanish']},{cards:['cursedoll','toxicdream','nightveil']},
-    {relics:['grudgetag','venomfang','shadowcloak']},{cards:['painsplit','toxic','substitute']},{cards:['cursedream','venoshock','shadowdance']},
-    {cards:['perishsong','gunkshot','perfectdark']},{relics:['reapercloth','sludgeheart','spooklamp']},{cards:['nightparade'],relics:['gengarite']},{shiny:true,bless:'b_gastly'}],
-  ditto:[{cards:['psychup','mirrorcoat','sketch']},{cards:['snatch','counter','memory']},{cards:['imitatestat','mirrorbody','recall']},
-    {relics:['mirrorpendant','sketchpad','imposterring']},{cards:['powerswap','metalburst','sketchblock']},{cards:['mimicpower','payback','gallery']},
-    {cards:['copystats','mirrorshield','masterpiece']},{relics:['masterbrush','mirrorarmor','eviolite']},{cards:['dittoparade'],relics:['perfectcell']},{shiny:true,bless:'b_ditto'}],
+  // 이상해씨: ☠️독 정원(+가루) · 💚생명·햇빛 · 🌸가시·개화(+덩굴)
+  bulbasaur:[{cards:['stunspore','sunbask','vinebind']},{cards:['toxicseed','chlorophyll','petaldance']},{relics:['powderpouch','sunstone']},
+    {cards:['weakspot','solarblade','powerwhip']},{cards:['venoshock','morningsun']},{relics:['poisonflower','sunflower','thornyvine']},
+    {cards:['frenzyplant']},{cards:['sunvine']},{relics:['seedpouch']},{shiny:true,bless:'b_bulbasaur'}],
+  // 잉어킹: 🛡️버티기(+튀어오르기) · 🩸벼랑 끝(+마무리) · 🌊폭주(+위협)
+  magikarp:[{cards:['highsplash','finisher','scaryface']},{cards:['flop','crunch','roar']},{relics:['goldscale','kingsrock','blackglasses']},
+    {cards:['karpswarm','pursuit','taunt']},{cards:['legendkarp','gluttony']},{relics:['splashtrophy','victoryflag','intimcrest']},
+    {cards:['tyranny']},{cards:['megarage']},{relics:['megaring']},{shiny:true,bless:'b_magikarp'}],
+  // 고오스: 😴최면(+숨기) · 🌙악몽(+저주) · 👻그림자(+독)
+  gastly:[{cards:['gcurse','sludge','shadowhide']},{cards:['spite','toxicdream','shadowdance']},{relics:['grudgetag','venomfang','shadowcloak']},
+    {cards:['cursedream','venoshock','nightveil']},{cards:['perishsong','gunkshot']},{relics:['reapercloth','sludgeheart','spooklamp']},
+    {cards:['perfectdark']},{cards:['nightparade']},{relics:['gengarite']},{shiny:true,bless:'b_gastly'}],
+  // 메타몽: 🎭흉내(+스케치) · 🫠말랑(+되돌리기) · 🔁다시 변신(+능력 복사)
+  ditto:[{cards:['sketch','counter','psychup']},{cards:['memory','mirrorbody','powerswap']},{relics:['sketchpad','mirrorpendant','imposterring']},
+    {cards:['recall','metalburst','mimicpower']},{cards:['masterpiece','mirrorshield']},{relics:['masterbrush','mirrorarmor','eviolite']},
+    {cards:['copystats']},{cards:['dittoparade']},{relics:['perfectcell']},{shiny:true,bless:'b_ditto'}],
 };
 // 해금 기술은 그 포켓몬이 배울 수 있는 기술에 덧붙임(잠겨 있으면 보상 후보에서 빠짐)
 for(const s of RG_STARTERS)for(const u of RG_UNLOCKS[s.id]||[])for(const id of u.cards||[])if(!s.learn.includes(id))s.learn.push(id);
 /* 덱 방향(축): 카드 아래 작은 표시. 기존 축 3개 + 해금 축 3개 */
 const RG_AXES={
-  charmander:{burn:['🔥','화상'],heat:['💥','열기 폭발'],blaze:['🔆','맹화'],spark:['✨','불티 연타'],volcano:['🌋','화산'],dragon:['🐉','용의 기운']},
+  charmander:{burn:['🔥','화상'],heat:['💥','열기 폭발'],blaze:['🔆','맹화']},
   squirtle:{shell:['🐢','철벽 껍질'],switch:['🔄','자세 전환'],surge:['🌊','물살 연타']},
-  bulbasaur:{poison:['☠️','독 정원'],life:['💚','생명 정원'],bloom:['🌸','가시·개화'],powder:['🌫️','가루'],sun:['☀️','햇빛'],vine:['🌿','덩굴']},
-  magikarp:{guard:['🛡️','버티기'],cliff:['🩸','벼랑 끝'],rampage:['🌊','폭주'],splash:['🐟','튀어오르기'],moxie:['😤','자기과신'],intim:['😱','위협']},
-  gastly:{hyp:['😴','최면'],nm:['🌙','악몽'],shadow:['👻','그림자'],curse:['💀','저주'],poison:['☠️','독'],hide:['🌑','숨기']},
-  ditto:{mim:['🎭','흉내'],blob:['🫠','말랑'],retf:['🔁','다시 변신'],stat:['📈','능력 복사'],mirror:['🪞','되돌리기'],sketch:['🖌️','스케치']},
+  bulbasaur:{poison:['☠️','독 정원'],life:['💚','생명·햇빛'],bloom:['🌸','가시·개화']},
+  magikarp:{guard:['🛡️','버티기'],cliff:['🩸','벼랑 끝'],rampage:['🌊','폭주']},
+  gastly:{hyp:['😴','최면'],nm:['🌙','악몽'],shadow:['👻','그림자']},
+  ditto:{mim:['🎭','흉내'],blob:['🫠','말랑'],retf:['🔁','다시 변신']},
 };
 const RG_CARD_AX={
   charmander:{ember:'burn',willowisp:'burn',firespin:'burn',firefang:'burn',inferno:'burn',incinerate:'burn',smokescreen:'burn',
     flarecharge:'heat',sunnyday:'heat',overheat:'heat',nitrocharge:'heat',blastburn:'heat',flamethrower:'heat',heatwave:'burn',
-    flareblitz:'blaze',blazeup:'blaze',finalflame:'spark',rage:'blaze',doubleedge:'blaze',swordsdance:'blaze',flamewheel:'blaze',
-    spark:'spark',fierydance:'spark',flamehaze:'spark',flurry:'spark',blazetempo:'spark',blazerush:'spark',sparkt:'spark',
-    heatguard:'volcano',stoke:'volcano',heatkeep:'volcano',eruption:'volcano',magmaarmor:'volcano',heatburst:'volcano',fireblast:'volcano',
-    dragonrage:'dragon',dragonbreath:'dragon',dragondance:'dragon',dragonclaw:'dragon',outrage:'dragon',dracometeor:'dragon'},
+    flareblitz:'blaze',blazeup:'blaze',finalflame:'blaze',rage:'blaze',doubleedge:'blaze',swordsdance:'blaze',flamewheel:'blaze',
+    spark:'burn',sparkt:'burn',
+    heatguard:'heat',stoke:'heat',heatkeep:'heat',eruption:'heat',heatburst:'heat',fireblast:'burn',
+    dragonrage:'blaze',dragonbreath:'blaze',dragondance:'blaze',dragonclaw:'blaze',outrage:'blaze',dracometeor:'blaze'},
   squirtle:{withdraw:'shell',irondefense:'shell',riptide:'shell',protect:'shell',shelter:'shell',splashguard:'shell',shelltraining:'shell',guardshot:'shell',razorshell:'shell',aquaring:'shell',
     surgestance:'switch',shellmaster:'switch',wavecrash:'switch',aquatail:'switch',
     watershuriken:'surge',aquajet:'surge',shellsmash:'surge',hydropump:'surge',bubble:'surge',surf:'surge',
@@ -724,27 +730,27 @@ const RG_CARD_AX={
   bulbasaur:{plantpoison:'poison',poisonpowder:'poison',toxic:'poison',
     plantlife:'life',synthesis:'life',megadrain:'life',leechseed:'life',gigadrain:'life',ingrain:'life',
     plantthorn:'bloom',bloom:'bloom',pot:'bloom',seedbomb:'bloom',grassyterrain:'bloom',
-    stunspore:'powder',seedspray:'powder',pollenrush:'powder',leafarmor:'life',sweetscent:'powder',weakspot:'powder',toxicseed:'powder',venoshock:'powder',powderhell:'powder',sleeppowder:'powder',
-    sunbask:'sun',sunnyday:'sun',chlorophyll:'sun',solarblade:'sun',morningsun:'sun',solarpower:'sun',growth:'sun',solarbeam:'sun',sunvine:'sun',
-    vinewhip:'vine',vinebind:'vine',petaldance:'vine',vinegrow:'vine',powerwhip:'vine',razorwind:'vine',frenzyplant:'vine',bulletseed:'vine',razorleaf:'vine',leafstorm:'vine'},
+    stunspore:'poison',seedspray:'poison',pollenrush:'poison',leafarmor:'life',weakspot:'poison',toxicseed:'poison',venoshock:'poison',sleeppowder:'poison',
+    sunbask:'life',chlorophyll:'life',solarblade:'life',morningsun:'life',growth:'life',solarbeam:'life',sunvine:'life',
+    vinewhip:'bloom',vinebind:'bloom',petaldance:'bloom',powerwhip:'bloom',frenzyplant:'bloom',bulletseed:'bloom',razorleaf:'bloom',leafstorm:'bloom'},
   magikarp:{karpsplash:'guard',brace:'guard',revenge:'guard',bide:'guard',scalearmor:'guard',protect:'guard',counterstrike:'guard',
     flail:'cliff',thrash:'cliff',grit:'cliff',doubleedge:'cliff',reversal:'cliff',karprest:'cliff',brink:'cliff',endeavor:'cliff',
     waterfall:'rampage',bite:'rampage',twister:'rampage',awaken:'rampage',hurricane:'rampage',longfury:'rampage',hyperbeam:'rampage',furyblast:'rampage',surgepower:'rampage',megarage:'rampage',
-    highsplash:'splash',splashstorm:'splash',karppride:'splash',flop:'splash',karpswarm:'splash',legendkarp:'splash',
-    finisher:'moxie',crunch:'moxie',moxie:'moxie',earthquake:'moxie',pursuit:'moxie',gluttony:'moxie',
-    scaryface:'intim',icefang:'intim',intimidate:'intim',roar:'intim',taunt:'intim',tyranny:'intim'},
+    highsplash:'guard',flop:'guard',karpswarm:'guard',legendkarp:'guard',
+    finisher:'cliff',crunch:'cliff',pursuit:'cliff',gluttony:'cliff',
+    scaryface:'rampage',roar:'rampage',taunt:'rampage',tyranny:'rampage'},
   gastly:{hypnosis:'hyp',yawn:'hyp',confuseray:'hyp',meanlook:'hyp',disable:'hyp',deepsleep:'hyp',dreamland:'hyp',hypnomist:'hyp',
     nightshade:'nm',nightmare:'nm',dreameater:'nm',hex:'nm',baddreams:'nm',nightmarex:'nm',dreamfeast:'nm',nmlord:'nm',
     lick:'shadow',shadowpunch:'shadow',astonish:'shadow',shadowsneak:'shadow',shadowball:'shadow',ominouswind:'shadow',suckerpunch:'shadow',phantomforce:'shadow',
-    gcurse:'curse',spite:'curse',painsplit:'curse',cursedoll:'curse',cursedream:'curse',perishsong:'curse',nightparade:'curse',
-    sludge:'poison',poisongas:'poison',toxicdream:'poison',toxic:'poison',venoshock:'poison',gunkshot:'poison',
-    shadowhide:'hide',vanish:'hide',substitute:'hide',nightveil:'hide',shadowdance:'hide',perfectdark:'hide'},
+    gcurse:'nm',spite:'nm',cursedream:'nm',perishsong:'nm',nightparade:'nm',
+    sludge:'shadow',toxicdream:'shadow',venoshock:'shadow',gunkshot:'shadow',
+    shadowhide:'hyp',nightveil:'hyp',shadowdance:'hyp',perfectdark:'hyp'},
   ditto:{transform:'mim',mimicmove:'mim',mimicplus:'mim',copycat:'mim',mimicfetch:'mim',mirrormove:'mim',mimicmaster:'mim',mimicclone:'mim',mimicflow:'mim',dittoparade:'mim',
     acidarmor:'blob',bounce:'blob',stickybody:'blob',stretch:'blob',gooey:'blob',reform:'blob',elastic:'blob',
     retransform:'retf',tfguard:'retf',tfjoy:'retf',quicktf:'retf',tfstrike:'retf',tfburst:'retf',perfecttf:'retf',
-    psychup:'stat',snatch:'stat',imitatestat:'stat',powerswap:'stat',mimicpower:'stat',copystats:'stat',
-    mirrorcoat:'mirror',counter:'mirror',metalburst:'mirror',mirrorbody:'mirror',payback:'mirror',mirrorshield:'mirror',
-    sketch:'sketch',memory:'sketch',recall:'sketch',sketchblock:'sketch',gallery:'sketch',masterpiece:'sketch'},
+    psychup:'retf',powerswap:'retf',mimicpower:'retf',copystats:'retf',
+    counter:'blob',metalburst:'blob',mirrorbody:'blob',mirrorshield:'blob',
+    sketch:'mim',memory:'mim',recall:'mim',masterpiece:'mim'},
 };
 
 /* 지닌 물건(유물): 강적·보스 보상, 상점 */
@@ -784,7 +790,7 @@ const RG_RELICS={
   studynote:{r:'U',name:'학습 노트',icon:'📓',text:'특성을 쓸 때마다 카드 1장 뽑기'},
   triplecharm:{r:'U',name:'삼연 부적',icon:'🧿',text:'한 턴에 공격 기술을 세 번째로 쓰면 막기 4'},
   // v2.0 해금 물건 (축별)
-  phoenixfeather:{r:'U',name:'불꽃깃털',icon:'🪶',for:'heat',text:'한 턴에 다섯 번째 기술을 쓰면 기력 +1'},
+  phoenixfeather:{r:'X',name:'불꽃깃털',icon:'🪶',for:'heat',text:'한 턴에 다섯 번째 기술을 쓰면 기력 +1'},
   sparkcrown:{r:'R',name:'불꽃 왕관',icon:'👑',for:'heat',text:'턴을 시작할 때마다 손에 「불티」 1장 (쓰거나 턴이 끝나면 사라짐)'},
   firestone:{r:'U',name:'불꽃의돌',icon:'🔶',for:'heat',text:'턴을 시작할 때 열기가 7 이상이면 카드 1장 더 뽑기'},
   magmaheart:{r:'R',name:'용암 심장',icon:'❤️‍🔥',for:'heat',text:'최대 열기 +5 · 열기가 가득할 때 불꽃 기술을 쓰면 무작위 적 피해 5'},
@@ -803,7 +809,7 @@ const RG_RELICS={
   poisonflower:{r:'R',name:'독꽃가루',icon:'🌺',for:'garden',text:'전투 시작 때 모든 적에게 독 3 · 약화 1'},
   sunstone:{r:'U',name:'태양의돌',icon:'🌞',for:'garden',text:'전투를 햇빛 4턴으로 시작'},
   sunflower:{r:'R',name:'태양의 꽃',icon:'🌻',for:'garden',text:'햇빛이 있으면 개화 효과가 두 번'},
-  vineglove:{r:'U',name:'넝쿨 장갑',icon:'🧤',for:'garden',text:'여러 번 때리는 기술을 쓸 때마다 막기 2'},
+  vineglove:{r:'X',name:'넝쿨 장갑',icon:'🧤',for:'garden',text:'여러 번 때리는 기술을 쓸 때마다 막기 2'},
   thornyvine:{r:'R',name:'가시덩굴',icon:'🥀',for:'garden',text:'여러 번 때리는 기술을 쓰면 맞은 적에게 독 3'},
   seedpouch:{r:'R',name:'씨앗 주머니',icon:'👝',for:'garden',text:'전투 시작 때 무작위 씨앗 2개를 심고 시작'},
   // 잉어킹 (격분)

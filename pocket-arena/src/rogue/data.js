@@ -208,7 +208,7 @@ const RG_CARDS=[
   {id:'intimidate',name:'위협',type:'악',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',intimidate:1}],up:{cost:1}},
   {id:'roar',name:'울부짖기',type:'노말',cost:1,kind:'skill',r:'U',target:'all',fx:[{k:'foe',weak:1},{k:'furyPerWeak',n:2}],up:{cost:0}},
   {id:'taunt',name:'도발',type:'악',cost:0,kind:'skill',r:'U',target:'foe',fx:[{k:'taunt'},{k:'fury',n:2},{k:'draw',n:1}],up:{fx:[{k:'taunt'},{k:'fury',n:3},{k:'draw',n:1}]}},
-  {id:'tyranny',name:'폭군의 꼬리',type:'악',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmgPerWeak',n:10,per:4}],up:{fx:[{k:'dmgPerWeak',n:14,per:5}]}},
+  {id:'tyranny',name:'폭군의 꼬리',type:'악',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmgPerWeak',n:12,per:4}],up:{fx:[{k:'dmgPerWeak',n:16,per:5}]}},
   // 9단계: 축을 잇는 희귀
   {id:'megarage',name:'대분노',type:'드래곤',cost:2,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'transformNow'},{k:'block',n:10}],up:{cost:1}},
 ];

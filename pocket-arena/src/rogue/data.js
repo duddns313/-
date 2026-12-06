@@ -212,7 +212,7 @@ const RG_CARDS=[
   // 9단계: 축을 잇는 희귀
   {id:'megarage',name:'대분노',type:'드래곤',cost:2,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'transformNow'},{k:'block',n:10}],up:{cost:1}},
   // ---- 팬텀 (고오스 → 고우스트 → 팬텀 · 졸음과 잠): 졸음을 쌓아 재우고, 깨우지 않는 기술(변화)로 괴롭힘. 공격 기술은 잠든 적을 깨움
-  {id:'lick',name:'핥기',type:'고스트',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmg',n:6}],up:{fx:[{k:'dmg',n:9}]}},
+  {id:'lick',name:'핥기',type:'고스트',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmg',n:5},{k:'foe',doze:1}],up:{fx:[{k:'dmg',n:7},{k:'foe',doze:2}]}},
   {id:'hypnosis',name:'최면술',type:'에스퍼',cost:1,kind:'skill',r:'S',target:'foe',fx:[{k:'foe',doze:3}],up:{fx:[{k:'foe',doze:4}]}},
   {id:'nightshade',name:'나이트헤드',type:'고스트',cost:1,kind:'skill',r:'S',target:'foe',fx:[{k:'dmgSleep',n:5}],up:{fx:[{k:'dmgSleep',n:7}]}},
   // 😴최면: 졸음을 쌓고 잠을 늘림
@@ -331,8 +331,8 @@ const RG_STARTERS=[
    gimText:'💢 격분: 적에게 맞을 때마다 +2(막아도 차요). 10이 되면 이번 전투 동안 갸라도스로 변신 — 공격 피해 ×1.5, 턴이 끝날 때마다 격분 -4, 0이 되면 돌아와요. 잉어킹일 때는 공격 피해 ×0.75. 1막 보스를 이기면 갸라도스로 진화하고, 그때부터는 메가 갸라도스로 변신해요.',
    paths:['버티기 — 비늘 세우기·참기·되받아치기','벼랑 끝 — 바둥바둥·이를 악물기·죽기살기','폭주 — 각성·끓어오르는 분노·분풀이'],
    evo:[{dex:130,name:'갸라도스',hp:10},{dex:130,name:'갸라도스',hp:8,mega:true}],learn:['brace','revenge','bide','scalearmor','protect','counterstrike','thrash','grit','doubleedge','reversal','karprest','brink','endeavor','bite','twister','awaken','hurricane','longfury','hyperbeam','furyblast','surgepower']},
-  {id:'gastly',gimShort:'😪 [[잠기운]] — 쌓이면 적이 [[잠듦]]. 잠든 적은 공격 기술에 맞으면 깨요',dex:92,name:'고오스',type:'고스트',hp:70,gimmick:'dream',deck:['lick','lick','lick','lick','curl','curl','curl','hypnosis','hypnosis','nightshade'],
-   gimText:'😪 잠기운: 최면 기술로 쌓여요. 적마다 기준(약한 적 4 · 강적 6 · 보스 8)에 닿으면 잠들어서 행동을 건너뛰어요(보스는 1번, 나머지는 2번). 잠들 때마다 기준이 3씩 올라가요. 잠든 적은 공격 기술에 맞으면 깨요 — 변화 기술·독·저주받음·가위눌림은 깨우지 않아요. 고우스트로 진화하면 기준 -1, 팬텀으로 진화하면 잠든 적이 처음 맞는 공격 한 번은 깨지 않아요.',
+  {id:'gastly',gimShort:'😪 [[잠기운]] — 쌓이면 적이 [[잠듦]]. 잠든 적은 공격 기술에 맞으면 깨요',dex:92,name:'고오스',type:'고스트',hp:78,gimmick:'dream',deck:['lick','lick','lick','lick','curl','curl','curl','hypnosis','hypnosis','nightshade'],
+   gimText:'😪 잠기운: 최면 기술로 쌓여요. 적마다 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 잠들어서 행동을 2번 건너뛰어요. 잠들 때마다 기준이 3씩 올라가요. 잠든 적은 공격 기술에 맞으면 깨요 — 변화 기술·독·저주받음·가위눌림은 깨우지 않아요. 고우스트로 진화하면 기준 -1, 팬텀으로 진화하면 잠든 적이 처음 맞는 공격 한 번은 깨지 않아요.',
    paths:['최면 — 하품·이상한빛·꿈나라','악몽 — 악몽·꿈먹기·나쁜 꿈','그림자 — 놀래키기·섀도볼·섀도다이브(잠든 적을 깨우며 크게)'],
    evo:[{dex:93,name:'고우스트',hp:10},{dex:94,name:'팬텀',hp:12}],learn:['yawn','confuseray','meanlook','disable','deepsleep','dreamland','hypnomist','nightmare','dreameater','hex','baddreams','nightmarex','dreamfeast','nmlord','shadowpunch','astonish','shadowsneak','shadowball','ominouswind','suckerpunch','phantomforce']},
   {id:'ditto',gimShort:'🎭 [[흉내]] — 「변신」으로 고른 적의 기술을 내 카드로',dex:132,name:'메타몽',type:'노말',hp:74,gimmick:'mimic',deck:['transform','mimicmove','mimicmove','mimicmove','mimicmove','tackle','tackle','curl','curl','curl'],
@@ -941,7 +941,7 @@ const RG_GLOSSARY={
   moxie:{cat:'잉어킹',icon:'😤',name:'자기과신',text:'특성. 적을 쓰러뜨릴 때마다 [[공격↑]] +수치.'},
   intimidate:{cat:'잉어킹',icon:'😱',name:'위협',text:'특성. 턴을 시작할 때 모든 적에게 [[약화]] 수치.'},
   taunt:{cat:'잉어킹',icon:'😠',name:'도발',text:'적의 다음 행동이 그 적의 가장 센 공격으로 바뀌어요.'},
-  doze:{cat:'팬텀',icon:'😪',name:'잠기운',text:'적에게 쌓여요. 그 적의 기준(약한 적 4 · 강적 6 · 보스 8)에 닿으면 [[잠듦]]. 잠들 때마다 기준이 3씩 올라가요. 잠든 동안에는 기준 바로 아래까지만 쌓여요.'},
+  doze:{cat:'팬텀',icon:'😪',name:'잠기운',text:'적에게 쌓여요. 그 적의 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 [[잠듦]]. 잠들 때마다 기준이 3씩 올라가요. 잠든 동안에는 기준 바로 아래까지만 쌓여요.'},
   nightmare:{cat:'팬텀',icon:'🌙',name:'가위눌림',text:'[[잠듦]] 상태로 행동을 건너뛸 때마다 피해 수치.'},
   gcurse:{cat:'팬텀',icon:'💀',name:'저주받음',text:'적의 차례가 시작될 때마다 피해 수치. 줄지 않아요.'},
   shadowsleep:{cat:'팬텀',icon:'👻',name:'고스트 진화',text:'고오스 → 고우스트([[잠기운]] 기준 -1) → 팬텀. 팬텀이 되면 [[잠듦]] 상태인 적이 처음 맞는 공격 한 번은 깨지 않아요.'},

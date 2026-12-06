@@ -165,7 +165,7 @@ function transform(){const h=C.hero;h.tf=true;h.fury=h.furyMax;h.baseDex=h.dex;h
 function revert(){const h=C.hero;h.tf=false;h.fury=0;h.dex=h.baseDex||h.dex;h.name=h.baseName||h.name;fx('hero','돌아왔다','info',{kind:'revert',dex:h.dex});log(`${h.name}(으)로 돌아왔다.`);}
 /* 졸음·잠(팬텀): 졸음이 기준에 닿으면 잠듦. 잠들 때마다 기준이 오름. 잠든 적은 행동을 건너뛰고, 공격 기술에 맞으면 깸.
    진화: 고우스트는 기준 -1 · 팬텀은 잠든 적이 처음 맞는 공격 한 번은 버팀 */
-const DREAM={base:{weak:4,strong:4,elite:6,boss:8},inc:3,sleep:{weak:2,strong:2,elite:2,boss:1},evo1:1}; // 수치 조정: rogue.sim.js (DREAM='{...}')
+const DREAM={base:{weak:3,strong:3,elite:5,boss:7},inc:3,sleep:{weak:2,strong:2,elite:2,boss:2},evo1:1}; // 수치 조정: rogue.sim.js (DREAM='{...}')
 function dozeMax(f){if(f.dozeMax==null)f.dozeMax=(DREAM.base[f.kind]||4)-((C.run.evo||0)>=1&&C.hero.gimmick==='dream'?DREAM.evo1:0);return f.dozeMax;}
 function addDoze(f,n){if(!f||f.hp<=0||f.fled||!(n>0))return;const mx=dozeMax(f);if(f.st.sleep>0){f.st.doze=Math.min(mx-1,f.st.doze+n);return;}
   f.st.doze+=n;fx('f'+C.foes.indexOf(f),'😪+'+n,'info',{kind:'debuff'});if(f.st.doze>=mx)fallAsleep(f);}

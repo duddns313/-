@@ -616,6 +616,9 @@ body.battle{background:var(--gc)}
 .unit.ufin-holo::before,.unit.ufin-anim::before{box-shadow:0 0 12px #8fd8ff}.unit.ufin-rainbow::before{box-shadow:0 0 14px #ff9bd6}.unit.ufin-gold::before{box-shadow:0 0 14px #ffd86b}
 @media (prefers-reduced-motion:reduce){.unit.ready img.spr{animation:none}}
 
+/* v2 무대 (UI 2단계): 포켓몬을 조금 더 크게(그림 여백만큼 이웃 칸으로 넘침 — 눌림은 칸이 받음), 빈 자리는 더 흐리게 */
+.unit img.spr{width:150%;margin:-36% -25% 0;pointer-events:none}.unit img{pointer-events:none}
+.slot{background:radial-gradient(ellipse 40% 10% at 50% 86%,#00000018 0 70%,transparent 74%)!important}
 /* ===== 홈 화면 ===== */
 /* 탭마다 다른 배경 */
 body[data-tab=battle]{background:linear-gradient(transparent 250px,var(--hometail,#2b5547) 380px),var(--homebg,url(bg/route.png)) 50% 0/max(100%,560px) auto no-repeat,linear-gradient(#7cc6f0 0,#5fa77d 260px,var(--hometail,#2b5547) 420px,#1d3a32 640px)}
@@ -1249,6 +1252,19 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .bgo-chal{margin-top:8px;font-size:13px;color:#ffb46b;font-weight:700}.bgo-chal.up{color:#7dff9a}
 
 .bgt-tier.hi{background:#6f35fc;color:#fff;box-shadow:0 0 0 2px #fff,0 0 8px #b48cff}
+/* ===== v2 무대 (docs/UI_RESEARCH.md 2단계): 상점은 도시 골목, 전투는 들판 — 그림 위를 어둡게 덮어 글씨가 잘 보이게, 포켓몬은 더 크게 ===== */
+.bg.bgrec{background:linear-gradient(180deg,#0c1230e0 0,#0c1230a8 22%,#0c1230c8 48%,#0c1230f2 75%,#0c1230 100%),url(bg/city.png) 50% 0/auto 520px no-repeat,#0c1230;image-rendering:pixelated}
+.bg.bgfight{background:linear-gradient(180deg,#0c1230e6 0,#0c123066 18%,#0c123026 45%,#0c123055 70%,#0c1230e6 100%),url(bg/route.png) 50% 50%/cover no-repeat,#0c1230;image-rendering:pixelated}
+.bgfight .bgf-row{background:radial-gradient(ellipse 60% 34% at 50% 82%,#0000004d,transparent 72%);min-height:112px;align-items:flex-end;padding:6px 4px 10px}
+.bgfight .bgf-row .bgt{width:52px;flex-basis:52px;height:82px;justify-content:flex-start}
+.bgfight .bgf-row .bgt img{width:66px;height:66px;margin:2px -9px 0;max-width:none}
+.bgfight .bgf-who,.bgfight .bgf-mid{text-shadow:0 1px 3px #000c}.bgfight .bgf-mid{color:#fff3b0;font-size:15px}
+.bgfight .bgf-who img{width:48px;height:48px}
+.bgt img{pointer-events:none}
+.bgrec .bgt img{width:52px;height:52px;margin:1px -2px 0;max-width:none}.bgrec .bgt{height:70px}
+.bgshopcards .bgt{height:92px}.bgshopcards .bgt img{width:60px;height:60px;margin-top:0}
+.bgrec .bgsec{background:#0c1230b8;box-shadow:inset 0 0 0 1px #ffffff1c}.bgrec .bgshop{background:linear-gradient(180deg,#5a3d1dcc,#3a2814cc);box-shadow:inset 0 0 0 1px #c9a06a77}
+.bgrec .bgshop.frozen{background:linear-gradient(180deg,#3d7fb8cc,#1d4a7acc)}
 /* 포켓몬 전장 · 드래그 (21-bg-drag.js 와 짝) — 규칙은 .bgrec.bgd(드래그 켜짐)일 때만 적용 */
 .bgrec.bgd .bghand .bgt{touch-action:pan-x}
 .bgrec.bgd .bgshopcards .bgt,.bgrec.bgd .bgboard .bgt{touch-action:none}
@@ -1515,6 +1531,16 @@ body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08
 .pkch{width:100%;text-align:left;color:inherit;font:inherit;border:0;border-left:4px solid #ffd54f}.pkch.ok{border-left-color:#7cf0a0}.pkch b small{color:#7cf0a0}
 .pks-btns .bgbig small{font-size:11px;font-weight:normal;opacity:.8;margin-left:4px}
 .pkch p{font-size:12px}.pkch b{font-size:13.5px}
+/* ===== v2 점수 무대 (UI 2단계): 가운데 빈 펠트를 "낸 카드가 놓이는 탁자"로, 점수(칩 × 배수)는 손패 바로 위에 크게 ===== */
+.pkplay>.pkplayed{order:1;flex:1 1 auto;min-height:130px;margin:10px 6px 6px;border-radius:50%;align-items:center;
+  background:radial-gradient(ellipse at 50% 50%,#ffffff12 0,#ffffff08 50%,transparent 71%)}
+.pkplay>.pkplayed:empty::before{content:"낸 카드는 여기서 점수를 세요";font-size:13px;opacity:.38}
+.pkplay>.pkcalc{order:2;margin:2px 10px 0;padding:8px 8px 10px;background:#0000004d;box-shadow:inset 0 0 0 1px #ffffff1a}
+.pkplay>.pkhand{order:3;margin-top:0}.pkplay>.pkinfo{order:4}.pkplay>.pkctl{order:5}
+.pkplay .pkcm span{min-width:104px;font-size:32px;padding:5px 12px;box-shadow:0 3px 0 #0005}.pkplay .pkcm b{font-size:24px}
+.pkplay .pkhn{font-size:17px}.pkplay .pkhn.dim{font-size:14px}
+.pkplay .pkplayed .pktip{align-self:center}
+.pkplay>.pkplayed .pkc{zoom:1.2}
 /* ===== 공통 UI 규칙 (v2, docs/UI_RESEARCH.md 0단계) — 맨 마지막에 읽혀 모드별 스타일을 덮어씀 =====
    색의 뜻은 하나로 고정하고, 색만이 아니라 아이콘을 같이 쓴다.
    · 빨강(포켓볼)  지금 눌러야 할 주요 버튼 하나 — 시작 · 도전 · 턴 끝 · 전투 · 사용하기

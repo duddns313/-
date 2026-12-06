@@ -31,3 +31,6 @@ body.battle{background:var(--gc)}
 .unit.ufin-holo::before,.unit.ufin-anim::before{box-shadow:0 0 12px #8fd8ff}.unit.ufin-rainbow::before{box-shadow:0 0 14px #ff9bd6}.unit.ufin-gold::before{box-shadow:0 0 14px #ffd86b}
 @media (prefers-reduced-motion:reduce){.unit.ready img.spr{animation:none}}
 
+/* v2 무대 (UI 2단계): 포켓몬을 조금 더 크게(그림 여백만큼 이웃 칸으로 넘침 — 눌림은 칸이 받음), 빈 자리는 더 흐리게 */
+.unit img.spr{width:150%;margin:-36% -25% 0;pointer-events:none}.unit img{pointer-events:none}
+.slot{background:radial-gradient(ellipse 40% 10% at 50% 86%,#00000018 0 70%,transparent 74%)!important}

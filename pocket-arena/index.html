@@ -1465,6 +1465,57 @@ body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08
 .pkch{width:100%;text-align:left;color:inherit;font:inherit;border:0;border-left:4px solid #ffd54f}.pkch.ok{border-left-color:#7cf0a0}.pkch b small{color:#7cf0a0}
 .pks-btns .bgbig small{font-size:11px;font-weight:normal;opacity:.8;margin-left:4px}
 .pkch p{font-size:12px}.pkch b{font-size:13.5px}
+/* ===== 공통 UI 규칙 (v2, docs/UI_RESEARCH.md 0단계) — 맨 마지막에 읽혀 모드별 스타일을 덮어씀 =====
+   색의 뜻은 하나로 고정하고, 색만이 아니라 아이콘을 같이 쓴다.
+   · 빨강(포켓볼)  지금 눌러야 할 주요 버튼 하나 — 시작 · 도전 · 턴 끝 · 전투 · 사용하기
+   · 반투명/크림    보조 버튼 — 나가기 · 닫기 · 건너뛰기 · 버리기 · 다시
+   · 노랑          코인 · 기력 · 보상 · 희귀 (버튼 색으로는 쓰지 않음)
+   · 파랑 🛡 막기·방어   · 초록 ✚ 회복·완료   · 보라 방해·저주   · 빨강 ⚔ 공격·피해
+   움직임: 누름 반응 0.1초, 이동·전환 0.25초, 끝이 부드러운(ease-out) 곡선 */
+:root{
+  --c-cta:#e8412c;--c-cta-hi:#ff6b4f;--c-cta-dk:#9a2414;
+  --c-atk:#ff5a4a;--c-block:#4aa3ff;--c-heal:#4cd07a;--c-gold:#ffd24a;--c-debuff:#b07cff;--c-buff:#ffb84a;
+  --t-press:.1s;--t-move:.25s;--ease-out:cubic-bezier(.2,.8,.2,1);
+}
+/* 주요 버튼 = 빨강 하나로 */
+.btn.go,.bgbig:not(.sub),.pkgo,.pkbtn.play{background:linear-gradient(180deg,var(--c-cta-hi),var(--c-cta));color:#fff;box-shadow:0 3px 0 var(--c-cta-dk);text-shadow:0 1px 1px #0005}
+.bgbig:not(.sub):disabled,.pkbtn.play:disabled{filter:grayscale(.6);opacity:.5}
+/* 보조 버튼 */
+.pkbtn.disc{background:#ffffff1e;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40,0 3px 0 #0004}
+/* 턴 끝: 할 게 없으면 빨강으로 빛나며 재촉 (카드 대전 · 포켓몬 로드 같은 모양) */
+.endbtn.ready{background:linear-gradient(180deg,var(--c-cta-hi),var(--c-cta));color:#fff;box-shadow:0 4px 0 var(--c-cta-dk),0 0 16px #ff6b4f88}
+.rgend.ready{animation:uiNudge 1.4s ease-in-out infinite}
+@keyframes uiNudge{50%{box-shadow:0 3px 0 var(--c-cta-dk),0 0 0 4px #ff6b4f66,0 0 18px #ff6b4faa}}
+/* 누름 반응 — 손가락이 닿는 순간 살짝 눌림 */
+.btn,.bgbig,.bgbtn,.pkgo,.pkbtn,.pksort,.endbtn,.rgend,.rgpile,.rgchoice,.rgtop button,.mtile,.go,.wide,.chipbtn,.smallbtn,.smallbtn2{transition:transform var(--t-press) var(--ease-out),filter var(--t-press)}
+.btn:not(:disabled):active,.bgbig:not(:disabled):active,.bgbtn:active,.pkgo:active,.pkbtn:not(:disabled):active,.pksort:active,.endbtn:not(:disabled):active,.rgend:not(:disabled):active,.rgpile:active,.rgchoice:not(:disabled):active,.rgtop button:active,.mtile:active,.go:active,.wide:not(:disabled):active,.chipbtn:active,.smallbtn:active,.smallbtn2:active{transform:translateY(1px) scale(.97);filter:brightness(.92)}
+/* 나가기 = 언제나 왼쪽 위의 같은 동그란 ← 버튼 */
+.bgbtn,.rgtop .rgquit{background:#00000038;color:#fff;border:1px solid #ffffff40;border-radius:999px;min-height:32px;padding:5px 12px;font:inherit;font-size:13px;line-height:1}
+.rgtop .rgquit{order:-1;margin:0;font-size:15px;padding:5px 11px}
+/* 화면 흔들림 끄기 (설정) */
+body.calm .shake,body.calm .pkpop.shake{animation:none!important}
+/* 로드 위쪽 줄: ← 버튼이 들어간 만큼 이름은 아래 내 포켓몬 칸에만 (이름은 전투·지도 아래쪽에 이미 있음) */
+.rgtop{gap:6px;padding:8px 10px}.rgtop>b{display:none}.rgtop button{padding:5px 9px;white-space:nowrap}
+/* 오늘의 미션: 크림 시트 위에서 글씨가 잘 보이게 (예전엔 어두운 칸 + 어두운 글씨) */
+.mrow.mis{background:#fff;border:1.5px solid var(--cream-dk);color:var(--ink);padding:10px 12px}
+.mrow.mis .mi{font-size:14.5px}.mrow.mis .mi small{color:var(--muted);margin-top:2px}
+.mrow.mis .mbar{background:#e9e1cc}.mrow.mis.done{border-color:#58d37a;background:#f1fbf3}
+.mrow.mis .mbtn.ghostb{border-color:var(--cream-dk);color:var(--muted)}
+/* 모험 퍼즐 위쪽: ← · 이름 · 다시/힌트 한 줄, 목표는 크게 한 줄, 규칙·덱은 작은 칩 */
+#advHud{flex-direction:column;align-items:stretch;gap:5px;padding:7px 9px}
+#advHud .ah-row{display:flex;align-items:center;gap:6px}
+#advHud .ah-name{flex:1;min-width:0;color:#ffd86b;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#advHud .ah-x{font-size:15px;padding:4px 10px;border-radius:999px;background:#00000038;border-color:#ffffff40}
+#advHud .ah-goal{font-size:14.5px;line-height:1.4;color:#fff;font-weight:700;padding:0 2px}
+#advHud .ah-chips{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+#advHud .ah-chips .ah-rules{margin:0}#advHud .ah-chips .ah-deck{margin:0;font-size:11.5px}
+/* 카드 대전 안내줄: 잘리지 않게 두 줄까지 */
+#status{white-space:normal;line-height:1.25;border-radius:14px;padding-top:5px;padding-bottom:5px;font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:clip}
+/* "내 턴!" 같은 알림 글자에 띠를 깔아 아래 글씨와 겹쳐도 잘 읽히게 */
+#banner{background:linear-gradient(90deg,transparent,#000a 18%,#000a 82%,transparent);padding:6px 0 10px}
+/* 손패: 화면 폭에 맞춰 겹쳐서 모든 카드가 보이게 (fitBattleHand가 --hov를 정함) */
+.hand.fit{overflow-x:visible;gap:0}.hand.fit>button+button{margin-left:var(--hov,-6px)}
+.hand.fit>button{position:relative;transition:transform var(--t-move) var(--ease-out)}.hand.fit>button:active{z-index:2}
 </style>
 
 <div id="home" hidden>
@@ -1511,6 +1562,7 @@ body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08
 const $=s=>document.querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NOSHAKE=()=>REDUCED||document.body.classList.contains('calm'); // 화면 흔들림 끄기(설정) 또는 기기 설정
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -1539,7 +1591,7 @@ function load(){
   let old={};try{old=JSON.parse(localStorage.getItem(OLD_KEY))||{};}catch(e){}
   return{fresh:true,coins:ECON.start,dust:0,tickets:0,collection:{},decks:[],active:0,badges:old.badges||{},clears:Object.fromEntries(Object.keys(old.badges||{}).map(k=>[k,1])),pack:'char',freeReady:ECON.freeMax,freeClock:Date.now(),pity:0};
 }
-let SAVE=load();
+let SAVE=load();if(SAVE.calm)document.body.classList.add("calm");
 /* 이 기기에 마지막으로 저장된 때 — 화면을 그리며 바로 다시 저장하기 전에 기억해 둔다 */
 const BOOT_TS=SAVE.ts||0,BOOT_FRESH=!!SAVE.fresh;
 function save(){SAVE.ts=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}cloudPush();}
@@ -1556,7 +1608,7 @@ async function cloudWrite(){
 }
 function cloudMark(ok){const el=document.getElementById('cCloud');if(el){el.hidden=false;el.textContent=ok?'☁️':'⚠️';el.title=ok?'계정에 저장됨':'계정 저장 실패 (이 기기에는 저장됨)';}}
 function adoptSave(s){
-  SAVE=s;try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}
+  SAVE=s;document.body.classList.toggle("calm",!!SAVE.calm);try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}
   migrate();closeLayer();$('#tabs').hidden=false;showHome('battle');
   const cards=Object.values(SAVE.collection).reduce((a,b)=>a+b,0),badges=Object.keys(SAVE.clears||{}).length;
   toast(`계정에 저장된 진행을 불러왔어요! (카드 ${cards}장 · 클리어 ${badges}곳)`);cloudMark(true);
@@ -2012,8 +2064,8 @@ const SND=(()=>{
 const sndIcon=()=>SAVE.mute&&SAVE.music===false?'🔇':'🔊';
 /* 소리 설정: 🔊 하나를 누르면 배경음 · 효과음을 따로 켜고 끔 */
 function soundSheet(after){const row=(k,ic,name,on)=>`<button type="button" class="sndrow${on?' on':''}" data-k="${k}"><span>${ic} ${name}</span><i>${on?'켜짐':'꺼짐'}</i></button>`;
-  const draw=()=>{const L=openLayer(`<div class="sheet sndsheet"><h3>소리</h3>${row('m','🎵','배경음',SND.musicOn())}${row('s','🔔','효과음 · 울음소리',!SAVE.mute)}<div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-    L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k==='m')SND.toggleMusic();else SND.toggle();draw();after&&after();});};draw();}
+  const draw=()=>{const L=openLayer(`<div class="sheet sndsheet"><h3>소리 · 화면</h3>${row('m','🎵','배경음',SND.musicOn())}${row('s','🔔','효과음 · 울음소리',!SAVE.mute)}${row('c','📳','화면 흔들림',!SAVE.calm)}<div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+    L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k==='m')SND.toggleMusic();else if(b.dataset.k==='c'){SAVE.calm=!SAVE.calm;document.body.classList.toggle('calm',!!SAVE.calm);save();}else SND.toggle();draw();after&&after();});};draw();}
 /* 필드 포켓몬의 도감 번호 (쓰러진 포켓몬 소리용, 그리기 전에 기억) */
 function boardDex(){const m={};if(G)for(const s of ['me','ai'])for(const u of G[s].board)m['u:'+u.uid]=CARDS[u.id].dex;return m;}
 function snapshotRects(){const m={};document.querySelectorAll('#game [data-t]').forEach(el=>{m[el.dataset.t]=el.getBoundingClientRect();});return m;}
@@ -2066,8 +2118,11 @@ function ring(x,y,color,size){
   $('#fx').append(r);
   r.animate([{width:'10px',height:'10px',opacity:1},{width:size+'px',height:size+'px',opacity:0}],{duration:420,easing:'ease-out'}).finished.then(()=>r.remove(),()=>r.remove());
 }
+/* 손패를 화면 폭에 맞춰 겹친다 — 옆으로 밀어야 보이는 카드가 없게 */
+function fitBattleHand(){const el=$('#hand'),b=el.querySelectorAll(':scope>button'),n=b.length;el.classList.toggle('fit',n>1);if(n<2)return;
+  const cw=b[0].offsetWidth||80,w=el.clientWidth-20,step=Math.min(cw+8,(w-cw)/(n-1));el.style.setProperty('--hov',Math.min(8,step-cw)+'px');}
 function shake(power){
-  if(REDUCED)return;
+  if(NOSHAKE())return;
   const g=$('#game'),p=Math.min(14,power);
   g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.6}px,${-p*.3}px)`},{transform:`translate(${p*.4}px,${p*.2}px)`},{transform:'none'}],{duration:320+power*12,easing:'ease-out'});
 }
@@ -2188,7 +2243,7 @@ function render(){
     const c=CARDS[h.id],chk=G.turn==='me'?playCheck('me',i):{ok:false};
     return `<button type="button" data-hand="${i}" aria-label="${c.name}, 마나 ${c.cost}">${cardFace(c,{cost:PA.costOf(h),cls:chk.ok&&!G.busy&&!G.over?'can':PA.costOf(h)>me.mana?'cant':''})}</button>`;
   }).join(''):'<span class="empty">손패가 비었어요</span>';
-  $("#hand").classList.toggle("tight",me.hand.length>5);
+  $("#hand").classList.toggle("tight",me.hand.length>5);fitBattleHand();
   const tg=currentTargets();
   $('#faceAi').classList.toggle('tgt',tg.includes('face:ai'));$('#faceMe').classList.toggle('tgt',tg.includes('face:me'));
   const sb=$('#btnStadium');sb.hidden=!G.stadium;if(G.stadium)sb.textContent=CARDS[G.stadium].art+' '+CARDS[G.stadium].name;
@@ -2551,7 +2606,10 @@ function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
   PA.aiMulligan('ai');advHud(ch,s);render();
   showMulligan(first,()=>{if(first==='me'){banner('내 턴!');act(()=>startTurn('me'));}else{render();aiTurn();}});}
 function advHud(ch,s){let h=$('#advHud');if(!h){h=document.createElement('div');h.id='advHud';$('#game').prepend(h);}
-  h.hidden=false;h.innerHTML=`<div class="ah-goal"><b>${s.icon} ${s.name}${s.kind==='puzzle'&&(s.spec.goal.turns||1)>1?` <i class="ah-turn" id="ahTurn"></i>`:''}</b><span>${s.goal}</span>${s.kind==='battle'&&STORY_CARDS.some(c=>owned(c.id))?`<span class="ah-deck">📖 모험 동료: ${STORY_CARDS.filter(c=>owned(c.id)).map(c=>c.name).join('·')} (덱에 자동 추가)</span>`:''}${s.kind==='puzzle'&&puzzleRules(s.spec).length?`<button type="button" class="ah-rules" id="ahRules">📜 규칙 ${puzzleRules(s.spec).map(r=>r.i).join('')}</button>`:''}${s.kind==='puzzle'&&s.spec.me.deck&&s.spec.me.deck.length?`<span class="ah-deck">🂠 덱: ${s.spec.me.deck.map(id=>PA.CARDS[id].name).join(' → ')}</span>`:''}</div><div class="ah-btns">${s.kind==='puzzle'?'<button type="button" id="ahRetry">↺ 다시</button><button type="button" id="ahHint">💡 힌트</button>':''}<button type="button" id="ahQuit">나가기</button></div>`;
+  const rules=s.kind==='puzzle'?puzzleRules(s.spec):[],mates=s.kind==='battle'?STORY_CARDS.filter(c=>owned(c.id)):[],deck=s.kind==='puzzle'&&s.spec.me.deck&&s.spec.me.deck.length?s.spec.me.deck:null;
+  // 1줄: ← 나가기 · 단계 이름 · 다시/힌트  /  2줄: 목표(가장 크게)  /  3줄: 규칙·덱 같은 덧붙임(작게, 있을 때만)
+  h.hidden=false;h.innerHTML=`<div class="ah-row"><button type="button" id="ahQuit" class="ah-x" aria-label="나가기">←</button><b class="ah-name">${s.icon} ${s.name}${s.kind==='puzzle'&&(s.spec.goal.turns||1)>1?` <i class="ah-turn" id="ahTurn"></i>`:''}</b><div class="ah-btns">${s.kind==='puzzle'?'<button type="button" id="ahRetry">↺ 다시</button><button type="button" id="ahHint">💡 힌트</button>':''}</div></div>
+    <div class="ah-goal">🎯 ${s.goal}</div>${rules.length||mates.length||deck?`<div class="ah-chips">${rules.length?`<button type="button" class="ah-rules" id="ahRules">📜 규칙 ${rules.map(r=>r.i).join('')}</button>`:''}${deck?`<span class="ah-deck">🂠 덱: ${deck.map(id=>PA.CARDS[id].name).join(' → ')}</span>`:''}${mates.length?`<span class="ah-deck">📖 모험 동료: ${mates.map(c=>c.name).join('·')} (덱에 자동 추가)</span>`:''}</div>`:''}`;
   const r=h.querySelector('#ahRetry');if(r)r.onclick=()=>{if(G&&G.busy)return;if(G&&G.puzzle&&!G.over)recordPuzzle('retry');closeLayer();startPuzzle(ch,chOf(ch.id).stages.indexOf(s));};
   const hb=h.querySelector('#ahHint');if(hb)hb.onclick=showHint;
   advTurnHud();
@@ -2727,7 +2785,7 @@ function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch
     ${tile('data-missions','meadow','📋','오늘의 미션',`${claimedN}/3${D.bonus?' ✓':''}`,claimable)}</section>`;}
 function missionsSheet(){ensureDaily();const D=SAVE.daily;
   const rows=D.list.map((m,i)=>{const d=MISSIONS[m.k],done=mDone(m);
-    return `<div class="mrow${done?' done':''}${m.claimed?' claimed':''}"><div class="mi">${d.text(m)}<small>${m.claimed?'받았어요':`보상 ${rewardText(d.reward)}`} · ${m.prog}/${d.goal}</small><div class="mbar"><i style="width:${m.prog/d.goal*100}%"></i></div></div>
+    return `<div class="mrow mis${done?' done':''}${m.claimed?' claimed':''}"><div class="mi">${d.text(m)}<small>${m.claimed?'받았어요':`보상 ${rewardText(d.reward)}`} · ${m.prog}/${d.goal}</small><div class="mbar"><i style="width:${m.prog/d.goal*100}%"></i></div></div>
       ${done&&!m.claimed?`<button type="button" class="mbtn" data-claim="${i}">받기</button>`:!m.claimed&&!D.rerolled?`<button type="button" class="mbtn ghostb" data-reroll="${i}">↻</button>`:''}</div>`;}).join('');
   const L=openLayer(`<div class="sheet"><h3>📋 오늘의 미션 ${D.list.filter(m=>m.claimed).length}/3</h3><div style="display:flex;flex-direction:column;gap:6px">${rows}</div>
     <p class="hint" style="margin:8px 0 0">${D.bonus?'✓ 보너스 받음':`3개 모두: ${rewardText(DAILY_BONUS)}`}</p><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
@@ -2750,7 +2808,7 @@ function viewBattle(){
   ensureDaily();
   const D=SAVE.daily,claimedN=D.list.filter(m=>m.claimed).length;
   const mrows=D.list.map((m,i)=>{const d=MISSIONS[m.k],done=mDone(m);
-    return `<div class="mrow${done?' done':''}${m.claimed?' claimed':''}"><div class="mi">${d.text(m)}<small>${m.claimed?'받았어요':`보상 ${rewardText(d.reward)}`} · ${m.prog}/${d.goal}</small><div class="mbar"><i style="width:${m.prog/d.goal*100}%"></i></div></div>
+    return `<div class="mrow mis${done?' done':''}${m.claimed?' claimed':''}"><div class="mi">${d.text(m)}<small>${m.claimed?'받았어요':`보상 ${rewardText(d.reward)}`} · ${m.prog}/${d.goal}</small><div class="mbar"><i style="width:${m.prog/d.goal*100}%"></i></div></div>
       ${done&&!m.claimed?`<button type="button" class="mbtn" data-claim="${i}">받기</button>`:!m.claimed&&!D.rerolled?`<button type="button" class="mbtn ghostb" data-reroll="${i}" aria-label="다른 미션으로 바꾸기">↻ 바꾸기</button>`:''}</div>`;}).join('');
   const nc=next&&CONCEPTS.find(c=>c.id===next.g.concept);
   const tod=timeOfDay(),hi={day:'좋은 아침이에요',eve:'노을이 예쁜 저녁이에요',night:'별이 빛나는 밤이에요'}[tod];
@@ -2980,7 +3038,7 @@ function styleShop(tab){tab=tab||'scene';const s=STY();
 /* ---------- 카드 획득 연출: 등급이 높을수록 화려하게 ---------- */
 const RCOLOR={C:'#d8d2bf',U:'#58d37a',R:'#4f9bff',E:'#c27bff',L:'#ffcf3a'};
 const rankOf=c=>RORDER.indexOf(c.r);
-function shakeEl(el,p){if(REDUCED||!el)return;el.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.6}px,0)`},{transform:'none'}],{duration:360,easing:'ease-out'});}
+function shakeEl(el,p){if(NOSHAKE()||!el)return;el.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.6}px,0)`},{transform:'none'}],{duration:360,easing:'ease-out'});}
 function confetti(n){
   if(REDUCED)return;
   const layer=$('#fx'),cols=['#ffcf3a','#ff7a5c','#58d37a','#4f9bff','#c27bff','#fbf5e6'];
@@ -3502,7 +3560,7 @@ function rgGimmick(h){
 const RG_STKW={chill:'gim_chill',rageBlock:'rage',guardAtk:'guardatk',corruption:'corruption',leafArmor:'leafarmor',frail:'frail',tempAtk:'tempatk',combo:'combo',heatKeep:'heatkeep',magmaArmor:'magmaarmor',counter:'counter',keepBlock:'keepblock',rainDish:'raindish',ripple:'discard',powderHell:'powderhell',chloro:'chloro',solarPower:'solarpower',multiHit:'multihit',rain:'rain',switchEnergy:'switch',ingrain:'ingrain',atk:'atk',def:'def',weak:'weak',vuln:'vuln',poison:'poison',burn:'burn',seed:'leech',sleep:'sleep',regen:'regen',sun:'sun',switchBlock:'switch',switchDmg:'switch',autoSeed:'garden'};
 function rgStatus(t){return Object.entries(t.st).filter(([k,v])=>v&&RG_ST[k]).map(([k,v])=>`<i class="rgst${(k==='atk'||k==='def')&&v<0?' neg':''}" ${RG_STKW[k]?`data-kw="${RG_STKW[k]}"`:''}>${RG_ST[k][1]}${v}</i>`).join('');}
 function rgBar(hp,max,block){return `<div class="rgbar"><i style="width:${Math.max(0,hp/max*100)}%"></i><span>${Math.max(0,hp)}/${max}${block?` · 🛡️${block}`:''}</span></div>`;}
-function rgTop(run){return `<div class="rgtop">${rgMonImg(run)}<b>${run.name}</b>${run.asc?`<i class="rgasc-tag">🔥${run.asc}</i>`:''}<span>❤️ ${run.hp}/${run.maxHp}</span><span>🪙 ${run.coins}</span><button type="button" class="rgmus" aria-label="소리">${sndIcon()}</button><button type="button" class="rgbook">📖</button><button type="button" class="rgdeck">🃏 ${run.deck.length}</button><button type="button" class="rgquit">✕</button></div>${run.relics.length?`<div class="rgrelbar" role="button" tabindex="0" aria-label="지닌 물건 보기"><small>지닌 물건</small>${run.relics.map(r=>`<i class="r-${RG.RELICS[r].r}">${RG.RELICS[r].icon}</i>`).join('')}</div>`:''}`;}
+function rgTop(run){return `<div class="rgtop">${rgMonImg(run)}<b>${run.name}</b>${run.asc?`<i class="rgasc-tag">🔥${run.asc}</i>`:''}<span>❤️ ${run.hp}/${run.maxHp}</span><span>🪙 ${run.coins}</span><button type="button" class="rgmus" aria-label="소리">${sndIcon()}</button><button type="button" class="rgbook">📖</button><button type="button" class="rgdeck">🃏 ${run.deck.length}</button><button type="button" class="rgquit" aria-label="나가기">←</button></div>${run.relics.length?`<div class="rgrelbar" role="button" tabindex="0" aria-label="지닌 물건 보기"><small>지닌 물건</small>${run.relics.map(r=>`<i class="r-${RG.RELICS[r].r}">${RG.RELICS[r].icon}</i>`).join('')}</div>`:''}`;}
 function rgRelicHTML(r,bare){const x=RG.RELICS[r],rar={C:'일반',U:'고급',R:'희귀'}[x.r]||'';const inner=`<b>${x.icon} ${x.name} <i class="gem g-${x.r}">◆${rar}</i></b><small>${rgLink(x.text)}</small>`;return bare?inner:`<div class="rgrel r-${x.r}">${inner}</div>`;}
 function rgBindTop(R){const mb=R.querySelector('.rgmus');if(mb)mb.onclick=()=>soundSheet(()=>{mb.textContent=sndIcon();const c=$('#cSnd');if(c)c.textContent=sndIcon();});const g=R.querySelector('.rgbook');if(g)g.onclick=rgEncyclopedia;const d=R.querySelector('.rgdeck');if(d)d.onclick=()=>rgDeckView(RGS().run);const q=R.querySelector('.rgquit');if(q)q.onclick=()=>{save();rgExit();};const rb=R.querySelector('.rgrelbar');if(rb)rb.onclick=rgRelicSheet;}
 function rgRelicSheet(){const run=RGS().run;openLayer(`<div class="sheet rgsheet"><h3>${rgLink('지닌 물건')} (${run.relics.length}개)</h3><div class="rgrelics">${run.relics.map(r=>rgRelicHTML(r)).join('')}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);}
@@ -3631,7 +3689,7 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
     <img src="${spr(f.dex)}" alt="" class="${f.elite?'elite':''}${f.boss?' boss':''}"><b>${f.name}</b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block)}${f.gim&&f.hp>0?rgGimBadge(f):''}<div class="rgsts">${rgTraits(f)}${rgStatus(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`).join('');
   const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield"><div class="rgfoes">${foes}</div>
     <div class="rghero">${rgMonImg(run)}<div class="rgh-info"><b>${h.name}</b>${rgBar(h.hp,h.maxHp,h.block)}${rgGimmick(h)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
-    <div class="rgdock"><div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 뽑을 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ 버림 <b>${C.discard.length}</b></button><button type="button" class="btn go rgend" ${RGbusy?'disabled':''}>턴 끝</button></div>
+    <div class="rgdock"><div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 뽑을 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ 버림 <b>${C.discard.length}</b></button><button type="button" class="btn go rgend${!RGbusy&&!C.hand.some((c,i)=>RG.canPlay(i))?' ready':''}" ${RGbusy?'disabled':''}>턴 끝</button></div>
     <p class="rghint">${rgSelHint()}</p>
     <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div></div></div>`);
   rgBindTop(R);
@@ -3684,7 +3742,7 @@ async function rgRunFx(q,seq){for(const e of q){const el=rgEl(e.target),{x,y}=rg
       case 'debuff':floatText(x,y-30,'🔻 '+e.text,'info se',0);break;
       case 'fbuff':floatText(x,y-30,e.text,'info',0);break;
       default:if(e.text&&e.cls==='info')floatText(x,y-30,e.text,'info',0);}}}
-function rgShake(p){if(REDUCED)return;const g=$('#rogue');g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.5}px,0)`},{transform:'none'}],{duration:260});}
+function rgShake(p){if(NOSHAKE())return;const g=$('#rogue');g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.5}px,0)`},{transform:'none'}],{duration:260});}
 function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=run.curEnc||{},res=RG.endCombat();
   (run.flog||(run.flog=[])).push({f:run.floor,k:enc.kind||node.type,foes:enc.foes,hp:run.hp,t:C.turn}); /* 테스트용 기록: 층·종류·적·남은 체력·턴 수 */
   run.inCombat=null;run.curEnc=null;
@@ -3709,7 +3767,7 @@ function rgShop(){const run=RGS().run;if(!run.shop||run.shop.node!==run.pos){run
     <h3>기술머신</h3><div class="rggrid">${S.cards.map((o,i)=>`<div class="rgoffer${o.sold?' sold':''}">${rgCardHTML({id:o.id,up:false},null)}<button type="button" class="rgbuy" data-buy="c${i}" ${o.sold||run.coins<o.price?'disabled':''}>${o.sold?'팔림':`🪙 ${o.price}`}</button></div>`).join('')}</div>
     <h3>지닌 물건</h3><div class="rgrelicshop">${S.relics.map((o,i)=>`<div class="rgoffer rl r-${RG.RELICS[o.id].r}${o.sold?' sold':''}"><div class="rgo-tx">${rgRelicHTML(o.id,true)}</div><button type="button" class="rgbuy" data-buy="r${i}" ${o.sold||run.coins<o.price?'disabled':''}>${o.sold?'팔림':`🪙 ${o.price}`}</button></div>`).join('')||'<p class="muted">없음</p>'}</div>
     <div class="rgoffer rl"><div class="rgo-tx"><b>🗑️ 기술 잊기</b><small>덱에서 기술 1장 지우기</small></div><button type="button" class="rgbuy" data-buy="x" ${S.removeUsed||run.coins<S.removePrice?'disabled':''}>${S.removeUsed?'끝':`🪙 ${S.removePrice}`}</button></div>
-    <div class="btns"><button type="button" class="btn go" id="rgLeave">나가기</button></div></div>`);rgBindTop(R);
+    <div class="btns"><button type="button" class="btn" id="rgLeave">나가기</button></div></div>`);rgBindTop(R);
   R.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy;
     if(k==='x'){if(S.removeUsed||run.coins<S.removePrice)return;rgRemovePick(run,()=>{run.coins-=S.removePrice;run.removed=(run.removed||0)+1;S.removeUsed=true;save();rgShop();});return;}
     const o=k[0]==='c'?S.cards[+k.slice(1)]:S.relics[+k.slice(1)];if(o.sold||run.coins<o.price)return;run.coins-=o.price;o.sold=true;
@@ -3917,7 +3975,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
       for(let j=0;j<=P.board.length;j++){if(P.board.length<BG.RULES.boardMax)s+=`<button type="button" class="bgslot" data-slot="${j}">＋</button>`;if(j<P.board.length)s+=bgTok(P.board[j],'b',j,{mag:mag&&P.board[j].t==='elec'});}return s;})()
     :P.board.map((m,j)=>bgTok(m,'b',j,{sel:sel&&sel.w==='b'&&sel.i===j})).join('')||'<p class="bgempty">상점에서 포켓몬을 사서 손에서 내요</p>';
   const R=bgShow(`<div class="bg bgrec${g.chal>=3?' nosell':''}">
-    <div class="bgtop"><button type="button" class="bgbtn" id="bgX">✕</button><span class="bgr">${g.round}라운드</span>${g.chal?`<span class="bgchtag">🔥${g.chal}</span>`:''}
+    <div class="bgtop"><button type="button" class="bgbtn" id="bgX" aria-label="나가기">←</button><span class="bgr">${g.round}라운드</span>${g.chal?`<span class="bgchtag">🔥${g.chal}</span>`:''}
       <span class="bghp">❤️<b>${P.hp}</b>${P.armor?`<i>🛡️${P.armor}</i>`:''}</span><span class="bggold">🪙<b>${P.gold}</b></span><button type="button" class="bgbtn" id="bgHelp">?</button></div>
     <div class="bglobby">${lobby}</div>
     <section class="bgsec bgshop${P.frozen?' frozen':''}"><div class="bgsec-h"><b>상점 ${'⭐'.repeat(P.tier)}</b><span class="bgtypes mini">${g.types.map(t=>BG.TYPES[t].icon).join('')}</span></div>

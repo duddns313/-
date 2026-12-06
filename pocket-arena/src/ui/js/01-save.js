@@ -14,7 +14,7 @@ function load(){
   let old={};try{old=JSON.parse(localStorage.getItem(OLD_KEY))||{};}catch(e){}
   return{fresh:true,coins:ECON.start,dust:0,tickets:0,collection:{},decks:[],active:0,badges:old.badges||{},clears:Object.fromEntries(Object.keys(old.badges||{}).map(k=>[k,1])),pack:'char',freeReady:ECON.freeMax,freeClock:Date.now(),pity:0};
 }
-let SAVE=load();
+let SAVE=load();if(SAVE.calm)document.body.classList.add("calm");
 /* 이 기기에 마지막으로 저장된 때 — 화면을 그리며 바로 다시 저장하기 전에 기억해 둔다 */
 const BOOT_TS=SAVE.ts||0,BOOT_FRESH=!!SAVE.fresh;
 function save(){SAVE.ts=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}cloudPush();}

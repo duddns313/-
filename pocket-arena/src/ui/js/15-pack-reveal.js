@@ -1,7 +1,7 @@
 /* ---------- 카드 획득 연출: 등급이 높을수록 화려하게 ---------- */
 const RCOLOR={C:'#d8d2bf',U:'#58d37a',R:'#4f9bff',E:'#c27bff',L:'#ffcf3a'};
 const rankOf=c=>RORDER.indexOf(c.r);
-function shakeEl(el,p){if(REDUCED||!el)return;el.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.6}px,0)`},{transform:'none'}],{duration:360,easing:'ease-out'});}
+function shakeEl(el,p){if(NOSHAKE()||!el)return;el.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.6}px,0)`},{transform:'none'}],{duration:360,easing:'ease-out'});}
 function confetti(n){
   if(REDUCED)return;
   const layer=$('#fx'),cols=['#ffcf3a','#ff7a5c','#58d37a','#4f9bff','#c27bff','#fbf5e6'];

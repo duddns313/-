@@ -91,7 +91,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
       for(let j=0;j<=P.board.length;j++){if(P.board.length<BG.RULES.boardMax)s+=`<button type="button" class="bgslot" data-slot="${j}">＋</button>`;if(j<P.board.length)s+=bgTok(P.board[j],'b',j,{mag:mag&&P.board[j].t==='elec'});}return s;})()
     :P.board.map((m,j)=>bgTok(m,'b',j,{sel:sel&&sel.w==='b'&&sel.i===j})).join('')||'<p class="bgempty">상점에서 포켓몬을 사서 손에서 내요</p>';
   const R=bgShow(`<div class="bg bgrec${g.chal>=3?' nosell':''}">
-    <div class="bgtop"><button type="button" class="bgbtn" id="bgX">✕</button><span class="bgr">${g.round}라운드</span>${g.chal?`<span class="bgchtag">🔥${g.chal}</span>`:''}
+    <div class="bgtop"><button type="button" class="bgbtn" id="bgX" aria-label="나가기">←</button><span class="bgr">${g.round}라운드</span>${g.chal?`<span class="bgchtag">🔥${g.chal}</span>`:''}
       <span class="bghp">❤️<b>${P.hp}</b>${P.armor?`<i>🛡️${P.armor}</i>`:''}</span><span class="bggold">🪙<b>${P.gold}</b></span><button type="button" class="bgbtn" id="bgHelp">?</button></div>
     <div class="bglobby">${lobby}</div>
     <section class="bgsec bgshop${P.frozen?' frozen':''}"><div class="bgsec-h"><b>상점 ${'⭐'.repeat(P.tier)}</b><span class="bgtypes mini">${g.types.map(t=>BG.TYPES[t].icon).join('')}</span></div>

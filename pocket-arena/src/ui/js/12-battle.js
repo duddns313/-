@@ -47,8 +47,11 @@ function ring(x,y,color,size){
   $('#fx').append(r);
   r.animate([{width:'10px',height:'10px',opacity:1},{width:size+'px',height:size+'px',opacity:0}],{duration:420,easing:'ease-out'}).finished.then(()=>r.remove(),()=>r.remove());
 }
+/* 손패를 화면 폭에 맞춰 겹친다 — 옆으로 밀어야 보이는 카드가 없게 */
+function fitBattleHand(){const el=$('#hand'),b=el.querySelectorAll(':scope>button'),n=b.length;el.classList.toggle('fit',n>1);if(n<2)return;
+  const cw=b[0].offsetWidth||80,w=el.clientWidth-20,step=Math.min(cw+8,(w-cw)/(n-1));el.style.setProperty('--hov',Math.min(8,step-cw)+'px');}
 function shake(power){
-  if(REDUCED)return;
+  if(NOSHAKE())return;
   const g=$('#game'),p=Math.min(14,power);
   g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.6}px,${-p*.3}px)`},{transform:`translate(${p*.4}px,${p*.2}px)`},{transform:'none'}],{duration:320+power*12,easing:'ease-out'});
 }
@@ -169,7 +172,7 @@ function render(){
     const c=CARDS[h.id],chk=G.turn==='me'?playCheck('me',i):{ok:false};
     return `<button type="button" data-hand="${i}" aria-label="${c.name}, 마나 ${c.cost}">${cardFace(c,{cost:PA.costOf(h),cls:chk.ok&&!G.busy&&!G.over?'can':PA.costOf(h)>me.mana?'cant':''})}</button>`;
   }).join(''):'<span class="empty">손패가 비었어요</span>';
-  $("#hand").classList.toggle("tight",me.hand.length>5);
+  $("#hand").classList.toggle("tight",me.hand.length>5);fitBattleHand();
   const tg=currentTargets();
   $('#faceAi').classList.toggle('tgt',tg.includes('face:ai'));$('#faceMe').classList.toggle('tgt',tg.includes('face:me'));
   const sb=$('#btnStadium');sb.hidden=!G.stadium;if(G.stadium)sb.textContent=CARDS[G.stadium].art+' '+CARDS[G.stadium].name;

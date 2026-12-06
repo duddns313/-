@@ -11,7 +11,7 @@ async function cloudWrite(){
 }
 function cloudMark(ok){const el=document.getElementById('cCloud');if(el){el.hidden=false;el.textContent=ok?'☁️':'⚠️';el.title=ok?'계정에 저장됨':'계정 저장 실패 (이 기기에는 저장됨)';}}
 function adoptSave(s){
-  SAVE=s;try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}
+  SAVE=s;document.body.classList.toggle("calm",!!SAVE.calm);try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}
   migrate();closeLayer();$('#tabs').hidden=false;showHome('battle');
   const cards=Object.values(SAVE.collection).reduce((a,b)=>a+b,0),badges=Object.keys(SAVE.clears||{}).length;
   toast(`계정에 저장된 진행을 불러왔어요! (카드 ${cards}장 · 클리어 ${badges}곳)`);cloudMark(true);

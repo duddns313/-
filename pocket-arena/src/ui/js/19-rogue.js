@@ -179,6 +179,14 @@ const rgIc=id=>`<img class="rlc" src="${itm('relic-'+id)}" alt="${(RG.RELICS[id]
 const rgIcTok=h=>String(h).replace(/⟦([a-z0-9]+)⟧/g,(m,id)=>RG.RELICS[id]?rgIc(id):'');
 function rgRelicHTML(r,bare){const x=RG.RELICS[r],rar={C:'일반',U:'고급',R:'희귀'}[x.r]||'';const inner=`<b>${rgIc(r)} ${x.name} <i class="gem g-${x.r}">◆${rar}</i></b><small>${rgLink(x.text)}</small>`;return bare?inner:`<div class="rgrel r-${x.r}">${inner}</div>`;}
 function rgBindTop(R){const mb=R.querySelector('.rgmus');if(mb)mb.onclick=()=>soundSheet(()=>{mb.textContent=sndIcon();const c=$('#cSnd');if(c)c.textContent=sndIcon();});const g=R.querySelector('.rgbook');if(g)g.onclick=rgEncyclopedia;const d=R.querySelector('.rgdeck');if(d)d.onclick=()=>rgDeckView(RGS().run);const q=R.querySelector('.rgquit');if(q)q.onclick=()=>{save();rgExit();};const rb=R.querySelector('.rgrelbar');if(rb)rb.onclick=rgRelicSheet;}
+/* 전투 기록: 이번 전투 + 지난 전투 3개 (run.logs, 저장됨) */
+function rgLogSheet(){const run=RGS().run,C=RG.C,tabs=[];if(C&&!C.over&&C.run===run)tabs.push({t:'이번 전투',l:C.log});(run.logs||[]).slice().reverse().forEach(x=>tabs.push(x));
+  if(!tabs.length)tabs.push({t:'기록 없음',l:[]});let k=0;
+  const line=t=>/^— /.test(t)?`<div class="lg-turn">${esc(t.replace(/—/g,'').trim())}</div>`:/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${t.startsWith(run.name+'의 ')||t.startsWith((C&&C.hero&&C.hero.name||run.name)+'의 ')?' me':''}">${esc(t)}</div>`;
+  const draw=()=>{const L=$('#layer .rglog');if(!L)return;L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${i===0&&tabs[0].t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0].t==='이번 전투'?0:1)}`}</button>`).join('');
+    L.querySelector('.lg-title').textContent=tabs[k].t==='이번 전투'?'':tabs[k].t;const b=L.querySelector('.lg-body');b.innerHTML=tabs[k].l.map(line).join('')||'<p class="muted">아직 기록이 없어요</p>';b.scrollTop=b.scrollHeight;
+    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};
+  openLayer(`<div class="sheet rgsheet rglog"><h3>📜 전투 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);draw();}
 function rgRelicSheet(){const run=RGS().run;openLayer(`<div class="sheet rgsheet"><h3>${rgLink('지닌 물건')} (${run.relics.length}개)</h3><div class="rgrelics">${run.relics.map(r=>rgRelicHTML(r)).join('')}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);}
 function rgDeckView(run,pickUp){const sorted=run.deck.map((c,i)=>[c,i]).sort((a,b)=>RG.CARD[a[0].id].cost-RG.CARD[b[0].id].cost);
   const L=openLayer(`<div class="sheet rgsheet"><h3>${pickUp?'강화할 기술 고르기':'내 기술 덱'} (${run.deck.length}장)</h3><div class="rggrid">${sorted.map(([c,i])=>rgCardHTML(c,i,{dim:pickUp&&(c.up||!RG.CARD[c.id].up)})).join('')}</div>
@@ -309,12 +317,12 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
     <div class="rgstand"><img src="${spr(f.dex)}" alt="" class="${f.elite?'elite':''}${f.boss?' boss':''}"></div>
     <div class="rgfi">${f.boss?'<i class="rgcrown">👑 보스</i>':''}<b>${f.name}</b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block,'f'+i)}</div>${f.gim&&f.hp>0?rgGimBadge(f):''}<div class="rgsts">${rgTraits(f)}${rgStatus(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`;}).join('');
   const incTag=inc&&inc.atk>0?`<span class="rginc${inc.after>0?'':' safe'}" title="이번 적 차례에 받을 피해">${inc.after>0?`⚔️ 받을 피해 <b>${inc.after}</b>${inc.blk&&inc.atk>inc.after?`<small>막기 전 ${inc.atk}</small>`:''}`:'🛡️ 모두 막아요'}</span>`:'';
-  const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><div class="rgfoes">${foes}</div>
+  const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button><div class="rgfoes">${foes}</div>
     <div class="rghero"><div class="rgstand me${h.tf&&h.gimmick==='fury'?' rage':''}">${rgMonImg({...run,dex:h.dex},'',true)}</div><div class="rgh-info"><div class="rgh-name"><b>${h.name}</b>${incTag}</div>${rgBar(h.hp,h.maxHp,h.block,'h')}${rgGimmick(h)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
     <div class="rgdock"><div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 뽑을 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ 버림 <b>${C.discard.length}</b></button><button type="button" class="btn go rgend${!RGbusy&&!C.hand.some((c,i)=>RG.canPlay(i))?' ready':''}" ${RGbusy?'disabled':''}>턴 끝</button></div>
     <p class="rghint">${rgSelHint()}</p>
     <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div></div></div>`);
-  rgBindTop(R);rgGhosts(R);
+  rgBindTop(R);rgGhosts(R);R.querySelector('.rglogbtn').onclick=rgLogSheet;
   R.querySelectorAll('.rghand [data-ci]').forEach(b=>b.onclick=()=>{if(RGbusy)return;const i=+b.dataset.ci;if(!RG.canPlay(i)){rgHint(RG.cardOf(C.hand[i]).noRep?'아직 쓴 흉내 기술이 없어요':'기력이 모자라요');return;}
     // 한 번 누르면 선택(숫자·대상 미리 보기), 한 번 더 누르면 사용. 대상이 필요한 카드는 상대를 눌러 사용
     if(RGsel===i){if(RG.needsTarget(i)){RGsel=null;rgCombat();return;}RGsel=null;rgPlay(i,0);return;}RGsel=i;rgCombat();});
@@ -322,7 +330,7 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
     openLayer(`<div class="sheet rgsheet"><h3>${b.dataset.pile==='draw'?'뽑을 카드 (순서는 비밀)':'버린 카드'} ${list.length}장</h3><div class="rggrid">${list.map(c=>rgCardHTML(c,null)).join('')||'<p class="muted">없어요</p>'}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);});
   R.querySelectorAll('.rgfoe').forEach(b=>b.onclick=()=>{if(RGsel==null){const f=C.foes[+b.dataset.fi];if(f.hp>0&&!f.fled)rgFoeInfo(f);return;}if(RGbusy)return;const fi=+b.dataset.fi;if(C.foes[fi].hp<=0)return;const i=RGsel;RGsel=null;rgPlay(i,fi);});
   R.querySelector('.rgend').onclick=()=>{if(RGbusy||C.over)return;RGbusy=true;RGsel=null;rgCombat();banner('야생 포켓몬의 차례');
-    setTimeout(async()=>{RG.endTurn();const q=C.fx.splice(0);rgCombat();await rgRunFx(q,true);RGbusy=false;if(C.over)return setTimeout(rgAfter,300);rgCombat();setTimeout(()=>banner(`${C.turn}턴`),150);},500);};
+    setTimeout(async()=>{RG.endTurn();const q=C.fx.splice(0);rgCombat();await rgRunFx(q,true);RGbusy=false;C.run.liveLog=C.log.slice(-300);save();if(C.over)return setTimeout(rgAfter,300);rgCombat();setTimeout(()=>banner(`${C.turn}턴`),150);},500);};
   if(first)banner(C.foes.some(f=>f.boss)?`👑 ${C.foes[0].name}!`:C.foes.some(f=>f.elite)?`😈 ${C.foes[0].name}!`:'야생 포켓몬이 나타났다!');}
 function rgSelHint(){const C=RG.C;if(RGsel==null||!C.hand[RGsel])return '';const c=RG.cardOf(C.hand[RGsel]);
   return RG.needsTarget(RGsel)?`<b>${c.name}</b> → 상대`:`<b>${c.name}</b>`;}
@@ -372,7 +380,7 @@ async function rgRunFx(q,seq){for(const e of q){const el=rgEl(e.target),{x,y}=rg
       case 'fbuff':floatText(x,y-30,e.text,'info',0);break;
       default:if(e.text&&e.cls==='info')floatText(x,y-30,e.text,'info',0);}}}
 function rgShake(p){if(NOSHAKE())return;const g=$('#rogue');g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.5}px,0)`},{transform:'none'}],{duration:260});}
-function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=run.curEnc||{},res=RG.endCombat();
+function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=run.curEnc||{},res=RG.endCombat();delete run.liveLog;
   (run.flog||(run.flog=[])).push({f:run.floor,k:enc.kind||node.type,foes:enc.foes,hp:run.hp,t:C.turn}); /* 테스트용 기록: 층·종류·적·남은 체력·턴 수 */
   run.inCombat=null;run.curEnc=null;
   if(res!=='win'){rgEnd(false);return;}

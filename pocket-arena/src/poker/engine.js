@@ -181,6 +181,9 @@ function startBlind(){if(run.phase!=='select')return false;const b=bossFx(),m=mo
     if(r.stoneCard){const c=addCard({r:2+Math.floor(rnd()*13),s:pick(PK_SUIT_KEYS),e:'stone'});rd.draw.splice(Math.floor(rnd()*(rd.draw.length+1)),0,c.u);}});
   rd.hands0=rd.hands;rd.disc0=rd.disc;
   draw();rd.first=0;return true;}
+// 기록: 라운드마다 낸 족보·점수·버린 카드 (화면의 📜, 최근 3라운드는 run.plog에 저장)
+const cardTxt=c=>(PK_SUITS[c.s]?PK_SUITS[c.s].icon:'')+({11:'J',12:'Q',13:'K',14:'A'}[c.r]||c.r);
+function pkLog(t){const rd=run.rd;if(!rd)return;(rd.log=rd.log||[]).push(t);if(rd.log.length>120)rd.log.shift();}
 function canPlay(uids){const rd=run.rd;if(run.phase!=='play'||!uids.length||uids.length>R.maxPlay)return false;if(!uids.every(u=>rd.hand.includes(u)))return false;
   const b=bossFx();if(b&&b.must5&&uids.length<Math.min(5,rd.hand.length))return false;return true;}
 function play(uids){if(!canPlay(uids))return null;const rd=run.rd,b=bossFx();
@@ -189,6 +192,7 @@ function play(uids){if(!canPlay(uids))return null;const rd=run.rd,b=bossFx();
   const id0=evalHand(cardsOf(uids),flags()).id;if(b&&b.arm&&run.levels[id0]>1)run.levels[id0]--;
   const res=scorePlay(uids,false);
   rd.score+=res.total;rd.types.push(res.id);
+  pkLog(`${HAND[res.id].name} Lv${res.lv||1} · ${cardsOf(uids).map(cardTxt).join(' ')}`);pkLog(res.blocked?'   · 점수 없음':`   · 칩 ${res.chips} × 배수 ${res.mult} = ${res.total}점 (합계 ${rd.score}/${rd.target})`);
   (run.hist=run.hist||[]).push({p:cardsOf(uids).map(c=>({r:c.r,s:c.s,e:c.e,ed:c.ed,rb:c.rb,bc:c.bc})),h:cardsOf(rd.hand.filter(u=>!uids.includes(u))).map(c=>({r:c.r,s:c.s,e:c.e,ed:c.ed,rb:c.rb})),last:rd.hands===1,d:rd.disc});
   if(run.hist.length>10)run.hist.shift();
   run.plays[res.id]=(run.plays[res.id]||0)+1;run.stats.hands++;ctr('hands');ctr('p_'+res.id);
@@ -223,12 +227,13 @@ function play(uids){if(!canPlay(uids))return null;const rd=run.rd,b=bossFx();
   rd.sleepIdx=res.sleep>=0?res.sleep:null;return res;}
 function discard(uids){const rd=run.rd;if(run.phase!=='play'||!rd.disc||!uids.length||uids.length>R.maxPlay||!uids.every(u=>rd.hand.includes(u)))return false;
   const cs=cardsOf(uids),first=!rd.discUsed,b=bossFx(),out={ok:1};
+  pkLog(`버림 · ${cs.map(cardTxt).join(' ')}`);
   run.jokers.slice().forEach(J=>{const d=JK[J.id];if(d.discard)d.discard({first,run},J,cs);});
   if(first&&hasJ('magmar')){const id=evalHand(cs,flags()).id;if(id){run.levels[id]++;out.lvup=id;}}
   cs.filter(c=>c.rb==='purple').forEach(()=>{if(run.cons.length<mods().cs){run.cons.push(randTM());out.tm=1;}});
   ctr('disc');ctr('discCards',cs.length);rd.discUsed++;
   rd.hand=rd.hand.filter(u=>!uids.includes(u));rd.down=rd.down.filter(u=>rd.hand.includes(u));rd.disc--;draw(b&&b.serpent?3:null);return out;}
-function logRound(lose){const rd=run.rd;(run.rlog=run.rlog||[]).push({a:run.ante,b:run.blind,boss:run.blind===2?run.boss:'',t:rd.target,s:rd.score,h:(rd.hands0||R.hands)-rd.hands,d:(rd.disc0!=null?rd.disc0:R.discards)-rd.disc,ty:rd.types.slice(),m:run.money,j:run.jokers.map(J=>J.id),lose:lose?1:0});}
+function logRound(lose){const rd=run.rd;(run.plog=run.plog||[]).push({t:`배지 ${run.ante} · ${['작은','큰','보스'][run.blind]||''} 라운드 · ${lose?'짐':'이김'}`,l:[...(rd.log||[]),`결과: ${rd.score}/${rd.target}점`]});run.plog=run.plog.slice(-3);(run.rlog=run.rlog||[]).push({a:run.ante,b:run.blind,boss:run.blind===2?run.boss:'',t:rd.target,s:rd.score,h:(rd.hands0||R.hands)-rd.hands,d:(rd.disc0!=null?rd.disc0:R.discards)-rd.disc,ty:rd.types.slice(),m:run.money,j:run.jokers.map(J=>J.id),lose:lose?1:0});}
 function winRound(saved){const rd=run.rd,m=mods();logRound(0);run.stats.rounds++;const lines=[];
   if(saved)lines.push({t:'텅구리가 구해 줬어요! (텅구리는 떠났어요)',m:0});
   lines.push({t:`${blindInfo(run.blind).name} 이김`,m:rewardOf(run.blind)});

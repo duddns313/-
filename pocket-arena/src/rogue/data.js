@@ -211,8 +211,108 @@ const RG_CARDS=[
   {id:'tyranny',name:'폭군의 꼬리',type:'악',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmgPerWeak',n:12,per:4}],up:{fx:[{k:'dmgPerWeak',n:16,per:5}]}},
   // 9단계: 축을 잇는 희귀
   {id:'megarage',name:'대분노',type:'드래곤',cost:2,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'transformNow'},{k:'block',n:10}],up:{cost:1}},
+  // ---- 팬텀 (고오스 → 고우스트 → 팬텀 · 졸음과 잠): 졸음을 쌓아 재우고, 깨우지 않는 기술(변화)로 괴롭힘. 공격 기술은 잠든 적을 깨움
+  {id:'lick',name:'핥기',type:'고스트',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmg',n:6}],up:{fx:[{k:'dmg',n:9}]}},
+  {id:'hypnosis',name:'최면술',type:'에스퍼',cost:1,kind:'skill',r:'S',target:'foe',fx:[{k:'foe',doze:3}],up:{fx:[{k:'foe',doze:4}]}},
+  {id:'nightshade',name:'나이트헤드',type:'고스트',cost:1,kind:'skill',r:'S',target:'foe',fx:[{k:'dmgSleep',n:5}],up:{fx:[{k:'dmgSleep',n:7}]}},
+  // 😴최면: 졸음을 쌓고 잠을 늘림
+  {id:'yawn',name:'하품',type:'노말',cost:0,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',doze:2}],up:{fx:[{k:'foe',doze:3}]}},
+  {id:'confuseray',name:'이상한빛',type:'고스트',cost:1,kind:'skill',r:'C',target:'all',fx:[{k:'foe',doze:2}],up:{fx:[{k:'foe',doze:3}]}},
+  {id:'meanlook',name:'검은눈빛',type:'노말',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'foe',doze:4,weak:1}],up:{fx:[{k:'foe',doze:5,weak:1}]}},
+  {id:'disable',name:'사슬묶기',type:'노말',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'foe',doze:2},{k:'draw',n:2}],up:{fx:[{k:'foe',doze:3},{k:'draw',n:2}]}},
+  {id:'deepsleep',name:'깊은 잠',type:'에스퍼',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',deepSleep:1}],up:{cost:0}},
+  {id:'dreamland',name:'꿈나라',type:'에스퍼',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',dreamland:1}],up:{cost:1}},
+  {id:'hypnomist',name:'최면 안개',type:'에스퍼',cost:1,kind:'skill',r:'R',target:'all',exhaust:true,fx:[{k:'foe',doze:5}],up:{fx:[{k:'foe',doze:7}]}},
+  // 🌙악몽: 잠든 적에게 깨우지 않는 피해
+  {id:'nightmare',name:'악몽',type:'고스트',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',nightmare:4}],up:{fx:[{k:'foe',nightmare:6}]}},
+  {id:'dreameater',name:'꿈먹기',type:'에스퍼',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'dmgSleep',n:6},{k:'lifesteal'}],up:{fx:[{k:'dmgSleep',n:9},{k:'lifesteal'}]}},
+  {id:'hex',name:'병상첨병',type:'고스트',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'dmgPerStatus',n:4,per:4}],up:{fx:[{k:'dmgPerStatus',n:6,per:5}]}},
+  {id:'baddreams',name:'나쁜 꿈',type:'악',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',badDreams:4}],up:{fx:[{k:'self',badDreams:6}]}},
+  {id:'nightmarex',name:'악몽의 늪',type:'고스트',cost:1,kind:'skill',r:'U',target:'foe',exhaust:true,fx:[{k:'nightmareX',n:2}],up:{cost:0}},
+  {id:'dreamfeast',name:'꿈 포식',type:'고스트',cost:2,kind:'skill',r:'R',target:'foe',exhaust:true,fx:[{k:'dmgSleep',n:10},{k:'killMaxHp',n:3}],up:{fx:[{k:'dmgSleep',n:14},{k:'killMaxHp',n:4}]}},
+  {id:'nmlord',name:'악몽의 주인',type:'고스트',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',nmGrow:2}],up:{cost:1}},
+  // 👻그림자: 공격 — 잠든 적을 깨우는 대신 크게
+  {id:'shadowpunch',name:'섀도펀치',type:'고스트',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'pierce',n:7}],up:{fx:[{k:'pierce',n:10}]}},
+  {id:'astonish',name:'놀래키기',type:'고스트',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmgSleep',n:5,mul:3}],up:{fx:[{k:'dmgSleep',n:7,mul:3}]}},
+  {id:'shadowsneak',name:'야습',type:'고스트',cost:0,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:4},{k:'draw',n:1}],up:{fx:[{k:'dmg',n:6},{k:'draw',n:1}]}},
+  {id:'shadowball',name:'섀도볼',type:'고스트',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:14},{k:'foe',vuln:1}],up:{fx:[{k:'dmg',n:18},{k:'foe',vuln:1}]}},
+  {id:'ominouswind',name:'괴상한바람',type:'고스트',cost:2,kind:'atk',r:'U',target:'all',fx:[{k:'dmg',n:6},{k:'self',atk:1}],up:{fx:[{k:'dmg',n:8},{k:'self',atk:1}]}},
+  {id:'suckerpunch',name:'기습',type:'악',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgIfFoeAtk',n:6,hi:12}],up:{fx:[{k:'dmgIfFoeAtk',n:8,hi:16}]}},
+  {id:'phantomforce',name:'섀도다이브',type:'고스트',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmgSleep',n:13}],up:{fx:[{k:'dmgSleep',n:18}]}},
+  // 해금 💀저주: 체력을 내주고 줄지 않는 피해
+  {id:'gcurse',name:'저주',type:'고스트',cost:0,kind:'skill',r:'C',target:'foe',fx:[{k:'hpLoss',n:4},{k:'foe',curse:3}],up:{fx:[{k:'hpLoss',n:4},{k:'foe',curse:4}]}},
+  {id:'spite',name:'원한',type:'고스트',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'dmg',n:5},{k:'foe',curse:1}],up:{fx:[{k:'dmg',n:7},{k:'foe',curse:2}]}},
+  {id:'painsplit',name:'아픔나누기',type:'노말',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'dmgLostHalf',n:2}],up:{fx:[{k:'dmgLostHalf',n:5}]}},
+  {id:'cursedoll',name:'저주 인형',type:'고스트',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',curseDoll:1}],up:{cost:0}},
+  {id:'cursedream',name:'악몽의 저주',type:'고스트',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'foe',curse:2,doze:2}],up:{fx:[{k:'foe',curse:3,doze:3}]}},
+  {id:'perishsong',name:'멸망의노래',type:'노말',cost:2,kind:'skill',r:'R',target:'all',exhaust:true,fx:[{k:'foe',curse:5}],up:{fx:[{k:'foe',curse:7}]}},
+  // 해금 ☠️독: 독도 잠을 깨우지 않음
+  {id:'sludge',name:'오물공격',type:'독',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:6},{k:'foe',poison:3}],up:{fx:[{k:'dmg',n:8},{k:'foe',poison:4}]}},
+  {id:'poisongas',name:'독가스',type:'독',cost:1,kind:'skill',r:'C',target:'all',fx:[{k:'foe',poison:3}],up:{fx:[{k:'foe',poison:5}]}},
+  {id:'toxicdream',name:'독몽',type:'독',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'foe',poison:4,doze:2}],up:{fx:[{k:'foe',poison:6,doze:3}]}},
+  {id:'gunkshot',name:'더스트슈트',type:'독',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:18},{k:'foe',poison:4}],up:{fx:[{k:'dmg',n:24},{k:'foe',poison:5}]}},
+  // 해금 🌑숨기: 그림자 속에서 버팀
+  {id:'shadowhide',name:'그림자 숨기',type:'고스트',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:7},{k:'blockIfSleep',n:4}],up:{fx:[{k:'block',n:10},{k:'blockIfSleep',n:4}]}},
+  {id:'vanish',name:'사라지기',type:'고스트',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:5},{k:'draw',n:1}],up:{fx:[{k:'block',n:7},{k:'draw',n:1}]}},
+  {id:'substitute',name:'대타출동',type:'노말',cost:1,kind:'def',r:'U',target:'self',fx:[{k:'hpLoss',n:4},{k:'block',n:14}],up:{fx:[{k:'hpLoss',n:4},{k:'block',n:18}]}},
+  {id:'nightveil',name:'밤의 장막',type:'고스트',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',sleepGuard:3}],up:{fx:[{k:'self',sleepGuard:4}]}},
+  {id:'shadowdance',name:'그림자 춤',type:'고스트',cost:0,kind:'def',r:'U',target:'self',fx:[{k:'block',n:4},{k:'draw',n:1}],up:{fx:[{k:'block',n:6},{k:'draw',n:1}]}},
+  {id:'perfectdark',name:'칠흑',type:'고스트',cost:2,kind:'def',r:'R',target:'self',exhaust:true,fx:[{k:'ghost'}],up:{cost:1}},
+  {id:'nightparade',name:'백귀야행',type:'고스트',cost:2,kind:'skill',r:'R',target:'all',exhaust:true,fx:[{k:'foe',doze:3,curse:2,poison:3}],up:{cost:1}},
+  // ---- 메타몽 (흉내): 「변신」으로 적 하나를 골라 그 모습이 되고, 흉내 카드가 그 적의 기술이 됨. mimX = 흉내 중에 덧붙는 효과
+  {id:'transform',name:'변신',type:'노말',cost:0,kind:'skill',r:'S',target:'foe',innate:true,exhaust:true,fx:[{k:'mimic'}],up:{fx:[{k:'mimic'},{k:'drawMimic',n:1}]}},
+  {id:'mimicmove',name:'흉내내기',type:'노말',cost:1,kind:'atk',r:'S',target:'foe',mimic:true,fx:[{k:'dmg',n:4}],up:{fx:[{k:'dmg',n:6}]}},
+  {id:'mimtemp',name:'따라하기',type:'노말',cost:0,kind:'skill',r:'X',target:'foe',mimic:true,fx:[]},
+  // 🎭흉내: 흉내 카드를 더 자주·더 세게
+  {id:'mimicplus',name:'흉내 연습',type:'노말',cost:1,kind:'atk',r:'C',target:'foe',mimic:true,mimX:[{k:'draw',n:1}],fx:[{k:'dmg',n:4},{k:'draw',n:1}],up:{fx:[{k:'dmg',n:6},{k:'draw',n:1}]}},
+  {id:'copycat',name:'따라하기',type:'노말',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'copyIntent'}],up:{cost:0}},
+  {id:'mimicfetch',name:'다시 흉내',type:'노말',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'drawMimic',n:1}],up:{fx:[{k:'drawMimic',n:1},{k:'draw',n:1}]}},
+  {id:'mirrormove',name:'따라쟁이',type:'비행',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'repeatMimic'}],up:{cost:0}},
+  {id:'mimicmaster',name:'흉내 달인',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',mimicPlus:2}],up:{fx:[{k:'self',mimicPlus:3}]}},
+  {id:'mimicclone',name:'분열',type:'노말',cost:1,kind:'skill',r:'U',target:'self',fx:[{k:'cloneMimic'}],up:{cost:0}},
+  {id:'mimicflow',name:'흉내의 달인',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',mimicFlow:1}],up:{cost:1}},
+  // 🫠말랑: 말랑한 몸으로 버팀
+  {id:'acidarmor',name:'녹기',type:'독',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:8}],up:{fx:[{k:'block',n:11}]}},
+  {id:'bounce',name:'말랑 튕기기',type:'노말',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:5},{k:'draw',n:1}],up:{fx:[{k:'block',n:7},{k:'draw',n:1}]}},
+  {id:'stickybody',name:'끈적 몸',type:'독',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'block',n:4},{k:'foe',weak:1}],up:{fx:[{k:'block',n:6},{k:'foe',weak:1}]}},
+  {id:'stretch',name:'늘어나기',type:'노말',cost:2,kind:'def',r:'U',target:'all',fx:[{k:'block',n:13},{k:'foe',weak:1}],up:{fx:[{k:'block',n:17},{k:'foe',weak:1}]}},
+  {id:'gooey',name:'끈적끈적',type:'독',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',gooey:1}],up:{cost:0}},
+  {id:'reform',name:'원래대로',type:'노말',cost:1,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'heal',n:7},{k:'cleanse'}],up:{fx:[{k:'heal',n:10},{k:'cleanse'}]}},
+  {id:'elastic',name:'탄성',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',keepHalf:1}],up:{cost:1}},
+  // 🔁재변신: 여러 적을 흉내 낼수록
+  {id:'retransform',name:'다시 변신',type:'노말',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'mimic'},{k:'draw',n:1}],up:{cost:0}},
+  {id:'tfguard',name:'변신 방패',type:'노말',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'blockIfTf',n:6,bonus:4}],up:{fx:[{k:'blockIfTf',n:8,bonus:5}]}},
+  {id:'tfjoy',name:'변신의 기쁨',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',tfJoy:6}],up:{fx:[{k:'self',tfJoy:9}]}},
+  {id:'quicktf',name:'순간 변신',type:'노말',cost:0,kind:'skill',r:'U',target:'foe',exhaust:true,fx:[{k:'mimic'},{k:'drawMimic',n:1}],up:{fx:[{k:'mimic'},{k:'drawMimic',n:2}]}},
+  {id:'tfstrike',name:'변신 일격',type:'노말',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgTf',n:6,per:3}],up:{fx:[{k:'dmgTf',n:8,per:4}]}},
+  {id:'tfburst',name:'변신 폭발',type:'노말',cost:2,kind:'atk',r:'R',target:'all',fx:[{k:'dmgTf',n:6,per:6}],up:{fx:[{k:'dmgTf',n:8,per:8}]}},
+  {id:'perfecttf',name:'완벽한 변신',type:'노말',cost:1,kind:'skill',r:'R',target:'foe',exhaust:true,fx:[{k:'mimic'},{k:'addMimic',n:2}],up:{fx:[{k:'mimic'},{k:'addMimic',n:3}]}},
+  // 해금 📈능력 복사: 적의 공격↑·막기를 빼앗음
+  {id:'psychup',name:'자기암시',type:'노말',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'copyAtk',min:1}],up:{cost:0}},
+  {id:'snatch',name:'가로채기',type:'악',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'stealBlock'},{k:'block',n:3}],up:{fx:[{k:'stealBlock'},{k:'block',n:6}]}},
+  {id:'imitatestat',name:'복제 세포',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',copyBuff:1}],up:{cost:0}},
+  {id:'powerswap',name:'파워스웹',type:'에스퍼',cost:1,kind:'skill',r:'U',target:'foe',exhaust:true,fx:[{k:'stealAtk'}],up:{cost:0}},
+  {id:'mimicpower',name:'흉내 강타',type:'노말',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgIntent',n:8}],up:{cost:1}},
+  {id:'copystats',name:'능력 복사',type:'노말',cost:2,kind:'skill',r:'R',target:'all',exhaust:true,fx:[{k:'stealAtk'},{k:'self',atk:1}],up:{cost:1}},
+  // 해금 🪞되돌리기: 맞은 만큼 돌려줌
+  {id:'mirrorcoat',name:'미러코트',type:'에스퍼',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:5},{k:'self',counter:3}],up:{fx:[{k:'block',n:7},{k:'self',counter:4}]}},
+  {id:'counter',name:'카운터',type:'격투',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:4},{k:'self',counter:5}],up:{fx:[{k:'block',n:6},{k:'self',counter:6}]}},
+  {id:'metalburst',name:'메탈버스트',type:'강철',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgBlocked',n:4}],up:{fx:[{k:'dmgBlocked',n:6}]}},
+  {id:'mirrorbody',name:'거울 몸',type:'강철',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',mirrorBody:3}],up:{fx:[{k:'self',mirrorBody:4}]}},
+  {id:'payback',name:'앙갚음',type:'악',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgIfHit',n:7}],up:{fx:[{k:'dmgIfHit',n:10}]}},
+  {id:'mirrorshield',name:'거울 반사',type:'에스퍼',cost:2,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'reflectAll'}],up:{cost:1}},
+  // 해금 🖌️스케치: 흉내 낸 기술을 덱에 남김
+  {id:'sketch',name:'스케치',type:'노말',cost:1,kind:'skill',r:'U',target:'foe',exhaust:true,fx:[{k:'sketch'}],up:{cost:0}},
+  {id:'memory',name:'기억의 힘',type:'노말',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmgPerSketch',n:5,per:2}],up:{fx:[{k:'dmgPerSketch',n:7,per:3}]}},
+  {id:'recall',name:'떠올리기',type:'노말',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'fetchSketch',n:1}],up:{fx:[{k:'fetchSketch',n:1},{k:'draw',n:1}]}},
+  {id:'sketchblock',name:'그림 방패',type:'노말',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'blockPerSketch',n:6,per:1}],up:{fx:[{k:'blockPerSketch',n:8,per:2}]}},
+  {id:'gallery',name:'화랑',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',gallery:2}],up:{fx:[{k:'self',gallery:3}]}},
+  {id:'masterpiece',name:'걸작',type:'노말',cost:1,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'drawPerSketch',max:4},{k:'energyNext',n:1}],up:{cost:0}},
+  {id:'dittoparade',name:'메타몽 대행진',type:'노말',cost:1,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'addMimic',n:3}],up:{cost:0}},
 ];
-const RG_CARD=Object.fromEntries(RG_CARDS.map(c=>[c.id,c]));
+// 스케치(메타몽)로 덱에 남긴 기술은 id로 그때그때 만든다(엔진의 RG_CARD_MAKE.fn)
+const RG_CARD_MAKE={fn:null};
+const RG_CARD=new Proxy(Object.fromEntries(RG_CARDS.map(c=>[c.id,c])),{get:(t,k)=>t[k]!==undefined||typeof k!=='string'||!RG_CARD_MAKE.fn?t[k]:RG_CARD_MAKE.fn(t,k)});
 /* 시작 포켓몬: 체력 · 시작 덱 · 배울 수 있는 기술(보상 후보) — 자기 타입 기술 + 노말 기술 */
 const RG_STARTERS=[
   {id:'charmander',gimShort:'🔥 [[열기]] — 불꽃 기술을 쓸수록 쌓여요. 5 이상이면 불꽃 피해 +3',dex:4,name:'파이리',type:'불꽃',hp:80,gimmick:'heat',deck:['scratch','scratch','scratch','scratch','curl','curl','curl','curl','ember','flarecharge'],
@@ -231,6 +331,14 @@ const RG_STARTERS=[
    gimText:'💢 격분: 적에게 맞을 때마다 +2(막아도 차요). 10이 되면 이번 전투 동안 갸라도스로 변신 — 공격 피해 ×1.5, 턴이 끝날 때마다 격분 -4, 0이 되면 돌아와요. 잉어킹일 때는 공격 피해 ×0.75. 1막 보스를 이기면 갸라도스로 진화하고, 그때부터는 메가 갸라도스로 변신해요.',
    paths:['버티기 — 비늘 세우기·참기·되받아치기','벼랑 끝 — 바둥바둥·이를 악물기·죽기살기','폭주 — 각성·끓어오르는 분노·분풀이'],
    evo:[{dex:130,name:'갸라도스',hp:10},{dex:130,name:'갸라도스',hp:8,mega:true}],learn:['brace','revenge','bide','scalearmor','protect','counterstrike','thrash','grit','doubleedge','reversal','karprest','brink','endeavor','bite','twister','awaken','hurricane','longfury','hyperbeam','furyblast','surgepower']},
+  {id:'gastly',gimShort:'😪 [[잠기운]] — 쌓이면 적이 [[잠듦]]. 잠든 적은 공격 기술에 맞으면 깨요',dex:92,name:'고오스',type:'고스트',hp:70,gimmick:'dream',deck:['lick','lick','lick','lick','curl','curl','curl','hypnosis','hypnosis','nightshade'],
+   gimText:'😪 잠기운: 최면 기술로 쌓여요. 적마다 기준(약한 적 4 · 강적 6 · 보스 8)에 닿으면 잠들어서 행동을 건너뛰어요(보스는 1번, 나머지는 2번). 잠들 때마다 기준이 3씩 올라가요. 잠든 적은 공격 기술에 맞으면 깨요 — 변화 기술·독·저주받음·가위눌림은 깨우지 않아요. 고우스트로 진화하면 기준 -1, 팬텀으로 진화하면 잠든 적이 처음 맞는 공격 한 번은 깨지 않아요.',
+   paths:['최면 — 하품·이상한빛·꿈나라','악몽 — 악몽·꿈먹기·나쁜 꿈','그림자 — 놀래키기·섀도볼·섀도다이브(잠든 적을 깨우며 크게)'],
+   evo:[{dex:93,name:'고우스트',hp:10},{dex:94,name:'팬텀',hp:12}],learn:['yawn','confuseray','meanlook','disable','deepsleep','dreamland','hypnomist','nightmare','dreameater','hex','baddreams','nightmarex','dreamfeast','nmlord','shadowpunch','astonish','shadowsneak','shadowball','ominouswind','suckerpunch','phantomforce']},
+  {id:'ditto',gimShort:'🎭 [[흉내]] — 「변신」으로 고른 적의 기술을 내 카드로',dex:132,name:'메타몽',type:'노말',hp:74,gimmick:'mimic',deck:['transform','mimicmove','mimicmove','mimicmove','mimicmove','tackle','tackle','curl','curl','curl'],
+   gimText:'🎭 흉내: 전투를 시작하면 「변신」이 늘 손에 있어요. 적 하나를 골라 쓰면 그 적의 모습이 되고, 흉내 카드(흉내내기 등)가 그 적의 기술로 바뀌어요 — 카드마다 그 적의 기술 하나씩. 기술의 세기는 막에 따라 커지고, 비용은 세기에 따라 0~3. 보스를 이길 때마다 흉내 낸 기술이 세져요(×1.25 → ×1.5).',
+   paths:['흉내 — 흉내 연습·따라하기·흉내 달인','말랑 — 녹기·끈적끈적·탄성','다시 변신 — 다시 변신·변신의 기쁨·변신 폭발'],
+   evo:[{dex:132,name:'메타몽',hp:10,mim:1},{dex:132,name:'메타몽',hp:12,mim:2}],learn:['mimicplus','copycat','mimicfetch','mirrormove','mimicmaster','mimicclone','mimicflow','acidarmor','bounce','stickybody','stretch','gooey','reform','elastic','retransform','tfguard','tfjoy','quicktf','tfstrike','tfburst','perfecttf']},
 ];
 /* 노말(무색): 어느 덱에서나 늘 이득인 유틸만. 보상 화면엔 안 나오고 상점·이벤트에서만 */
 const RG_NORMAL=['workup','endure','metronome','quickatk','growl','leer','focus','recover'];
@@ -379,6 +487,8 @@ const RG_BLESS=[
   {id:'b_charmander',starter:'charmander',label:'꺼지지 않는 불꽃',desc:'지닌 물건 「뜨거운바위」 · 기술 「불티」',fx:{relicId:'heatrock',cardId:'spark'}},
   {id:'b_squirtle',starter:'squirtle',label:'비를 부르는 껍질',desc:'지닌 물건 「축축한바위」 · 기술 「빗방울」',fx:{relicId:'damprock',cardId:'raindrop'}},
   {id:'b_bulbasaur',starter:'bulbasaur',label:'햇살 정원',desc:'지닌 물건 「태양의돌」 · 기술 「햇살 받기」',fx:{relicId:'sunstone',cardId:'sunbask'}},
+  {id:'b_gastly',starter:'gastly',label:'라벤더 타운의 밤',desc:'지닌 물건 「푹신 베개」 · 기술 「저주」',fx:{relicId:'pillow',cardId:'gcurse'}},
+  {id:'b_ditto',starter:'ditto',label:'메타몽의 놀이터',desc:'지닌 물건 「흉내 카드」 · 기술 「스케치」',fx:{relicId:'copycard',cardId:'sketch'}},
   {id:'b_magikarp',starter:'magikarp',label:'붉은 호수',desc:'지닌 물건 「분노의경혈」 · 기술 「높이 튀어오르기」',fx:{relicId:'angerpoint',cardId:'highsplash'}},
 ];
 /* 1장 상록숲: 만남은 역할을 섞어 "누구부터 칠까"를 고민하게 짠다 */
@@ -579,6 +689,12 @@ const RG_UNLOCKS={
   magikarp:[{cards:['highsplash','finisher','scaryface']},{cards:['splashstorm','crunch','icefang']},{cards:['karppride','moxie','intimidate']},
     {relics:['goldscale','kingsrock','blackglasses']},{cards:['flop','earthquake','roar']},{cards:['karpswarm','pursuit','taunt']},
     {cards:['legendkarp','gluttony','tyranny']},{relics:['splashtrophy','victoryflag','intimcrest']},{cards:['megarage'],relics:['megaring']},{shiny:true,bless:'b_magikarp'}],
+  gastly:[{cards:['gcurse','sludge','shadowhide']},{cards:['spite','poisongas','vanish']},{cards:['cursedoll','toxicdream','nightveil']},
+    {relics:['grudgetag','venomfang','shadowcloak']},{cards:['painsplit','toxic','substitute']},{cards:['cursedream','venoshock','shadowdance']},
+    {cards:['perishsong','gunkshot','perfectdark']},{relics:['reapercloth','sludgeheart','spooklamp']},{cards:['nightparade'],relics:['gengarite']},{shiny:true,bless:'b_gastly'}],
+  ditto:[{cards:['psychup','mirrorcoat','sketch']},{cards:['snatch','counter','memory']},{cards:['imitatestat','mirrorbody','recall']},
+    {relics:['mirrorpendant','sketchpad','imposterring']},{cards:['powerswap','metalburst','sketchblock']},{cards:['mimicpower','payback','gallery']},
+    {cards:['copystats','mirrorshield','masterpiece']},{relics:['masterbrush','mirrorarmor','eviolite']},{cards:['dittoparade'],relics:['perfectcell']},{shiny:true,bless:'b_ditto'}],
 };
 // 해금 기술은 그 포켓몬이 배울 수 있는 기술에 덧붙임(잠겨 있으면 보상 후보에서 빠짐)
 for(const s of RG_STARTERS)for(const u of RG_UNLOCKS[s.id]||[])for(const id of u.cards||[])if(!s.learn.includes(id))s.learn.push(id);
@@ -588,6 +704,8 @@ const RG_AXES={
   squirtle:{shell:['🐢','철벽 껍질'],switch:['🔄','자세 전환'],surge:['🌊','물살 연타'],fort:['🛡️','껍질 반격'],rain:['🌧️','비'],wave:['🏄','파도타기']},
   bulbasaur:{poison:['☠️','독 정원'],life:['💚','생명 정원'],bloom:['🌸','가시·개화'],powder:['🌫️','가루'],sun:['☀️','햇빛'],vine:['🌿','덩굴']},
   magikarp:{guard:['🛡️','버티기'],cliff:['🩸','벼랑 끝'],rampage:['🌊','폭주'],splash:['🐟','튀어오르기'],moxie:['😤','자기과신'],intim:['😱','위협']},
+  gastly:{hyp:['😴','최면'],nm:['🌙','악몽'],shadow:['👻','그림자'],curse:['💀','저주'],poison:['☠️','독'],hide:['🌑','숨기']},
+  ditto:{mim:['🎭','흉내'],blob:['🫠','말랑'],retf:['🔁','다시 변신'],stat:['📈','능력 복사'],mirror:['🪞','되돌리기'],sketch:['🖌️','스케치']},
 };
 const RG_CARD_AX={
   charmander:{ember:'burn',willowisp:'burn',firespin:'burn',firefang:'burn',inferno:'burn',incinerate:'burn',smokescreen:'burn',
@@ -614,6 +732,18 @@ const RG_CARD_AX={
     highsplash:'splash',splashstorm:'splash',karppride:'splash',flop:'splash',karpswarm:'splash',legendkarp:'splash',
     finisher:'moxie',crunch:'moxie',moxie:'moxie',earthquake:'moxie',pursuit:'moxie',gluttony:'moxie',
     scaryface:'intim',icefang:'intim',intimidate:'intim',roar:'intim',taunt:'intim',tyranny:'intim'},
+  gastly:{hypnosis:'hyp',yawn:'hyp',confuseray:'hyp',meanlook:'hyp',disable:'hyp',deepsleep:'hyp',dreamland:'hyp',hypnomist:'hyp',
+    nightshade:'nm',nightmare:'nm',dreameater:'nm',hex:'nm',baddreams:'nm',nightmarex:'nm',dreamfeast:'nm',nmlord:'nm',
+    lick:'shadow',shadowpunch:'shadow',astonish:'shadow',shadowsneak:'shadow',shadowball:'shadow',ominouswind:'shadow',suckerpunch:'shadow',phantomforce:'shadow',
+    gcurse:'curse',spite:'curse',painsplit:'curse',cursedoll:'curse',cursedream:'curse',perishsong:'curse',nightparade:'curse',
+    sludge:'poison',poisongas:'poison',toxicdream:'poison',toxic:'poison',venoshock:'poison',gunkshot:'poison',
+    shadowhide:'hide',vanish:'hide',substitute:'hide',nightveil:'hide',shadowdance:'hide',perfectdark:'hide'},
+  ditto:{transform:'mim',mimicmove:'mim',mimicplus:'mim',copycat:'mim',mimicfetch:'mim',mirrormove:'mim',mimicmaster:'mim',mimicclone:'mim',mimicflow:'mim',dittoparade:'mim',
+    acidarmor:'blob',bounce:'blob',stickybody:'blob',stretch:'blob',gooey:'blob',reform:'blob',elastic:'blob',
+    retransform:'retf',tfguard:'retf',tfjoy:'retf',quicktf:'retf',tfstrike:'retf',tfburst:'retf',perfecttf:'retf',
+    psychup:'stat',snatch:'stat',imitatestat:'stat',powerswap:'stat',mimicpower:'stat',copystats:'stat',
+    mirrorcoat:'mirror',counter:'mirror',metalburst:'mirror',mirrorbody:'mirror',payback:'mirror',mirrorshield:'mirror',
+    sketch:'sketch',memory:'sketch',recall:'sketch',sketchblock:'sketch',gallery:'sketch',masterpiece:'sketch'},
 };
 
 /* 지닌 물건(유물): 강적·보스 보상, 상점 */
@@ -688,6 +818,34 @@ const RG_RELICS={
   blackglasses:{r:'U',name:'검은안경',icon:'🕶️',for:'fury',text:'약화 걸린 적에게 맞으면 격분 +1 더'},
   intimcrest:{r:'R',name:'겁주는 갈기',icon:'🦁',for:'fury',text:'약화 걸린 적에게 주는 피해 +3'},
   megaring:{r:'R',name:'메가링',icon:'💍',for:'fury',text:'변신할 때 기력 +1 · 카드 1장 뽑기'},
+  // 팬텀 (dream)
+  dreamshard:{r:'C',name:'꿈 조각',icon:'🌙',for:'dream',text:'적이 잠들 때마다 카드 1장 뽑기'},
+  pillow:{r:'C',name:'푹신 베개',icon:'🛏️',for:'dream',text:'전투를 시작할 때 모든 적 잠기운 2'},
+  nmcharm:{r:'U',name:'악몽의 부적',icon:'🧿',for:'dream',text:'가위눌림을 걸 때 +2'},
+  moonlace:{r:'U',name:'달빛 레이스',icon:'🎀',for:'dream',text:'잠든 적이 있으면 턴을 시작할 때 막기 4'},
+  sleepmask:{r:'U',name:'수면 안대',icon:'😴',for:'dream',text:'잠든 적을 공격하면 그 피해 ×1.5'},
+  darkorb:{r:'R',name:'검은 수정',icon:'🔮',for:'dream',text:'적이 잠들면 기력 +1 (턴마다 한 번)'},
+  grudgetag:{r:'U',name:'원한의 부적',icon:'🏷️',for:'dream',text:'저주받음을 걸 때 +1'},
+  venomfang:{r:'U',name:'독 송곳니',icon:'🦷',for:'dream',text:'독을 걸 때 +1'},
+  shadowcloak:{r:'U',name:'그림자 망토',icon:'🧥',for:'dream',text:'전투마다 처음 받는 공격 피해 0'},
+  reapercloth:{r:'U',name:'영계의천',icon:'🕸️',for:'dream',text:'저주받은 적이 쓰러질 때마다 체력 5 회복'},
+  sludgeheart:{r:'R',name:'독몽의 심장',icon:'💜',for:'dream',text:'잠든 적의 독은 줄지 않아요'},
+  spooklamp:{r:'R',name:'도깨비 등불',icon:'🏮',for:'dream',text:'잠든 적이 있으면 턴을 시작할 때 카드 1장 뽑기'},
+  gengarite:{r:'R',name:'팬텀나이트',icon:'💠',for:'dream',text:'적이 잠들 때마다 모든 적에게 피해 6'},
+  // 메타몽 (mimic)
+  quickpowder:{r:'C',name:'스피드파우더',icon:'💨',for:'mimic',text:'첫 턴에 카드 2장 더 뽑기'},
+  metalpowder:{r:'C',name:'메탈파우더',icon:'⚙️',for:'mimic',text:'흉내 중이면 턴을 시작할 때 막기 3'},
+  copycard:{r:'U',name:'흉내 카드',icon:'🃏',for:'mimic',text:'흉내 낼 때 흉내 카드 1장 뽑기'},
+  dittoflag:{r:'U',name:'메타몽 깃발',icon:'🏳️',for:'mimic',text:'흉내 낼 때 그 적 약화 1'},
+  mimicmask:{r:'U',name:'흉내 가면',icon:'🎭',for:'mimic',text:'흉내 낸 기술의 피해·막기 +1'},
+  transformgem:{r:'R',name:'변신 보석',icon:'💎',for:'mimic',text:'흉내 낼 때마다 기력 +1'},
+  mirrorpendant:{r:'U',name:'거울 목걸이',icon:'🪞',for:'mimic',text:'턴을 시작할 때 카운터 2'},
+  sketchpad:{r:'U',name:'스케치북',icon:'📒',for:'mimic',text:'스케치할 때 카드 2장 뽑기'},
+  imposterring:{r:'U',name:'괴짜 반지',icon:'💍',for:'mimic',text:'흉내 중에 적을 쓰러뜨리면 카드 1장 뽑기'},
+  masterbrush:{r:'R',name:'명인의 붓',icon:'🖌️',for:'mimic',text:'스케치한 기술의 비용 -1'},
+  mirrorarmor:{r:'R',name:'거울 갑옷',icon:'🛡️',for:'mimic',text:'턴마다 처음 맞는 공격 피해 절반'},
+  eviolite:{r:'R',name:'진화의휘석',icon:'🪨',for:'mimic',text:'받는 공격 피해 -2'},
+  perfectcell:{r:'R',name:'완벽한 세포',icon:'🧬',for:'mimic',text:'전투를 시작할 때 체력이 가장 많은 적을 흉내'},
 };
 
 
@@ -719,7 +877,7 @@ const RG_GLOSSARY={
   poison:{cat:'상태',icon:'☠️',name:'독',text:'자기 턴이 시작될 때 수치만큼 피해를 받고 1 줄어요. [[막기]]로 막을 수 없어요.'},
   burn:{cat:'상태',icon:'🔥',name:'화상',text:'자기 턴이 끝날 때 피해 4를 받고 1 줄어요.'},
   leech:{cat:'상태',icon:'🌱',name:'씨뿌리기',text:'적에게 심는 기생 씨앗. 내 턴이 끝날 때마다 그 적에게 수치만큼 피해를 주고 그 절반만큼 내가 회복해요. 그 뒤 수치가 1 줄어요. 쌓이지 않고 더 큰 값으로 바뀌어요.'},
-  sleep:{cat:'상태',icon:'💤',name:'잠듦',text:'다음 행동을 한 번 건너뛰어요.'},
+  sleep:{cat:'상태',icon:'💤',name:'잠듦',aka:['잠든 적','잠들'],text:'수치만큼 행동을 건너뛰어요. 공격 기술에 맞으면 깨요.'},
   rain:{cat:'꼬부기',icon:'🌧️',name:'비',aka:['비바라기','🌧️ 비'],text:'날씨. 숫자는 남은 턴 수(턴이 끝날 때마다 1 줄어요, 최대 8). 비가 오는 동안 물 기술이 때릴 때마다 피해 +2.'},
   ingrain:{cat:'이상해씨',icon:'🌾',name:'뿌리박기',text:'특성. 매 턴 시작할 때 수치만큼 [[막기]]를 얻어요.'},
   axis:{cat:'기본',icon:'🧭',name:'덱 방향',aka:['덱 방향','축'],text:'카드 아래 작은 표시(예: ✨ 불티 연타)는 그 카드가 어느 방향의 덱과 맞물리는지 알려 줘요. 포켓몬마다 기본 방향 3개와 [[해금]]으로 열리는 방향 3개. 한 방향을 모아도, 두 방향을 섞어도 돼요.'},
@@ -783,6 +941,29 @@ const RG_GLOSSARY={
   moxie:{cat:'잉어킹',icon:'😤',name:'자기과신',text:'특성. 적을 쓰러뜨릴 때마다 [[공격↑]] +수치.'},
   intimidate:{cat:'잉어킹',icon:'😱',name:'위협',text:'특성. 턴을 시작할 때 모든 적에게 [[약화]] 수치.'},
   taunt:{cat:'잉어킹',icon:'😠',name:'도발',text:'적의 다음 행동이 그 적의 가장 센 공격으로 바뀌어요.'},
+  doze:{cat:'팬텀',icon:'😪',name:'잠기운',text:'적에게 쌓여요. 그 적의 기준(약한 적 4 · 강적 6 · 보스 8)에 닿으면 [[잠듦]]. 잠들 때마다 기준이 3씩 올라가요. 잠든 동안에는 기준 바로 아래까지만 쌓여요.'},
+  nightmare:{cat:'팬텀',icon:'🌙',name:'가위눌림',text:'[[잠듦]] 상태로 행동을 건너뛸 때마다 피해 수치.'},
+  gcurse:{cat:'팬텀',icon:'💀',name:'저주받음',text:'적의 차례가 시작될 때마다 피해 수치. 줄지 않아요.'},
+  shadowsleep:{cat:'팬텀',icon:'👻',name:'고스트 진화',text:'고오스 → 고우스트([[잠기운]] 기준 -1) → 팬텀. 팬텀이 되면 [[잠듦]] 상태인 적이 처음 맞는 공격 한 번은 깨지 않아요.'},
+  deepsleep:{cat:'팬텀',icon:'💤',name:'깊은 잠',text:'특성. 적이 잠들 때 [[잠듦]] +수치.'},
+  dreamland:{cat:'팬텀',icon:'☁️',name:'꿈나라',text:'특성. 턴을 시작할 때 모든 적 [[잠기운]] +수치.'},
+  baddreams:{cat:'팬텀',icon:'😈',name:'나쁜 꿈',text:'특성. [[잠듦]] 상태로 행동을 건너뛰는 적은 피해 수치를 더 받아요.'},
+  nmlord:{cat:'팬텀',icon:'👁️',name:'악몽의 주인',text:'특성. 내 턴이 끝날 때 잠든 적마다 [[가위눌림]] +수치.'},
+  sleepguard:{cat:'팬텀',icon:'🌑',name:'밤의 장막',text:'특성. 턴을 시작할 때 잠든 적마다 [[막기]] 수치.'},
+  cursedoll:{cat:'팬텀',icon:'🪆',name:'저주 인형',text:'특성. 체력을 잃을 때마다 무작위 적 [[저주받음]] +수치.'},
+  ghost:{cat:'팬텀',icon:'👻',name:'칠흑',text:'이번 적 차례에 받는 공격 피해 0.'},
+  mimic:{cat:'메타몽',icon:'🎭',name:'흉내',aka:['흉내 중','흉내 낸','흉내 낼','흉내 카드'],text:'「변신」 등으로 고른 적의 모습이 돼요. 흉내 카드가 그 적의 기술로 바뀌어요(카드마다 그 적의 기술 하나씩). 수치는 막에 따라 커지고, 비용은 세기에 따라 0~3. 전투가 끝나면 원래대로.'},
+  innate:{cat:'메타몽',icon:'✋',name:'처음부터 손에',text:'전투를 시작하면 늘 첫 손에 들어와요.'},
+  sketchkw:{cat:'메타몽',icon:'🖌️',name:'스케치',aka:['스케치한'],text:'적의 다음 행동을 카드로 만들어 덱에 영구히 넣어요. 그 카드는 그 기술 그대로예요.'},
+  mimicplus:{cat:'메타몽',icon:'🎭',name:'흉내 달인',text:'특성. 흉내 낸 기술의 피해·막기 +수치.'},
+  mimicflow:{cat:'메타몽',icon:'🌀',name:'흉내의 달인',text:'특성. 흉내 낸 기술을 쓸 때마다 카드 1장 뽑기 (턴마다 2번까지).'},
+  gooey:{cat:'메타몽',icon:'🫠',name:'끈적끈적',text:'특성. 나를 공격한 적에게 [[약화]] 수치.'},
+  keephalf:{cat:'메타몽',icon:'🟣',name:'탄성',text:'특성. 턴이 바뀌어도 [[막기]]의 절반이 남아요.'},
+  tfjoy:{cat:'메타몽',icon:'🎉',name:'변신의 기쁨',text:'특성. [[흉내]] 낼 때마다 [[막기]] 수치 · 카드 1장 뽑기.'},
+  mirrorbody:{cat:'메타몽',icon:'🪞',name:'거울 몸',text:'특성. 공격을 막아 낼 때마다 그 적에게 피해 수치.'},
+  gallery:{cat:'메타몽',icon:'🖼️',name:'화랑',text:'특성. [[스케치]]한 기술의 피해·막기 +수치.'},
+  copybuff:{cat:'메타몽',icon:'🧬',name:'복제 세포',text:'특성. [[흉내]] 낼 때 그 적의 [[공격↑]]만큼(최소 1) 내 공격↑.'},
+  reflectall:{cat:'메타몽',icon:'🪞',name:'거울 반사',text:'이번 적 차례에 받는 공격 피해를 그 적에게 돌려주고 나는 받지 않아요.'},
 };
 RG_GLOSSARY.metronome={cat:'기본',icon:'☝️',name:'손가락흔들기',text:'쓰면 내가 배울 수 있는 고급·희귀 기술 중 하나가 무작위로 공짜 발동돼요. 한 번 쓰면 [[소멸]].'};
 RG_GLOSSARY.endure={cat:'기본',icon:'🧱',name:'버티기',aka:['이번 턴 체력이 1 아래로 안 떨어짐','이번 턴 쓰러지지 않음'],text:'이번 턴에는 어떤 피해를 받아도 체력이 1 아래로 떨어지지 않아요. 다음 내 턴이 시작되면 풀려요.'};

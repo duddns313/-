@@ -329,3 +329,13 @@ img.rlc{width:1.55em;height:1.55em;vertical-align:-.42em;image-rendering:pixelat
 .rgtf{display:block;margin-top:3px;padding-top:3px;border-top:1px dashed #0003;font-size:.92em;color:#1d5592}.rgtf.on{border:0;margin:0 0 2px;padding:0;font-weight:bold;color:#1d6fc0}
 img.shiny.s-magikarp{filter:hue-rotate(30deg) saturate(1.4) brightness(1.15)}img.shiny.s-magikarp.d130,img.shiny.s-magikarp.d10041{filter:hue-rotate(150deg) saturate(1.5) brightness(1.05)}
 #rogue .rghero .rgstand.me img.d130,#rogue .rghero .rgstand.me img.d10041{translate:14px 0}
+/* 팬텀: 잠든 적(흐리게 + 💤) · 잠기운 n/기준 · 메타몽: 흉내 중엔 앞모습을 뒤집어 적 쪽을 봄 */
+.rgfoe.asleep .rgstand img{filter:saturate(.55) brightness(.92);animation:rgsnooze 2.4s ease-in-out infinite}
+.rgfoe.asleep .rgstand::after{content:'💤';position:absolute;right:8%;top:4%;font-size:20px;animation:rgzz 2s ease-in-out infinite;pointer-events:none}
+.rgfoe .rgstand{position:relative}
+@keyframes rgsnooze{50%{transform:translateY(3px) rotate(-3deg)}}@keyframes rgzz{0%{opacity:0;transform:translate(0,6px) scale(.8)}50%{opacity:1}100%{opacity:0;transform:translate(6px,-10px) scale(1.1)}}
+.rgst.doze{background:#5b4a8a33;color:#e7dcff}
+.rggim.dream b{color:#cdb8ff}.rggim.dream em{color:#d9c6ff}.rggim.mimic b{color:#e3c8ff}.rggim.mimic em{color:#f0d9ff}
+#rogue .rghero .rgstand.me img.mim{transform:scaleX(-1)}
+img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{filter:hue-rotate(160deg) saturate(1.4)}
+@media (prefers-reduced-motion:reduce){.rgfoe.asleep .rgstand img,.rgfoe.asleep .rgstand::after{animation:none}}

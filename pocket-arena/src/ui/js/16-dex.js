@@ -160,12 +160,16 @@ function collectionDetail(id,after){
   L.querySelector('#cDis').onclick=()=>{if(n<=0)return;SAVE.collection[id]=n-1;SAVE.dust+=gain;save();refresh();collectionDetail(id,after);};
 }
 
+/* 덱 줄 아래: 주요 포켓몬 6마리 + 많이 든 타입 3개 (덱을 열지 않아도 어떤 덱인지 보이게) */
+function dkMore(d){const mons=d.list.map(id=>CARDS[id]).filter(c=>c&&c.kind==='pokemon');if(!mons.length)return '';const tc={};mons.forEach(c=>tc[c.type]=(tc[c.type]||0)+1);
+  const top=[...new Set(mons.slice().sort((a,b)=>RORDER.indexOf(b.r)-RORDER.indexOf(a.r)||b.cost-a.cost).map(c=>c.dex))].slice(0,6);
+  return `<div class="dk-more"><span class="dk-mons">${top.map(x=>`<img src="${spr(x)}" alt="">`).join('')}</span><span class="dk-types">${Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,n])=>`<i style="--tc:${TYPE_COLOR[t]||'#888'}">${t} ${n}</i>`).join('')}</span></div>`;}
 function viewDecks(){
   const V=$('#view');
   V.innerHTML=`<p class="lead">덱은 30장, 같은 카드는 2장까지(전설은 1장) 넣을 수 있어요.</p>
     <div class="decklist">${SAVE.decks.map((d,i)=>{const chk=deckCheck(d.list);const lead=d.list.map(id=>CARDS[id]).filter(c=>c.kind==='pokemon').sort((a,b)=>RORDER.indexOf(b.r)-RORDER.indexOf(a.r)||b.cost-a.cost)[0];
       return `<div class="deckrow${i===SAVE.active?' on':''}">${lead?`<img class="spr" src="${spr(lead.dex)}" alt="">`:'<span style="width:52px;text-align:center;font-size:28px">🗂️</span>'}<div class="di"><b>${esc(d.name)}</b><small class="${chk.ok?'ok':'no'}">${chk.ok?'✓ ':''}${esc(chk.msg)}</small>${i===SAVE.active?'<small> · 대전에 사용 중</small>':''}</div>
-        ${i!==SAVE.active?`<button type="button" class="smallbtn2" data-use="${i}">사용</button>`:''}<button type="button" class="smallbtn2" data-edit="${i}">편집</button></div>`;}).join('')}</div>
+        ${i!==SAVE.active?`<button type="button" class="smallbtn2" data-use="${i}">사용</button>`:''}<button type="button" class="smallbtn2" data-edit="${i}">편집</button>${dkMore(d)}</div>`;}).join('')}</div>
     ${SAVE.decks.length<6?'<button type="button" class="wide" id="dNew">＋ 새 덱 만들기</button>':''}`;
   V.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{SAVE.active=+b.dataset.use;save();showHome();});
   V.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEditor(+b.dataset.edit));

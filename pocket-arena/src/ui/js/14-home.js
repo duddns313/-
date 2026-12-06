@@ -61,17 +61,22 @@ function partnerSheet(){
   L.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{SAVE.partner=b.dataset.pt||null;save();closeLayer();showHome('battle');});
 }
 /* 모드 타일 2×2: 모험 · 배틀연구소 · 포켓몬 로드 · 오늘의 미션 (큰 배너를 줄여 메인을 정리, v1.5) */
+let PRIM='';/* 뽑기 탭: 지금 쓸 수 있는 첫 번째 열기 버튼만 빨강 */
 function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch,s)).length,ln=LAB.stages.filter(s=>stDone(LAB,s)&&!stNew(LAB,s)).length,r=RGS();
   const claimable=D.list.some(m=>mDone(m)&&!m.claimed);
-  const tile=(attr,bg,icon,title,sub,dot)=>`<button type="button" class="mtile" ${attr} style="--bg:url(bg/${bg}.png)"><span class="mt-icon">${icon}</span><b>${title}</b><small>${sub}</small>${dot?'<i class="mt-dot"></i>':''}</button>`;
+  // 모드 칸: 이모지 대신 그 모드를 대표하는 포켓몬 도트 그림, 모험(이야기)은 넓게, 나머지 넷은 2×2
+  const S=d=>`<img class="spr" src="${spr(d)}" alt="">`;
+  const tile=(attr,bg,art,title,sub,o={})=>`<button type="button" class="mtile${o.wide?' wide':''}" ${attr} style="--bg:url(bg/${bg}.png)"><span class="mt-art">${art}</span><span class="mt-txt"><b>${title}${o.isNew?'<i class="mt-new">NEW</i>':''}</b><small>${sub}</small>${o.live?'<em class="mt-live">▶ 이어하기</em>':''}</span>${o.dot?'<i class="mt-dot"></i>':''}</button>`;
   const bs=(SAVE.bg||{}),bgl=bs.game&&!bs.game.over&&bs.game.phase!=='pick';
-  const bgTile=`<button type="button" class="mtile wide" data-bgm style="--bg:url(bg/johto.png)"><span class="mt-icon">🏟️</span><span class="mt-txt"><b>포켓몬 전장</b><small>${bgl?`이어하기 · ${bs.game.round}라운드 · ❤️${bs.game.players[0].hp}`:bs.stats&&bs.stats.games?`${bs.stats.games}판 · 최고 ${bs.stats.best}등`:'8명 중 마지막까지 살아남기 · 자동 전투'}</small></span>${bs.stats&&bs.stats.games?'':'<i class="mt-new">NEW</i>'}</button>`;
   const pks=SAVE.pk||{},pkl=pks.run&&!pks.run.over;
-  const pkTile=`<button type="button" class="mtile wide pkt" data-pkm style="--bg:url(bg/city.png)"><span class="mt-icon">🃏</span><span class="mt-txt"><b>포커몬 <i class="mt-new">NEW</i></b><small>${pkl?`이어하기 · 배지 ${Math.min(pks.run.ante,8)}/8 · 💰${pks.run.money}`:pks.stats&&pks.stats.runs?`${pks.stats.runs}판 · 클리어 ${pks.stats.wins}번`:'포켓몬 카드로 포커 족보! 점수를 폭발시켜 관장 8명을 이겨라'}</small></span></button>`;
-  return `<section class="modes">${bgTile}${pkTile}${tile(`data-adv="${ch.id}"`,ch.bg,ch.icon,`모험 · ${ch.name}`,`${an}/${ch.stages.length}${ch.stages.some(s=>stNew(ch,s))?' · 🆕':''}`)}
-    ${LAB.stages.length?tile('data-adv="lab"','city','🔬','배틀연구소',`${ln}/${LAB.stages.length}`):''}
-    ${tile('data-rogue','forest','🐾','포켓몬 로드',r.run?`${r.run.name} · ${r.run.floor}층`:`최고 ${r.stats.best}층`)}
-    ${tile('data-missions','meadow','📋','오늘의 미션',`${claimedN}/3${D.bonus?' ✓':''}`,claimable)}</section>`;}
+  const advNew=ch.stages.some(s=>stNew(ch,s));
+  return `<section class="modes">
+    ${tile(`data-adv="${ch.id}"`,ch.bg,S(25),`모험 ${ch.num}장 · ${ch.name}`,`이야기와 퍼즐 · ${an}/${ch.stages.length} 완료${advNew?' · 🆕 새 이야기':''}`,{wide:1,dot:advNew})}
+    ${tile('data-bgm','johto',S(68),'포켓몬 전장',bgl?`${bs.game.round}라운드 · ❤️${bs.game.players[0].hp}`:bs.stats&&bs.stats.games?`${bs.stats.games}판 · 최고 ${bs.stats.best}등`:'8명 중 마지막까지',{live:bgl,isNew:!(bs.stats&&bs.stats.games)})}
+    ${tile('data-pkm','city',S(52),'포커몬',pkl?`배지 ${Math.min(pks.run.ante,8)}/8 · 💰${pks.run.money}`:pks.stats&&pks.stats.runs?`${pks.stats.runs}판 · 클리어 ${pks.stats.wins}번`:'카드로 포커 족보',{live:pkl,isNew:!(pks.stats&&pks.stats.runs)})}
+    ${tile('data-rogue','forest',S(r.run?r.run.dex:1),'포켓몬 로드',r.run?`${r.run.name} · ${r.run.act||1}막 ${r.run.floor}층`:`최고 ${r.stats.best}층`,{live:!!r.run})}
+    ${LAB.stages.length?tile('data-adv="lab"','city',S(137),'배틀연구소',`고난도 퍼즐 · ${ln}/${LAB.stages.length}`):''}</section>
+    <button type="button" class="mstrip${claimable?' can':''}" data-missions><b>📋 오늘의 미션</b><span class="ms-bar"><i style="width:${claimedN/3*100}%"></i></span><small>${claimedN}/3${D.bonus?' ✓':''}</small>${claimable?'<em>받기!</em>':'<span class="ms-go">›</span>'}</button>`;}
 function missionsSheet(){ensureDaily();const D=SAVE.daily;
   const rows=D.list.map((m,i)=>{const d=MISSIONS[m.k],done=mDone(m);
     return `<div class="mrow mis${done?' done':''}${m.claimed?' claimed':''}"><div class="mi">${d.text(m)}<small>${m.claimed?'받았어요':`보상 ${rewardText(d.reward)}`} · ${m.prog}/${d.goal}</small><div class="mbar"><i style="width:${m.prog/d.goal*100}%"></i></div></div>
@@ -192,10 +197,10 @@ function viewPacks(){
     <div class="pk-concepts">${pk.region?`<span>${pk.region===2?'🆕 치코리타·브케인·리아코부터 루기아·칠색조까지, 2세대 카드만 나와요':'🗾 피카츄부터 뮤까지, 1세대 카드만 나와요'} (${COLLECTIBLE.filter(c=>PA.genOf(c)===pk.region).length}종)</span>`:pk.concepts.map(id=>(c=>`<span>${c.icon} ${c.name}</span>`)(CONCEPTS.find(x=>x.id===id))).join('')}</div>
     <p class="timer" id="freeTimer">${SAVE.freeReady>0?`무료 팩 ${SAVE.freeReady}개 준비됨`:`다음 무료 팩까지 ${left()}`}</p>
     <div style="display:flex;flex-direction:column;gap:8px">
-      <button type="button" class="wide red" id="pFree" ${SAVE.freeReady>0?'':'disabled'}>무료로 열기 (${SAVE.freeReady}/${ECON.freeMax})</button>
-      <button type="button" class="wide" id="pTicket" ${SAVE.tickets>0?'':'disabled'}>🎫 팩 티켓으로 열기 (${SAVE.tickets}개)</button>
-      <button type="button" class="wide" id="pCoin" ${SAVE.coins>=ECON.pack?'':'disabled'}>🪙 ${ECON.pack}코인으로 열기</button>
-      <div class="multi"><button type="button" class="wide red" id="pTicket10" ${SAVE.tickets>=2?'':'disabled'}>🎫 티켓 모두 · ${Math.max(2,Math.min(MANY_MAX,SAVE.tickets))}팩</button><button type="button" class="wide" id="pCoin10" ${coinN()>=2?'':'disabled'}>🪙 코인 모두 · ${Math.max(2,coinN())}팩</button></div>
+      ${(()=>{PRIM=SAVE.freeReady>0?'pFree':SAVE.tickets>0?'pTicket':SAVE.coins>=ECON.pack?'pCoin':'';return '';})()}<button type="button" class="wide${PRIM==='pFree'?' red':''}" id="pFree" ${SAVE.freeReady>0?'':'disabled'}>무료로 열기 (${SAVE.freeReady}/${ECON.freeMax})</button>
+      <button type="button" class="wide${PRIM==='pTicket'?' red':''}" id="pTicket" ${SAVE.tickets>0?'':'disabled'}>🎫 팩 티켓으로 열기 (${SAVE.tickets}개)</button>
+      <button type="button" class="wide${PRIM==='pCoin'?' red':''}" id="pCoin" ${SAVE.coins>=ECON.pack?'':'disabled'}>🪙 ${ECON.pack}코인으로 열기</button>
+      <div class="multi"><button type="button" class="wide" id="pTicket10" ${SAVE.tickets>=2?'':'disabled'}>🎫 티켓 모두 · ${Math.max(2,Math.min(MANY_MAX,SAVE.tickets))}팩</button><button type="button" class="wide" id="pCoin10" ${coinN()>=2?'':'disabled'}>🪙 코인 모두 · ${Math.max(2,coinN())}팩</button></div>
     </div>
     <div class="panel"><h2 class="sec">나올 확률 (1~4번째 장)</h2>
       <div class="rates">${[['C','62%'],['U','33%'],['R','3%'],['E','1.5%'],['L','0.3%']].map(([r,p])=>`<div style="--rc:var(--r-${r})">${RARITY[r].m}<br>${RARITY[r].n}<br>${p}</div>`).join('')}</div>

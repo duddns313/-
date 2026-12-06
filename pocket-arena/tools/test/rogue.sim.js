@@ -3,7 +3,7 @@
 //  2) 1장 전체(일반 6 · 강한 만남 4 · 강적 2 · 쉼터 2 · 보스)를 보상 고르기까지 자동으로 — 보스까지 깨는 비율
 const fs=require('fs'),vm=require('vm'),path=require('path');const ctx={console,Math,JSON,Date};ctx.globalThis=ctx;vm.createContext(ctx);
 for(const f of ['engine.js','rogue.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..','..',f),'utf8'),ctx);
-const SMART=!!process.env.SMART;const RG=ctx.RG,N=+process.argv[2]||40;if(process.env.LOCKED)RG.setProgress(process.env.LOCKED.startsWith("{")?JSON.parse(process.env.LOCKED):{});/* LOCKED=1: 해금 전 상태로 */ if(process.argv[3])Object.assign(RG.SCALE,JSON.parse(process.argv[3]));
+const SMART=!!process.env.SMART;const RG=ctx.RG,N=+process.argv[2]||40;if(process.env.LOCKED)RG.setProgress(process.env.LOCKED.startsWith("{")?JSON.parse(process.env.LOCKED):{});/* LOCKED=1: 해금 전 상태로 */ if(process.argv[3])Object.assign(RG.SCALE,JSON.parse(process.argv[3]));if(process.env.FURY)Object.assign(RG.FURY,JSON.parse(process.env.FURY));/* FURY='{"karp":0.8}': 잉어킹 수치 실험 */
 // 사람 대신 두는 간단한 플레이어: 들어올 피해만큼 막고, 남는 기력으로 가장 아픈 곳을 친다
 function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
   const inc=C.foes.filter(f=>f.hp>0&&f.intent&&f.intent.dmg).reduce((t,f)=>t+RG.dmgToHero(f,f.intent.dmg)*(f.intent.hits||1),0);
@@ -19,7 +19,7 @@ function autoTurn(){const C=RG.C;for(let g=0;g<12&&!C.over;g++){
       if(e.k==='blockToDmg')v+=C.hero.block;
       // 기믹: 열기 · 자세 · 정원
       const H=C.hero,atkInHand=C.hand.filter(x=>RG.cardOf(x).kind==='atk').length;
-      if(e.k==='heat')v+=e.n*1.5;if(e.k==='heatBlast'&&tgt)v+=Math.min(tgt.hp+tgt.block,RG.dmgToFoe(c,e.n+H.heat*e.per,tgt));
+      if(e.k==='heat')v+=e.n*1.5;if(e.k==='fury')v+=e.n*1.5;if(e.k==='transformNow')v+=12;if(['dmgLost','dmgLostHalf','dmgHalfHp','dmgIfHit','dmgHitCount','dmgFuryPer','dmgSplash','dmgIfWeak','dmgPerWeak'].includes(e.k)&&tgt)v+=Math.min(tgt.hp+tgt.block,RG.dmgToFoe(c,e.n||8,tgt));if(e.k==='furyBlast'&&tgt)v+=Math.min(tgt.hp+tgt.block,RG.dmgToFoe(c,e.per*(C.hero.fury||0),tgt))-(C.hero.tf?8:4);if(e.k==='heatBlast'&&tgt)v+=Math.min(tgt.hp+tgt.block,RG.dmgToFoe(c,e.n+H.heat*e.per,tgt));
       if(e.k==='dmgBurn'&&tgt)v+=RG.dmgToFoe(c,e.n+(tgt.st.burn>0?e.bonus:0),tgt);if(e.k==='burnX')v+=live.reduce((t,f)=>t+f.st.burn,0)*2;
       if(e.k==='stance'){if(e.s==='shell'&&H.stance!=='shell')v+=inc*0.5+(H.st.switchBlock||0)*1.1+(H.st.switchDmg||0);if(e.s==='surge'&&H.stance!=='surge')v+=atkInHand*3-inc*0.3+(H.st.switchBlock||0)*0.5+(H.st.switchDmg||0);}
       if(e.k==='dmgStance'&&tgt)v+=RG.dmgToFoe(c,e.n,tgt)*(H.stance==='surge'?2:1)+(H.stance==='shell'?Math.min(need,e.shellBlock):0);
@@ -56,7 +56,8 @@ function stateValue(C,base){const h=C.hero;if(h.hp<=0)return -1e4;let v=0;
   if(C.over==='win')v+=200;
   const hpLoss=base.hp-h.hp;v-=hpLoss*(h.hp<h.maxHp*0.35?3.2:2.2);
   v+=(h.st.atk||0)*6+(h.st.def||0)*4+(h.st.regen||0)*3+(h.heat||0)*0.6+(h.st.rain||0)*1+(h.st.sun||0)*1+(h.seeds?h.seeds.length*2:0)+(h.slots||3)*1.5;
-  for(const k of ['combo','heatKeep','magmaArmor','keepBlock','rainDish','ripple','powderHell','chloro','solarPower','multiHit','guardAtk','corruption','leafArmor','switchBlock','switchDmg','switchEnergy','ingrain','autoSeed','blaze'])if(h.st[k])v+=4;
+  if(h.gimmick==='fury')v+=h.tf?10+(h.fury||0)*0.8:(h.fury||0)*1.3;
+  for(const k of ['furyGuard','brink','longFury','surgePower','karpPride','legendKarp','moxie','intimidate','combo','heatKeep','magmaArmor','keepBlock','rainDish','ripple','powderHell','chloro','solarPower','multiHit','guardAtk','corruption','leafArmor','switchBlock','switchDmg','switchEnergy','ingrain','autoSeed','blaze'])if(h.st[k])v+=4;
   v+=Math.min(h.block,20)*0.2-(h.st.weak||0)*1-(h.st.vuln||0)*1.5-(h.st.poison||0)*1.5;return v;}
 function smartTurn(){const C0=RG.C;C0.foes.forEach((f,i)=>{if(f.uid==null)f.uid=i;});
   const base={hp:C0.hero.hp,foes:Object.fromEntries(C0.foes.map(f=>[f.uid,Math.max(0,f.hp)]))};
@@ -71,7 +72,8 @@ function smartTurn(){const C0=RG.C;C0.foes.forEach((f,i)=>{if(f.uid==null)f.uid=
   dfs(cloneC(C0),[],0);RG.C=C0;RG.rngSet(rs);
   for(const [key,fi] of best||[]){if(C0.over)break;const i=C0.hand.findIndex(r=>r.id+(r.up?'+':'')===key);if(i<0||!RG.canPlay(i))break;RG.playCard(i,fi);}
   if(!C0.over)RG.endTurn();}
-function fight(run,foes,kind){RG.startCombat(run,foes,kind);for(let t=0;t<40&&!RG.C.over;t++){if(SMART)smartTurn();else autoTurn();}const r=RG.endCombat();return r;}
+const TF={n:0,tf:0,first:0,turns:0,len:0,byAct:{}};
+function fight(run,foes,kind){RG.startCombat(run,foes,kind);for(let t=0;t<40&&!RG.C.over;t++){if(SMART)smartTurn();else autoTurn();}const C=RG.C;if(C.hero.gimmick==='fury'){const a=TF.byAct[(run.act||1)+'막 '+kind]||(TF.byAct[(run.act||1)+'막 '+kind]={n:0,tf:0,first:0,turns:0,len:0});for(const o of [TF,a]){o.n++;o.len+=C.turn;if(C.tfTurn!=null){o.tf++;o.first+=C.tfTurn;o.turns+=(C.tfTurns||0);}}}const r=RG.endCombat();return r;}
 // 1) 만남별
 console.log('== 시작 덱으로 만남별 (승률 · 평균 잃는 체력)');
 for(const s of RG.STARTERS){const row=[];for(const [kind,list] of [['약',RG.ACT1.weak],['강',RG.ACT1.strong],['강적',RG.ACT1.elite.map(x=>x)],['보스',[RG.ACT1.boss]]]){let w=0,lost=0,n=0;
@@ -115,4 +117,5 @@ for(const [s,axis] of CONF){AXIS=axis;let clear=0,reach=0,hpAtBoss=0;const actCl
     for(const id of new Set(run.deck.map(c=>c.id).concat(run.relics))){const b=byCard[id]||(byCard[id]={n:0,w:0,s:s.name});b.n++;if(alive)b.w++;}}
   if(START>1){const rc=actReach.slice(START).length?actClear[START-1]:0;console.log(`${s.name}: ${START}막 도착 ${actClear[START-1]} → 보스까지 ${Math.round(actReach[START]/Math.max(1,actClear[START-1])*100)}% → ${START}막 돌파 ${Math.round(actClear[START]/Math.max(1,actClear[START-1])*100)}%`);continue;}
   console.log(`${s.name}${axis?' '+RG.AXES[s.id][axis].join(''):''}: 보스까지 ${Math.round(reach/N*100)}% (도착 체력 ${reach?Math.round(hpAtBoss/reach):'-'}) · 1장 클리어 ${Math.round(actClear[1]/N*100)}%`+(NACT>1?` · 2막 ${Math.round(actClear[2]/N*100)}% · 3막(완주) ${Math.round(actClear[3]/N*100)}%`:''));if(process.env.MAPS)console.log('   지역별 돌파율: '+Object.entries(byMap).map(([k,v])=>`${RG.MAPS[k].name} ${Math.round(v.w/v.n*100)}%(${v.n})`).join(' · '));}
+if(TF.n)for(const [k,o] of [['전체',TF],...Object.entries(TF.byAct).sort().map(([a,o])=>[a,o])])console.log(`  잉어킹 변신 ${k}: 전투 ${o.n} · 변신한 전투 ${Math.round(o.tf/o.n*100)}% · 첫 변신 평균 ${(o.first/Math.max(1,o.tf)).toFixed(1)}턴째 · 변신 유지 ${(o.turns/Math.max(1,o.tf)).toFixed(1)}턴 · 전투 길이 ${(o.len/o.n).toFixed(1)}턴`);
 if(process.env.CARDS)console.log(Object.entries(byCard).filter(([,b])=>b.n>=15).sort((a,b)=>a[1].w/a[1].n-b[1].w/b[1].n).map(([id,b])=>`${b.s} ${(RG.CARD[id]||RG.RELICS[id]).name} ${Math.round(b.w/b.n*100)}% (${b.n})`).join('\n'));

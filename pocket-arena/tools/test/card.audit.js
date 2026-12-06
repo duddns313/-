@@ -17,6 +17,10 @@ const V={ // 효과별 가치 (적 1명 기준, 모두 대상이면 ×1.5)
   dmgStorm:e=>e.n+4,dmgPerDiscard:e=>e.n+e.per*2,dmgBlocked:e=>e.n+5,rampage:e=>e.n+e.inc,dmgPerSeed:e=>e.n*2,hitsPerSeed:e=>e.n*(2+(e.plus||0))+2,
   hitsSlots:e=>e.n*3+3,hitsSkillHand:e=>e.n*1.5,blockToDmg:()=>8,blockToDmgAll:()=>10,dmgToBlock:e=>e.n*1.8,blockIfShell:e=>e.n*0.6,blockRain:()=>3,
   blockPerHeat:e=>e.n*4,lifesteal:()=>2,discardRand:()=>-1,rainX:()=>6,healSun:e=>e.n*2,growth:e=>((e.atk||0)*10+(e.def||0)*8)*1.4,
+  // 잉어킹: 격분 1 ≈ 1.5점(10이면 3턴 동안 ×1.5) · 조건부 피해는 평균적인 상황으로
+  fury:e=>e.n*1.5,hpLoss:e=>-e.n*0.8,dmgLost:e=>e.n+20/e.per,dmgLostHalf:e=>e.n+10,dmgHalfHp:e=>(e.n+e.low)/2,dmgIfHit:e=>e.n*1.6,dmgHitCount:e=>e.n+e.per*4,
+  dmgFuryPer:e=>e.n+2,furyBlast:e=>e.per*5-3,dmgSplash:e=>e.n+e.per*2,hitsSplashDeck:e=>e.n*4.5,fetchSplash:()=>3,dmgIfWeak:e=>e.n*1.4,dmgPerWeak:e=>e.n+e.per*1.5,
+  furyPerWeak:e=>e.n*2.2,taunt:()=>-1,transformNow:()=>12,killEnergy:e=>e.n*2.5,killFury:e=>e.n*0.7,killBlock:e=>e.n*0.6,killMaxHp:e=>e.n*3,
   comboBonus:()=>4,heatEnergy:()=>3,dmgStance:e=>e.n*1.3+3,poisonX:()=>8,burnX:()=>10,dmgPerSeedX:()=>0,lifestealX:()=>0,
 };
 const rows=[];

@@ -163,6 +163,54 @@ const RG_CARDS=[
   {id:'sunvine',name:'햇빛 덩굴',type:'풀',cost:2,kind:'atk',r:'R',target:'foe',sunFree:true,fx:[{k:'hitsPerSeed',n:3,plus:1}],up:{fx:[{k:'hitsPerSeed',n:4,plus:1}]}},
   {id:'ingrain',name:'뿌리박기',type:'풀',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',ingrain:2}],up:{fx:[{k:'self',ingrain:3}]}},
   {id:'gigadrain',name:'기가드레인',type:'풀',cost:2,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:10},{k:'plant',s:'life'}],up:{fx:[{k:'dmg',n:14},{k:'plant',s:'life'}]}},
+  // ---- 잉어킹 (격분 · 변신): 맞을수록 격분이 차고, 가득 차면 이번 전투 동안 갸라도스로 변신. tf = 변신 중에 바뀌는 효과
+  {id:'karpsplash',name:'튀어오르기',type:'노말',cost:1,kind:'def',r:'S',target:'self',splash:true,fx:[{k:'block',n:5},{k:'fury',n:2}],tf:{kind:'atk',target:'foe',fx:[{k:'dmg',n:10}]},up:{fx:[{k:'block',n:8},{k:'fury',n:2}],tf:{kind:'atk',target:'foe',fx:[{k:'dmg',n:14}]}}},
+  {id:'flail',name:'바둥바둥',type:'노말',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmgLost',n:4,per:4}],up:{fx:[{k:'dmgLost',n:6,per:3}]}},
+  {id:'waterfall',name:'폭포오르기',type:'물',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmg',n:6},{k:'fury',n:2}],up:{fx:[{k:'dmg',n:9},{k:'fury',n:2}]}},
+  // 🛡️버티기: 막으면서 격분을 채우고, 맞은 만큼 되갚기
+  {id:'brace',name:'비늘 세우기',type:'물',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:7},{k:'fury',n:1}],up:{fx:[{k:'block',n:10},{k:'fury',n:1}]}},
+  {id:'revenge',name:'리벤지',type:'격투',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmgIfHit',n:6}],up:{fx:[{k:'dmgIfHit',n:8}]}},
+  {id:'bide',name:'참기',type:'노말',cost:1,kind:'def',r:'U',target:'self',fx:[{k:'block',n:6},{k:'self',bide:1}],up:{fx:[{k:'block',n:9},{k:'self',bide:1}]}},
+  {id:'scalearmor',name:'단단한 비늘',type:'물',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',furyGuard:1}],up:{cost:0}},
+  {id:'counterstrike',name:'되받아치기',type:'격투',cost:2,kind:'atk',r:'R',target:'all',fx:[{k:'dmgHitCount',n:6,per:2}],up:{fx:[{k:'dmgHitCount',n:8,per:3}]}},
+  // 🩸벼랑 끝: 체력을 내주고 격분·피해를 얻음
+  {id:'thrash',name:'난동부리기',type:'노말',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:10},{k:'recoil',n:3}],up:{fx:[{k:'dmg',n:14},{k:'recoil',n:3}]}},
+  {id:'grit',name:'이를 악물기',type:'노말',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'hpLoss',n:3},{k:'fury',n:4}],up:{fx:[{k:'hpLoss',n:3},{k:'fury',n:5}]}},
+  {id:'reversal',name:'기사회생',type:'격투',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgHalfHp',n:6,low:16}],up:{fx:[{k:'dmgHalfHp',n:8,low:20}]}},
+  {id:'karprest',name:'잠자기',type:'에스퍼',cost:1,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'heal',n:8}],up:{fx:[{k:'heal',n:12}]}},
+  {id:'brink',name:'벼랑 끝',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',brink:1}],up:{cost:0}},
+  {id:'endeavor',name:'죽기살기',type:'노말',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmgLostHalf',n:8}],up:{fx:[{k:'dmgLostHalf',n:13}]}},
+  // 🌊폭주: 변신을 앞당기고, 오래 끌고, 변신 중에 세지는 기술
+  {id:'bite',name:'물기',type:'악',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmgFuryPer',n:6,per:2}],up:{fx:[{k:'dmgFuryPer',n:8,per:2}]}},
+  {id:'twister',name:'회오리',type:'드래곤',cost:1,kind:'atk',r:'C',target:'all',fx:[{k:'dmg',n:5}],tf:{fx:[{k:'dmg',n:5,hits:2}]},up:{fx:[{k:'dmg',n:7}],tf:{fx:[{k:'dmg',n:7,hits:2}]}}},
+  {id:'awaken',name:'각성',type:'노말',cost:1,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'fury',n:6}],up:{fx:[{k:'fury',n:8}]}},
+  {id:'hurricane',name:'폭풍',type:'비행',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:14}],tf:{target:'all',fx:[{k:'dmg',n:14}]},up:{fx:[{k:'dmg',n:19}],tf:{target:'all',fx:[{k:'dmg',n:19}]}}},
+  {id:'longfury',name:'끓어오르는 분노',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',longFury:2}],up:{cost:0}},
+  {id:'furyblast',name:'분풀이',type:'악',cost:1,kind:'atk',r:'R',target:'foe',fx:[{k:'furyBlast',per:3}],up:{fx:[{k:'furyBlast',per:4}]}},
+  {id:'surgepower',name:'용의 기세',type:'드래곤',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',surgePower:1}],up:{cost:1}},
+  // 해금 🐟튀어오르기: 튀어오르기를 많이 쓸수록
+  {id:'highsplash',name:'높이 튀어오르기',type:'노말',cost:0,kind:'def',r:'C',target:'self',splash:true,fx:[{k:'block',n:3},{k:'fury',n:1}],tf:{kind:'atk',target:'foe',fx:[{k:'dmg',n:6}]},up:{fx:[{k:'block',n:5},{k:'fury',n:1}],tf:{kind:'atk',target:'foe',fx:[{k:'dmg',n:8}]}}},
+  {id:'splashstorm',name:'물보라',type:'물',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgSplash',n:4,per:2}],up:{fx:[{k:'dmgSplash',n:6,per:3}]}},
+  {id:'karppride',name:'잉어킹의 자존심',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',karpPride:3}],up:{fx:[{k:'self',karpPride:4}]}},
+  {id:'flop',name:'파닥파닥',type:'노말',cost:0,kind:'skill',r:'U',target:'self',fx:[{k:'draw',n:1},{k:'fetchSplash'}],up:{fx:[{k:'draw',n:2},{k:'fetchSplash'}]}},
+  {id:'karpswarm',name:'잉어킹 떼',type:'물',cost:2,kind:'atk',r:'U',target:'all',fx:[{k:'hitsSplashDeck',n:3}],up:{fx:[{k:'hitsSplashDeck',n:4}]}},
+  {id:'legendkarp',name:'전설의 잉어킹',type:'노말',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',legendKarp:1}],up:{cost:1}},
+  // 해금 😤자기과신: 쓰러뜨릴수록
+  {id:'finisher',name:'마무리 깨물기',type:'악',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:7},{k:'killEnergy',n:1}],up:{fx:[{k:'dmg',n:10},{k:'killEnergy',n:1}]}},
+  {id:'crunch',name:'깨물어부수기',type:'악',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:15},{k:'killFury',n:5}],up:{fx:[{k:'dmg',n:20},{k:'killFury',n:5}]}},
+  {id:'moxie',name:'자기과신',type:'악',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',moxie:1}],up:{cost:0}},
+  {id:'earthquake',name:'지진',type:'땅',cost:2,kind:'atk',r:'U',target:'all',fx:[{k:'dmg',n:9},{k:'killBlock',n:5}],up:{fx:[{k:'dmg',n:12},{k:'killBlock',n:5}]}},
+  {id:'pursuit',name:'추격',type:'악',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgLow',n:6}],up:{fx:[{k:'dmgLow',n:9}]}},
+  {id:'gluttony',name:'포식',type:'악',cost:2,kind:'atk',r:'R',target:'foe',exhaust:true,fx:[{k:'dmg',n:14},{k:'killMaxHp',n:3}],up:{fx:[{k:'dmg',n:18},{k:'killMaxHp',n:4}]}},
+  // 해금 😱위협: 적을 약화시키고, 약화 걸린 적을 노림
+  {id:'scaryface',name:'겁나는얼굴',type:'노말',cost:1,kind:'skill',r:'C',target:'all',fx:[{k:'foe',weak:1},{k:'fury',n:2}],up:{fx:[{k:'foe',weak:2},{k:'fury',n:2}]}},
+  {id:'icefang',name:'얼음엄니',type:'얼음',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmgIfWeak',n:6}],up:{fx:[{k:'dmgIfWeak',n:8}]}},
+  {id:'intimidate',name:'위협',type:'악',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',intimidate:1}],up:{cost:1}},
+  {id:'roar',name:'울부짖기',type:'노말',cost:1,kind:'skill',r:'U',target:'all',fx:[{k:'foe',weak:1},{k:'furyPerWeak',n:2}],up:{cost:0}},
+  {id:'taunt',name:'도발',type:'악',cost:0,kind:'skill',r:'U',target:'foe',fx:[{k:'taunt'},{k:'fury',n:2},{k:'draw',n:1}],up:{fx:[{k:'taunt'},{k:'fury',n:3},{k:'draw',n:1}]}},
+  {id:'tyranny',name:'폭군의 꼬리',type:'악',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmgPerWeak',n:10,per:4}],up:{fx:[{k:'dmgPerWeak',n:14,per:5}]}},
+  // 9단계: 축을 잇는 희귀
+  {id:'megarage',name:'대분노',type:'드래곤',cost:2,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'transformNow'},{k:'block',n:10}],up:{cost:1}},
 ];
 const RG_CARD=Object.fromEntries(RG_CARDS.map(c=>[c.id,c]));
 /* 시작 포켓몬: 체력 · 시작 덱 · 배울 수 있는 기술(보상 후보) — 자기 타입 기술 + 노말 기술 */
@@ -179,6 +227,10 @@ const RG_STARTERS=[
    gimText:'🌱 씨앗 정원(화분 3칸): 씨앗을 심으면 내 턴이 끝날 때마다 효과. 칸이 다 찼는데 또 심으면 가장 오래된 씨앗이 개화(큰 효과). ☠️독씨앗 · 💚생명씨앗 · 🌵가시씨앗.',
    paths:['독 정원 — 독씨앗·독가루·맹독','생명 정원 — 생명씨앗·광합성·메가드레인','가시·개화 — 가시씨앗·개화·화분 늘리기·씨폭탄'],
    evo:[{dex:2,name:'이상해풀',hp:12},{dex:3,name:'이상해꽃',hp:15}],learn:['plantlife','leechseed','razorleaf','poisonpowder','megadrain','bloom','pot','sleeppowder','toxic','synthesis','seedbomb','solarbeam','growth','bulletseed','leafstorm','grassyterrain','ingrain','gigadrain','seedspray','pollenrush','leafarmor']},
+  {id:'magikarp',gimShort:'💢 [[격분]] — 맞을 때마다 차요. 가득 차면 이번 전투 동안 [[변신]]',dex:129,name:'잉어킹',type:'물',hp:76,gimmick:'fury',deck:['tackle','tackle','tackle','tackle','karpsplash','karpsplash','karpsplash','karpsplash','flail','waterfall'],
+   gimText:'💢 격분: 적에게 맞을 때마다 +2(막아도 차요). 10이 되면 이번 전투 동안 갸라도스로 변신 — 공격 피해 ×1.5, 턴이 끝날 때마다 격분 -4, 0이 되면 돌아와요. 잉어킹일 때는 공격 피해 ×0.75. 1막 보스를 이기면 갸라도스로 진화하고, 그때부터는 메가 갸라도스로 변신해요.',
+   paths:['버티기 — 비늘 세우기·참기·되받아치기','벼랑 끝 — 바둥바둥·이를 악물기·죽기살기','폭주 — 각성·끓어오르는 분노·분풀이'],
+   evo:[{dex:130,name:'갸라도스',hp:10},{dex:130,name:'갸라도스',hp:8,mega:true}],learn:['brace','revenge','bide','scalearmor','protect','counterstrike','thrash','grit','doubleedge','reversal','karprest','brink','endeavor','bite','twister','awaken','hurricane','longfury','hyperbeam','furyblast','surgepower']},
 ];
 /* 노말(무색): 어느 덱에서나 늘 이득인 유틸만. 보상 화면엔 안 나오고 상점·이벤트에서만 */
 const RG_NORMAL=['workup','endure','metronome','quickatk','growl','leer','focus','recover'];
@@ -256,13 +308,13 @@ const RG_EVENTS=[
     {label:'상처약을 나눠 준다',desc:'코인 -30',cond:{coins:30},fx:{coins:-30},next:'thanks'},{label:'안아서 옮겨 준다',desc:'체력 -8',fx:{hp:-8},next:'thanks'},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]},
     thanks:{text:'피카츄가 기운을 차리고 볼에서 찌릿찌릿 불꽃을 튀긴다. "피카피!" 무언가를 건네준다.',choices:[{label:'고마워!',desc:'최대 체력 +6 · 고급 기술 1장',fx:{maxHp:6,card:'U'}}]}}},
   {id:'magikarp',pool:'act1',title:'수상한 아저씨',img:'mon:129',stages:{start:{text:'"자네, 잉어킹 안 살 텐가? 지금은 이래도 나중엔 아주 대단해진다니까!"',choices:[
-    {label:'산다',desc:'코인 -40 · 「튀어오르기」 카드',cond:{coins:40},fx:{coins:-40,cardId:'splash'}},{label:'흥정한다',desc:'50%: 코인 -15로 산다 · 50%: 쫓겨남',fx:{chance:[0.5,{coins:-15,cardId:'splash'},{}]}},{label:'됐어요',desc:'아무 일도 없음',fx:{}}]}}},
+    {label:'산다',desc:'코인 -40 · 「튀어오르기」 카드',cond:{coins:40},fx:{coins:-40,cardId:'splash'}},{label:'흥정한다',desc:'50%: 코인 -15로 산다 · 50%: 쫓겨남',fx:{chance:[0.5,{coins:-15,cardId:'splash'},{}]}},{label:'나도 잉어킹이라고 말한다',desc:'아저씨가 놀라서 코인 +30',cond:{gimmick:'fury'},fx:{coins:30}},{label:'됐어요',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'jigglypuff',pool:'act1',title:'푸린의 노래',img:'mon:39',stages:{start:{text:'어디선가 푸린의 노랫소리가 들린다. 듣다 보면 스르르 잠이 올 것 같다…',choices:[
     {label:'끝까지 듣는다',desc:'체력 18 회복 · 자는 동안 코인을 잃을지도',fx:{hp:18,chance:[0.5,{coins:-30},{}]}},{label:'귀를 막고 지나간다',desc:'체력 -3',fx:{hp:-3}}]}}},
   {id:'campfire',pool:'act1',title:'꺼져 가는 모닥불',img:'item:fire-stone',stages:{start:{text:'누군가 쓰다 남긴 모닥불이 희미하게 남아 있다.',choices:[
     {label:'불을 쬔다',desc:'체력 10 회복',fx:{hp:10}},{label:'꼬리불을 옮겨 붙인다',desc:'「뜨거운바위」',cond:{gimmick:'heat'},fx:{relicId:'heatrock'}},{label:'잿더미를 뒤진다',desc:'기술 1장 지우기',fx:{remove:1}}]}}},
   {id:'lake',pool:'act1',title:'고요한 호수',img:'item:water-stone',stages:{start:{text:'숲 한가운데 맑은 호수. 물속에 무언가 가라앉아 있다.',choices:[
-    {label:'물을 마신다',desc:'체력 8 회복',fx:{hp:8}},{label:'잠수해서 연습한다',desc:'무작위 기술 2장 강화',cond:{gimmick:'stance'},fx:{upgrade:2}},{label:'건져 올린다',desc:'체력 -6 · 50%: 지닌 물건',fx:{hp:-6,chance:[0.5,{relic:1},{coins:20}]}}]}}},
+    {label:'물을 마신다',desc:'체력 8 회복',fx:{hp:8}},{label:'잠수해서 연습한다',desc:'무작위 기술 2장 강화',cond:{gimmick:'stance'},fx:{upgrade:2}},{label:'물줄기를 거슬러 오른다',desc:'「잉어킹 비늘」',cond:{gimmick:'fury'},fx:{relicId:'karpscale'}},{label:'건져 올린다',desc:'체력 -6 · 50%: 지닌 물건',fx:{hp:-6,chance:[0.5,{relic:1},{coins:20}]}}]}}},
   {id:'flowers',pool:'act1',title:'이상해꽃의 꽃밭',img:'mon:3',stages:{start:{text:'거대한 이상해꽃이 꽃밭 한가운데서 햇볕을 쬐고 있다. 달콤한 향기가 퍼진다.',choices:[
     {label:'향기를 맡는다',desc:'체력 12 회복',fx:{hp:12}},{label:'씨앗을 나눠 받는다',desc:'「큰뿌리」',cond:{gimmick:'garden'},fx:{relicId:'bigroot'}},{label:'꿀을 모은다',desc:'코인 +30 · 저주 「악몽」',fx:{coins:30,curse:'curse_nightmare'}}]}}},
   // ---- 2·3막: 지역마다 그곳다운 사건 (v3.2) ----
@@ -327,6 +379,7 @@ const RG_BLESS=[
   {id:'b_charmander',starter:'charmander',label:'꺼지지 않는 불꽃',desc:'지닌 물건 「뜨거운바위」 · 기술 「불티」',fx:{relicId:'heatrock',cardId:'spark'}},
   {id:'b_squirtle',starter:'squirtle',label:'비를 부르는 껍질',desc:'지닌 물건 「축축한바위」 · 기술 「빗방울」',fx:{relicId:'damprock',cardId:'raindrop'}},
   {id:'b_bulbasaur',starter:'bulbasaur',label:'햇살 정원',desc:'지닌 물건 「태양의돌」 · 기술 「햇살 받기」',fx:{relicId:'sunstone',cardId:'sunbask'}},
+  {id:'b_magikarp',starter:'magikarp',label:'붉은 호수',desc:'지닌 물건 「분노의경혈」 · 기술 「높이 튀어오르기」',fx:{relicId:'angerpoint',cardId:'highsplash'}},
 ];
 /* 1장 상록숲: 만남은 역할을 섞어 "누구부터 칠까"를 고민하게 짠다 */
 /* ---------- 3막 · 막마다 지역 4곳 (v3.0) ----------
@@ -523,6 +576,9 @@ const RG_UNLOCKS={
   bulbasaur:[{cards:['stunspore','sunbask','vinebind']},{cards:['sweetscent','sunnyday','petaldance']},{cards:['weakspot','chlorophyll','vinegrow']},
     {relics:['powderpouch','sunstone','vineglove']},{cards:['toxicseed','solarblade','powerwhip']},{cards:['venoshock','morningsun','razorwind']},
     {cards:['powderhell','solarpower','frenzyplant']},{relics:['poisonflower','sunflower','thornyvine']},{cards:['sunvine'],relics:['seedpouch']},{shiny:true,bless:'b_bulbasaur'}],
+  magikarp:[{cards:['highsplash','finisher','scaryface']},{cards:['splashstorm','crunch','icefang']},{cards:['karppride','moxie','intimidate']},
+    {relics:['goldscale','kingsrock','blackglasses']},{cards:['flop','earthquake','roar']},{cards:['karpswarm','pursuit','taunt']},
+    {cards:['legendkarp','gluttony','tyranny']},{relics:['splashtrophy','victoryflag','intimcrest']},{cards:['megarage'],relics:['megaring']},{shiny:true,bless:'b_magikarp'}],
 };
 // 해금 기술은 그 포켓몬이 배울 수 있는 기술에 덧붙임(잠겨 있으면 보상 후보에서 빠짐)
 for(const s of RG_STARTERS)for(const u of RG_UNLOCKS[s.id]||[])for(const id of u.cards||[])if(!s.learn.includes(id))s.learn.push(id);
@@ -531,6 +587,7 @@ const RG_AXES={
   charmander:{burn:['🔥','화상'],heat:['💥','열기 폭발'],blaze:['🔆','맹화'],spark:['✨','불티 연타'],volcano:['🌋','화산'],dragon:['🐉','용의 기운']},
   squirtle:{shell:['🐢','철벽 껍질'],switch:['🔄','자세 전환'],surge:['🌊','물살 연타'],fort:['🛡️','껍질 반격'],rain:['🌧️','비'],wave:['🏄','파도타기']},
   bulbasaur:{poison:['☠️','독 정원'],life:['💚','생명 정원'],bloom:['🌸','가시·개화'],powder:['🌫️','가루'],sun:['☀️','햇빛'],vine:['🌿','덩굴']},
+  magikarp:{guard:['🛡️','버티기'],cliff:['🩸','벼랑 끝'],rampage:['🌊','폭주'],splash:['🐟','튀어오르기'],moxie:['😤','자기과신'],intim:['😱','위협']},
 };
 const RG_CARD_AX={
   charmander:{ember:'burn',willowisp:'burn',firespin:'burn',firefang:'burn',inferno:'burn',incinerate:'burn',smokescreen:'burn',
@@ -551,6 +608,12 @@ const RG_CARD_AX={
     stunspore:'powder',seedspray:'powder',pollenrush:'powder',leafarmor:'life',sweetscent:'powder',weakspot:'powder',toxicseed:'powder',venoshock:'powder',powderhell:'powder',sleeppowder:'powder',
     sunbask:'sun',sunnyday:'sun',chlorophyll:'sun',solarblade:'sun',morningsun:'sun',solarpower:'sun',growth:'sun',solarbeam:'sun',sunvine:'sun',
     vinewhip:'vine',vinebind:'vine',petaldance:'vine',vinegrow:'vine',powerwhip:'vine',razorwind:'vine',frenzyplant:'vine',bulletseed:'vine',razorleaf:'vine',leafstorm:'vine'},
+  magikarp:{karpsplash:'guard',brace:'guard',revenge:'guard',bide:'guard',scalearmor:'guard',protect:'guard',counterstrike:'guard',
+    flail:'cliff',thrash:'cliff',grit:'cliff',doubleedge:'cliff',reversal:'cliff',karprest:'cliff',brink:'cliff',endeavor:'cliff',
+    waterfall:'rampage',bite:'rampage',twister:'rampage',awaken:'rampage',hurricane:'rampage',longfury:'rampage',hyperbeam:'rampage',furyblast:'rampage',surgepower:'rampage',megarage:'rampage',
+    highsplash:'splash',splashstorm:'splash',karppride:'splash',flop:'splash',karpswarm:'splash',legendkarp:'splash',
+    finisher:'moxie',crunch:'moxie',moxie:'moxie',earthquake:'moxie',pursuit:'moxie',gluttony:'moxie',
+    scaryface:'intim',icefang:'intim',intimidate:'intim',roar:'intim',taunt:'intim',tyranny:'intim'},
 };
 
 /* 지닌 물건(유물): 강적·보스 보상, 상점 */
@@ -611,6 +674,20 @@ const RG_RELICS={
   vineglove:{r:'U',name:'넝쿨 장갑',icon:'🧤',for:'garden',text:'여러 번 때리는 기술을 쓸 때마다 막기 2'},
   thornyvine:{r:'R',name:'가시덩굴',icon:'🥀',for:'garden',text:'여러 번 때리는 기술을 쓰면 맞은 적에게 독 3'},
   seedpouch:{r:'R',name:'씨앗 주머니',icon:'👝',for:'garden',text:'전투 시작 때 무작위 씨앗 2개를 심고 시작'},
+  // 잉어킹 (격분)
+  karpscale:{r:'C',name:'잉어킹 비늘',icon:'🐟',for:'fury',text:'전투를 격분 3으로 시작'},
+  rattled:{r:'C',name:'겁쟁이 지느러미',icon:'😨',for:'fury',text:'전투마다 처음으로 체력이 절반 아래가 되면 격분 +5'},
+  angerpoint:{r:'U',name:'분노의경혈',icon:'💢',for:'fury',text:'적에게 맞을 때마다 격분 +1 더'},
+  dragonwhisker:{r:'U',name:'용의 수염',icon:'〰️',for:'fury',text:'변신할 때 막기 12'},
+  swiftswim:{r:'U',name:'쓱쓱 지느러미',icon:'🌊',for:'fury',text:'변신할 때 카드 2장 뽑기'},
+  lakerage:{r:'R',name:'분노의 호수',icon:'🏞️',for:'fury',text:'변신할 때 모든 적에게 피해 12 · 약화 1'},
+  goldscale:{r:'U',name:'금빛 비늘',icon:'🟡',for:'fury',text:'튀어오르기의 막기 +3'},
+  splashtrophy:{r:'R',name:'튀어오르기 트로피',icon:'🏆',for:'fury',text:'튀어오르기를 쓸 때마다 카드 1장 뽑기 (턴마다 2번까지)'},
+  kingsrock:{r:'U',name:'왕의징표석',icon:'👑',for:'fury',text:'적을 쓰러뜨릴 때마다 카드 2장 뽑기'},
+  victoryflag:{r:'R',name:'승리의 깃발',icon:'🚩',for:'fury',text:'적을 쓰러뜨릴 때마다 격분 +5 · 카드 1장 뽑기'},
+  blackglasses:{r:'U',name:'검은안경',icon:'🕶️',for:'fury',text:'약화 걸린 적에게 맞으면 격분 +1 더'},
+  intimcrest:{r:'R',name:'겁주는 갈기',icon:'🦁',for:'fury',text:'약화 걸린 적에게 주는 피해 +3'},
+  megaring:{r:'R',name:'메가링',icon:'💍',for:'fury',text:'변신할 때 기력 +1 · 카드 1장 뽑기'},
 };
 
 
@@ -692,6 +769,20 @@ const RG_GLOSSARY={
   upgrade:{cat:'기본',icon:'✨',name:'강화',text:'카드 수치가 오르거나 기력이 줄어요. 포켓몬센터·이벤트에서. 이름 뒤에 + 가 붙어요.'},
   relic:{cat:'기본',icon:'🎒',name:'지닌 물건',text:'가지고 있으면 판 내내 효과가 나는 물건. 강적·보물·상점·이벤트에서 얻어요. 희귀도: ◆일반 · ◆고급 · ◆희귀(판의 방향을 바꿈). 캐릭터 전용 물건은 그 캐릭터에게만 나와요.'},
   rarity:{cat:'기본',icon:'◆',name:'희귀도',text:'기술과 지닌 물건의 등급: ◆일반 · ◆고급 · ◆희귀. 희귀일수록 강하거나 판을 바꾸는 효과. 강적은 고급·희귀가, 보스는 희귀가 잘 나와요.'},
+  fury:{cat:'잉어킹',icon:'💢',name:'격분',aka:['격분 +'],text:'잉어킹의 기믹. 적에게 맞을 때마다 +2 (막아도 차요). 10이 되면 이번 전투 동안 [[변신]]. 변신 중에는 맞아도 차지 않고, 내 턴이 끝날 때마다 4씩 줄어요. 0이 되면 돌아와요.'},
+  transform:{cat:'잉어킹',icon:'🐉',name:'변신',aka:['변신 중','바로 변신'],text:'잉어킹 → 갸라도스. 공격 피해 ×1.5. 변신 전 잉어킹은 공격 피해 ×0.75. 1막 보스를 이기면 갸라도스로 진화해 변신 전에도 ×1이 되고, 변신하면 [[메가 갸라도스]].'},
+  mega:{cat:'잉어킹',icon:'💎',name:'메가 갸라도스',text:'진화한 갸라도스가 변신한 모습. 공격 피해 ×1.5. 2막 보스를 이기면 [[격분]] 8에 변신해요.'},
+  splash:{cat:'잉어킹',icon:'🐟',name:'튀어오르기',aka:['튀어오르기마다','튀어오르기를 쓸 때마다'],text:'이름에 「튀어오르기」가 들어간 기술. 변신 중에는 공격 기술로 바뀌어요.'},
+  bide:{cat:'잉어킹',icon:'🫸',name:'참기',text:'이번 적 턴에 나를 때린 적은 내게 준 피해(막은 것 포함)만큼 피해를 받아요.'},
+  furyguard:{cat:'잉어킹',icon:'🐟',name:'단단한 비늘',text:'특성. 턴을 시작할 때 [[격분]]의 절반만큼 [[막기]].'},
+  brink:{cat:'잉어킹',icon:'🩸',name:'벼랑 끝',text:'특성. 체력을 잃을 때마다 [[격분]] +수치.'},
+  longfury:{cat:'잉어킹',icon:'♨️',name:'끓어오르는 분노',text:'특성. [[변신]] 중 턴마다 줄어드는 [[격분]]이 4 → 2.'},
+  surgepower:{cat:'잉어킹',icon:'🐲',name:'용의 기세',text:'특성. [[변신]] 중이면 턴을 시작할 때 기력 +수치.'},
+  karppride:{cat:'잉어킹',icon:'🎣',name:'잉어킹의 자존심',text:'특성. [[튀어오르기]]를 쓸 때마다 무작위 적에게 피해 수치.'},
+  legendkarp:{cat:'잉어킹',icon:'🌟',name:'전설의 잉어킹',text:'특성. [[튀어오르기]]의 [[막기]]와 [[격분]]이 두 배.'},
+  moxie:{cat:'잉어킹',icon:'😤',name:'자기과신',text:'특성. 적을 쓰러뜨릴 때마다 [[공격↑]] +수치.'},
+  intimidate:{cat:'잉어킹',icon:'😱',name:'위협',text:'특성. 턴을 시작할 때 모든 적에게 [[약화]] 수치.'},
+  taunt:{cat:'잉어킹',icon:'😠',name:'도발',text:'적의 다음 행동이 그 적의 가장 센 공격으로 바뀌어요.'},
 };
 RG_GLOSSARY.metronome={cat:'기본',icon:'☝️',name:'손가락흔들기',text:'쓰면 내가 배울 수 있는 고급·희귀 기술 중 하나가 무작위로 공짜 발동돼요. 한 번 쓰면 [[소멸]].'};
 RG_GLOSSARY.endure={cat:'기본',icon:'🧱',name:'버티기',aka:['이번 턴 체력이 1 아래로 안 떨어짐','이번 턴 쓰러지지 않음'],text:'이번 턴에는 어떤 피해를 받아도 체력이 1 아래로 떨어지지 않아요. 다음 내 턴이 시작되면 풀려요.'};

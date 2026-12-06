@@ -322,3 +322,10 @@ img.rlc{width:1.55em;height:1.55em;vertical-align:-.42em;image-rendering:pixelat
 /* 카드 글 얇게: 종류는 이름 줄 오른쪽 작은 그림, 손패에서는 축 표시도 숨김(보상·상점·덱 보기에서는 보임) */
 .rgc-head .rgc-k{position:absolute;right:5px;bottom:4px;font-style:normal;font-size:13px;line-height:1;opacity:.55;pointer-events:none}.rgcard .rgc-ax{padding-right:16px}
 .rgcombat .rghand .rgc-ax{display:none}.rgcard .rgc-text{padding-top:5px}
+/* 잉어킹: 💢격분 게이지 · 변신 중 표시 · 카드의 "변신 중" 줄 */
+.rgfury{display:flex;gap:2px}.rgfury i{width:7px;height:12px;border-radius:2px;background:#ffffff22}.rgfury i.on{background:#ff8a4a}
+.rggim.fury.tf .rgfury i.on{background:#5ab4ff;box-shadow:0 0 4px #5ab4ff}.rggim.fury.tf em{color:#8fd3ff}.rggim em.karp{color:#ffb3a0;font-weight:600;opacity:.8}
+.rgfury.flare{animation:rgflare .5s}
+.rgtf{display:block;margin-top:3px;padding-top:3px;border-top:1px dashed #0003;font-size:.92em;color:#1d5592}.rgtf.on{border:0;margin:0 0 2px;padding:0;font-weight:bold;color:#1d6fc0}
+img.shiny.s-magikarp{filter:hue-rotate(30deg) saturate(1.4) brightness(1.15)}img.shiny.s-magikarp.d130,img.shiny.s-magikarp.d10041{filter:hue-rotate(150deg) saturate(1.5) brightness(1.05)}
+#rogue .rghero .rgstand.me img.d130,#rogue .rghero .rgstand.me img.d10041{translate:14px 0}

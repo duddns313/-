@@ -56,7 +56,7 @@ function startCombat(run,foeIds,kind){CUR_ACT=run.act||1;CUR_ASC=run.asc||0;
      energyNext:0,tired:0,banded:false};
   if(has('brightpowder'))hero.block=6;if(has('hardshell'))hero.stance='shell';if(has('bigroot'))hero.seeds.push('life');
   if(has('blackbelt'))hero.st.atk+=1;if(has('potset'))hero.slots+=1;if(has('damprock'))hero.st.rain+=4;if(has('sunstone'))hero.st.sun+=4;if(has('dragonscale'))hero.st.atk+=1;if(has('seedpouch'))for(let k=0;k<2;k++)hero.seeds.push(pick(['poison','life','thorn']));if(has('flameorb'))hero.blazeAt=0.5;hero.heatMax=(has('flameorb')?15:10)+(has('magmaheart')?5:0);
-  if(run.easyFights>0){run.easyFights--;C.foes.forEach(f=>{f.hp=Math.max(1,Math.round(f.hp*0.6));f.maxHp=f.hp;});}
+  if(run.easyFights>0){run.easyFights--;C.easy=true;C.foes.forEach(f=>{const o=f.maxHp;f.hp=Math.max(1,Math.round(f.hp*0.6));f.maxHp=f.hp;f.easyFrom=o;});log('🛡️ 적 체력 -40%'+(run.easyFights?` (앞으로 ${run.easyFights}번 더)`:''));}
   if(has('poisonflower'))C.foes.forEach(f=>applySt(f,{poison:3,weak:1}));
   if(g==='fury'&&has('karpscale'))hero.fury=3;C.hitTotal=0;C.hitNow=0;C.hitLast=0;C.splashes=0;C.tfCount=0;C.sleeps=0;
   // 처음부터 손에: innate 카드(메타몽 변신)는 뽑을 더미 맨 위로

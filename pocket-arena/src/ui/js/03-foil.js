@@ -17,11 +17,11 @@ Object.assign(ANIM_SIZE,{"13":[37,44],"14":[31,40],"15":[72,69],"21":[33,40],"22
 const SPRX={},ANMX={},ANM_PACK={};
 // 묶음이 오기 전엔 투명 1px 그림 + 꼬리표(#spr-25)를 두고, 도착하면 fixImgs가 바꾼다(없는 파일 요청을 안 보냄)
 const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-const spr=d=>SPRX[d]||`${BLANK}#spr-${d}`;
+const spr=d=>SPRX[d]||`${BLANK}#spr-${d}`;const sprB=d=>SPRX['b'+d]||SPRX[d]||`${BLANK}#spr-b${d}`;
 const anmPackOf=d=>Math.min(9,Math.floor((d-1)/25));
 const needAnim=d=>{const k=anmPackOf(+d);return ANM_PACK[k]||(ANM_PACK[k]=fetch(`anim/pack-${k}.json`).then(r=>r.json()).then(j=>{Object.assign(ANMX,j);fixImgs();}).catch(()=>{delete ANM_PACK[k];}));};
 const anm=d=>{if(ANMX[d])return ANMX[d];needAnim(d);return `${BLANK}#anm-${d}`;};
-function fixImgs(){document.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src')||'';let m=s.match(/#spr-(\d+)$/);if(m){if(SPRX[m[1]])i.src=SPRX[m[1]];return;}m=s.match(/#anm-(\d+)$/);if(m){if(ANMX[m[1]])i.src=ANMX[m[1]];else needAnim(m[1]);return;}m=s.match(/^sprites\/(\d+)\.png$/);if(m&&SPRX[m[1]]){i.src=SPRX[m[1]];return;}m=s.match(/^items\/([a-z-]+)\.png$/);if(m&&ITMX[m[1]]){i.src=ITMX[m[1]];return;}m=s.match(/^trainers\/([a-z0-9-]+)\.png$/);if(m&&STX[m[1]]){i.src=STX[m[1]];return;}m=s.match(/^anim\/(\d+)\.gif$/);if(m){if(ANMX[m[1]])i.src=ANMX[m[1]];else needAnim(m[1]);}});}
+function fixImgs(){document.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src')||'';let m=s.match(/#spr-(b?\d+)$/);if(m){const k=m[1],f=SPRX[k]||SPRX[k.replace('b','')];if(f)i.src=f;return;}m=s.match(/#anm-(\d+)$/);if(m){if(ANMX[m[1]])i.src=ANMX[m[1]];else needAnim(m[1]);return;}m=s.match(/^sprites\/(\d+)\.png$/);if(m&&SPRX[m[1]]){i.src=SPRX[m[1]];return;}m=s.match(/^items\/([a-z-]+)\.png$/);if(m&&ITMX[m[1]]){i.src=ITMX[m[1]];return;}m=s.match(/^trainers\/([a-z0-9-]+)\.png$/);if(m&&STX[m[1]]){i.src=STX[m[1]];return;}m=s.match(/^anim\/(\d+)\.gif$/);if(m){if(ANMX[m[1]])i.src=ANMX[m[1]];else needAnim(m[1]);}});}
 const SPR_READY=fetch('sprites/all.json').then(r=>r.json()).then(j=>{Object.assign(SPRX,j);fixImgs();}).catch(()=>{});
 /* 아이템 그림 26장과 모험 인물 그림도 파일 수 제한 때문에 json 하나씩으로 묶음 */
 const ITMX={},STX={};

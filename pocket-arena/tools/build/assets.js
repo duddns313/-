@@ -1,11 +1,14 @@
 // 그림 묶기: 아티팩트는 버전당 파일 511개 제한이 있어 포켓몬 그림을 묶음(json, data URI)으로 올린다.
 //   assets-src/sprites/<도감>.png → sprites/all.json (정지 그림, 작아서 처음에 한 번에)
+//   assets-src/back/<도감>.png    → sprites/all.json 의 'b<도감>' (뒷모습, 로드 전투의 내 포켓몬)
 //   assets-src/anim/<도감>.gif    → anim/pack-<k>.json (움직이는 그림, 도감 25번씩 묶어 필요할 때만)
 // 사용: node tools/build/assets.js   (그림을 더하거나 바꾼 뒤 실행)
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..','..');
 const uri=(f,mime)=>`data:${mime};base64,`+fs.readFileSync(f).toString('base64');
 const dexOf=f=>+path.basename(f).split('.')[0];const packOf=d=>Math.min(9,Math.floor((d-1)/25));
 const spr={};for(const f of fs.readdirSync(path.join(root,'assets-src/sprites')))spr[dexOf(f)]=uri(path.join(root,'assets-src/sprites',f),'image/png');
+// 뒷모습(로드 전투에서 내 포켓몬): assets-src/back/<도감>.png → 같은 묶음에 'b<도감>' 열쇠로
+const bk=path.join(root,'assets-src/back');if(fs.existsSync(bk))for(const f of fs.readdirSync(bk))spr['b'+dexOf(f)]=uri(path.join(bk,f),'image/png');
 fs.mkdirSync(path.join(root,'sprites'),{recursive:true});fs.writeFileSync(path.join(root,'sprites/all.json'),JSON.stringify(spr));
 const packs={};for(const f of fs.readdirSync(path.join(root,'assets-src/anim'))){const d=dexOf(f),k=packOf(d);(packs[k]=packs[k]||{})[d]=uri(path.join(root,'assets-src/anim',f),'image/gif');}
 fs.mkdirSync(path.join(root,'anim'),{recursive:true});for(const f of fs.readdirSync(path.join(root,'anim')))if(/^pack-\d+\.json$/.test(f))fs.unlinkSync(path.join(root,'anim',f));

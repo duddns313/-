@@ -46,4 +46,6 @@ for(const s of RG.STARTERS){const pool=[...new Set([...s.learn,...s.deck])].filt
   const m=RG.cardOf({id:'mimicmove',slot:0});assert.notStrictEqual(m.name,'흉내내기','mimic card became a foe move');
   const f=C.foes[0];f.intent=Object.assign({key:RG.mimMoves('rattata')[0]},RG.FOES.rattata.moves[RG.mimMoves('rattata')[0]]);C.hand=[{id:'sketch'}];C.energy=3;const n=run.deck.length;RG.playCard(0,0);
   assert.strictEqual(run.deck.length,n+1,'sketch adds to run deck');assert(run.deck[n].id.startsWith('sk_rattata_'));assert(RG.CARD[run.deck[n].id],'sketch card resolves');}
+// 지닌 물건마다 그림이 있어야 함 (없으면 화면에 ? 로 깨져 보임)
+{const items=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','items/all.json'),'utf8'));const miss=Object.keys(RG.RELICS).filter(k=>!items['relic-'+k]);assert(!miss.length,'relic image missing: '+miss.join(','));}
 console.log(`포켓몬 로드 무작위 전투 ${fights}번 · 오류 ${bad}`);if(bad)process.exitCode=1;else console.log('✅ rogue ok');

@@ -1163,9 +1163,9 @@ function mimCard(foeId,key,o,mul,plus){const d=RG_FOES[foeId],m=d&&d.moves[key];
 // 스케치로 덱에 남긴 기술: 카드 id 'sk_<적>_<기술>' — 처음 찾을 때 만들어 둠
 RG_CARD_MAKE.fn=(t,k)=>{const m=/^sk_([a-z0-9]+)_([a-zA-Z0-9]+)$/.exec(k);if(!m||!RG_FOES[m[1]]||!RG_FOES[m[1]].moves[m[2]])return undefined;const mv=RG_FOES[m[1]].moves[m[2]];
   return t[k]={id:k,name:mv.name,type:RG_FOES[m[1]].type,cost:1,kind:'skill',r:'U',target:'foe',fx:[],mimic:true,sketch:true,mv:{foe:m[1],key:m[2]},up:{}};};
-function mimicFoe(f){const h=C.hero;if(!f||f.hp<=0)return;if(h.baseDex==null){h.baseDex=h.dex;h.baseName=h.name;}const from=h.dex;h.mim=f.id;h.mimBoss=f.kind==='boss';h.mimMoves=mimMoves(f.id);h.dex=f.dex;h.name=monName(RG_FOES[f.id]);C.tfCount=(C.tfCount||0)+1;
+function mimicFoe(f){const h=C.hero;if(!f||f.hp<=0)return;if(h.baseDex==null){h.baseDex=h.dex;h.baseName=h.name;}const from=h.dex;h.mim=f.id;h.mimBoss=f.kind==='boss';h.mimMoves=mimMoves(f.id);h.dex=f.dex;h.mimName=monName(RG_FOES[f.id]);C.tfCount=(C.tfCount||0)+1;
   let i=0;for(const pile of [C.hand,C.draw,C.discard,C.exhaust])for(const r of pile)if(RG_CARD[r.id]&&RG_CARD[r.id].mimic&&!r.mv&&!RG_CARD[r.id].mv)r.slot=i++;
-  fx('hero','변신!','info',{kind:'transform',dex:f.dex,from});log(`메타몽이 ${h.name}(으)로 변신했다!`);
+  fx('hero','변신!','info',{kind:'transform',dex:f.dex,from});log(`${h.name}이(가) ${h.mimName}(으)로 변신했다!`);
   if(h.st.tfJoy){h.block+=h.st.tfJoy;fx('hero','+'+h.st.tfJoy,'block',{kind:'block'});drawN(1);}if(has('transformgem')){C.energy+=1;fx('hero','⚡+1','info');}if(has('copycard'))drawMimic(1);if(has('dittoflag'))applySt(f,{weak:1});if(h.st.copyBuff){const n=Math.max(1,f.st.atk||0);h.st.atk+=n;fx('hero','공격↑'+n,'info');}}
 function drawMimic(n){for(let k=0;k<n&&C.hand.length<10;k++){let j=C.draw.findIndex(r=>RG_CARD[r.id]&&RG_CARD[r.id].mimic&&!r.mv);let from=C.draw;if(j<0){j=C.discard.findIndex(r=>RG_CARD[r.id]&&RG_CARD[r.id].mimic&&!r.mv);from=C.discard;}if(j<0)break;C.hand.push(from.splice(j,1)[0]);}}
 /* 쓰러뜨릴 때: 자기과신 · 왕의징표석 · 승리의 깃발 */

@@ -26,7 +26,7 @@ function rgEncyclopedia(){RGgl=[];const order=['기본','상태','파이리','�
 // 로그라이크 화면과 겹창 어디서든 용어를 누르면(카드 버튼보다 먼저) 사전
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-kw]');if(!t||!(t.closest('#rogue')||t.closest('#layer')))return;e.preventDefault();e.stopPropagation();
   if(t.classList.contains('kwbtn'))RGgl=[];else if(!t.closest('.rggloss'))RGgl=[];rgGlossary(t.dataset.kw);},true);
-function rgShow(html){SND.music(html.includes('class="rgcombat"')?'battle':'route');const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.scrollTop=0;return R;}
+function rgShow(html){SND.music(html.includes('class="rgcombat"')?'battle':'route');const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.classList.toggle('fit',html.includes('class="rgcombat"'));R.innerHTML=html;R.scrollTop=0;return R;}
 function rgExit(){const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
 /* 카드 글자 */
 /* 카드 글자: live면 지금 상태(공격↑·약화·손상·지닌 물건·방어↑)가 반영된 숫자를 굵게, 기본보다 크면 초록·작으면 빨강 */
@@ -112,7 +112,7 @@ function rgGimmick(h){
       bloom=sd=>{const v=RG.seedVal(sd,true);return sd==='poison'?`모든 적 독 ${v.n}`:sd==='life'?`❤${v.hp} · 🛡${v.block}`:`피해 ${v.n}`;},
       sum={};for(const sd of h.seeds){const v=RG.seedVal(sd,false);if(sd==='poison')sum.p=(sum.p||0)+v.n;else if(sd==='life'){sum.b=(sum.b||0)+v.block;if(v.hp)sum.h=(sum.h||0)+v.hp;}else sum.t=(sum.t||0)+v.n;}
     const line=[sum.p?`독 ${sum.p}`:'',sum.t?`피해 ${sum.t}`:'',sum.b?`막기 ${sum.b}`:'',sum.h?`회복 ${sum.h}`:''].filter(Boolean).join(' · ');
-    return `<div class="rgpot" data-kw="garden" role="button" tabindex="0" aria-label="화분 설명"><div class="rgpots">${Array.from({length:h.slots},(_,i)=>{const sd=h.seeds[i];return `<div class="pot2${sd?' s-'+sd:''}${full&&i===0?' next':''}">${full&&i===0?'<em>🌸다음</em>':''}<span>${sd?RG.SEED[sd].icon:''}</span><small>${sd?tick(sd):'빈 칸'}</small></div>`;}).join('')}</div>
+    return `<div class="rgpot" data-kw="garden" role="button" tabindex="0" aria-label="화분 설명"><div class="rgpots">${Array.from({length:h.slots},(_,i)=>{const sd=h.seeds[i];return `<div class="pot2${sd?' s-'+sd:''}${full&&i===0?' p-next':''}">${full&&i===0?'<em>🌸다음</em>':''}<span>${sd?RG.SEED[sd].icon:''}</span><small>${sd?tick(sd):'빈 칸'}</small></div>`;}).join('')}</div>
       <p class="rgpot-sum">${line?`턴 끝: <b>${line}</b>`:'씨앗을 심으면 턴 끝마다 효과'}${full?` <i>· 다음에 심으면 🌸${RG.SEED[h.seeds[0]].name} 개화(${bloom(h.seeds[0])})</i>`:''}</p></div>`;}
   return '';}
 const RG_STKW={chill:'gim_chill',rageBlock:'rage',guardAtk:'guardatk',corruption:'corruption',leafArmor:'leafarmor',frail:'frail',tempAtk:'tempatk',combo:'combo',heatKeep:'heatkeep',magmaArmor:'magmaarmor',counter:'counter',keepBlock:'keepblock',rainDish:'raindish',ripple:'discard',powderHell:'powderhell',chloro:'chloro',solarPower:'solarpower',multiHit:'multihit',rain:'rain',switchEnergy:'switch',ingrain:'ingrain',atk:'atk',def:'def',weak:'weak',vuln:'vuln',poison:'poison',burn:'burn',seed:'leech',sleep:'sleep',regen:'regen',sun:'sun',switchBlock:'switch',switchDmg:'switch',autoSeed:'garden'};

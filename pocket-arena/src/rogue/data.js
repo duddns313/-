@@ -567,7 +567,7 @@ const RG_RELICS={
   // 고급
   focusband:{r:'U',name:'기합의머리띠',icon:'🎗️',text:'전투마다 한 번, 쓰러질 피해를 받아도 체력 1로 버팀'},
   shellbell:{r:'U',name:'조개껍질방울',icon:'🐚',text:'공격 기술로 피해를 주면 체력 1 회복 (카드 한 장에 한 번)'},
-  poisonbarb:{r:'U',name:'독바늘',icon:'💉',text:'독을 걸 때마다 독 +1'},
+  poisonbarb:{r:'U',name:'독바늘',icon:'💉',for:'garden',text:'독을 걸 때마다 독 +1'},
   blackbelt:{r:'U',name:'검은띠',icon:'🥋',text:'전투를 공격↑ 1로 시작'},
   luckyegg:{r:'U',name:'행복의알',icon:'🥚',text:'전투에서 이기면 체력 4 회복'},
   heatrock:{r:'U',name:'뜨거운바위',icon:'🪨',for:'heat',text:'전투를 열기 3으로 시작'},

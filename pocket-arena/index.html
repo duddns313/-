@@ -1685,6 +1685,14 @@ body.calm .shake,body.calm .pkpop.shake{animation:none!important}
 .mtile .mt-txt{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;max-width:100%}
 .mtile b{font-size:15.5px;margin:0;text-shadow:0 1px 2px #000;line-height:1.2}.mtile small{font-size:12px;opacity:.92;text-shadow:0 1px 2px #000}
 .mtile .mt-new{position:static;display:inline-block;margin-left:6px;vertical-align:2px}
+/* 작은 모드 칸 4개: 전투 배경을 잘라 쓰지 않고, 모드마다 색 하나 + 옅은 무늬 + 포켓몬 뒤 둥근 빛 */
+.mtile.th{--c1:#444;--c2:#222;--pat:none;background:radial-gradient(ellipse 62% 70% at 82% 34%,#ffffff2e,#fff0 70%),var(--pat),linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 1.5px #ffffff26,0 0 0 2px #fbf5e6bb,0 4px 0 #0006}
+.mtile.th .mt-art img{filter:drop-shadow(0 4px 0 #0004)}
+.mtile.th b,.mtile.th small{text-shadow:0 1px 0 #0006}
+.mtile.th-bg{--c1:#d4483a;--c2:#7c1f2b;--pat:repeating-linear-gradient(135deg,#ffffff0d 0 8px,#fff0 8px 16px)}
+.mtile.th-pk{--c1:#2f9a63;--c2:#145238;--pat:radial-gradient(circle at 50% 50%,#ffffff12 1.5px,#fff0 2px) 0 0/12px 12px}
+.mtile.th-rg{--c1:#4b5bc4;--c2:#232a6b;--pat:radial-gradient(circle,#ffffff2a 1.2px,#fff0 1.8px) 0 0/18px 14px}
+.mtile.th-lab{--c1:#2e93a6;--c2:#16485a;--pat:linear-gradient(#ffffff10 1px,#fff0 1px) 0 0/14px 14px,linear-gradient(90deg,#ffffff10 1px,#fff0 1px) 0 0/14px 14px}
 .mt-live{font-style:normal;align-self:flex-start;margin-top:5px;font-size:11.5px;font-weight:bold;background:var(--c-cta);color:#fff;border-radius:999px;padding:1px 9px;box-shadow:0 2px 0 var(--c-cta-dk)}
 /* 오늘의 미션: 모드 칸이 아니라 얇은 띠 하나 */
 .mstrip{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:10px 14px;border:0;border-radius:12px;background:#fbf5e6;color:var(--ink);font:inherit;box-shadow:0 3px 0 #a99b78;text-align:left}
@@ -2987,16 +2995,16 @@ function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch
   const claimable=D.list.some(m=>mDone(m)&&!m.claimed);
   // 모드 칸: 이모지 대신 그 모드를 대표하는 포켓몬 도트 그림, 모험(이야기)은 넓게, 나머지 넷은 2×2
   const S=d=>`<img class="spr" src="${spr(d)}" alt="">`;
-  const tile=(attr,bg,art,title,sub,o={})=>`<button type="button" class="mtile${o.wide?' wide':''}" ${attr} style="--bg:url(bg/${bg}.png)"><span class="mt-art">${art}</span><span class="mt-txt"><b>${title}${o.isNew?'<i class="mt-new">NEW</i>':''}</b><small>${sub}</small>${o.live?'<em class="mt-live">▶ 이어하기</em>':''}</span>${o.dot?'<i class="mt-dot"></i>':''}</button>`;
+  const tile=(attr,bg,art,title,sub,o={})=>`<button type="button" class="mtile${o.wide?' wide':''}${o.th?' th th-'+o.th:''}" ${attr}${o.th?'':` style="--bg:url(bg/${bg}.png)"`}><span class="mt-art">${art}</span><span class="mt-txt"><b>${title}${o.isNew?'<i class="mt-new">NEW</i>':''}</b><small>${sub}</small>${o.live?'<em class="mt-live">▶ 이어하기</em>':''}</span>${o.dot?'<i class="mt-dot"></i>':''}</button>`;
   const bs=(SAVE.bg||{}),bgl=bs.game&&!bs.game.over&&bs.game.phase!=='pick';
   const pks=SAVE.pk||{},pkl=pks.run&&!pks.run.over;
   const advNew=ch.stages.some(s=>stNew(ch,s));
   return `<section class="modes">
     ${tile(`data-adv="${ch.id}"`,ch.bg,S(25),`모험 ${ch.num}장 · ${ch.name}`,`이야기와 퍼즐 · ${an}/${ch.stages.length} 완료${advNew?' · 🆕 새 이야기':''}`,{wide:1,dot:advNew})}
-    ${tile('data-bgm','johto',S(68),'포켓몬 전장',bgl?`${bs.game.round}라운드 · ❤️${bs.game.players[0].hp}`:bs.stats&&bs.stats.games?`${bs.stats.games}판 · 최고 ${bs.stats.best}등`:'8명 중 마지막까지',{live:bgl,isNew:!(bs.stats&&bs.stats.games)})}
-    ${tile('data-pkm','city',S(52),'포커몬',pkl?`배지 ${Math.min(pks.run.ante,8)}/8 · 💰${pks.run.money}`:pks.stats&&pks.stats.runs?`${pks.stats.runs}판 · 클리어 ${pks.stats.wins}번`:'카드로 포커 족보',{live:pkl,isNew:!(pks.stats&&pks.stats.runs)})}
-    ${tile('data-rogue','forest',S(r.run?r.run.dex:1),'포켓몬 로드',r.run?`${r.run.name} · ${r.run.act||1}막 ${r.run.floor}층`:`최고 ${r.stats.best}층`,{live:!!r.run})}
-    ${LAB.stages.length?tile('data-adv="lab"','city',S(137),'배틀연구소',`고난도 퍼즐 · ${ln}/${LAB.stages.length}`):''}</section>
+    ${tile('data-bgm','johto',S(68),'포켓몬 전장',bgl?`${bs.game.round}라운드 · ❤️${bs.game.players[0].hp}`:bs.stats&&bs.stats.games?`${bs.stats.games}판 · 최고 ${bs.stats.best}등`:'8명 중 마지막까지',{live:bgl,isNew:!(bs.stats&&bs.stats.games),th:'bg'})}
+    ${tile('data-pkm','city',S(52),'포커몬',pkl?`배지 ${Math.min(pks.run.ante,8)}/8 · 💰${pks.run.money}`:pks.stats&&pks.stats.runs?`${pks.stats.runs}판 · 클리어 ${pks.stats.wins}번`:'카드로 포커 족보',{live:pkl,isNew:!(pks.stats&&pks.stats.runs),th:'pk'})}
+    ${tile('data-rogue','forest',S(r.run?r.run.dex:1),'포켓몬 로드',r.run?`${r.run.name} · ${r.run.act||1}막 ${r.run.floor}층`:`최고 ${r.stats.best}층`,{live:!!r.run,th:'rg'})}
+    ${LAB.stages.length?tile('data-adv="lab"','city',S(137),'배틀연구소',`고난도 퍼즐 · ${ln}/${LAB.stages.length}`,{th:'lab'}):''}</section>
     <button type="button" class="mstrip${claimable?' can':''}" data-missions><b>📋 오늘의 미션</b><span class="ms-bar"><i style="width:${claimedN/3*100}%"></i></span><small>${claimedN}/3${D.bonus?' ✓':''}</small>${claimable?'<em>받기!</em>':'<span class="ms-go">›</span>'}</button>`;}
 function missionsSheet(){ensureDaily();const D=SAVE.daily;
   const rows=D.list.map((m,i)=>{const d=MISSIONS[m.k],done=mDone(m);

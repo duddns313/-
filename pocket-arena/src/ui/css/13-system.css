@@ -96,3 +96,9 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .deckrow{flex-wrap:wrap}.dk-more{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;margin-top:2px;border-top:1px dashed var(--felt-line)}
 .dk-mons{display:flex}.dk-mons img{width:34px;height:34px;image-rendering:pixelated;margin-right:-4px}
 .dk-types{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.dk-types i{font-style:normal;font-size:11px;font-weight:bold;color:#fff;background:var(--tc);border-radius:999px;padding:1px 7px;text-shadow:0 1px 0 #0005}
+/* 뽑기 탭 팩 고르기: 칸마다 그 팩의 장소 그림 + 대표 포켓몬 셋 */
+.packsel button{image-rendering:pixelated;color:#fff;min-height:84px;justify-content:flex-end;border:2px solid #ffffff40;box-shadow:0 3px 0 #0006;overflow:hidden}
+.packsel button.on{border-color:#ffd86b;box-shadow:0 0 0 2px #ffd86b,0 3px 0 #0006}
+.packsel button b{font-weight:bold;font-size:13px;text-shadow:0 1px 2px #000,0 0 4px #000}.packsel button small{color:#fff;opacity:.9;text-shadow:0 1px 2px #000}
+.packsel .pk3{display:flex;justify-content:center;margin-bottom:2px}.packsel .pk3 img{width:40px;height:40px;margin:0 -7px;filter:drop-shadow(0 2px 0 #0007)}
+.packsel.two .pk3 img{width:46px;height:46px}.packsel button:not(.on){filter:saturate(.75) brightness(.9)}

@@ -57,7 +57,7 @@ function startCombat(run,foeIds,kind){CUR_ACT=run.act||1;CUR_ASC=run.asc||0;
   if(has('brightpowder'))hero.block=6;if(has('hardshell'))hero.stance='shell';if(has('bigroot'))hero.seeds.push('life');
   if(has('blackbelt'))hero.st.atk+=1;if(has('potset'))hero.slots+=1;if(has('damprock'))hero.st.rain+=4;if(has('sunstone'))hero.st.sun+=4;if(has('dragonscale'))hero.st.atk+=1;if(has('seedpouch'))for(let k=0;k<2;k++)hero.seeds.push(pick(['poison','life','thorn']));if(has('flameorb'))hero.blazeAt=0.5;hero.heatMax=(has('flameorb')?15:10)+(has('magmaheart')?5:0);
   if(run.easyFights>0){run.easyFights--;C.easy=true;C.foes.forEach(f=>{const o=f.maxHp;f.hp=Math.max(1,Math.round(f.hp*0.6));f.maxHp=f.hp;f.easyFrom=o;});log('🛡️ 적 체력 -40%'+(run.easyFights?` (앞으로 ${run.easyFights}번 더)`:''));}
-  if(has('poisonflower'))C.foes.forEach(f=>applySt(f,{poison:3,weak:1}));
+  if(has('poisonflower'))C.foes.forEach(f=>applySt(f,{poison:3,weak:1}));if(has('shedshell'))C.foes.forEach(f=>applySt(f,{weak:1}));if(has('powerherb'))C.energyNext+=1;C.wp=false;C.wpDraw=0;if(has('choicescarf')){hero.hp=Math.max(1,hero.hp-3);log('구애스카프: 체력 -3');}
   if(g==='fury'&&has('karpscale'))hero.fury=3;C.hitTotal=0;C.hitNow=0;C.hitLast=0;C.splashes=0;C.tfCount=0;C.sleeps=0;
   // 처음부터 손에: innate 카드(메타몽 변신)는 뽑을 더미 맨 위로
   {const inn=C.draw.filter(r=>RG_CARD[r.id]&&RG_CARD[r.id].innate);C.draw=C.draw.filter(r=>!inn.includes(r)).concat(inn);}
@@ -71,11 +71,14 @@ let LOCKED={}; // 포켓몬별 잠긴 기술·물건 (같은 기술이 한 포�
 const lockedFor=sid=>LOCKED[sid]||(LOCKED[sid]=new Set());
 const lvOf=xp=>RG_UNLOCK_XP.filter(t=>xp>=t).length;
 let LVS={};const RG_FAM={up:0.04}; // 포켓몬별 해금 레벨 (숙련: 레벨마다 보상 카드가 강화된 채로 나올 확률만 +, 희귀도는 그대로 — 슬더슬처럼 카드 세기는 안 바꿈)
-function setProgress(xpMap){LOCKED={};LVS={};for(const [sid,levels] of Object.entries(RG_UNLOCKS)){const lv=lvOf((xpMap||{})[sid]||0),L=lockedFor(sid);LVS[sid]=lv;levels.forEach((u,i)=>{if(i>=lv){[...(u.cards||[]),...(u.relics||[])].forEach(id=>L.add(id));if(u.bless)L.add(u.bless);}});}}
+function setProgress(xpMap){LOCKED={};LVS={};for(const [sid,levels] of Object.entries(RG_UNLOCKS)){const lv=lvOf((xpMap||{})[sid]||0),L=lockedFor(sid);LVS[sid]=lv;levels.forEach((u,i)=>{if(i>=lv){[...(u.cards||[]),...(u.relics||[])].forEach(id=>L.add(id));if(u.bless)L.add(u.bless);}});}
+  SHARED_LV=Object.values(LVS).reduce((a,b)=>a+b,0);for(const u of RG_SHARED_UNLOCKS)if(SHARED_LV<u.at)for(const id of [...(u.cards||[]),...(u.relics||[])])for(const sid of Object.keys(RG_UNLOCKS))lockedFor(sid).add(id);}
+let SHARED_LV=60;const sharedLvOf=xpMap=>Object.keys(RG_UNLOCKS).reduce((t,sid)=>t+lvOf((xpMap||{})[sid]||0),0);
+function normalChoices(run){const s=RG_STARTERS.find(x=>x.id===run.starter);return shuffle(RG_NORMAL.filter(id=>!lockedFor(s.id).has(id))).slice(0,3);}
 const learnOf=s=>s.learn.filter(id=>!lockedFor(s.id).has(id));
 /* 탐험 점수: 오른 층×5 · 강적 ×15 · 보스 50 */
 function runScore(run,win){const fl=((run.act||1)-1)*16+(run.floor||0);const parts=[['오른 층',fl*5],['강적',(run.elites||0)*15],['보스',(run.bosses||0)*50]];const base=parts.reduce((t,[,n])=>t+n,0);if(run.asc)parts.push([`🔥 도전 ${run.asc}단계 (+${run.asc*10}%)`,Math.round(base*run.asc*0.1)]);return {parts,total:parts.reduce((t,[,n])=>t+n,0)};}
-const restHeal=run=>Math.round(run.maxHp*((run.asc||0)>=5?0.2:0.3));
+const restHeal=run=>Math.round(run.maxHp*((run.asc||0)>=5?0.2:0.3))+(run.relics.includes('moomoomilk')?10:0);
 const has2=(run,r)=>run.relics.includes(r);
 const alive=()=>C.foes.filter(f=>f.hp>0&&!f.fled);
 const log=t=>{C.log.push(t);if(C.log.length>400)C.log.shift();};
@@ -90,7 +93,7 @@ function startTurn(){C.turn++;log(`— ${C.turn}턴 —`);const h=C.hero;if(!(C.
   if(has('waterorb')&&(h.st.rain||0)>0){h.block+=4;}
   if(h.st.ingrain)h.block+=h.st.ingrain;C.fsDraw=has('firestone')&&h.heat>=7?1:0;
   if(h.st.poison>0){bySrc('독',()=>hurtHero(h.st.poison,true));h.st.poison--;}
-  drawN(5+(C.turn===1&&has('quickclaw')?2:0)-(has('choiceband')?1:0)+(C.pearl?1:0)+(h.st.chloro&&h.st.sun>0?h.st.chloro:0)+(C.fsDraw||0)+(C.turn===1&&C.qp?C.qp:0));C.pearl=false;
+  drawN(5+(C.turn===1&&has('quickclaw')?2:0)-(has('choiceband')?1:0)+(C.pearl?1:0)+(h.st.chloro&&h.st.sun>0?h.st.chloro:0)+(C.fsDraw||0)+(C.turn===1&&C.qp?C.qp:0)+(has('choicescarf')?1:0)+(C.wpDraw||0));C.pearl=false;C.wpDraw=0;
   if(has('sparkcrown')&&C.hand.length<10)C.hand.push({id:'sparkt',up:false,temp:true});h.endure=false;
   C.hitLast=C.hitNow||0;C.hitNow=0;if(h.gimmick==='fury'){C.trophy=0;h.st.bide=0;if(h.tf){C.tfTurns=(C.tfTurns||0)+1;if(h.st.surgePower){C.energy+=h.st.surgePower;fx('hero','⚡+'+h.st.surgePower,'info');}}
     if(h.st.furyGuard){const b=Math.floor(h.fury*h.st.furyGuard/2);if(b){h.block+=b;fx('hero','+'+b,'block',{kind:'block'});}}
@@ -103,7 +106,7 @@ function startTurn(){C.turn++;log(`— ${C.turn}턴 —`);const h=C.hero;if(!(C.
 /* 여러 번 때리는 기술: 공격↑(힘)만 매 타에 붙고, 카드 한 장에 붙는 보너스(비·물방울·구애머리띠·열기 등)는 첫 타에만 (슬더슬 규칙) */
 let HIT_K=0;
 function dmgToFoe(card,base,f){const h=C.hero;let n=base+h.st.atk+(h.st.tempAtk||0);
-  if(!HIT_K){if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='물'&&h.st.rain>0)n+=2;if(card.kind==='atk'&&has('splashplate')&&h.st.rain>0&&h.stance==='surge')n+=3;if(card.type==='불꽃'&&h.st.combo&&C.played>=2)n+=h.st.combo;if(card.kind==='atk'&&h.st.solarPower&&h.st.sun>0)n+=h.st.solarPower;if(card.kind==='atk'&&has('dragonscale')&&!C.atkUsed)n+=4;if(f.st&&f.st.burn>0&&has('magmarizer'))n+=2;if(card.kind==='atk'&&has('choiceband'))n+=3;
+  if(!HIT_K){if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='물'&&h.st.rain>0)n+=2;if(card.kind==='atk'&&has('splashplate')&&h.st.rain>0&&h.stance==='surge')n+=3;if(card.type==='불꽃'&&h.st.combo&&C.played>=2)n+=h.st.combo;if(card.kind==='atk'&&h.st.solarPower&&h.st.sun>0)n+=h.st.solarPower;if(card.kind==='atk'&&has('dragonscale')&&!C.atkUsed)n+=4;if(f.st&&f.st.burn>0&&has('magmarizer'))n+=2;if(card.kind==='atk'&&has('choiceband'))n+=3;if(card.kind==='atk'&&has('widelens')&&!C.atkUsed)n+=3;if(card.type==='노말'&&has('silkscarf'))n+=2;if(card.kind==='atk'&&has('expertbelt')&&f.hp>=f.maxHp)n+=5;
   if(h.gimmick==='heat'&&card.type==='불꽃'){if(h.heat>=5)n+=3;}
   if(f.st&&f.st.weak>0&&has('intimcrest'))n+=3;}
   if(h.gimmick==='heat'&&card.type==='불꽃'&&h.hp<=h.maxHp*h.blazeAt)n*=1.5; // 맹화: 체력이 낮으면 불꽃 기술 ×1.5
@@ -132,6 +135,7 @@ function hitFoe(c,base,f,pierce){const h=C.hero;let d=dmgToFoe(c,base,f)+(pierce
   if(f.tr.thorns)hurtHero(f.tr.thorns);
   return dealt;}
 function hurtHero(n,pierce){const h=C.hero;C.lastBlocked=0;if(!pierce){const b=Math.min(h.block,n);h.block-=b;n-=b;C.lastBlocked=b;C.blockedNow=(C.blockedNow||0)+b;}const was=h.hp;const full=n;h.hp-=n;if(h.endure&&h.hp<1)h.hp=1;fx('hero',n>0?'-'+n:'막음!','dmg',{kind:n>0?'hurt':'blocked',n});
+  if(n>0&&h.hp>0&&has('weaknesspolicy')&&!C.wp){C.wp=true;C.energyNext+=2;C.wpDraw=2;log('약점보험: 다음 턴 기력 +2 · 카드 2장 더');}
   if(has('oranberry')&&!C.berry&&was>=h.maxHp/2&&h.hp>0&&h.hp<h.maxHp/2){C.berry=true;h.hp=Math.min(h.maxHp,h.hp+10);log('오랭열매를 먹었다! 체력 +10');}
   if(h.hp<=0&&has('focusband')&&!C.banded){C.banded=true;h.hp=1;log('기합의머리띠로 버텼다!');}
   if(n>0&&h.hp>0&&h.st.curseDoll){const f=randFoe();if(f)applySt(f,{curse:h.st.curseDoll});}
@@ -229,7 +233,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
     switch(e.k){
       case 'dmg':dealt+=multiHits(c,e.n,e.hits||1,targets);
         if(h.st.blaze&&c.type==='불꽃')h.st.atk+=1;break;
-      case 'block':{let b=Math.floor((e.n+h.st.def+(spl&&has('goldscale')?3:0))*(h.st.frail>0?0.75:1)*(spl&&h.st.legendKarp?2:1));if(c.kind==='def'&&has('hardback')&&!C.hbUsed){C.hbUsed=true;b+=4;}h.block+=b;fx('hero','+'+b,'block',{kind:'block'});break;}
+      case 'block':{let b=Math.floor((e.n+h.st.def+(spl&&has('goldscale')?3:0)+(c.type==='노말'&&has('silkscarf')?2:0))*(h.st.frail>0?0.75:1)*(spl&&h.st.legendKarp?2:1));if(c.kind==='def'&&has('hardback')&&!C.hbUsed){C.hbUsed=true;b+=4;}h.block+=b;fx('hero','+'+b,'block',{kind:'block'});break;}
       case 'draw':drawN(e.n);break;
       case 'heal':h.hp=Math.min(h.maxHp,h.hp+e.n);fx('hero','+'+e.n,'heal',{kind:'heal'});break;
       case 'foe':for(const f of targets){const st=Object.fromEntries(Object.entries(e).filter(([k])=>k!=='k'));if(st.burn&&has('charcoal'))st.burn+=1;if(st.poison&&has('poisonbarb'))st.poison+=1;applySt(f,st);}if(has('powderpouch')&&targets.length){h.block+=2;}break;
@@ -343,7 +347,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
     if(c.kind==='power'&&has('studynote'))drawN(1);
     for(const f of alive()){if(f.gim==='static'&&C.played===6){C.energyNext-=1;fx('hero','⚡마비','info',{kind:'debuff'});log('정전기! 다음 턴 기력 -1');}if(f.gim==='enrage'&&c.kind!=='atk'){f.st.atk+=1;fx('f'+C.foes.indexOf(f),'😡역린↑','info');}}
     if(c.kind==='atk'&&K.atk===3&&has('triplecharm')){h.block+=4;fx('hero','+4','block',{kind:'block'});}}
-  if(c.kind==='atk')C.atkUsed=true;if(has('phoenixfeather')&&C.played===5){C.energy+=1;fx('hero','⚡+1','info');}
+  if(c.kind==='atk'){C.atkUsed=true;if(has('razorclaw')){C.run.claw=(C.run.claw||0)+1;if(C.run.claw%10===0){C.energy+=1;fx('hero','⚡+1','info');log('예리한손톱: 기력 +1');}}}if(has('phoenixfeather')&&C.played===5){C.energy+=1;fx('hero','⚡+1','info');}
   if(c.type==='불꽃'&&has('magmaheart')&&h.heat>=(h.heatMax||10)){const f=randFoe();if(f)hurtFoe(f,5);}
   if(c.kind==='atk'&&has('lifeorb'))bySrc('생명의구슬',()=>hurtHero(1,true));if(c.kind==='atk'&&h.stance==='surge'&&has('wavebell'))h.block+=3;
   if(h.gimmick==='heat'&&c.type==='불꽃'&&!c.fx.some(e=>e.k==='heatBlast'))h.heat=Math.min(h.heatMax||10,h.heat+1+(h.st.sun?1:0));fx('hero','','info',{kind:'heat'});
@@ -355,7 +359,7 @@ function endTurn(){if(C.over)return;log('— 상대 차례 —');const h=C.hero;
   {const hw=alive().find(f=>f.gim==='heatwave');if(hw&&C.hand.length){log(`열풍! 손에 남은 카드 ${C.hand.length}장`);hurtHero(3*C.hand.length);}}
   for(const f of alive())if(f.gim==='claw'&&f.intent&&f.intent.key==='charge'&&f.turnDmg>=Math.round(f.maxHp*0.15)){f.skipNext=true;fx('f'+C.foes.indexOf(f),'🦀집게 빠짐!','info');log(`${f.name}의 집게가 빠졌다!`);}
   for(const raw of C.hand){const c=cardOf(raw);if(c.endDmg)hurtHero(c.endDmg);if(c.ethereal||raw.temp)exhaustCard(raw);else C.discard.push(raw);}C.hand=[];
-  if(h.st.burn>0){bySrc('화상',()=>hurtHero(4,true));h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
+  if(has('assaultvest')&&h.block===0){h.block+=6;fx('hero','+6','block',{kind:'block'});}if(h.st.burn>0){bySrc('화상',()=>hurtHero(4,true));h.st.burn--;}if(h.st.regen)h.hp=Math.min(h.maxHp,h.hp+h.st.regen);
   for(const sd of h.seeds)seedTick(sd,false);if(h.gimmick==='heat'&&h.heat>0&&!h.st.heatKeep)h.heat--;if(h.st.rainDish&&h.st.rain>0){h.hp=Math.min(h.maxHp,h.hp+2);fx('hero','+2','heal',{kind:'heal'});}
   for(const f of alive())if(f.st.seed>0){const d=Math.min(f.hp,f.st.seed);f.hp-=d;f.st.seed--;h.hp=Math.min(h.maxHp,h.hp+Math.floor(d/2));fx('f'+C.foes.indexOf(f),'씨 -'+d,'dmg');if(f.hp<=0)log(`${f.name} 쓰러짐!`);}
   if(h.st.nmGrow)for(const f of alive())if(f.st.sleep>0)f.st.nightmare+=h.st.nmGrow;
@@ -420,7 +424,7 @@ function encounterFor(run,type){const A=RG_MAPS[run.mapId]||RG_MAPS.forest,last=
 function evolve(run){const s=RG_STARTERS.find(x=>x.id===run.starter),e=s.evo[run.evo];if(!e)return null;const from=run.dex;run.evo++;run.dex=e.dex;run.name=e.name;run.maxHp+=e.hp;run.hp+=e.hp;return {from,to:e.dex,name:e.name,hp:e.hp};}
 /* ---------- 상점 · 이벤트 ---------- */
 const PRICE={C:[45,55],U:[70,82],R:[140,160]};
-function shopOffers(run){const s=RG_STARTERS.find(x=>x.id===run.starter);const own=learnOf(s).map(id=>RG_CARD[id]),norm=RG_NORMAL.map(id=>RG_CARD[id]);const out=[],seen=new Set();
+function shopOffers(run){const s=RG_STARTERS.find(x=>x.id===run.starter);const own=learnOf(s).map(id=>RG_CARD[id]),norm=RG_NORMAL.filter(id=>!lockedFor(s.id).has(id)).map(id=>RG_CARD[id]);const out=[],seen=new Set();
   const take=(pool,n)=>{for(let t=0;t<30&&n>0;t++){const c=pick(pool);if(seen.has(c.id))continue;seen.add(c.id);const p=PRICE[c.r]||PRICE.C;out.push({id:c.id,price:p[0]+ri(p[1]-p[0]+1),sold:false});n--;}};
   take(own,3);take(norm,2);const relics=[];const own2=new Set(run.relics);for(let t=0;t<20&&relics.length<2;t++){const r=relicChoice(run);if(r&&!relics.some(x=>x.id===r)&&!own2.has(r))relics.push({id:r,price:130+ri(51),sold:false});}
   return {cards:out,relics,removePrice:75+25*(run.removed||0),removeUsed:false};}
@@ -440,7 +444,7 @@ function blessings(run){const base=shuffle(RG_BLESS.filter(b=>!b.starter)).slice
 
 function cardChoices(run,kind){const s=RG_STARTERS.find(x=>x.id===run.starter);const pool=[...new Set(learnOf(s))].map(id=>RG_CARD[id]).filter(c=>c.r!=='S'&&c.r!=='X'&&c.kind!=='status');
   const a=run.act||1,L=LVS[run.starter]||0,W=kind==='elite'?{C:50-5*a,U:40,R:10+5*a}:kind==='boss'?{C:0,U:40,R:60}:{C:70-5*a,U:28+3*a,R:2+2*a};const out=[];
-  for(let t=0;t<40&&out.length<3;t++){let r=rnd()*100,rar=r<W.C?'C':r<W.C+W.U?'U':'R';const cand=pool.filter(c=>c.r===rar&&!out.includes(c.id));if(cand.length)out.push(pick(cand).id);}
+  const nOut=run.relics.includes('shinycharm')?4:3;for(let t=0;t<40&&out.length<nOut;t++){let r=rnd()*100,rar=r<W.C?'C':r<W.C+W.U?'U':'R';const cand=pool.filter(c=>c.r===rar&&!out.includes(c.id));if(cand.length)out.push(pick(cand).id);}
   return out.map(id=>RG_CARD[id].up&&RG_CARD[id].r!=='R'&&rnd()<RG_FAM.up*L?id+'+':id);} // 숙련: 레벨마다 보통·고급 보상 카드가 강화된 채로 나올 확률 +4%
 // 지닌 물건 희귀도: 일반 50 · 고급 35 · 희귀 15 (내 기믹 전용 물건은 나에게만)
 function relicChoice(run,minR){const own=new Set(run.relics);const g=(RG_STARTERS.find(x=>x.id===run.starter)||{}).gimmick;
@@ -448,8 +452,8 @@ function relicChoice(run,minR){const own=new Set(run.relics);const g=(RG_STARTER
   for(let t=0;t<6;t++){let r=rnd()*Object.values(W).reduce((a,b)=>a+b,0),rar='C';for(const [k,w] of Object.entries(W)){r-=w;if(r<0){rar=k;break;}}
     const pool=Object.keys(RG_RELICS).filter(k=>ok(k)&&RG_RELICS[k].r===rar);if(pool.length)return pick(pool);}
   const any=Object.keys(RG_RELICS).filter(k=>ok(k)&&RG_RELICS[k].r!=='X');return any.length?pick(any):null;}
-function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);run.logs=[...(run.logs||[]),{t:`${run.act||1}막 ${run.floor}층 · ${C.foes.map(f=>f.name).join('·')} · ${C.over==='win'?'승리':'패배'}`,l:C.log.slice(-300)}].slice(-3);if(C.over==='win'){if(run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);if(run.relics.includes('luckyegg'))run.hp=Math.min(run.maxHp,run.hp+4);if(run.relics.includes('expshare'))run.coins+=8;}return C.over;}
+function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);run.logs=[...(run.logs||[]),{t:`${run.act||1}막 ${run.floor}층 · ${C.foes.map(f=>f.name).join('·')} · ${C.over==='win'?'승리':'패배'}`,l:C.log.slice(-300)}].slice(-3);if(C.over==='win'){if(run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);if(run.relics.includes('luckyegg'))run.hp=Math.min(run.maxHp,run.hp+4);if(run.relics.includes('expshare'))run.coins+=8;if(run.relics.includes('amuletcoin'))run.coins+=12;}return C.over;}
 
-root.RG={FURY,DREAM,MIM,FAM:RG_FAM,dozeMax:f=>dozeMax(f),mimMoves,seedVal,incoming,ASC:RG_ASC,restHeal,GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,UNLOCK_XP:RG_UNLOCK_XP,UNLOCK_XP_V1:RG_UNLOCK_XP_V1,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
+root.RG={FURY,DREAM,MIM,FAM:RG_FAM,dozeMax:f=>dozeMax(f),mimMoves,seedVal,incoming,ASC:RG_ASC,restHeal,GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,SHARED_UNLOCKS:RG_SHARED_UNLOCKS,sharedLvOf,normalChoices,NORMAL:RG_NORMAL,UNLOCK_XP:RG_UNLOCK_XP,UNLOCK_XP_V1:RG_UNLOCK_XP_V1,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
   get C(){return C;},set C(v){C=v;},get SCALE(){return RG_SCALE;},CARDS:RG_CARDS,CARD:RG_CARD,STARTERS:RG_STARTERS,FOES:RG_FOES,ACT1:RG_ACT1,RELICS:RG_RELICS,NORMAL:RG_NORMAL};
 })(typeof window!=='undefined'?window:globalThis);

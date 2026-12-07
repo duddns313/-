@@ -77,6 +77,14 @@ const RG_CARDS=[
   {id:'workup',name:'분발',type:'노말',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'self',tempAtk:2},{k:'draw',n:1}],up:{fx:[{k:'self',tempAtk:3},{k:'draw',n:1}]}},
   {id:'endure',name:'버티기',type:'노말',cost:1,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'endure'},{k:'block',n:4}],up:{fx:[{k:'endure'},{k:'block',n:8}]}},
   {id:'metronome',name:'손가락흔들기',type:'노말',cost:1,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'metronome'}],up:{cost:0}},
+  // 공용 노말 기술 v2: 전체 해금 레벨 합으로 열림 · 상점·일부 사건에서만 (보상 카드에는 안 나옴)
+  {id:'fakeout',name:'속이다',type:'노말',cost:0,kind:'atk',r:'C',target:'foe',exhaust:true,fx:[{k:'dmg',n:4},{k:'foe',weak:1}],up:{fx:[{k:'dmg',n:7},{k:'foe',weak:2}]}},
+  {id:'swift',name:'스피드스타',type:'노말',cost:1,kind:'atk',r:'C',target:'all',fx:[{k:'dmg',n:6}],up:{fx:[{k:'dmg',n:9}]}},
+  {id:'safeguard',name:'신비의부적',type:'노말',cost:1,kind:'skill',r:'C',target:'self',fx:[{k:'cleanse'},{k:'block',n:6}],up:{fx:[{k:'cleanse'},{k:'block',n:9}]}},
+  {id:'thief',name:'도둑질',type:'악',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:6},{k:'stealBlock'}],up:{fx:[{k:'dmg',n:9},{k:'stealBlock'}]}},
+  {id:'batonpass',name:'바톤터치',type:'노말',cost:1,kind:'skill',r:'U',target:'self',fx:[{k:'block',n:5},{k:'draw',n:1},{k:'energyNext',n:1}],up:{fx:[{k:'block',n:8},{k:'draw',n:1},{k:'energyNext',n:1}]}},
+  {id:'helpinghand',name:'도우미',type:'노말',cost:0,kind:'skill',r:'U',target:'self',exhaust:true,fx:[{k:'draw',n:2}],up:{fx:[{k:'draw',n:3}]}},
+  {id:'gigaimpact',name:'기가임팩트',type:'노말',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:24},{k:'tired'}],up:{fx:[{k:'dmg',n:32},{k:'tired'}]}},
   {id:'nitrocharge',name:'니트로차지',type:'불꽃',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:5},{k:'heat',n:1},{k:'energyNext',n:1}],up:{fx:[{k:'dmg',n:8},{k:'heat',n:2},{k:'energyNext',n:1}]}},
   {id:'blastburn',name:'블러스트번',type:'불꽃',cost:3,kind:'atk',r:'R',target:'all',fx:[{k:'dmg',n:28},{k:'foe',burn:3},{k:'tired'}],up:{fx:[{k:'dmg',n:36},{k:'foe',burn:4},{k:'tired'}]}},
   {id:'aquatail',name:'아쿠아테일',type:'물',cost:2,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:14},{k:'stance',s:'surge'}],up:{fx:[{k:'dmg',n:19},{k:'stance',s:'surge'}]}},
@@ -341,7 +349,11 @@ const RG_STARTERS=[
    evo:[{dex:132,name:'메타몽',hp:10,mim:1},{dex:132,name:'메타몽',hp:12,mim:2}],learn:['mimicplus','copycat','mimicfetch','mirrormove','mimicmaster','mimicclone','mimicflow','acidarmor','bounce','stickybody','stretch','gooey','reform','elastic','retransform','tfguard','tfjoy','quicktf','tfstrike','tfburst','perfecttf']},
 ];
 /* 노말(무색): 어느 덱에서나 늘 이득인 유틸만. 보상 화면엔 안 나오고 상점·이벤트에서만 */
-const RG_NORMAL=['workup','endure','metronome','quickatk','growl','leer','focus','recover'];
+const RG_NORMAL=['workup','endure','metronome','quickatk','growl','leer','focus','recover','fakeout','swift','safeguard','thief','batonpass','helpinghand','substitute','gigaimpact'];
+/* 공용 해금: 여섯 포켓몬 해금 레벨의 합(최대 60)으로 열림 — 여러 포켓몬을 해 볼수록 모두의 보상·상점이 넓어진다 */
+const RG_SHARED_UNLOCKS=[{at:3,relics:['widelens','silkscarf'],cards:['fakeout','swift']},{at:6,relics:['moomoomilk','shedshell'],cards:['safeguard','thief']},
+  {at:10,relics:['amuletcoin','razorclaw'],cards:['batonpass']},{at:15,relics:['powerherb','expertbelt'],cards:['helpinghand']},{at:20,relics:['shinycharm','assaultvest'],cards:['substitute']},
+  {at:26,relics:['weaknesspolicy'],cards:['gigaimpact']},{at:33,relics:['choicescarf']}];
 /* 방해 카드: 적이 내 덱에 섞어 넣는다(전투 동안만). 손에서 쓸 수 없고 자리만 차지한다 */
 RG_CARDS.push(
   {id:'confusion',name:'혼란',type:'노말',cost:0,kind:'status',r:'X',target:'self',unplayable:true,ethereal:true,fx:[],text:'쓸 수 없음 · 턴이 끝나면 사라짐'},
@@ -425,6 +437,15 @@ const RG_EVENTS=[
     {label:'물을 마신다',desc:'체력 8 회복',fx:{hp:8}},{label:'잠수해서 연습한다',desc:'무작위 기술 2장 강화',cond:{gimmick:'stance'},fx:{upgrade:2}},{label:'물줄기를 거슬러 오른다',desc:'「잉어킹 비늘」',cond:{gimmick:'fury'},fx:{relicId:'karpscale'}},{label:'건져 올린다',desc:'체력 -6 · 50%: 지닌 물건',fx:{hp:-6,chance:[0.5,{relic:1},{coins:20}]}}]}}},
   {id:'flowers',pool:'act1',title:'이상해꽃의 꽃밭',img:'mon:3',stages:{start:{text:'거대한 이상해꽃이 꽃밭 한가운데서 햇볕을 쬐고 있다. 달콤한 향기가 퍼진다.',choices:[
     {label:'향기를 맡는다',desc:'체력 12 회복',fx:{hp:12}},{label:'씨앗을 나눠 받는다',desc:'「큰뿌리」',cond:{gimmick:'garden'},fx:{relicId:'bigroot'}},{label:'꿀을 모은다',desc:'코인 +30 · 저주 「악몽」',fx:{coins:30,curse:'curse_nightmare'}}]}}},
+  // v4: 숲 사건 추가
+  {id:'tm',pool:'act1',title:'떨어진 기술머신',img:'mon:137',stages:{start:{text:'풀숲 사이에 반짝이는 원반이 떨어져 있다. 옆에서 폴리곤이 원반을 쿡쿡 찌르며 무언가를 읽어 내려 한다.',choices:[
+    {label:'기술머신을 읽는다',desc:'노말 기술 3장 중 1장',fx:{normal:1}},{label:'폴리곤에게 준다',desc:'무작위 기술 1장 강화',fx:{upgrade:1}},{label:'팔려고 챙긴다',desc:'코인 +35',fx:{coins:35}}]}}},
+  {id:'oddish',pool:'act1',title:'뚜벅쵸의 밤 산책',img:'mon:43',stages:{start:{text:'해 질 녘, 뚜벅쵸들이 줄지어 걸어간다. 맨 뒤의 한 마리가 자꾸 이쪽을 돌아본다.',choices:[
+    {label:'줄 끝에 따라간다',desc:'체력 -5 · 기술 1장을 골라 강화',fx:{hp:-5,upgradePick:1}},{label:'떨어진 잎을 줍는다',desc:'체력 8 회복',fx:{hp:8}},{label:'길을 비켜 준다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'coinflip',pool:'act1',title:'나옹의 동전 던지기',img:'mon:52',stages:{start:{text:'나옹이 반짝이는 동전을 발톱으로 튕기며 다가온다. "앞이냐, 뒤냐? 맞히면 두 배다옹!"',choices:[
+    {label:'앞!',desc:'코인 -25 · 50%: 코인 +60',cond:{coins:25},fx:{coins:-25,chance:[0.5,{coins:60},{}]}},{label:'동전을 낚아챈다',desc:'나옹과 싸움 → 이기면 코인 +45',fx:{fight:['rmeowth'],after:{coins:45}}},{label:'사양한다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'snorlax',pool:'act1',title:'길을 막은 잠만보',img:'mon:143',stages:{start:{text:'커다란 잠만보가 길 한복판에서 코를 골고 있다. 배 위에 나무열매가 잔뜩 쌓여 있다.',choices:[
+    {label:'열매를 몰래 집는다',desc:'60%: 지닌 물건 · 40%: 깔려서 체력 -12',fx:{chance:[0.6,{relic:1},{hp:-12}]}},{label:'옆에서 같이 잔다',desc:'체력 20 회복 · 저주 「헤롱헤롱」',fx:{hp:20,curse:'curse_dizzy'}},{label:'빙 돌아간다',desc:'체력 -4',fx:{hp:-4}}]}}},
   // ---- 2·3막: 지역마다 그곳다운 사건 (v3.2) ----
   {id:'r_generator',pool:'map',map:'powerplant',title:'멈춘 발전기',img:'mon:81',stages:{start:{text:'낡은 발전기가 멈춰 있다. 코일 몇 마리가 주변을 맴돌며 전기가 다시 흐르기를 기다린다.',choices:[
     {label:'몸으로 전기를 흘린다',desc:'체력 -10 · 무작위 기술 2장 강화',fx:{hp:-10,upgrade:2}},
@@ -466,6 +487,18 @@ const RG_EVENTS=[
     {label:'물건을 산다',desc:'코인 -70 · 지닌 물건',cond:{coins:70},fx:{coins:-70,relic:1}},
     {label:'기술을 판다',desc:'기술 1장 지우기 · 코인 +40',fx:{coins:40,remove:1}},
     {label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'l_dojo',pool:'late',title:'격투 도장',img:'mon:107',stages:{start:{text:'"도장 깨기냐, 수련이냐!" 낡은 도장 안에서 기합 소리가 쩌렁쩌렁 울린다.',choices:[
+    {label:'도장 깨기',desc:'근육몬 둘과 싸움 → 이기면 지닌 물건',fx:{fight:['machoke','machoke'],after:{relic:1}}},{label:'수련한다',desc:'체력 -10 · 무작위 기술 2장 강화',fx:{hp:-10,upgrade:2}},{label:'인사만 하고 나온다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'l_lab',pool:'late',title:'연구소 조수',img:'mon:63',stages:{start:{text:'연구소 조수가 캐이시와 함께 기술 기록을 정리하고 있다. "여행 기록을 보여 주면 답례할게요!"',choices:[
+    {label:'기록을 보여 준다',desc:'노말 기술 3장 중 1장 · 코인 +20',fx:{coins:20,normal:1}},{label:'기록을 바꿔 본다',desc:'무작위 기술 2장이 다른 기술로 바뀜 · 최대 체력 +3',fx:{transform:2,maxHp:3}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'l_market',pool:'late',title:'마임맨의 노점',img:'mon:122',stages:{start:{text:'길가에 노점이 줄지어 있다. 마임맨이 보이지 않는 진열대를 가리키며 손짓한다.',choices:[
+    {label:'기술서를 산다',desc:'코인 -45 · 노말 기술 3장 중 1장',cond:{coins:45},fx:{coins:-45,normal:1}},{label:'보이지 않는 물건을 산다',desc:'코인 -20 · 50%: 지닌 물건',cond:{coins:20},fx:{coins:-20,chance:[0.5,{relic:1},{}]}},{label:'구경만 한다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'l_fossil',pool:'late',title:'절벽 속 화석',img:'mon:138',stages:{start:{text:'무너진 절벽 틈에 소용돌이무늬 화석이 박혀 있다. 캐내려면 손이 꽤 다칠 것 같다.',choices:[
+    {label:'맨손으로 캐낸다',desc:'체력 -10 · 지닌 물건',fx:{hp:-10,relic:1}},{label:'연구소에 위치를 알린다',desc:'코인 +50',fx:{coins:50}},{label:'그냥 둔다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'l_wisp',pool:'late',title:'밤길의 도깨비불',img:'mon:92',stages:{start:{text:'어두운 길 저편에서 푸른 불빛이 흔들린다. 따라오라는 듯 깜빡인다.',choices:[
+    {label:'따라간다',desc:'50%: 희귀 기술 3장 중 1장 · 50%: 저주 「악몽」',fx:{chance:[0.5,{card:'R'},{curse:'curse_nightmare'}]}},{label:'불빛에게 손을 흔든다',desc:'최대 체력 +3',fx:{maxHp:3}},{label:'눈을 감고 지나간다',desc:'체력 6 회복',fx:{hp:6}}]}}},
+  {id:'l_eevee',pool:'late',title:'이브이와 진화의 돌',img:'mon:133',stages:{start:{text:'이브이가 돌 세 개 앞에서 한참을 고민하고 있다. 하나를 골라 주면 고마워할 것 같다.',choices:[
+    {label:'불꽃의돌',desc:'체력 -6 · 무작위 기술 2장 강화',fx:{hp:-6,upgrade:2}},{label:'물의돌',desc:'체력 25% 회복',fx:{hpPct:0.25}},{label:'천둥의돌',desc:'코인 +40 · 기술 1장 지우기',fx:{coins:40,remove:1}}]}}},
   // 사당: 드물게, 한 판에 한 번
   {id:'s_upgrade',pool:'shrine',title:'기술 연습장',img:'tr:oak',stages:{start:{text:'"어서 오렴. 하나쯤은 제대로 가르쳐 주마."',choices:[{label:'배운다',desc:'기술 1장을 골라 강화',fx:{upgradePick:1}},{label:'사양한다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'s_purify',pool:'shrine',title:'정화의 샘',img:'item:super-potion',stages:{start:{text:'맑은 샘물이 솟는다. 마음속 잡념이 씻겨 내려가는 것 같다.',choices:[{label:'몸을 씻는다',desc:'기술(저주 포함) 1장 지우기',fx:{remove:1}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
@@ -773,6 +806,19 @@ const RG_RELICS={
   heatrock:{r:'U',name:'뜨거운바위',icon:'🪨',for:'heat',text:'전투를 열기 3으로 시작'},
   hardshell:{r:'U',name:'단단한껍질',icon:'🛡️',for:'stance',text:'전투 시작 때 껍질 자세'},
   bigroot:{r:'U',name:'큰뿌리',icon:'🌳',for:'garden',text:'전투 시작 때 생명씨앗 1개를 심고 시작'},
+  // 공용 v2 (전체 해금 레벨 합으로 열림 — RG_SHARED_UNLOCKS)
+  widelens:{r:'C',name:'넓은렌즈',icon:'🔍',text:'매 턴 첫 공격 기술 피해 +3'},
+  silkscarf:{r:'C',name:'실크스카프',icon:'🧣',text:'노말 기술의 피해·막기 +2'},
+  moomoomilk:{r:'C',name:'모모밀크',icon:'🥛',text:'포켓몬센터에서 쉬면 체력 10 더 회복'},
+  amuletcoin:{r:'C',name:'부적금화',icon:'🪙',text:'전투에서 이기면 코인 +12'},
+  shedshell:{r:'U',name:'허물',icon:'🐛',text:'전투 시작 때 모든 적에게 약화 1'},
+  razorclaw:{r:'U',name:'예리한손톱',icon:'🦴',text:'공격 기술을 10번 쓸 때마다 기력 +1 (전투가 바뀌어도 이어서 셈)'},
+  expertbelt:{r:'U',name:'달인의띠',icon:'🎽',text:'체력이 가득한 적에게 주는 공격 피해 +5'},
+  powerherb:{r:'U',name:'파워풀허브',icon:'🌿',text:'전투 첫 턴에 기력 +1'},
+  shinycharm:{r:'U',name:'빛나는부적',icon:'💫',text:'기술 보상에서 고를 카드가 1장 더'},
+  assaultvest:{r:'R',name:'돌격조끼',icon:'🦺',text:'턴이 끝날 때 막기가 0이면 막기 6'},
+  weaknesspolicy:{r:'R',name:'약점보험',icon:'📜',text:'전투마다 처음 체력을 잃으면 다음 턴 기력 +2 · 카드 2장 더 뽑기'},
+  choicescarf:{r:'R',name:'구애스카프',icon:'🧶',text:'매 턴 카드 1장 더 뽑음 · 대신 전투를 시작할 때 체력 3 잃음'},
   // 희귀: 판의 방향을 바꾸는 물건
   choiceband:{r:'R',name:'구애머리띠',icon:'🎀',text:'공격 기술 피해 +3 · 대신 매 턴 카드를 1장 덜 뽑음'},
   lifeorb:{r:'R',name:'생명의구슬',icon:'🔮',text:'기술로 주는 피해 ×1.3 · 공격 기술을 쓸 때마다 체력 1 잃음'},

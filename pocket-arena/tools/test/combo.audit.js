@@ -27,7 +27,7 @@ function D(sid,cards,relics){const k=sid+'|'+cards.slice().sort().join(',')+'|'+
 const nm=id=>(RG.CARD[id]||RG.RELICS[id]).name;
 const out=[];
 for(const s of RG.STARTERS){if(process.env.STARTER&&s.id!==process.env.STARTER)continue;memo.clear();const g=s.gimmick,sid=s.id;
-  const cards=[...new Set(s.learn)].filter(id=>RG.CARD[id]&&RG.CARD[id].r!=='X'&&!['curse','status'].includes(RG.CARD[id].kind));
+  const cards=[...new Set([...s.learn,...RG.NORMAL])].filter(id=>RG.CARD[id]&&RG.CARD[id].r!=='X'&&!['curse','status'].includes(RG.CARD[id].kind));
   const relics=Object.keys(RG.RELICS).filter(k=>RG.RELICS[k].r!=='X'&&(!RG.RELICS[k].for||RG.RELICS[k].for===g));
   const B=D(sid,[],[]).d,rows=[];
   const R=r=>D(sid,[],[r]).d,A=(a,n)=>D(sid,Array(n).fill(a),[]).d;

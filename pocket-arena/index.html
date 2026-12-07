@@ -1187,6 +1187,8 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 .rglog .lg-title:empty{display:none}
 
 .rgfam{margin:6px 0 4px;font-size:12.5px;opacity:.85}
+
+.rgutabs{gap:4px}.rgutabs button{min-width:0;padding:4px 1px;font-size:11px}.rgutabs img{width:34px;height:34px}.rgutabs button .rgu-globe{font-size:22px;line-height:34px;height:34px}
 /* ===== 포켓몬 전장 ===== */
 .bg{min-height:100%;background:radial-gradient(120% 60% at 50% 0,#2b3f7a 0,#0000 70%),linear-gradient(180deg,#18214a,#0c1230);color:#f2f4ff;padding-bottom:12px}
 .bg .bgtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0c1230ee;border-bottom:1px solid #ffffff22;font-size:13px}
@@ -3939,8 +3941,13 @@ function rgUnlockItems(u,locked,sid){const st=RG.STARTERS.find(x=>x.id===sid),b=
   ${b?`<div class="rgrel r-R"><b>🎁 시작 축복 「${b.label}」</b><small>${b.desc} — 뮤의 축복에 하나 더 나와요</small></div>`:''}`;}
 const rgShinyOn=sid=>{const r=RGS();return RG.lvOf(RGXP()[sid]||0)>=RG.UNLOCK_XP.length&&!(r.shinyOff||{})[sid];};
 const rgMonImg=(run,cls='',back)=>`<img class="${cls}${back?' back':''}${run.shiny?` shiny s-${run.starter}`:''} d${run.dex}" src="${back?sprB(run.dex):spr(run.dex)}" alt="">`;
-function rgUnlockSheet(sid){rgSyncLocks();const S=RG.STARTERS,cur=sid||S[0].id,g=rgGauge(cur),T=RG.UNLOCK_XP;
-  const L=openLayer(`<div class="sheet rgsheet"><h3>🔓 해금 목록</h3><div class="rgutabs">${S.map(s=>`<button type="button" class="${s.id===cur?'on':''}" data-u="${s.id}"><img src="${spr(s.dex)}" alt="">${s.name} <small>Lv${rgGauge(s.id).lv}</small></button>`).join('')}</div>
+function rgSharedHTML(){const tot=RG.sharedLvOf(RGXP()),nx=RG.SHARED_UNLOCKS.find(u=>tot<u.at);
+  return `<div class="rggauge"><div class="rgg-top"><b>🌐 공용 해금 · 해금 레벨 합 ${tot}/60</b><span>${nx?`다음: 합 ${nx.at}`:'모두 열었어요!'}</span></div><div class="rgg-bar"><i style="width:${nx?Math.round(tot/nx.at*100):100}%"></i></div><small>여섯 포켓몬 해금 레벨의 합으로 열려요</small></div>
+  ${RG.SHARED_UNLOCKS.map(u=>`<div class="rgulv${tot>=u.at?' open':''}"><b>${tot>=u.at?'✅':'🔒'} 합 ${u.at}</b>${rgUnlockItems(u,tot<u.at,RG.STARTERS[0].id)}</div>`).join('')}`;}
+function rgUnlockSheet(sid){rgSyncLocks();const S=RG.STARTERS,cur=sid||S[0].id;if(cur==='shared'){const L=openLayer(`<div class="sheet rgsheet"><h3>🔓 해금 목록</h3><div class="rgutabs">${S.map(s=>`<button type="button" data-u="${s.id}"><img src="${spr(s.dex)}" alt="">${s.name} <small>Lv${rgGauge(s.id).lv}</small></button>`).join('')}<button type="button" class="on" data-u="shared"><b class="rgu-globe">🌐</b>공용 <small>${RG.sharedLvOf(RGXP())}</small></button></div>${rgSharedHTML()}<div class="btns"><button type="button" class="btn" id="rgUback">돌아가기</button></div></div>`);
+    fixImgs(L);L.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>rgUnlockSheet(b.dataset.u));L.querySelector('#rgUback').onclick=rgStarterPick;return;}
+  const g=rgGauge(cur),T=RG.UNLOCK_XP;
+  const L=openLayer(`<div class="sheet rgsheet"><h3>🔓 해금 목록</h3><div class="rgutabs">${S.map(s=>`<button type="button" class="${s.id===cur?'on':''}" data-u="${s.id}"><img src="${spr(s.dex)}" alt="">${s.name} <small>Lv${rgGauge(s.id).lv}</small></button>`).join('')}<button type="button" data-u="shared"><b class="rgu-globe">🌐</b>공용 <small>${RG.sharedLvOf(RGXP())}</small></button></div>
     ${rgGaugeHTML(cur)}
     <p class="rgfam">⭐ 숙련 Lv${g.lv}: 레벨이 오를수록 보상 카드가 강화된 채로 더 자주 나와요</p>
     <div class="rgaxlist">${Object.values(RG.AXES[cur]).map((a,i)=>`<span class="${i>=3?'new':''}">${a[0]} ${a[1]}</span>`).join('')}</div>
@@ -4152,7 +4159,7 @@ function rgDoEvent(fx,title){const run=RGS().run;
   if(fx.chance){const [p,a,b]=fx.chance;const base={...fx};delete base.chance;rgApply(base);return rgDoEvent(RG.rnd()<p?a:b,title);}
   if(fx.fight){run.pendingAfter=fx.after||null;const n=run.map.nodes[run.pos];save();return rgFight(n,Array.isArray(fx.fight)?fx.fight:RG.encounterFor(run,fx.fight));}
   const lines=rgApply(fx),pk=rgPicks(fx);
-  run.pend={title:title||'❓ 결과',lines:lines.length||fx.card||Object.keys(pk).length?lines:['아무 일도 일어나지 않았다.'],choices:fx.card?RG.cardChoices(run,fx.card==='R'?'boss':fx.card==='U'?'elite':'normal'):null,...pk};
+  run.pend={title:title||'❓ 결과',lines:lines.length||fx.card||fx.normal||Object.keys(pk).length?lines:['아무 일도 일어나지 않았다.'],choices:fx.card?RG.cardChoices(run,fx.card==='R'?'boss':fx.card==='U'?'elite':'normal'):fx.normal?RG.normalChoices(run):null,...pk};
   save();rgPend();}
 /* 아직 안 끝난 보상(기술 배우기 · 잊기 · 복제 · 변신 · 강화 고르기)은 run.pend에 저장해 둔다 — 중간에 나갔다 와도 이어서 고른다 */
 function rgPicks(fx){const o={};for(const k of ['remove','duplicate','transformPick','upgradePick'])if(fx[k])o[k]=1;return o;}
@@ -4228,12 +4235,12 @@ function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(win)r.stats
   (r.history||(r.history=[])).push({t:Date.now(),s:run.starter,win:!!win,act:run.act||1,map:run.mapId,floor:run.floor,hp:run.hp,max:run.maxHp,deck:run.deck.map(c=>c.id+(c.up?'+':'')),relics:run.relics,bless:run.bless||null,coins:run.coins,asc:run.asc||0,score:RG.runScore(run,win).total,killer:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,fights:run.flog||[]});if(r.history.length>15)r.history.shift();
   statLog({m:'rg',s:run.starter,w:win?1:0,ab:silent?1:0,act:run.act||1,map:run.mapId,fl:run.floor,asc:run.asc||0,lv:RG.lvOf(RGXP()[run.starter]||0),hp:run.hp,dk:run.deck.length,up:run.deck.filter(c=>c.up).length,rl:run.relics.length,sc:RG.runScore(run,win).total,k:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,bl:run.bless||null});
   let ascNew=0;if(win){const am=r.ascMax||(r.ascMax={}),a=run.asc||0;if(a>=(am[run.starter]||0)&&a<RG.ASC.length-1){am[run.starter]=a+1;ascNew=a+1;}}
-  const sc=RG.runScore(run,win),X=RGXP(),before=X[run.starter]||0,after=before+sc.total;X[run.starter]=after;save();rgSyncLocks();if(silent)return;
+  const sc=RG.runScore(run,win),X=RGXP(),before=X[run.starter]||0,tot0=RG.sharedLvOf(X),after=before+sc.total;X[run.starter]=after;const tot1=RG.sharedLvOf(X),snews=RG.SHARED_UNLOCKS.filter(u=>tot0<u.at&&tot1>=u.at);save();rgSyncLocks();if(silent)return;
   const lv0=RG.lvOf(before),lv1=RG.lvOf(after),news=RG.UNLOCKS[run.starter].slice(lv0,lv1),g0=rgGauge(run.starter,before);
   const R=rgShow(`<div class="rgreward rgend"><h2>${win?'🏆 챔피언!':'쓰러졌다…'}</h2>${rgMonImg(run,'rgbig')}<p>${run.name} · ${run.act||1}막 ${RG.mapOf(run).name} ${run.floor}층 · 기술 ${run.deck.length}장 · 지닌 물건 ${run.relics.length}개</p>
     <div class="rgscore"><h3>탐험 점수 <b>+${sc.total}</b></h3>${sc.parts.filter(([,n])=>n).map(([k,n])=>`<p><span>${k}</span><b>+${n}</b></p>`).join('')}<div class="rggwrap">${rgGaugeHTML(run.starter,before,g0.pct)}</div></div>
     ${ascNew?`<div class="rgrel r-R"><b>🔥 도전 ${ascNew}단계가 열렸어요!</b><small>${RG.ASC[ascNew].icon} ${RG.ASC[ascNew].t} — 포켓몬을 고를 때 단계를 정해요</small></div>`:''}
-    <div class="rgunlocked" hidden>${news.map(u=>`<h3>🔓 새로 열렸어요!</h3><p class="muted">${rgUnlockLabel(u)} — 이제 보상과 상점에 나와요</p>${rgUnlockItems(u,false,run.starter)}`).join('')}</div>
+    <div class="rgunlocked" hidden>${news.map(u=>`<h3>🔓 새로 열렸어요!</h3><p class="muted">${rgUnlockLabel(u)} — 이제 보상과 상점에 나와요</p>${rgUnlockItems(u,false,run.starter)}`).join('')}${snews.map(u=>`<h3>🌐 공용 해금 (합 ${u.at})</h3><p class="muted">${rgUnlockLabel(u)} — 이제 모든 포켓몬의 보상·상점에 나와요</p>${rgUnlockItems(u,false,run.starter)}`).join('')}</div>
     <p class="muted">${win?'세 막을 모두 돌파했어요! 관동 최강의 포켓몬이에요.':'적의 다음 행동을 잘 읽고, 막을 땐 막고 몰아칠 땐 몰아쳐요.'}</p>
     <div class="btns"><button type="button" class="btn" id="rgOut">나가기</button><button type="button" class="btn go" id="rgAgain">다시 도전</button></div></div>`);
   if(win)confetti(40);R.querySelector('#rgOut').onclick=rgExit;R.querySelector('#rgAgain').onclick=()=>{rgExit();rgStarterPick();};

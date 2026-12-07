@@ -351,9 +351,9 @@ const RG_STARTERS=[
 /* 노말(무색): 어느 덱에서나 늘 이득인 유틸만. 보상 화면엔 안 나오고 상점·이벤트에서만 */
 const RG_NORMAL=['workup','endure','metronome','quickatk','growl','leer','focus','recover','fakeout','swift','safeguard','thief','batonpass','helpinghand','substitute','gigaimpact'];
 /* 공용 해금: 여섯 포켓몬 해금 레벨의 합(최대 60)으로 열림 — 여러 포켓몬을 해 볼수록 모두의 보상·상점이 넓어진다 */
-const RG_SHARED_UNLOCKS=[{at:3,relics:['widelens','silkscarf'],cards:['fakeout','swift']},{at:6,relics:['moomoomilk','shedshell'],cards:['safeguard','thief']},
-  {at:10,relics:['amuletcoin','razorclaw'],cards:['batonpass']},{at:15,relics:['powerherb','expertbelt'],cards:['helpinghand']},{at:20,relics:['shinycharm','assaultvest'],cards:['substitute']},
-  {at:26,relics:['weaknesspolicy'],cards:['gigaimpact']},{at:33,relics:['choicescarf']}];
+const RG_SHARED_UNLOCKS=[{at:5,relics:['widelens','silkscarf'],cards:['fakeout','swift']},{at:10,relics:['moomoomilk','shedshell'],cards:['safeguard','thief']},
+  {at:16,relics:['amuletcoin','razorclaw'],cards:['batonpass']},{at:22,relics:['powerherb','expertbelt'],cards:['helpinghand']},{at:30,relics:['shinycharm','assaultvest'],cards:['substitute']},
+  {at:38,relics:['weaknesspolicy'],cards:['gigaimpact']},{at:46,relics:['choicescarf']}];
 /* 방해 카드: 적이 내 덱에 섞어 넣는다(전투 동안만). 손에서 쓸 수 없고 자리만 차지한다 */
 RG_CARDS.push(
   {id:'confusion',name:'혼란',type:'노말',cost:0,kind:'status',r:'X',target:'self',unplayable:true,ethereal:true,fx:[],text:'쓸 수 없음 · 턴이 끝나면 사라짐'},
@@ -782,7 +782,7 @@ const RG_SCALE={weak:{hp:1.85,dmg:1.62},strong:{hp:1.47,dmg:1.49},elite:{hp:1.29
 /* 해금 게이지(v2.0): 판이 끝나면 탐험 점수(오른 층×5 + 강적 ×15 + 보스 50)가 그 포켓몬의 게이지에 쌓인다.
    포켓몬마다 새 축 3개, 1~8단계는 축마다 하나씩(기반 → 보상 → 물건 → 연결 → 보상 → 희귀 → 희귀 물건),
    9단계는 축을 잇는 희귀, 10단계는 이로치(색다른 모습)와 시작 축복 하나 추가 */
-const RG_UNLOCK_XP=[40,120,230,370,540,740,980,1260,1580,2000]; // v3.2: 3막 점수에 맞춰 늘림 (Lv10 ≈ 포켓몬마다 10~12판)
+const RG_UNLOCK_XP=[120,360,690,1110,1620,2220,2940,3780,4740,6000]; // v138: 약 3배 (Lv10 ≈ 포켓몬마다 완주 12번 · 보통 판 30번쯤)
 const RG_UNLOCK_XP_V1=[30,80,150,240,350,480,630,800,1000,1250];
 const RG_UNLOCKS={
   // v2 (빌드 3개로 재정비): 해금은 새 빌드가 아니라 기존 빌드 3개를 강화한다 (docs/ROGUELIKE.md §20)

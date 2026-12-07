@@ -420,7 +420,7 @@ function rgRemovePick(run,done){const L=openLayer(`<div class="sheet rgsheet"><h
   L.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;rgConfirmCard(run.deck[i],'이 기술을 잊을까요?','잊기',()=>{const c=run.deck.splice(i,1)[0];toast(`${RG.cardOf(c).name}을(를) 잊었어요`);done();},()=>rgRemovePick(run,done));});}
 /* ---------- ? 이벤트 ---------- */
 function rgEvImg(s){return s.startsWith('item:')?itm(s.slice(5)):advImg(s);}
-function rgCondOk(run,c){if(!c)return true;if(c.coins&&run.coins<c.coins)return false;if(c.gimmick&&(RG.STARTERS.find(x=>x.id===run.starter)||{}).gimmick!==c.gimmick)return false;return true;}
+function rgCondOk(run,c){if(!c)return true;if(c.coins&&run.coins<c.coins)return false;if(c.gimmick&&(RG.STARTERS.find(x=>x.id===run.starter)||{}).gimmick!==c.gimmick)return false;if(c.relics&&run.relics.length<c.relics)return false;if(c.hp&&run.hp<=c.hp)return false;if(c.curse&&!run.deck.some(d=>RG.CARD[d.id].kind==='curse'))return false;return true;}
 function rgEvent(ev){const run=RGS().run;if(ev)run.ev={node:run.pos,id:ev.id,stage:'start',st:{}};
   if(!run.ev||run.ev.node!==run.pos)return rgMap();ev=RG.EVENTS.find(e=>e.id===run.ev.id);const stg=ev.stages[run.ev.stage||'start'],est=run.ev.st||(run.ev.st={});save();
   const desc=ch=>{if(ch.esc){const k=est.tries||0,p=Math.min(0.95,ch.esc.base+ch.esc.step*k),hp=ch.esc.hp+ch.esc.hpStep*k;return `체력 -${hp} · ${Math.round(p*100)}%로 지닌 물건`;}
@@ -436,9 +436,10 @@ function rgEvent(ev){const run=RGS().run;if(ev)run.ev={node:run.pos,id:ev.id,sta
         toast('독침붕이 깨어났다!');return rgDoEvent({fight:ch.search.fight,after:rest});}
       const rw=ch.search.rewards[k];est.found=k+1;const lines=rgApply(rw);est.msg=`찾았다! ${lines.join(' · ')}`;save();if(rw.card){run.pend={title:'❓ 찾았다!',lines,choices:RG.cardChoices(run,rw.card==='U'?'elite':rw.card==='R'?'boss':'normal'),then:'event'};save();return rgPend();}return rgEvent();}
     if(ch.next){const lines=rgApply(ch.fx||{});run.ev.stage=ch.next;est.msg=lines.join(' · ');save();return rgEvent();}
-    run.ev=null;rgDoEvent(ch.fx||{});});}
-function rgDoEvent(fx,title){const run=RGS().run;
-  if(fx.chance){const [p,a,b]=fx.chance;const base={...fx};delete base.chance;rgApply(base);return rgDoEvent(RG.rnd()<p?a:b,title);}
+    const back=run.ev;run.ev=null;rgDoEvent(ch.fx||{},undefined,back);});}
+function rgDoEvent(fx,title,back){const run=RGS().run;
+  if(fx.chance){const [p,a,b]=fx.chance;const base={...fx};delete base.chance;const pre=rgApply(base),nx=RG.rnd()<p?a:b;if(nx.go&&back){const lines=[...pre,...rgApply(nx)];run.ev=back;back.stage=nx.go;back.st.msg=lines.join(' · ');save();return rgEvent();}return rgDoEvent(nx,title,back);}
+  if(fx.go&&back){const lines=rgApply(fx);run.ev=back;back.stage=fx.go;back.st.msg=lines.join(' · ');save();return rgEvent();}
   if(fx.fight){run.pendingAfter=fx.after||null;const n=run.map.nodes[run.pos];save();return rgFight(n,Array.isArray(fx.fight)?fx.fight:RG.encounterFor(run,fx.fight));}
   const lines=rgApply(fx),pk=rgPicks(fx);
   run.pend={title:title||'❓ 결과',lines:lines.length||fx.card||fx.normal||Object.keys(pk).length?lines:['아무 일도 일어나지 않았다.'],choices:fx.card?RG.cardChoices(run,fx.card==='R'?'boss':fx.card==='U'?'elite':'normal'):fx.normal?RG.normalChoices(run):null,...pk};
@@ -475,11 +476,13 @@ function rgApply(fx){const run=RGS().run,out=[];
   if(fx.coins){const before=run.coins;run.coins=Math.max(0,run.coins+fx.coins);out.push(`🪙 ${run.coins-before>=0?'+':''}${run.coins-before}`);}
   if(fx.coinsMul){const before=run.coins;run.coins=Math.round(run.coins*fx.coinsMul);out.push(`🪙 ${before} → ${run.coins}`);}
   if(fx.relic){for(let k=0;k<fx.relic;k++){const r=RG.relicChoice(run);if(r){run.relics.push(r);out.push(`⟦${r}⟧ ${RG.RELICS[r].name} — ${RG.RELICS[r].text}`);}else{run.coins+=40;out.push('🪙 +40');}}}
-  if(fx.relicId){if(!run.relics.includes(fx.relicId)){run.relics.push(fx.relicId);out.push(`⟦${fx.relicId}⟧ ${RG.RELICS[fx.relicId].name} — ${RG.RELICS[fx.relicId].text}`);}else{run.coins+=40;out.push('🪙 +40');}}
+  if(fx.relicId&&RG.isLocked(fx.relicId,run.starter)){out.push(...rgApply({relic:1}));}else if(fx.relicId){if(!run.relics.includes(fx.relicId)){run.relics.push(fx.relicId);out.push(`⟦${fx.relicId}⟧ ${RG.RELICS[fx.relicId].name} — ${RG.RELICS[fx.relicId].text}`);}else{run.coins+=40;out.push('🪙 +40');}}
   if(fx.cardId){run.deck.push({id:fx.cardId,up:false});out.push(`🃏 ${RG.CARD[fx.cardId].name}`);}
   if(fx.curse){run.deck.push({id:fx.curse,up:false});out.push(`💀 저주 「${RG.CARD[fx.curse].name}」`);}
   if(fx.upgrade){const can=run.deck.filter(c=>!c.up&&RG.CARD[c.id].up);for(let k=0;k<fx.upgrade&&can.length;k++){const c=can.splice(Math.floor(RG.rnd()*can.length),1)[0];c.up=true;out.push(`✨ ${RG.cardOf(c).name}`);}}
   if(fx.transform){for(let k=0;k<fx.transform;k++){const idx=run.deck.map((c,i)=>i).filter(i=>RG.CARD[run.deck[i].id].kind!=='curse');if(!idx.length)break;const i=idx[Math.floor(RG.rnd()*idx.length)],old=RG.CARD[run.deck[i].id].name,n=RG.transformCard(run,i);out.push(`🔄 ${old} → ${RG.CARD[n].name}`);}}
+  if(fx.swapRelic&&run.relics.length){const i=Math.floor(RG.rnd()*run.relics.length),old=run.relics.splice(i,1)[0];out.push(`➖ ⟦${old}⟧ ${RG.RELICS[old].name}`);const r=RG.relicChoice(run,fx.swapRelic==='R'?'R':'U');if(r){run.relics.push(r);out.push(`⟦${r}⟧ ${RG.RELICS[r].name} — ${RG.RELICS[r].text}`);}else{run.coins+=60;out.push('🪙 +60');}}
+  if(fx.cleanse){const n=run.deck.length;run.deck=run.deck.filter(d=>RG.CARD[d.id].kind!=='curse');out.push(n>run.deck.length?`🧼 저주 ${n-run.deck.length}장 지움`:'🧼 지울 저주가 없다');}
   if(fx.easyFights){run.easyFights=(run.easyFights||0)+fx.easyFights;out.push(`🛡️ 다음 ${fx.easyFights}번의 전투에서 적 체력 -40%`);}
   if(fx.wheel){const r=Math.floor(RG.rnd()*5);const opts=[{coins:80},{hpPct:1},{relic:1},{curse:'curse_dizzy'},{hp:-10}];out.push('🎡 룰렛이 멈췄다!',...rgApply(opts[r]));}
   return out;}
@@ -490,7 +493,7 @@ function rgBlessing(){const run=RGS().run,opts=RG.blessings(run);
   R.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{run.blessed=true;run.bless=opts[+b.dataset.b].id;save();rgDoEvent(opts[+b.dataset.b].fx,'✨ 뮤의 축복');});}
 /* 선택지 설명을 " · " 조각마다 얻음(초록)/잃음(빨강)/보통으로 칠함 — 무엇을 내주고 무엇을 받는지 한눈에 */
 function rgTags(html){return String(html).split(' · ').map(p=>{const t=p.replace(/<[^>]+>/g,'');
-  const k=/[-−]\d|잃|저주|빼앗|줄어|감소|버려|피해를 받|약해/.test(t)?'lose':/\+\d|얻|회복|강화|지닌 물건|배워|배움|코인|늘어|진화/.test(t)?'gain':'';return k?`<i class="tg ${k}">${p}</i>`:`<i class="tg">${p}</i>`;}).join('');}
+  const k=/저주.*지우/.test(t)?'gain':/[-−]\d|잃|저주|빼앗|줄어|감소|버려|피해를 받|약해/.test(t)?'lose':/\+\d|얻|회복|강화|지닌 물건|배워|배움|코인|늘어|진화/.test(t)?'gain':'';return k?`<i class="tg ${k}">${p}</i>`:`<i class="tg">${p}</i>`;}).join('');}
 function rgRest(){const run=RGS().run,heal=RG.restHeal(run);
   const R=rgShow(`${rgTop(run)}<div class="rgreward"><h2>🏥 포켓몬센터</h2>
     <div class="rgchoices"><button type="button" class="rgchoice" id="rgHeal">❤️ 쉬기<small>${run.hp>=run.maxHp?'체력이 이미 가득해요':`체력 ${run.hp} → <b>${Math.min(run.maxHp,run.hp+heal)}</b> / ${run.maxHp}`}</small>${run.hp<run.maxHp?`<span class="rghealbar"><i style="width:${run.hp/run.maxHp*100}%"></i><em style="left:${run.hp/run.maxHp*100}%;width:${(Math.min(run.maxHp,run.hp+heal)-run.hp)/run.maxHp*100}%"></em></span>`:''}</button>

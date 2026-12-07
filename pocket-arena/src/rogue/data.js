@@ -446,6 +446,20 @@ const RG_EVENTS=[
     {label:'앞!',desc:'코인 -25 · 50%: 코인 +60',cond:{coins:25},fx:{coins:-25,chance:[0.5,{coins:60},{}]}},{label:'동전을 낚아챈다',desc:'나옹과 싸움 → 이기면 코인 +45',fx:{fight:['rmeowth'],after:{coins:45}}},{label:'사양한다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'snorlax',pool:'act1',title:'길을 막은 잠만보',img:'mon:143',stages:{start:{text:'커다란 잠만보가 길 한복판에서 코를 골고 있다. 배 위에 나무열매가 잔뜩 쌓여 있다.',choices:[
     {label:'열매를 몰래 집는다',desc:'60%: 지닌 물건 · 40%: 깔려서 체력 -12',fx:{chance:[0.6,{relic:1},{hp:-12}]}},{label:'옆에서 같이 잔다',desc:'체력 20 회복 · 저주 「헤롱헤롱」',fx:{hp:20,curse:'curse_dizzy'}},{label:'빙 돌아간다',desc:'체력 -4',fx:{hp:-4}}]}}},
+  // v5: 숲 사건 더
+  {id:'nest',pool:'act1',title:'구구의 둥지',img:'mon:16',stages:{start:{text:'나뭇가지 사이 둥지에서 구구 알 하나가 굴러떨어지려 한다. 어미는 보이지 않는다.',choices:[
+    {label:'알을 받아 둥지에 올린다',desc:'체력 -6 · 최대 체력 +5',fx:{hp:-6,maxHp:5}},{label:'둥지 밑을 뒤진다',desc:'50%: 코인 +40 · 50%: 구구 무리와 싸움(이기면 코인 +50)',fx:{chance:[0.5,{coins:40},{fight:['pidgey','pidgeotto'],after:{coins:50}}]}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'abra',pool:'act1',title:'잠든 캐이시',img:'mon:63',stages:{start:{text:'나무 그늘에서 캐이시가 꾸벅꾸벅 졸고 있다. 눈을 뜨는 순간 사라져 버릴 것이다.',choices:[
+    {label:'살금살금 다가간다',desc:'40%: 붙잡음 · 60%: 순간이동으로 사라짐',fx:{chance:[0.4,{go:'caught'},{}]}},{label:'순간이동을 흉내 낸다',desc:'기술 1장을 골라 복제',cond:{gimmick:'mimic'},fx:{duplicate:1}},{label:'깨지 않게 지나간다',desc:'체력 5 회복',fx:{hp:5}}]},
+    caught:{text:'캐이시가 눈을 비비더니 이마에 손가락을 댄다. 머릿속에 무언가 흘러 들어온다.',choices:[{label:'가르침을 받는다',desc:'기술 1장을 골라 강화',fx:{upgradePick:1}},{label:'숟가락을 얻는다',desc:'지닌 물건',fx:{relic:1}}]}}},
+  {id:'well',pool:'act1',title:'소원의 우물',img:'mon:175',stages:{start:{text:'이끼 낀 우물 가장자리에 토게피가 앉아 있다. 바닥에는 동전이 수북하다.',choices:[
+    {label:'동전을 던지고 빈다',desc:'코인 -20 · 50%: 최대 체력 +6 · 50%: 체력 15 회복',cond:{coins:20},fx:{coins:-20,chance:[0.5,{maxHp:6},{hp:15}]}},{label:'나쁜 기운을 씻는다',desc:'저주 모두 지우기',cond:{curse:1},fx:{cleanse:1}},{label:'동전을 몇 개 줍는다',desc:'코인 +30 · 저주 「헤롱헤롱」',fx:{coins:30,curse:'curse_dizzy'}}]}}},
+  {id:'sandshrew',pool:'act1',title:'모래두지의 굴',img:'mon:27',stages:{start:{text:'모래두지가 땅을 파다 말고 이쪽을 본다. 굴 속에서 반짝이는 것이 보인다.',choices:[
+    {label:'같이 땅을 판다',desc:'체력 -6 · 무작위 기술 1장 강화 · 코인 +25',fx:{hp:-6,upgrade:1,coins:25}},{label:'모래 목욕을 한다',desc:'체력 10 회복',fx:{hp:10}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'youngster',pool:'act1',title:'반바지 꼬마',img:'mon:20',stages:{start:{text:'"내 레트라는 그냥 레트라가 아니야! 상위 1%라고!" 꼬마가 가슴을 편다.',choices:[
+    {label:'승부한다',desc:'레트라와 싸움 → 이기면 코인 +40',fx:{fight:['raticate'],after:{coins:40}}},{label:'칭찬해 준다',desc:'꼬마가 기뻐서 코인 +15',fx:{coins:15}},{label:'눈을 피한다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'clefairy',pool:'act1',title:'달맞이 춤',img:'mon:35',stages:{start:{text:'달빛 아래 삐삐들이 둥글게 모여 춤을 춘다. 가운데에 작은 돌 조각이 빛난다.',choices:[
+    {label:'함께 춤춘다',desc:'무작위 기술 1장이 다른 기술로 바뀜 · 최대 체력 +3',fx:{transform:1,maxHp:3}},{label:'돌 조각을 줍는다',desc:'60%: 지닌 물건 · 40%: 저주 「헤롱헤롱」',fx:{chance:[0.6,{relic:1},{curse:'curse_dizzy'}]}},{label:'달빛 꿈을 꾼다',desc:'「달빛 레이스」',cond:{gimmick:'dream'},fx:{relicId:'moonlace'}},{label:'몰래 지켜본다',desc:'체력 8 회복',fx:{hp:8}}]}}},
   // ---- 2·3막: 지역마다 그곳다운 사건 (v3.2) ----
   {id:'r_generator',pool:'map',map:'powerplant',title:'멈춘 발전기',img:'mon:81',stages:{start:{text:'낡은 발전기가 멈춰 있다. 코일 몇 마리가 주변을 맴돌며 전기가 다시 흐르기를 기다린다.',choices:[
     {label:'몸으로 전기를 흘린다',desc:'체력 -10 · 무작위 기술 2장 강화',fx:{hp:-10,upgrade:2}},
@@ -479,6 +493,23 @@ const RG_EVENTS=[
     {label:'기운에 맞선다',desc:'최대 체력 -6 · 희귀 기술 3장 중 1장 · 무작위 기술 1장 강화',fx:{maxHp:-6,upgrade:1,card:'R'}},
     {label:'마음을 비운다',desc:'기술 1장 지우기',fx:{remove:1}},
     {label:'돌아선다',desc:'체력 10 회복',fx:{hp:10}}]}}},
+  // v5: 지역 사건 더
+  {id:'r_raichu',pool:'map',map:'powerplant',title:'과충전된 라이츄',img:'mon:26',stages:{start:{text:'전선을 잔뜩 물어뜯은 라이츄가 온몸에서 불꽃을 튀긴다. 가까이 가면 찌릿할 것 같다.',choices:[
+    {label:'전기를 빼 준다',desc:'체력 -12 · 최대 체력 +6',fx:{hp:-12,maxHp:6}},{label:'고무장갑을 산다',desc:'코인 -25 · 무작위 기술 2장 강화',cond:{coins:25},fx:{coins:-25,upgrade:2}},{label:'에레브가 끼어든다',desc:'에레브와 싸움 → 이기면 지닌 물건',fx:{fight:['electabuzz'],after:{relic:1}}}]}}},
+  {id:'r_possessed',pool:'map',map:'tower',title:'홀린 수행자',img:'mon:94',stages:{start:{text:'수행자가 허공을 보며 중얼거린다. 등 뒤에 커다란 그림자가 히죽 웃고 있다.',choices:[
+    {label:'부적을 붙인다',desc:'체력 -5 · 저주 모두 지우기',cond:{curse:1},fx:{hp:-5,cleanse:1}},{label:'그림자와 거래한다',desc:'최대 체력 -5 · 지닌 물건 1개(무작위)를 잃음 · 희귀 지닌 물건',cond:{relics:1},fx:{maxHp:-5,swapRelic:'R'}},{label:'함께 악몽을 꾼다',desc:'무작위 기술 2장 강화',cond:{gimmick:'dream'},fx:{upgrade:2}},{label:'도망친다',desc:'체력 -6',fx:{hp:-6}}]}}},
+  {id:'r_lab',pool:'map',map:'rocket',title:'로켓단 실험실',img:'mon:88',stages:{start:{text:'수상한 약병이 늘어선 실험실. 질뻐기가 바닥에서 꿈틀거린다. "실험 대상 모집 중"이라는 쪽지가 붙어 있다.',choices:[
+    {label:'실험약을 마신다',desc:'50%: 최대 체력 +10 · 50%: 체력 -8 · 저주 「악몽」',fx:{chance:[0.5,{maxHp:10},{hp:-8,curse:'curse_nightmare'}]}},{label:'연구 자료를 훔친다',desc:'질뻐기·또도가스와 싸움 → 이기면 희귀 기술',fx:{fight:['muk','weezing'],after:{card:'R'}}},{label:'나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'r_lapras',pool:'map',map:'seafoam',title:'라프라스의 노래',img:'mon:131',stages:{start:{text:'안개 낀 물가에서 라프라스가 낮게 노래한다. 등에 타라는 듯 고개를 숙인다.',choices:[
+    {label:'등에 탄다',desc:'체력 15 회복 · 다음 전투에서 적 체력 -40%',fx:{hp:15,easyFights:1}},{label:'노래를 배운다',desc:'노말 기술 3장 중 1장',fx:{normal:1}},{label:'파도를 타며 수련한다',desc:'무작위 기술 2장 강화 · 최대 체력 +4',cond:{gimmick:'stance'},fx:{upgrade:2,maxHp:4}}]}}},
+  {id:'r_arcanine',pool:'map',map:'volcano',title:'용암 길의 윈디',img:'mon:59',stages:{start:{text:'용암 길 끝에서 윈디가 지친 듯 엎드려 있다. 갈기에 화산재가 잔뜩 엉겨 붙었다.',choices:[
+    {label:'갈기를 빗어 준다',desc:'60%: 최대 체력 +6 · 40%: 깨물려서 체력 -10',fx:{chance:[0.6,{maxHp:6},{hp:-10}]}},{label:'함께 포효한다',desc:'「불꽃 문장」',cond:{gimmick:'heat'},fx:{relicId:'flameemblem'}},{label:'온천 달걀을 나눠 먹는다',desc:'코인 -15 · 체력 20 회복',cond:{coins:15},fx:{coins:-15,hp:20}}]}}},
+  {id:'r_statue',pool:'map',map:'victory',title:'챔피언의 석상',img:'item:revive',stages:{start:{text:'길 한가운데 옛 챔피언의 석상이 서 있다. 받침돌에 "끝까지 포기하지 마라"라고 새겨져 있다.',choices:[
+    {label:'석상에 손을 얹는다',desc:'체력 -8 · 기술 1장을 골라 강화',fx:{hp:-8,upgradePick:1}},{label:'석상을 닦아 준다',desc:'최대 체력 +5',fx:{maxHp:5}},{label:'받침돌 장식을 떼어 간다',desc:'코인 +50 · 저주 「헤롱헤롱」',fx:{coins:50,curse:'curse_dizzy'}}]}}},
+  {id:'r_scyther',pool:'map',map:'safari',title:'스라크의 결투장',img:'mon:123',stages:{start:{text:'풀이 동그랗게 베인 빈터. 스라크와 쁘사이저가 서로를 노려보고 있다.',choices:[
+    {label:'둘 다 상대한다',desc:'스라크·쁘사이저와 싸움 → 이기면 지닌 물건',fx:{fight:['scyther','pinsir'],after:{relic:1}}},{label:'풀베기를 돕는다',desc:'기술 1장 지우기',fx:{remove:1}},{label:'사진만 찍는다',desc:'코인 +30',fx:{coins:30}}]}}},
+  {id:'r_mirror',pool:'map',map:'cerulean',title:'거울 동굴',img:'mon:132',stages:{start:{text:'동굴 벽이 거울처럼 매끄럽다. 비친 모습이 나보다 반 박자 늦게 움직인다.',choices:[
+    {label:'비친 나를 따라 한다',desc:'체력 -10 · 기술 1장을 골라 복제',fx:{hp:-10,duplicate:1}},{label:'거울 조각과 바꾼다',desc:'지닌 물건 1개(무작위)를 잃음 · 고급 이상 지닌 물건',cond:{relics:1},fx:{swapRelic:'U'}},{label:'거울 속으로 들어간다',desc:'「흉내 가면」',cond:{gimmick:'mimic'},fx:{relicId:'mimicmask'}},{label:'돌아 나온다',desc:'체력 8 회복',fx:{hp:8}}]}}},
   // 2·3막 어디서나
   {id:'l_daycare',pool:'late',title:'키우미집',img:'mon:113',stages:{start:{text:'"잠깐 맡겨 주면 우리가 단련시켜 줄게요!" 키우미집 할머니가 손짓한다.',choices:[
     {label:'맡긴다',desc:'코인 -40 · 최대 체력 +5 · 기술 1장을 골라 강화',cond:{coins:40},fx:{coins:-40,maxHp:5,upgradePick:1}},
@@ -499,12 +530,32 @@ const RG_EVENTS=[
     {label:'따라간다',desc:'50%: 희귀 기술 3장 중 1장 · 50%: 저주 「악몽」',fx:{chance:[0.5,{card:'R'},{curse:'curse_nightmare'}]}},{label:'불빛에게 손을 흔든다',desc:'최대 체력 +3',fx:{maxHp:3}},{label:'눈을 감고 지나간다',desc:'체력 6 회복',fx:{hp:6}}]}}},
   {id:'l_eevee',pool:'late',title:'이브이와 진화의 돌',img:'mon:133',stages:{start:{text:'이브이가 돌 세 개 앞에서 한참을 고민하고 있다. 하나를 골라 주면 고마워할 것 같다.',choices:[
     {label:'불꽃의돌',desc:'체력 -6 · 무작위 기술 2장 강화',fx:{hp:-6,upgrade:2}},{label:'물의돌',desc:'체력 25% 회복',fx:{hpPct:0.25}},{label:'천둥의돌',desc:'코인 +40 · 기술 1장 지우기',fx:{coins:40,remove:1}}]}}},
+  // v5: 2·3막 사건 더
+  {id:'l_casino',pool:'late',title:'두 배냐 전부냐',img:'mon:202',stages:{start:{text:'마자용을 앞세운 도박사가 컵 세 개를 섞는다. "공이 든 컵을 맞히면 두 배!"',choices:[
+    {label:'건다',desc:'코인 -40 · 50%: 맞힘 · 50%: 꽝',cond:{coins:40},fx:{coins:-40,chance:[0.5,{go:'win'},{}]}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]},
+    win:{text:'맞혔다! 테이블 위에 코인 80이 쌓였다. 도박사가 씩 웃는다. "한 번 더?"',choices:[{label:'챙긴다',desc:'코인 +80',fx:{coins:80}},{label:'한 번 더!',desc:'50%: 코인 +200 · 50%: 전부 잃음',fx:{chance:[0.5,{coins:200},{}]}}]}}},
+  {id:'l_hospital',pool:'late',title:'시골 진료소',img:'mon:242',stages:{start:{text:'작은 진료소에서 해피너스가 붕대를 정리하고 있다. 벽에 진료비가 적혀 있다.',choices:[
+    {label:'치료받는다',desc:'코인 -30 · 체력 50% 회복',cond:{coins:30},fx:{coins:-30,hpPct:0.5}},{label:'나쁜 기운을 상담한다',desc:'코인 -40 · 저주 모두 지우기',cond:{coins:40,curse:1},fx:{coins:-40,cleanse:1}},{label:'일을 돕는다',desc:'체력 -5 · 코인 +35',fx:{hp:-5,coins:35}}]}}},
+  {id:'l_trade',pool:'late',title:'루브도의 교환소',img:'mon:235',stages:{start:{text:'루브도가 꼬리 붓으로 간판을 그리고 있다. "무엇이든 바꿔 드립니다."',choices:[
+    {label:'지닌 물건을 바꾼다',desc:'지닌 물건 1개(무작위)를 잃음 · 고급 이상 지닌 물건',cond:{relics:1},fx:{swapRelic:'U'}},{label:'기술을 바꾼다',desc:'기술 1장을 골라 다른 기술로 변신',fx:{transformPick:1}},{label:'그림을 산다',desc:'코인 -30 · 무작위 기술 1장 강화 · 최대 체력 +3',cond:{coins:30},fx:{coins:-30,upgrade:1,maxHp:3}}]}}},
+  {id:'l_storm',pool:'late',title:'번개 치는 고원',img:'mon:145',stages:{start:{text:'하늘이 갑자기 어두워지더니 번개가 쏟아진다. 구름 사이로 거대한 새의 그림자가 스친다.',choices:[
+    {label:'번개 속으로 달린다',desc:'체력 -12 · 무작위 기술 2장 강화',fx:{hp:-12,upgrade:2}},{label:'떨어진 깃털을 쫓는다',desc:'35%: 희귀 기술 3장 중 1장 · 65%: 체력 -15',fx:{chance:[0.35,{card:'R'},{hp:-15}]}},{label:'바위 밑에 숨는다',desc:'체력 6 회복',fx:{hp:6}}]}}},
+  {id:'l_slowpoke',pool:'late',title:'멍때리는 야돈',img:'mon:79',stages:{start:{text:'야돈이 꼬리를 물에 담근 채 하루 종일 멍하니 있다. 꼬리 끝에 셀러가 슬금슬금 다가간다.',choices:[
+    {label:'옆에서 같이 멍때린다',desc:'체력 20 회복',fx:{hp:20}},{label:'셀러를 떼어 준다',desc:'셀러와 싸움 → 이기면 코인 +50 · 지닌 물건',fx:{fight:['shellder','cloyster'],after:{coins:50,relic:1}}},{label:'같이 꼬리를 담근다',desc:'「금빛 비늘」',cond:{gimmick:'fury'},fx:{relicId:'goldscale'}}]}}},
+  {id:'l_bounty',pool:'late',title:'현상금 수배지',img:'mon:24',stages:{start:{text:'게시판에 수배지가 붙어 있다. "마을을 습격한 아보크와 골뱃. 현상금 두둑이 드림."',choices:[
+    {label:'사냥에 나선다',desc:'아보크·골뱃과 싸움 → 이기면 코인 +90',fx:{fight:['arbok','golbat'],after:{coins:90}}},{label:'목격 정보만 판다',desc:'코인 +25',fx:{coins:25}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'l_unown',pool:'late',title:'안농의 벽화',img:'mon:201',stages:{start:{text:'무너진 유적 벽에 이상한 글자들이 빼곡하다. 글자 하나하나가 살아 있는 것처럼 꿈틀거린다.',choices:[
+    {label:'글자를 읽는다',desc:'기술 1장 지우기 · 무작위 기술 1장 강화',fx:{remove:1,upgrade:1}},{label:'탁본을 떠서 판다',desc:'코인 +45',fx:{coins:45}},{label:'글자를 따라 그린다',desc:'체력 -6 · 기술 1장을 골라 복제',fx:{hp:-6,duplicate:1}}]}}},
+  {id:'l_feather',pool:'late',title:'무지개 깃털',img:'mon:250',stages:{start:{text:'하늘에서 일곱 빛깔 깃털 하나가 천천히 내려앉는다. 손에 쥐면 따뜻하다.',choices:[
+    {label:'깃털을 품는다',desc:'체력 모두 회복 · 최대 체력 -3',fx:{hpPct:1,maxHp:-3}},{label:'깃털로 몸을 씻는다',desc:'저주 모두 지우기 · 최대 체력 +3',cond:{curse:1},fx:{cleanse:1,maxHp:3}},{label:'깃털을 판다',desc:'코인 +80',fx:{coins:80}}]}}},
   // 사당: 드물게, 한 판에 한 번
   {id:'s_upgrade',pool:'shrine',title:'기술 연습장',img:'tr:oak',stages:{start:{text:'"어서 오렴. 하나쯤은 제대로 가르쳐 주마."',choices:[{label:'배운다',desc:'기술 1장을 골라 강화',fx:{upgradePick:1}},{label:'사양한다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'s_purify',pool:'shrine',title:'정화의 샘',img:'item:super-potion',stages:{start:{text:'맑은 샘물이 솟는다. 마음속 잡념이 씻겨 내려가는 것 같다.',choices:[{label:'몸을 씻는다',desc:'기술(저주 포함) 1장 지우기',fx:{remove:1}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'s_coin',pool:'shrine',title:'고양이돈받기 동전',img:'mon:52',stages:{start:{text:'반짝이는 동전이 놓인 제단. 앞면이면 두 배, 뒷면이면 절반이라고 적혀 있다.',choices:[{label:'던진다',desc:'50%: 코인 ×2 · 50%: 코인 절반',fx:{chance:[0.5,{coinsMul:2},{coinsMul:0.5}]}},{label:'안 던진다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'s_wheel',pool:'shrine',title:'운명의 룰렛',img:'item:x-attack',stages:{start:{text:'커다란 룰렛이 돌아가길 기다린다.',choices:[{label:'돌린다',desc:'코인 · 회복 · 지닌 물건 · 저주 · 피해 중 하나',fx:{wheel:1}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'s_transform',pool:'shrine',title:'변신의 제단',img:'mon:132',stages:{start:{text:'제단 위에 오르면 몸이 일렁인다. 무엇이든 될 수 있을 것 같다.',choices:[{label:'오른다',desc:'기술 1장을 골라 다른 기술로 변신',fx:{transformPick:1}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'s_bell',pool:'shrine',title:'맑은 종소리',img:'item:cleanse-tag',stages:{start:{text:'바람도 없는데 낡은 종이 혼자 울린다. 소리를 들으니 몸이 가벼워진다.',choices:[{label:'종을 울린다',desc:'저주 모두 지우기 · 체력 10 회복',fx:{cleanse:1,hp:10}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
+  {id:'s_offer',pool:'shrine',title:'교환의 제단',img:'item:metal-coat',stages:{start:{text:'제단에 "하나를 두고 가면 더 귀한 것을 주리라"라고 적혀 있다.',choices:[{label:'지닌 물건을 바친다',desc:'지닌 물건 1개(무작위)를 잃음 · 희귀 지닌 물건',cond:{relics:1},fx:{swapRelic:'R'}},{label:'체력을 바친다',desc:'최대 체력 -6 · 무작위 기술 2장 강화',fx:{maxHp:-6,upgrade:2}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
 ];
 /* 판을 시작할 때: 뮤의 축복 (3개 중 1개) — 2편의 '고대의 존재'처럼 판의 방향을 잡아 준다 */
 const RG_BLESS=[

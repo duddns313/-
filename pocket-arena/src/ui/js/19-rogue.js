@@ -180,7 +180,7 @@ const rgIcTok=h=>String(h).replace(/⟦([a-z0-9]+)⟧/g,(m,id)=>RG.RELICS[id]?rg
 function rgRelicHTML(r,bare){const x=RG.RELICS[r],rar={C:'일반',U:'고급',R:'희귀'}[x.r]||'';const inner=`<b>${rgIc(r)} ${x.name} <i class="gem g-${x.r}">◆${rar}</i></b><small>${rgLink(x.text)}</small>`;return bare?inner:`<div class="rgrel r-${x.r}">${inner}</div>`;}
 function rgBindTop(R){const mb=R.querySelector('.rgmus');if(mb)mb.onclick=()=>soundSheet(()=>{mb.textContent=sndIcon();const c=$('#cSnd');if(c)c.textContent=sndIcon();});const g=R.querySelector('.rgbook');if(g)g.onclick=rgEncyclopedia;const d=R.querySelector('.rgdeck');if(d)d.onclick=()=>rgDeckView(RGS().run);const q=R.querySelector('.rgquit');if(q)q.onclick=()=>{save();rgExit();};const rb=R.querySelector('.rgrelbar');if(rb)rb.onclick=rgRelicSheet;}
 /* 전투 기록: 이번 전투 + 지난 전투 3개 (run.logs, 저장됨) */
-function rgLogSheet(){const run=RGS().run,C=RG.C,tabs=[];if(C&&!C.over&&C.run===run)tabs.push({t:'이번 전투',l:C.log});(run.logs||[]).slice().reverse().forEach(x=>tabs.push(x));
+function rgLogSheet(ext){const run=ext||RGS().run,C=ext?null:RG.C,tabs=[];if(C&&!C.over&&C.run===run)tabs.push({t:'이번 전투',l:C.log});(run.logs||[]).slice().reverse().forEach(x=>tabs.push(x));
   if(!tabs.length)tabs.push({t:'기록 없음',l:[]});let k=0;
   const line=t=>/^— /.test(t)?`<div class="lg-turn">${esc(t.replace(/—/g,'').trim())}</div>`:/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${t.startsWith(run.name+'의 ')||t.startsWith((C&&C.hero&&C.hero.name||run.name)+'의 ')?' me':''}">${esc(t)}</div>`;
   const draw=()=>{const L=$('#layer .rglog');if(!L)return;L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${i===0&&tabs[0].t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0].t==='이번 전투'?0:1)}`}</button>`).join('');
@@ -266,8 +266,8 @@ function rgHistoryOne(h){const s=RG.STARTERS.find(x=>x.id===h.s)||RG.STARTERS[0]
     <h4 class="rgh-h">🃏 기술 ${h.deck.length}장</h4><div class="rgh-deck">${deck}</div>
     <h4 class="rgh-h">🎒 지닌 물건 ${h.relics.length}개</h4><div class="rgh-rel">${h.relics.map(r=>RG.RELICS[r]?`<span>${rgIc(r)} ${RG.RELICS[r].name}</span>`:'').join('')||'<span class="muted">없음</span>'}</div>
     ${h.fights&&h.fights.length?`<h4 class="rgh-h">⚔️ 전투 ${h.fights.length}번</h4><ol class="rgh-fights">${h.fights.map(f=>`<li><span>${f.f}층</span><i>${kinds[f.k]||'⚔️'}</i><em>${rgFoeNames(f.foes)}</em><b>❤️${Math.max(0,f.hp)}</b><small>${f.t}턴</small></li>`).join('')}</ol>`:''}
-    <div class="btns"><button type="button" class="btn" id="rgH1back">돌아가기</button></div></div>`);
-  L.querySelector('#rgH1back').onclick=rgHistory;}
+    <div class="btns">${h.logs&&h.logs.length?'<button type="button" class="btn" id="rgH1log">📜 전투 기록</button>':''}<button type="button" class="btn" id="rgH1back">돌아가기</button></div></div>`);
+  L.querySelector('#rgH1back').onclick=rgHistory;const lb=L.querySelector('#rgH1log');if(lb)lb.onclick=()=>rgLogSheet({name:s.name,logs:h.logs});}
 /* 도전 단계: 3막을 깰 때마다 그 포켓몬의 다음 단계가 열린다 */
 const rgAscMax=sid=>(RGS().ascMax||{})[sid]||0;
 function rgStartRun(sid,asc){const r=RGS();r.run=RG.newRun(sid,Date.now()%1e9,asc);r.run.shiny=rgShinyOn(sid);r.stats.runs++;r.ascLast=Object.assign(r.ascLast||{},{[sid]:asc});save();SND.cry(r.run.dex);rgBlessing();}
@@ -519,7 +519,7 @@ function rgActIntro(){const run=RGS().run;const R=rgShow(`${rgTop(run)}<div clas
   <p class="muted">${run.act===3?'마지막 막이에요. 여기서 이기면 챔피언!':'적이 더 강해져요. 덱을 다듬어 가요.'}</p><div class="btns"><button type="button" class="btn go" id="rgGo">계속</button></div></div>`);rgBindTop(R);R.querySelector('#rgGo').onclick=rgMap;}
 function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(win)r.stats.clears++;r.run=null;
   /* 판 기록(최근 15판): 밸런스 점검 때 실제 플레이와 시뮬레이터를 비교하려고 남긴다 */
-  (r.history||(r.history=[])).push({t:Date.now(),s:run.starter,win:!!win,act:run.act||1,map:run.mapId,floor:run.floor,hp:run.hp,max:run.maxHp,deck:run.deck.map(c=>c.id+(c.up?'+':'')),relics:run.relics,bless:run.bless||null,coins:run.coins,asc:run.asc||0,score:RG.runScore(run,win).total,killer:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,fights:run.flog||[]});if(r.history.length>15)r.history.shift();
+  (r.history||(r.history=[])).push({t:Date.now(),s:run.starter,win:!!win,act:run.act||1,map:run.mapId,floor:run.floor,hp:run.hp,max:run.maxHp,deck:run.deck.map(c=>c.id+(c.up?'+':'')),relics:run.relics,bless:run.bless||null,coins:run.coins,asc:run.asc||0,score:RG.runScore(run,win).total,killer:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,fights:run.flog||[],logs:run.logs||[]});r.history.slice(0,-3).forEach(x=>delete x.logs);if(r.history.length>15)r.history.shift();
   statLog({m:'rg',s:run.starter,w:win?1:0,ab:silent?1:0,act:run.act||1,map:run.mapId,fl:run.floor,asc:run.asc||0,lv:RG.lvOf(RGXP()[run.starter]||0),hp:run.hp,dk:run.deck.length,up:run.deck.filter(c=>c.up).length,rl:run.relics.length,sc:RG.runScore(run,win).total,k:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,bl:run.bless||null});
   let ascNew=0;if(win){const am=r.ascMax||(r.ascMax={}),a=run.asc||0;if(a>=(am[run.starter]||0)&&a<RG.ASC.length-1){am[run.starter]=a+1;ascNew=a+1;}}
   const sc=RG.runScore(run,win),X=RGXP(),before=X[run.starter]||0,tot0=RG.sharedLvOf(X),after=before+sc.total;X[run.starter]=after;const tot1=RG.sharedLvOf(X),snews=RG.SHARED_UNLOCKS.filter(u=>tot0<u.at&&tot1>=u.at);save();rgSyncLocks();if(silent)return;
@@ -529,9 +529,9 @@ function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(win)r.stats
     ${ascNew?`<div class="rgrel r-R"><b>🔥 도전 ${ascNew}단계가 열렸어요!</b><small>${RG.ASC[ascNew].icon} ${RG.ASC[ascNew].t} — 포켓몬을 고를 때 단계를 정해요</small></div>`:''}
     <div class="rgunlocked" hidden>${news.map(u=>`<h3>🔓 새로 열렸어요!</h3><p class="muted">${rgUnlockLabel(u)} — 이제 보상과 상점에 나와요</p>${rgUnlockItems(u,false,run.starter)}`).join('')}${snews.map(u=>`<h3>🌐 공용 해금 (합 ${u.at})</h3><p class="muted">${rgUnlockLabel(u)} — 이제 모든 포켓몬의 보상·상점에 나와요</p>${rgUnlockItems(u,false,run.starter)}`).join('')}</div>
     <p class="muted">${win?'세 막을 모두 돌파했어요! 관동 최강의 포켓몬이에요.':'적의 다음 행동을 잘 읽고, 막을 땐 막고 몰아칠 땐 몰아쳐요.'}</p>
-    <div class="btns"><button type="button" class="btn" id="rgOut">나가기</button><button type="button" class="btn go" id="rgAgain">다시 도전</button></div></div>`);
-  if(win)confetti(40);R.querySelector('#rgOut').onclick=rgExit;R.querySelector('#rgAgain').onclick=()=>{rgExit();rgStarterPick();};
+    <div class="btns"><button type="button" class="btn" id="rgEndLog">📜 기록</button><button type="button" class="btn" id="rgOut">나가기</button><button type="button" class="btn go" id="rgAgain">다시 도전</button></div></div>`);
+  if(win)confetti(40);R.querySelector('#rgOut').onclick=rgExit;R.querySelector('#rgEndLog').onclick=()=>rgLogSheet({name:run.name,logs:run.logs||[]});R.querySelector('#rgAgain').onclick=()=>{rgExit();rgStarterPick();};
   const W=R.querySelector('.rggwrap'),bar=()=>W.querySelector('.rgg-bar i');
   setTimeout(()=>{if(lv1>lv0){bar().style.width='100%';setTimeout(()=>{W.innerHTML=rgGaugeHTML(run.starter,after,0);void W.offsetWidth;setTimeout(()=>{bar().style.width=bar().dataset.to+'%';},30);
       SND.sparkle&&SND.sparkle();W.classList.add('lvup');const U=R.querySelector('.rgunlocked');U.hidden=false;fixImgs(U);},800);}
-    else bar().style.width=bar().dataset.to+'%';},500);}
+    else{W.innerHTML=rgGaugeHTML(run.starter,after,g0.pct);void W.offsetWidth;setTimeout(()=>{bar().style.width=bar().dataset.to+'%';},30);}},500);}

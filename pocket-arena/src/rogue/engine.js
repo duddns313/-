@@ -106,7 +106,7 @@ function startTurn(){C.turn++;log(`— ${C.turn}턴 —`);const h=C.hero;if(!(C.
 /* 여러 번 때리는 기술: 공격↑(힘)만 매 타에 붙고, 카드 한 장에 붙는 보너스(비·물방울·구애머리띠·열기 등)는 첫 타에만 (슬더슬 규칙) */
 let HIT_K=0;
 function dmgToFoe(card,base,f){const h=C.hero;let n=base+h.st.atk+(h.st.tempAtk||0);
-  if(!HIT_K){if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='물'&&h.st.rain>0)n+=2;if(card.kind==='atk'&&has('splashplate')&&h.st.rain>0&&h.stance==='surge')n+=3;if(card.type==='불꽃'&&h.st.combo&&C.played>=2)n+=h.st.combo;if(card.kind==='atk'&&h.st.solarPower&&h.st.sun>0)n+=h.st.solarPower;if(card.kind==='atk'&&has('dragonscale')&&!C.atkUsed)n+=4;if(f.st&&f.st.burn>0&&has('magmarizer'))n+=2;if(card.kind==='atk'&&has('choiceband'))n+=3;if(card.kind==='atk'&&has('widelens')&&!C.atkUsed)n+=3;if(card.type==='노말'&&has('silkscarf'))n+=2;if(card.kind==='atk'&&has('expertbelt')&&f.hp>=f.maxHp)n+=5;
+  if(!HIT_K){if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='물'&&h.st.rain>0)n+=2;if(card.kind==='atk'&&has('splashplate')&&h.st.rain>0&&h.stance==='surge')n+=3;if(card.type==='불꽃'&&h.st.combo&&C.played>=2)n+=h.st.combo;if(card.kind==='atk'&&h.st.solarPower&&h.st.sun>0)n+=h.st.solarPower;if(card.kind==='atk'&&has('dragonscale')&&!C.atkUsed)n+=4;if(f.st&&f.st.burn>0&&has('magmarizer'))n+=2;if(card.kind==='atk'&&has('choiceband'))n+=3;if(card.kind==='atk'&&has('widelens')&&!C.atkUsed)n+=3;if(card.r==='S'&&has('silkscarf'))n+=3;if(card.kind==='atk'&&has('expertbelt')&&f.hp>=f.maxHp)n+=5;
   if(h.gimmick==='heat'&&card.type==='불꽃'){if(h.heat>=5)n+=3;}
   if(f.st&&f.st.weak>0&&has('intimcrest'))n+=3;}
   if(h.gimmick==='heat'&&card.type==='불꽃'&&h.hp<=h.maxHp*h.blazeAt)n*=1.5; // 맹화: 체력이 낮으면 불꽃 기술 ×1.5
@@ -233,7 +233,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
     switch(e.k){
       case 'dmg':dealt+=multiHits(c,e.n,e.hits||1,targets);
         if(h.st.blaze&&c.type==='불꽃')h.st.atk+=1;break;
-      case 'block':{let b=Math.floor((e.n+h.st.def+(spl&&has('goldscale')?3:0)+(c.type==='노말'&&has('silkscarf')?2:0))*(h.st.frail>0?0.75:1)*(spl&&h.st.legendKarp?2:1));if(c.kind==='def'&&has('hardback')&&!C.hbUsed){C.hbUsed=true;b+=4;}h.block+=b;fx('hero','+'+b,'block',{kind:'block'});break;}
+      case 'block':{let b=Math.floor((e.n+h.st.def+(spl&&has('goldscale')?3:0)+(c.r==='S'&&has('silkscarf')?3:0))*(h.st.frail>0?0.75:1)*(spl&&h.st.legendKarp?2:1));if(c.kind==='def'&&has('hardback')&&!C.hbUsed){C.hbUsed=true;b+=4;}h.block+=b;fx('hero','+'+b,'block',{kind:'block'});break;}
       case 'draw':drawN(e.n);break;
       case 'heal':h.hp=Math.min(h.maxHp,h.hp+e.n);fx('hero','+'+e.n,'heal',{kind:'heal'});break;
       case 'foe':for(const f of targets){const st=Object.fromEntries(Object.entries(e).filter(([k])=>k!=='k'));if(st.burn&&has('charcoal'))st.burn+=1;if(st.poison&&has('poisonbarb'))st.poison+=1;applySt(f,st);}if(has('powderpouch')&&targets.length){h.block+=2;}break;

@@ -12,7 +12,7 @@ const RG_CARDS=[
   {id:'scratch',name:'할퀴기',type:'노말',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmg',n:6}],up:{fx:[{k:'dmg',n:9}]}},
   {id:'vineswing',name:'리프블레이드',type:'풀',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmg',n:6}],up:{fx:[{k:'dmg',n:9}]}},
   {id:'curl',name:'웅크리기',type:'노말',cost:1,kind:'def',r:'S',target:'self',fx:[{k:'block',n:5}],up:{fx:[{k:'block',n:8}]}},
-  {id:'quickatk',name:'전광석화',type:'노말',cost:0,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:4},{k:'draw',n:1}],up:{fx:[{k:'dmg',n:6},{k:'draw',n:1}]}},
+  {id:'quickatk',name:'전광석화',type:'노말',cost:0,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:5}],up:{fx:[{k:'dmg',n:8}]}},
   {id:'growl',name:'울음소리',type:'노말',cost:1,kind:'skill',r:'C',target:'all',fx:[{k:'foe',weak:2}],up:{fx:[{k:'foe',weak:3}],cost:0}},
   {id:'leer',name:'째려보기',type:'노말',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',vuln:2},{k:'draw',n:1}],up:{fx:[{k:'foe',vuln:3},{k:'draw',n:1}]}},
   {id:'doubleedge',name:'이판사판태클',type:'노말',cost:2,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:16},{k:'recoil',n:3}],up:{fx:[{k:'dmg',n:21},{k:'recoil',n:3}]}},
@@ -808,7 +808,7 @@ const RG_RELICS={
   bigroot:{r:'U',name:'큰뿌리',icon:'🌳',for:'garden',text:'전투 시작 때 생명씨앗 1개를 심고 시작'},
   // 공용 v2 (전체 해금 레벨 합으로 열림 — RG_SHARED_UNLOCKS)
   widelens:{r:'C',name:'넓은렌즈',icon:'🔍',text:'매 턴 첫 공격 기술 피해 +3'},
-  silkscarf:{r:'C',name:'실크스카프',icon:'🧣',text:'노말 기술의 피해·막기 +2'},
+  silkscarf:{r:'C',name:'실크스카프',icon:'🧣',text:'시작 덱 기술의 피해·막기 +3'},
   moomoomilk:{r:'C',name:'모모밀크',icon:'🥛',text:'포켓몬센터에서 쉬면 체력 10 더 회복'},
   amuletcoin:{r:'C',name:'부적금화',icon:'🪙',text:'전투에서 이기면 코인 +12'},
   shedshell:{r:'U',name:'허물',icon:'🐛',text:'전투 시작 때 모든 적에게 약화 1'},
@@ -1128,7 +1128,7 @@ function startTurn(){C.turn++;log(`— ${C.turn}턴 —`);const h=C.hero;if(!(C.
 /* 여러 번 때리는 기술: 공격↑(힘)만 매 타에 붙고, 카드 한 장에 붙는 보너스(비·물방울·구애머리띠·열기 등)는 첫 타에만 (슬더슬 규칙) */
 let HIT_K=0;
 function dmgToFoe(card,base,f){const h=C.hero;let n=base+h.st.atk+(h.st.tempAtk||0);
-  if(!HIT_K){if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='물'&&h.st.rain>0)n+=2;if(card.kind==='atk'&&has('splashplate')&&h.st.rain>0&&h.stance==='surge')n+=3;if(card.type==='불꽃'&&h.st.combo&&C.played>=2)n+=h.st.combo;if(card.kind==='atk'&&h.st.solarPower&&h.st.sun>0)n+=h.st.solarPower;if(card.kind==='atk'&&has('dragonscale')&&!C.atkUsed)n+=4;if(f.st&&f.st.burn>0&&has('magmarizer'))n+=2;if(card.kind==='atk'&&has('choiceband'))n+=3;if(card.kind==='atk'&&has('widelens')&&!C.atkUsed)n+=3;if(card.type==='노말'&&has('silkscarf'))n+=2;if(card.kind==='atk'&&has('expertbelt')&&f.hp>=f.maxHp)n+=5;
+  if(!HIT_K){if(card.type==='물'&&has('mysticwater'))n+=2;if(card.type==='물'&&h.st.rain>0)n+=2;if(card.kind==='atk'&&has('splashplate')&&h.st.rain>0&&h.stance==='surge')n+=3;if(card.type==='불꽃'&&h.st.combo&&C.played>=2)n+=h.st.combo;if(card.kind==='atk'&&h.st.solarPower&&h.st.sun>0)n+=h.st.solarPower;if(card.kind==='atk'&&has('dragonscale')&&!C.atkUsed)n+=4;if(f.st&&f.st.burn>0&&has('magmarizer'))n+=2;if(card.kind==='atk'&&has('choiceband'))n+=3;if(card.kind==='atk'&&has('widelens')&&!C.atkUsed)n+=3;if(card.r==='S'&&has('silkscarf'))n+=3;if(card.kind==='atk'&&has('expertbelt')&&f.hp>=f.maxHp)n+=5;
   if(h.gimmick==='heat'&&card.type==='불꽃'){if(h.heat>=5)n+=3;}
   if(f.st&&f.st.weak>0&&has('intimcrest'))n+=3;}
   if(h.gimmick==='heat'&&card.type==='불꽃'&&h.hp<=h.maxHp*h.blazeAt)n*=1.5; // 맹화: 체력이 낮으면 불꽃 기술 ×1.5
@@ -1255,7 +1255,7 @@ function playCard(i,ti){if(!canPlay(i))return false;const raw=C.hand[i],c=cardOf
     switch(e.k){
       case 'dmg':dealt+=multiHits(c,e.n,e.hits||1,targets);
         if(h.st.blaze&&c.type==='불꽃')h.st.atk+=1;break;
-      case 'block':{let b=Math.floor((e.n+h.st.def+(spl&&has('goldscale')?3:0)+(c.type==='노말'&&has('silkscarf')?2:0))*(h.st.frail>0?0.75:1)*(spl&&h.st.legendKarp?2:1));if(c.kind==='def'&&has('hardback')&&!C.hbUsed){C.hbUsed=true;b+=4;}h.block+=b;fx('hero','+'+b,'block',{kind:'block'});break;}
+      case 'block':{let b=Math.floor((e.n+h.st.def+(spl&&has('goldscale')?3:0)+(c.r==='S'&&has('silkscarf')?3:0))*(h.st.frail>0?0.75:1)*(spl&&h.st.legendKarp?2:1));if(c.kind==='def'&&has('hardback')&&!C.hbUsed){C.hbUsed=true;b+=4;}h.block+=b;fx('hero','+'+b,'block',{kind:'block'});break;}
       case 'draw':drawN(e.n);break;
       case 'heal':h.hp=Math.min(h.maxHp,h.hp+e.n);fx('hero','+'+e.n,'heal',{kind:'heal'});break;
       case 'foe':for(const f of targets){const st=Object.fromEntries(Object.entries(e).filter(([k])=>k!=='k'));if(st.burn&&has('charcoal'))st.burn+=1;if(st.poison&&has('poisonbarb'))st.poison+=1;applySt(f,st);}if(has('powderpouch')&&targets.length){h.block+=2;}break;

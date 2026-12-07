@@ -12,7 +12,7 @@ const RG_CARDS=[
   {id:'scratch',name:'할퀴기',type:'노말',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmg',n:6}],up:{fx:[{k:'dmg',n:9}]}},
   {id:'vineswing',name:'리프블레이드',type:'풀',cost:1,kind:'atk',r:'S',target:'foe',fx:[{k:'dmg',n:6}],up:{fx:[{k:'dmg',n:9}]}},
   {id:'curl',name:'웅크리기',type:'노말',cost:1,kind:'def',r:'S',target:'self',fx:[{k:'block',n:5}],up:{fx:[{k:'block',n:8}]}},
-  {id:'quickatk',name:'전광석화',type:'노말',cost:0,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:4},{k:'draw',n:1}],up:{fx:[{k:'dmg',n:6},{k:'draw',n:1}]}},
+  {id:'quickatk',name:'전광석화',type:'노말',cost:0,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:5}],up:{fx:[{k:'dmg',n:8}]}},
   {id:'growl',name:'울음소리',type:'노말',cost:1,kind:'skill',r:'C',target:'all',fx:[{k:'foe',weak:2}],up:{fx:[{k:'foe',weak:3}],cost:0}},
   {id:'leer',name:'째려보기',type:'노말',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',vuln:2},{k:'draw',n:1}],up:{fx:[{k:'foe',vuln:3},{k:'draw',n:1}]}},
   {id:'doubleedge',name:'이판사판태클',type:'노말',cost:2,kind:'atk',r:'C',target:'foe',fx:[{k:'dmg',n:16},{k:'recoil',n:3}],up:{fx:[{k:'dmg',n:21},{k:'recoil',n:3}]}},
@@ -808,7 +808,7 @@ const RG_RELICS={
   bigroot:{r:'U',name:'큰뿌리',icon:'🌳',for:'garden',text:'전투 시작 때 생명씨앗 1개를 심고 시작'},
   // 공용 v2 (전체 해금 레벨 합으로 열림 — RG_SHARED_UNLOCKS)
   widelens:{r:'C',name:'넓은렌즈',icon:'🔍',text:'매 턴 첫 공격 기술 피해 +3'},
-  silkscarf:{r:'C',name:'실크스카프',icon:'🧣',text:'노말 기술의 피해·막기 +2'},
+  silkscarf:{r:'C',name:'실크스카프',icon:'🧣',text:'시작 덱 기술의 피해·막기 +3'},
   moomoomilk:{r:'C',name:'모모밀크',icon:'🥛',text:'포켓몬센터에서 쉬면 체력 10 더 회복'},
   amuletcoin:{r:'C',name:'부적금화',icon:'🪙',text:'전투에서 이기면 코인 +12'},
   shedshell:{r:'U',name:'허물',icon:'🐛',text:'전투 시작 때 모든 적에게 약화 1'},

@@ -1069,7 +1069,7 @@ const RG_GLOSSARY={
   moxie:{cat:'잉어킹',icon:'😤',name:'자기과신',text:'특성. 적을 쓰러뜨릴 때마다 [[공격↑]] +수치.'},
   intimidate:{cat:'잉어킹',icon:'😱',name:'위협',text:'특성. 턴을 시작할 때 모든 적에게 [[약화]] 수치.'},
   taunt:{cat:'잉어킹',icon:'😠',name:'도발',text:'적의 다음 행동이 그 적의 가장 센 공격으로 바뀌어요.'},
-  doze:{cat:'팬텀',icon:'😪',name:'잠기운',text:'적에게 쌓여요. 그 적의 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 [[잠듦]]. 잠들 때마다 기준이 4씩 올라가요. 보스는 1턴만 자요. 잠든 동안에는 기준 바로 아래까지만 쌓여요.'},
+  doze:{cat:'팬텀',icon:'😪',name:'잠기운',text:'적에게 쌓여요. 그 적의 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 [[잠듦]]. 잠들 때마다 기준이 4씩(보스는 8씩) 올라가요. 잠든 동안에는 기준 바로 아래까지만 쌓여요.'},
   nightmare:{cat:'팬텀',icon:'🌙',name:'가위눌림',text:'[[잠듦]] 상태로 행동을 건너뛸 때마다 피해 수치.'},
   gcurse:{cat:'팬텀',icon:'💀',name:'저주받음',text:'적의 차례가 시작될 때마다 피해 수치. 줄지 않아요.'},
   shadowsleep:{cat:'팬텀',icon:'👻',name:'고스트 진화',text:'고오스 → 고우스트([[잠기운]] 기준 -1) → 팬텀. 팬텀이 되면 [[잠듦]] 상태인 적이 처음 맞는 공격 한 번은 깨지 않아요.'},
@@ -1272,11 +1272,11 @@ function transform(){const h=C.hero;h.tf=true;h.fury=h.furyMax;
 function revert(){const h=C.hero;h.tf=false;h.fury=0;fx('hero','가라앉았다','info',{kind:'calm'});log(`${h.name}의 격노가 가라앉았다.`);}
 /* 졸음·잠(팬텀): 졸음이 기준에 닿으면 잠듦. 잠들 때마다 기준이 오름. 잠든 적은 행동을 건너뛰고, 공격 기술에 맞으면 깸.
    진화: 고우스트는 기준 -1 · 팬텀은 잠든 적이 처음 맞는 공격 한 번은 버팀 */
-const DREAM={base:{weak:3,strong:3,elite:5,boss:7},inc:4,sleep:{weak:2,strong:2,elite:2,boss:1},evo1:1}; // 수치 조정: rogue.sim.js (DREAM='{...}')
+const DREAM={base:{weak:3,strong:3,elite:5,boss:7},inc:4,incBoss:8,sleep:{weak:2,strong:2,elite:2,boss:2},evo1:1}; // 수치 조정: rogue.sim.js (DREAM='{...}')
 function dozeMax(f){if(f.dozeMax==null)f.dozeMax=(DREAM.base[f.kind]||4)-((C.run.evo||0)>=1&&C.hero.gimmick==='dream'?DREAM.evo1:0);return f.dozeMax;}
 function addDoze(f,n){if(!f||f.hp<=0||f.fled||!(n>0))return;const mx=dozeMax(f);if(f.st.sleep>0){f.st.doze=Math.min(mx-1,f.st.doze+n);return;}
   f.st.doze+=n;fx('f'+C.foes.indexOf(f),'😪+'+n,'info',{kind:'debuff'});if(f.st.doze>=mx)fallAsleep(f);}
-function fallAsleep(f,n){const h=C.hero;const k=n||(DREAM.sleep[f.kind]||2)+(h.st.deepSleep||0);f.st.sleep+=k;f.st.doze=0;f.dozeMax=dozeMax(f)+DREAM.inc;C.sleeps=(C.sleeps||0)+1;
+function fallAsleep(f,n){const h=C.hero;const k=n||(DREAM.sleep[f.kind]||2)+(h.st.deepSleep||0);f.st.sleep+=k;f.st.doze=0;f.dozeMax=dozeMax(f)+(f.kind==='boss'&&DREAM.incBoss?DREAM.incBoss:DREAM.inc);C.sleeps=(C.sleeps||0)+1;
   f.shadow=h.gimmick==='dream'&&(C.run.evo||0)>=2;fx('f'+C.foes.indexOf(f),'💤 잠들었다','info',{kind:'sleep'});log(`${f.name}이(가) 잠들었다!`);
   if(has('dreamshard'))drawN(1);if(has('darkorb')&&!C.orb){C.orb=1;C.energy+=1;fx('hero','⚡+1','info');}if(has('gengarite'))for(const g of alive()){hurtFoe(g,6);}}
 function wake(f){if(!(f.st.sleep>0))return;f.st.sleep=0;f.shadow=false;fx('f'+C.foes.indexOf(f),'깼다!','info',{kind:'wake'});log(`${f.name}이(가) 잠에서 깼다!`);}

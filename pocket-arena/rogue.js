@@ -235,7 +235,7 @@ const RG_CARDS=[
   {id:'nightmare',name:'악몽',type:'고스트',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',nightmare:4}],up:{fx:[{k:'foe',nightmare:6}]}},
   {id:'dreameater',name:'꿈먹기',type:'에스퍼',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'dmgSleep',n:6},{k:'lifesteal'}],up:{fx:[{k:'dmgSleep',n:9},{k:'lifesteal'}]}},
   {id:'hex',name:'병상첨병',type:'고스트',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'dmgPerStatus',n:4,per:4}],up:{fx:[{k:'dmgPerStatus',n:6,per:5}]}},
-  {id:'baddreams',name:'나쁜 꿈',type:'악',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',badDreams:4}],up:{fx:[{k:'self',badDreams:6}]}},
+  {id:'baddreams',name:'나쁜 꿈',type:'악',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',badDreams:3}],up:{fx:[{k:'self',badDreams:4}]}},
   {id:'nightmarex',name:'끝없는 밤',type:'고스트',cost:1,kind:'skill',r:'U',target:'foe',exhaust:true,fx:[{k:'nightmareX',n:2}],up:{cost:0}},
   {id:'dreamfeast',name:'꿈 포식',type:'고스트',cost:2,kind:'skill',r:'R',target:'foe',exhaust:true,fx:[{k:'dmgSleep',n:10},{k:'killMaxHp',n:3}],up:{fx:[{k:'dmgSleep',n:14},{k:'killMaxHp',n:4}]}},
   {id:'nmlord',name:'악몽의 주인',type:'고스트',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',nmGrow:2}],up:{cost:1}},
@@ -340,7 +340,7 @@ const RG_STARTERS=[
    paths:['버티기 — 비늘 세우기·참기·되받아치기','벼랑 끝 — 바둥바둥·이를 악물기·죽기살기','폭주 — 각성·끓어오르는 분노·분풀이'],
    evo:[{dex:130,name:'갸라도스',hp:10},{dex:130,name:'갸라도스',hp:8}],learn:['brace','revenge','bide','scalearmor','protect','counterstrike','thrash','grit','doubleedge','reversal','karprest','brink','endeavor','bite','twister','awaken','hurricane','longfury','hyperbeam','furyblast','surgepower']},
   {id:'gastly',gimShort:'😪 [[잠기운]] — 쌓이면 적이 [[잠듦]]. 잠든 적은 공격 기술에 맞으면 깨요',dex:92,name:'고오스',type:'고스트',hp:78,gimmick:'dream',deck:['lick','lick','lick','lick','curl','curl','curl','hypnosis','hypnosis','nightshade'],
-   gimText:'😪 잠기운: 최면 기술로 쌓여요. 적마다 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 잠들어서 행동을 2번(보스는 1번) 건너뛰어요. 잠들 때마다 기준이 4씩 올라가요. 잠든 적은 공격 기술에 맞으면 깨요 — 변화 기술·독·저주받음·가위눌림은 깨우지 않아요. 고우스트로 진화하면 기준 -1, 팬텀으로 진화하면 잠든 적이 처음 맞는 공격 한 번은 깨지 않아요.',
+   gimText:'😪 잠기운: 최면 기술로 쌓여요. 적마다 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 잠들어서 행동을 2번 건너뛰어요. 잠들 때마다 기준이 4씩(보스는 8씩) 올라가요. 잠든 적은 공격 기술에 맞으면 깨요 — 변화 기술·독·저주받음·악몽은 깨우지 않아요. 고우스트로 진화하면 기준 -1, 팬텀으로 진화하면 잠든 적이 처음 맞는 공격 한 번은 깨지 않아요.',
    paths:['최면 — 하품·이상한빛·꿈나라','악몽 — 악몽·꿈먹기·나쁜 꿈','그림자 — 놀래키기·섀도볼·섀도다이브(잠든 적을 깨우며 크게)'],
    evo:[{dex:93,name:'고우스트',hp:10},{dex:94,name:'팬텀',hp:12}],learn:['yawn','confuseray','meanlook','disable','deepsleep','dreamland','hypnomist','nightmare','dreameater','hex','baddreams','nightmarex','dreamfeast','nmlord','shadowpunch','astonish','shadowsneak','shadowball','ominouswind','suckerpunch','phantomforce']},
   {id:'ditto',gimShort:'🎭 [[흉내]] — 「변신」으로 고른 적의 기술을 내 카드로',dex:132,name:'메타몽',type:'노말',hp:82,gimmick:'mimic',deck:['transform','mimicmove','mimicmove','mimicmove','mimicmove','tackle','tackle','curl','curl','curl'],
@@ -402,7 +402,7 @@ RG_FOES.snorlax={dex:143,name:'잠만보',type:'노말',hp:[70,74],elite:true,tr
 /* 저주(덱에 계속 남는 카드)와 이벤트 전용 카드 */
 RG_CARDS.push(
   {id:'curse_dizzy',name:'헤롱헤롱',type:'노말',cost:0,kind:'curse',r:'X',target:'self',unplayable:true,fx:[],text:'저주 · 쓸 수 없음'},
-  {id:'curse_nightmare',name:'악몽',type:'고스트',cost:0,kind:'curse',r:'X',target:'self',unplayable:true,endDmg:1,fx:[],text:'저주 · 손에 남으면 턴 끝에 피해 1'},
+  {id:'curse_nightmare',name:'가위눌림',type:'고스트',cost:0,kind:'curse',r:'X',target:'self',unplayable:true,endDmg:1,fx:[],text:'저주 · 손에 남으면 턴 끝에 피해 1'},
   {id:'curse_debt',name:'빚 문서',type:'악',cost:0,kind:'curse',r:'X',target:'self',unplayable:true,fx:[],text:'저주 · 쓸 수 없음 · 상점에서 지우면 공짜'},
   {id:'splash',name:'튀어오르기',type:'노말',cost:0,kind:'skill',r:'X',target:'self',exhaust:true,fx:[],text:'아무 일도 일어나지 않는다… 강화하면?',up:{name:'갸라도스의 분노',text:null,fx:[{k:'dmg',n:30}],target:'foe',kind:'atk',type:'물',cost:1,exhaust:false}});
 for(const c of RG_CARDS.slice(-4))RG_CARD[c.id]=c;
@@ -436,7 +436,7 @@ const RG_EVENTS=[
   {id:'lake',pool:'act1',title:'고요한 호수',img:'item:water-stone',stages:{start:{text:'숲 한가운데 맑은 호수. 물속에 무언가 가라앉아 있다.',choices:[
     {label:'물을 마신다',desc:'체력 8 회복',fx:{hp:8}},{label:'잠수해서 연습한다',desc:'무작위 기술 2장 강화',cond:{gimmick:'stance'},fx:{upgrade:2}},{label:'물줄기를 거슬러 오른다',desc:'「잉어킹 비늘」',cond:{gimmick:'fury'},fx:{relicId:'karpscale'}},{label:'건져 올린다',desc:'체력 -6 · 50%: 지닌 물건',fx:{hp:-6,chance:[0.5,{relic:1},{coins:20}]}}]}}},
   {id:'flowers',pool:'act1',title:'이상해꽃의 꽃밭',img:'mon:3',stages:{start:{text:'거대한 이상해꽃이 꽃밭 한가운데서 햇볕을 쬐고 있다. 달콤한 향기가 퍼진다.',choices:[
-    {label:'향기를 맡는다',desc:'체력 12 회복',fx:{hp:12}},{label:'씨앗을 나눠 받는다',desc:'「큰뿌리」',cond:{gimmick:'garden'},fx:{relicId:'bigroot'}},{label:'꿀을 모은다',desc:'코인 +30 · 저주 「악몽」',fx:{coins:30,curse:'curse_nightmare'}}]}}},
+    {label:'향기를 맡는다',desc:'체력 12 회복',fx:{hp:12}},{label:'씨앗을 나눠 받는다',desc:'「큰뿌리」',cond:{gimmick:'garden'},fx:{relicId:'bigroot'}},{label:'꿀을 모은다',desc:'코인 +30 · 저주 「가위눌림」',fx:{coins:30,curse:'curse_nightmare'}}]}}},
   // v4: 숲 사건 추가
   {id:'tm',pool:'act1',title:'떨어진 기술머신',img:'mon:137',stages:{start:{text:'풀숲 사이에 반짝이는 원반이 떨어져 있다. 옆에서 폴리곤이 원반을 쿡쿡 찌르며 무언가를 읽어 내려 한다.',choices:[
     {label:'기술머신을 읽는다',desc:'노말 기술 3장 중 1장',fx:{normal:1}},{label:'폴리곤에게 준다',desc:'무작위 기술 1장 강화',fx:{upgrade:1}},{label:'팔려고 챙긴다',desc:'코인 +35',fx:{coins:35}}]}}},
@@ -478,7 +478,7 @@ const RG_EVENTS=[
     {label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'r_grave',pool:'map',map:'tower',title:'이름 없는 무덤',img:'mon:104',stages:{start:{text:'탑 꼭대기, 향이 꺼진 작은 무덤 앞에서 탕구리가 혼자 울고 있다. 차가운 기운이 등 뒤를 스친다.',choices:[
     {label:'향을 피워 준다',desc:'코인 -30 · 최대 체력 +4 · 기술(저주 포함) 1장 지우기',cond:{coins:30},fx:{coins:-30,maxHp:4,remove:1}},
-    {label:'제물을 챙긴다',desc:'지닌 물건 · 저주 「악몽」',fx:{relic:1,curse:'curse_nightmare'}},
+    {label:'제물을 챙긴다',desc:'지닌 물건 · 저주 「가위눌림」',fx:{relic:1,curse:'curse_nightmare'}},
     {label:'조용히 기도한다',desc:'체력 15 회복',fx:{hp:15}}]}}},
   {id:'r_slots',pool:'map',map:'rocket',title:'게임코너 슬롯머신',img:'mon:52',stages:{start:{text:'아지트 지하의 게임코너. 낡은 슬롯머신이 번쩍인다. 안쪽에는 로켓단 금고가 보인다.',choices:[
     {label:'한 판 돌린다',desc:'코인 -30 · 40%: 코인 +100',cond:{coins:30},fx:{coins:-30,chance:[0.4,{coins:100},{}]}},
@@ -510,7 +510,7 @@ const RG_EVENTS=[
   {id:'r_possessed',pool:'map',map:'tower',title:'홀린 수행자',img:'mon:94',stages:{start:{text:'수행자가 허공을 보며 중얼거린다. 등 뒤에 커다란 그림자가 히죽 웃고 있다.',choices:[
     {label:'부적을 붙인다',desc:'체력 -5 · 저주 모두 지우기',cond:{curse:1},fx:{hp:-5,cleanse:1}},{label:'그림자와 거래한다',desc:'최대 체력 -5 · 지닌 물건 1개(무작위)를 잃음 · 희귀 지닌 물건',cond:{relics:1},fx:{maxHp:-5,swapRelic:'R'}},{label:'함께 악몽을 꾼다',desc:'무작위 기술 2장 강화',cond:{gimmick:'dream'},fx:{upgrade:2}},{label:'도망친다',desc:'체력 -6',fx:{hp:-6}}]}}},
   {id:'r_lab',pool:'map',map:'rocket',title:'로켓단 실험실',img:'mon:88',stages:{start:{text:'수상한 약병이 늘어선 실험실. 질뻐기가 바닥에서 꿈틀거린다. "실험 대상 모집 중"이라는 쪽지가 붙어 있다.',choices:[
-    {label:'실험약을 마신다',desc:'50%: 최대 체력 +10 · 50%: 체력 -8 · 저주 「악몽」',fx:{chance:[0.5,{maxHp:10},{hp:-8,curse:'curse_nightmare'}]}},{label:'연구 자료를 훔친다',desc:'질뻐기·또도가스와 싸움 → 이기면 희귀 기술',fx:{fight:['muk','weezing'],after:{card:'R'}}},{label:'나간다',desc:'아무 일도 없음',fx:{}}]}}},
+    {label:'실험약을 마신다',desc:'50%: 최대 체력 +10 · 50%: 체력 -8 · 저주 「가위눌림」',fx:{chance:[0.5,{maxHp:10},{hp:-8,curse:'curse_nightmare'}]}},{label:'연구 자료를 훔친다',desc:'질뻐기·또도가스와 싸움 → 이기면 희귀 기술',fx:{fight:['muk','weezing'],after:{card:'R'}}},{label:'나간다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'r_lapras',pool:'map',map:'seafoam',title:'라프라스의 노래',img:'mon:131',stages:{start:{text:'안개 낀 물가에서 라프라스가 낮게 노래한다. 등에 타라는 듯 고개를 숙인다.',choices:[
     {label:'등에 탄다',desc:'체력 15 회복 · 다음 전투에서 적 체력 -40%',fx:{hp:15,easyFights:1}},{label:'노래를 배운다',desc:'노말 기술 3장 중 1장',fx:{normal:1}},{label:'파도를 타며 수련한다',desc:'무작위 기술 2장 강화 · 최대 체력 +4',cond:{gimmick:'stance'},fx:{upgrade:2,maxHp:4}}]}}},
   {id:'r_arcanine',pool:'map',map:'volcano',title:'용암 길의 윈디',img:'mon:59',stages:{start:{text:'용암 길 끝에서 윈디가 지친 듯 엎드려 있다. 갈기에 화산재가 잔뜩 엉겨 붙었다.',choices:[
@@ -538,7 +538,7 @@ const RG_EVENTS=[
   {id:'l_fossil',pool:'late',title:'절벽 속 화석',img:'mon:138',stages:{start:{text:'무너진 절벽 틈에 소용돌이무늬 화석이 박혀 있다. 캐내려면 손이 꽤 다칠 것 같다.',choices:[
     {label:'맨손으로 캐낸다',desc:'체력 -10 · 지닌 물건',fx:{hp:-10,relic:1}},{label:'연구소에 위치를 알린다',desc:'코인 +50',fx:{coins:50}},{label:'그냥 둔다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'l_wisp',pool:'late',title:'밤길의 도깨비불',img:'mon:92',stages:{start:{text:'어두운 길 저편에서 푸른 불빛이 흔들린다. 따라오라는 듯 깜빡인다.',choices:[
-    {label:'따라간다',desc:'50%: 희귀 기술 3장 중 1장 · 50%: 저주 「악몽」',fx:{chance:[0.5,{card:'R'},{curse:'curse_nightmare'}]}},{label:'불빛에게 손을 흔든다',desc:'최대 체력 +3',fx:{maxHp:3}},{label:'눈을 감고 지나간다',desc:'체력 6 회복',fx:{hp:6}}]}}},
+    {label:'따라간다',desc:'50%: 희귀 기술 3장 중 1장 · 50%: 저주 「가위눌림」',fx:{chance:[0.5,{card:'R'},{curse:'curse_nightmare'}]}},{label:'불빛에게 손을 흔든다',desc:'최대 체력 +3',fx:{maxHp:3}},{label:'눈을 감고 지나간다',desc:'체력 6 회복',fx:{hp:6}}]}}},
   {id:'l_eevee',pool:'late',title:'이브이와 진화의 돌',img:'mon:133',stages:{start:{text:'이브이가 돌 세 개 앞에서 한참을 고민하고 있다. 하나를 골라 주면 고마워할 것 같다.',choices:[
     {label:'불꽃의돌',desc:'체력 -6 · 무작위 기술 2장 강화',fx:{hp:-6,upgrade:2}},{label:'물의돌',desc:'체력 25% 회복',fx:{hpPct:0.25}},{label:'천둥의돌',desc:'코인 +40 · 기술 1장 지우기',fx:{coins:40,remove:1}}]}}},
   // v5: 2·3막 사건 더
@@ -563,7 +563,7 @@ const RG_EVENTS=[
   {id:'b_ambush',bad:true,pool:'late',title:'로켓단 매복',img:'tr:teamrocket',stages:{start:{text:'"꼼짝 마라!" 수풀 사방에서 로켓단 조무래기들이 튀어나온다.',choices:[
     {label:'맞서 싸운다',desc:'골뱃·아보크와 싸움',fx:{fight:['golbat','arbok']}},{label:'코인을 내놓는다',desc:'코인 60%를 잃음',fx:{coinsMul:0.4}},{label:'물건을 내놓는다',desc:'지닌 물건 1개(무작위)를 잃음',cond:{relics:1},fx:{loseRelic:1}}]}}},
   {id:'b_haunt',bad:true,pool:'late',title:'따라붙은 고우스트',img:'mon:93',stages:{start:{text:'등 뒤가 서늘하다. 고우스트가 히죽 웃으며 자꾸 따라온다.',choices:[
-    {label:'퇴마사에게 맡긴다',desc:'코인 -50',cond:{coins:50},fx:{coins:-50}},{label:'그냥 데리고 다닌다',desc:'저주 「악몽」',fx:{curse:'curse_nightmare'}},{label:'힘으로 쫓아낸다',desc:'고우스트·고오스와 싸움',fx:{fight:['haunter','gastly']}}]}}},
+    {label:'퇴마사에게 맡긴다',desc:'코인 -50',cond:{coins:50},fx:{coins:-50}},{label:'그냥 데리고 다닌다',desc:'저주 「가위눌림」',fx:{curse:'curse_nightmare'}},{label:'힘으로 쫓아낸다',desc:'고우스트·고오스와 싸움',fx:{fight:['haunter','gastly']}}]}}},
   {id:'b_rockslide',bad:true,pool:'late',title:'낙석',img:'mon:75',stages:{start:{text:'머리 위에서 우르릉 소리가 난다. 데구리들이 비탈을 굴러 내려온다!',choices:[
     {label:'몸을 웅크린다',desc:'체력 -15',fx:{hp:-15}},{label:'짐으로 막는다',desc:'지닌 물건 1개(무작위)를 잃음',cond:{relics:1},fx:{loseRelic:1}},{label:'뛰어서 피한다',desc:'50%: 무사 · 50%: 체력 -25',fx:{chance:[0.5,{},{hp:-25}]}}]}}},
   {id:'b_hypno',bad:true,pool:'late',title:'추를 흔드는 슬리퍼',img:'mon:97',stages:{start:{text:'추를 흔드는 슬리퍼와 눈이 마주쳤다. 몸이 마음대로 움직이지 않는다…',choices:[
@@ -589,7 +589,7 @@ const RG_BLESS=[
   {id:'b_relic',label:'선물',desc:'무작위 지닌 물건 1개',fx:{relic:1}},
   {id:'b_coins',label:'용돈',desc:'코인 +100',fx:{coins:100}},
   {id:'b_upgrade',label:'단련',desc:'무작위 기술 2장 강화',fx:{upgrade:2}},
-  {id:'b_greed',label:'욕심',desc:'지닌 물건 2개 · 저주 「악몽」',fx:{relic:2,curse:'curse_nightmare'}},
+  {id:'b_greed',label:'욕심',desc:'지닌 물건 2개 · 저주 「가위눌림」',fx:{relic:2,curse:'curse_nightmare'}},
   {id:'b_easy',label:'수호',desc:'처음 세 번의 전투에서 적 체력 -40%',fx:{easyFights:3}},
   // 10단계 해금: 포켓몬별 시작 축복 (원래 3개에 하나 더 나옴)
   {id:'b_charmander',starter:'charmander',label:'꺼지지 않는 불꽃',desc:'지닌 물건 「뜨거운바위」 · 기술 「불티」',fx:{relicId:'heatrock',cardId:'spark'}},
@@ -771,7 +771,7 @@ const RG_ASC=[null,
   {icon:'💔',t:'최대 체력 −8로 시작'},
   {icon:'🛡️',t:'야생·강한 만남의 적 체력 +10%'},
   {icon:'🌄',t:'막이 바뀔 때 잃은 체력의 절반만 회복'},
-  {icon:'👻',t:'시작 덱에 저주 「악몽」'},
+  {icon:'👻',t:'시작 덱에 저주 「가위눌림」'},
   {icon:'🔥',t:'모든 적 피해 +5% · 보스 체력 +10% 더'}];
 const RG_ACT_MUL={1:{hp:1.05,dmg:1.03},2:{hp:1.45,dmg:1.28},3:{hp:1.47,dmg:1.35}};
 
@@ -950,7 +950,7 @@ const RG_RELICS={
   // 팬텀 (dream)
   dreamshard:{r:'C',name:'꿈 조각',icon:'🌙',for:'dream',text:'적이 잠들 때마다 카드 1장 뽑기'},
   pillow:{r:'C',name:'푹신 베개',icon:'🛏️',for:'dream',text:'전투를 시작할 때 모든 적 잠기운 2'},
-  nmcharm:{r:'U',name:'악몽의 부적',icon:'🧿',for:'dream',text:'가위눌림을 걸 때 +2'},
+  nmcharm:{r:'U',name:'악몽의 부적',icon:'🧿',for:'dream',text:'악몽을 걸 때 +2'},
   moonlace:{r:'U',name:'달빛 레이스',icon:'🎀',for:'dream',text:'잠든 적이 있으면 턴을 시작할 때 막기 4'},
   sleepmask:{r:'U',name:'수면 안대',icon:'😴',for:'dream',text:'잠든 적을 공격하면 그 피해 ×1.5'},
   darkorb:{r:'R',name:'검은 수정',icon:'🔮',for:'dream',text:'적이 잠들면 기력 +1 (턴마다 한 번)'},
@@ -1052,7 +1052,7 @@ const RG_GLOSSARY={
   drowsy:{cat:'방해·저주',icon:'😪',name:'졸음',text:'쓸 수 없어요. 턴이 끝나면 사라져요.'},
   sting:{cat:'방해·저주',icon:'📌',name:'박힌 독침',text:'쓸 수 없어요. 손에 남아 있으면 턴 끝에 피해 2.'},
   sticky:{cat:'방해·저주',icon:'🕸️',name:'끈적실',text:'기력 1을 써서 떼어 내야 사라져요.'},
-  curse:{cat:'방해·저주',icon:'💀',name:'저주',aka:['헤롱헤롱','악몽','빚 문서'],text:'이벤트에서 얻는, 판이 끝날 때까지 덱에 남는 나쁜 카드. 헤롱헤롱(쓸 수 없음) · 악몽(손에 남으면 턴 끝 피해 1) · 빚 문서(쓸 수 없음). 상점 「기술 잊기」나 정화의 샘으로 지워요.'},
+  curse:{cat:'방해·저주',icon:'💀',name:'저주',aka:['헤롱헤롱','가위눌림','빚 문서'],text:'이벤트에서 얻는, 판이 끝날 때까지 덱에 남는 나쁜 카드. 헤롱헤롱(쓸 수 없음) · 가위눌림(손에 남으면 턴 끝 피해 1) · 빚 문서(쓸 수 없음). 상점 「기술 잊기」나 정화의 샘으로 지워요.'},
   upgrade:{cat:'기본',icon:'✨',name:'강화',text:'카드 수치가 오르거나 기력이 줄어요. 포켓몬센터·이벤트에서. 이름 뒤에 + 가 붙어요.'},
   relic:{cat:'기본',icon:'🎒',name:'지닌 물건',text:'가지고 있으면 판 내내 효과가 나는 물건. 강적·보물·상점·이벤트에서 얻어요. 희귀도: ◆일반 · ◆고급 · ◆희귀(판의 방향을 바꿈). 캐릭터 전용 물건은 그 캐릭터에게만 나와요.'},
   rarity:{cat:'기본',icon:'◆',name:'희귀도',text:'기술과 지닌 물건의 등급: ◆일반 · ◆고급 · ◆희귀. 희귀일수록 강하거나 판을 바꾸는 효과. 강적은 고급·희귀가, 보스는 희귀가 잘 나와요.'},
@@ -1070,13 +1070,13 @@ const RG_GLOSSARY={
   intimidate:{cat:'잉어킹',icon:'😱',name:'위협',text:'특성. 턴을 시작할 때 모든 적에게 [[약화]] 수치.'},
   taunt:{cat:'잉어킹',icon:'😠',name:'도발',text:'적의 다음 행동이 그 적의 가장 센 공격으로 바뀌어요.'},
   doze:{cat:'팬텀',icon:'😪',name:'잠기운',text:'적에게 쌓여요. 그 적의 기준(약한 적 3 · 강적 5 · 보스 7)에 닿으면 [[잠듦]]. 잠들 때마다 기준이 4씩(보스는 8씩) 올라가요. 잠든 동안에는 기준 바로 아래까지만 쌓여요.'},
-  nightmare:{cat:'팬텀',icon:'🌙',name:'가위눌림',text:'[[잠듦]] 상태로 행동을 건너뛸 때마다 피해 수치.'},
+  nightmare:{cat:'팬텀',icon:'🌙',name:'악몽',text:'[[잠듦]] 상태로 행동을 건너뛸 때마다 피해 수치.'},
   gcurse:{cat:'팬텀',icon:'💀',name:'저주받음',text:'적의 차례가 시작될 때마다 피해 수치. 줄지 않아요.'},
   shadowsleep:{cat:'팬텀',icon:'👻',name:'고스트 진화',text:'고오스 → 고우스트([[잠기운]] 기준 -1) → 팬텀. 팬텀이 되면 [[잠듦]] 상태인 적이 처음 맞는 공격 한 번은 깨지 않아요.'},
   deepsleep:{cat:'팬텀',icon:'💤',name:'깊은 잠',text:'특성. 적이 잠들 때 [[잠듦]] +수치.'},
   dreamland:{cat:'팬텀',icon:'☁️',name:'꿈나라',text:'특성. 턴을 시작할 때 모든 적 [[잠기운]] +수치.'},
-  baddreams:{cat:'팬텀',icon:'😈',name:'나쁜 꿈',text:'특성. [[잠듦]] 상태로 행동을 건너뛰는 적은 피해 수치를 더 받아요.'},
-  nmlord:{cat:'팬텀',icon:'👁️',name:'악몽의 주인',text:'특성. 내 턴이 끝날 때 잠든 적마다 [[가위눌림]] +수치.'},
+  baddreams:{cat:'팬텀',icon:'😈',name:'나쁜 꿈',text:'특성. 적이 [[잠듦]] 상태가 될 때마다 그 적에게 [[악몽]] 수치.'},
+  nmlord:{cat:'팬텀',icon:'👁️',name:'악몽의 주인',text:'특성. 내 턴이 끝날 때 잠든 적마다 [[악몽]] +수치.'},
   sleepguard:{cat:'팬텀',icon:'🌑',name:'밤의 장막',text:'특성. 턴을 시작할 때 잠든 적마다 [[막기]] 수치.'},
   cursedoll:{cat:'팬텀',icon:'🪆',name:'저주 인형',text:'특성. 체력을 잃을 때마다 무작위 적 [[저주받음]] +수치.'},
   ghost:{cat:'팬텀',icon:'👻',name:'칠흑',text:'이번 적 차례에 받는 공격 피해 0.'},
@@ -1276,7 +1276,7 @@ const DREAM={base:{weak:3,strong:3,elite:5,boss:7},inc:4,incBoss:8,sleep:{weak:2
 function dozeMax(f){if(f.dozeMax==null)f.dozeMax=(DREAM.base[f.kind]||4)-((C.run.evo||0)>=1&&C.hero.gimmick==='dream'?DREAM.evo1:0);return f.dozeMax;}
 function addDoze(f,n){if(!f||f.hp<=0||f.fled||!(n>0))return;const mx=dozeMax(f);if(f.st.sleep>0){f.st.doze=Math.min(mx-1,f.st.doze+n);return;}
   f.st.doze+=n;fx('f'+C.foes.indexOf(f),'😪+'+n,'info',{kind:'debuff'});if(f.st.doze>=mx)fallAsleep(f);}
-function fallAsleep(f,n){const h=C.hero;const k=n||(DREAM.sleep[f.kind]||2)+(h.st.deepSleep||0);f.st.sleep+=k;f.st.doze=0;f.dozeMax=dozeMax(f)+(f.kind==='boss'&&DREAM.incBoss?DREAM.incBoss:DREAM.inc);C.sleeps=(C.sleeps||0)+1;
+function fallAsleep(f,n){const h=C.hero;const k=n||(DREAM.sleep[f.kind]||2)+(h.st.deepSleep||0);f.st.sleep+=k;f.st.doze=0;f.dozeMax=dozeMax(f)+(f.kind==='boss'&&DREAM.incBoss?DREAM.incBoss:DREAM.inc);C.sleeps=(C.sleeps||0)+1;if(h.st.badDreams)applySt(f,{nightmare:h.st.badDreams});
   f.shadow=h.gimmick==='dream'&&(C.run.evo||0)>=2;fx('f'+C.foes.indexOf(f),'💤 잠들었다','info',{kind:'sleep'});log(`${f.name}이(가) 잠들었다!`);
   if(has('dreamshard'))drawN(1);if(has('darkorb')&&!C.orb){C.orb=1;C.energy+=1;fx('hero','⚡+1','info');}if(has('gengarite'))for(const g of alive()){hurtFoe(g,6);}}
 function wake(f){if(!(f.st.sleep>0))return;f.st.sleep=0;f.shadow=false;fx('f'+C.foes.indexOf(f),'깼다!','info',{kind:'wake'});log(`${f.name}이(가) 잠에서 깼다!`);}
@@ -1466,7 +1466,7 @@ function endTurn(){if(C.over)return;log('— 상대 차례 —');const h=C.hero;
     if(f.st.poison>0){bySrc('독',()=>hurtFoe(f,f.st.poison));if(!(f.st.sleep>0&&has('sludgeheart')))f.st.poison--;if(f.hp<=0)continue;}
     if(f.st.curse>0){hurtFoe(f,f.st.curse);fx('f'+C.foes.indexOf(f),'💀','info');if(f.hp<=0)continue;}
     if(f.grounded){f.grounded=false;f.fly=f.tr.fly||0;log(`${f.name}이(가) 다시 날아올랐다.`);}
-    else if(f.st.sleep>0){f.st.sleep--;log(`${f.name}은(는) 잠들어 있다.`);const nm=(f.st.nightmare||0)+(h.st.badDreams||0);if(nm>0){fx('f'+C.foes.indexOf(f),'🌙','info');hurtFoe(f,nm);}if(f.hp>0&&f.st.sleep===0){f.shadow=false;fx('f'+C.foes.indexOf(f),'깼다!','info',{kind:'wake'});}}
+    else if(f.st.sleep>0){f.st.sleep--;log(`${f.name}은(는) 잠들어 있다.`);const nm=f.st.nightmare||0;if(nm>0){fx('f'+C.foes.indexOf(f),'🌙','info');hurtFoe(f,nm);}if(f.hp>0&&f.st.sleep===0){f.shadow=false;fx('f'+C.foes.indexOf(f),'깼다!','info',{kind:'wake'});}}
     else foeAct(f);
     if(f.hp>0&&f.st.burn>0){bySrc('화상',()=>hurtFoe(f,4));f.st.burn--;}
     checkOver();if(C.over){C.inFoe=false;return;}}

@@ -460,6 +460,17 @@ const RG_EVENTS=[
     {label:'승부한다',desc:'레트라와 싸움 → 이기면 코인 +40',fx:{fight:['raticate'],after:{coins:40}}},{label:'칭찬해 준다',desc:'꼬마가 기뻐서 코인 +15',fx:{coins:15}},{label:'눈을 피한다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'clefairy',pool:'act1',title:'달맞이 춤',img:'mon:35',stages:{start:{text:'달빛 아래 삐삐들이 둥글게 모여 춤을 춘다. 가운데에 작은 돌 조각이 빛난다.',choices:[
     {label:'함께 춤춘다',desc:'무작위 기술 1장이 다른 기술로 바뀜 · 최대 체력 +3',fx:{transform:1,maxHp:3}},{label:'돌 조각을 줍는다',desc:'60%: 지닌 물건 · 40%: 저주 「헤롱헤롱」',fx:{chance:[0.6,{relic:1},{curse:'curse_dizzy'}]}},{label:'달빛 꿈을 꾼다',desc:'「달빛 레이스」',cond:{gimmick:'dream'},fx:{relicId:'moonlace'}},{label:'몰래 지켜본다',desc:'체력 8 회복',fx:{hp:8}}]}}},
+  // v6: 나쁜 사건 — 공짜로 지나갈 수 없음. 덜 나쁜 쪽을 고른다
+  {id:'b_swarm',bad:true,pool:'act1',title:'벌레 떼의 습격',img:'mon:15',stages:{start:{text:'윙윙거리는 소리가 사방에서 몰려온다! 숨을 곳이 없다.',choices:[
+    {label:'맞서 싸운다',desc:'뿔충이·캐터피 무리와 싸움',fx:{fight:['weedle','weedle','caterpie']}},{label:'덤불로 뛰어든다',desc:'체력 -12',fx:{hp:-12}},{label:'가방을 던지고 도망친다',desc:'코인 절반을 잃음',fx:{coinsMul:0.5}}]}}},
+  {id:'b_swamp',bad:true,pool:'act1',title:'늪에 빠졌다',img:'mon:194',stages:{start:{text:'발이 늪에 쑥 빠졌다. 움직일수록 더 깊이 빨려 들어간다. 우파가 물끄러미 쳐다본다.',choices:[
+    {label:'힘으로 빠져나온다',desc:'체력 -10',fx:{hp:-10}},{label:'짐을 버린다',desc:'지닌 물건 1개(무작위)를 잃음',cond:{relics:1},fx:{loseRelic:1}},{label:'우파에게 도와 달라고 한다',desc:'코인 -40',cond:{coins:40},fx:{coins:-40}}]}}},
+  {id:'b_spearow',bad:true,pool:'act1',title:'깨비참 떼',img:'mon:21',stages:{start:{text:'반짝이는 것을 노리는 깨비참 떼가 하늘에서 내리꽂힌다!',choices:[
+    {label:'쫓아낸다',desc:'깨비참 둘과 싸움',fx:{fight:['spearow','spearow']}},{label:'코인을 던져 준다',desc:'코인 -35',fx:{coins:-35}},{label:'몸으로 막는다',desc:'체력 -9',fx:{hp:-9}}]}}},
+  {id:'b_spores',bad:true,pool:'act1',title:'독버섯 포자',img:'mon:47',stages:{start:{text:'보랏빛 포자가 바람을 타고 날아든다. 숨을 쉬면 머리가 핑 돈다.',choices:[
+    {label:'숨을 참고 달린다',desc:'체력 -8 · 최대 체력 -2',fx:{hp:-8,maxHp:-2}},{label:'그대로 맞는다',desc:'저주 「헤롱헤롱」',fx:{curse:'curse_dizzy'}},{label:'기술서로 얼굴을 가린다',desc:'강화된 기술 1장(무작위)이 원래대로',cond:{upgraded:1},fx:{unupgrade:1}}]}}},
+  {id:'b_lost',bad:true,pool:'act1',title:'안개 속에서 길을 잃다',img:'mon:41',stages:{start:{text:'짙은 안개 속에서 길을 잃었다. 주뱃의 날갯소리만 메아리친다.',choices:[
+    {label:'무작정 걷는다',desc:'체력 -6 · 50%: 체력 -6 더',fx:{hp:-6,chance:[0.5,{hp:-6},{}]}},{label:'날갯소리를 따라간다',desc:'주뱃 무리와 싸움',fx:{fight:['zubat','zubat','zubat']}},{label:'지나가던 사람에게 지도를 산다',desc:'코인 -30',fx:{coins:-30}}]}}},
   // ---- 2·3막: 지역마다 그곳다운 사건 (v3.2) ----
   {id:'r_generator',pool:'map',map:'powerplant',title:'멈춘 발전기',img:'mon:81',stages:{start:{text:'낡은 발전기가 멈춰 있다. 코일 몇 마리가 주변을 맴돌며 전기가 다시 흐르기를 기다린다.',choices:[
     {label:'몸으로 전기를 흘린다',desc:'체력 -10 · 무작위 기술 2장 강화',fx:{hp:-10,upgrade:2}},
@@ -548,6 +559,19 @@ const RG_EVENTS=[
     {label:'글자를 읽는다',desc:'기술 1장 지우기 · 무작위 기술 1장 강화',fx:{remove:1,upgrade:1}},{label:'탁본을 떠서 판다',desc:'코인 +45',fx:{coins:45}},{label:'글자를 따라 그린다',desc:'체력 -6 · 기술 1장을 골라 복제',fx:{hp:-6,duplicate:1}}]}}},
   {id:'l_feather',pool:'late',title:'무지개 깃털',img:'mon:250',stages:{start:{text:'하늘에서 일곱 빛깔 깃털 하나가 천천히 내려앉는다. 손에 쥐면 따뜻하다.',choices:[
     {label:'깃털을 품는다',desc:'체력 모두 회복 · 최대 체력 -3',fx:{hpPct:1,maxHp:-3}},{label:'깃털로 몸을 씻는다',desc:'저주 모두 지우기 · 최대 체력 +3',cond:{curse:1},fx:{cleanse:1,maxHp:3}},{label:'깃털을 판다',desc:'코인 +80',fx:{coins:80}}]}}},
+  // v6: 나쁜 사건 (2·3막)
+  {id:'b_ambush',bad:true,pool:'late',title:'로켓단 매복',img:'tr:teamrocket',stages:{start:{text:'"꼼짝 마라!" 수풀 사방에서 로켓단 조무래기들이 튀어나온다.',choices:[
+    {label:'맞서 싸운다',desc:'골뱃·아보크와 싸움',fx:{fight:['golbat','arbok']}},{label:'코인을 내놓는다',desc:'코인 60%를 잃음',fx:{coinsMul:0.4}},{label:'물건을 내놓는다',desc:'지닌 물건 1개(무작위)를 잃음',cond:{relics:1},fx:{loseRelic:1}}]}}},
+  {id:'b_haunt',bad:true,pool:'late',title:'따라붙은 고우스트',img:'mon:93',stages:{start:{text:'등 뒤가 서늘하다. 고우스트가 히죽 웃으며 자꾸 따라온다.',choices:[
+    {label:'퇴마사에게 맡긴다',desc:'코인 -50',cond:{coins:50},fx:{coins:-50}},{label:'그냥 데리고 다닌다',desc:'저주 「악몽」',fx:{curse:'curse_nightmare'}},{label:'힘으로 쫓아낸다',desc:'고우스트·고오스와 싸움',fx:{fight:['haunter','gastly']}}]}}},
+  {id:'b_rockslide',bad:true,pool:'late',title:'낙석',img:'mon:75',stages:{start:{text:'머리 위에서 우르릉 소리가 난다. 데구리들이 비탈을 굴러 내려온다!',choices:[
+    {label:'몸을 웅크린다',desc:'체력 -15',fx:{hp:-15}},{label:'짐으로 막는다',desc:'지닌 물건 1개(무작위)를 잃음',cond:{relics:1},fx:{loseRelic:1}},{label:'뛰어서 피한다',desc:'50%: 무사 · 50%: 체력 -25',fx:{chance:[0.5,{},{hp:-25}]}}]}}},
+  {id:'b_hypno',bad:true,pool:'late',title:'추를 흔드는 슬리퍼',img:'mon:97',stages:{start:{text:'추를 흔드는 슬리퍼와 눈이 마주쳤다. 몸이 마음대로 움직이지 않는다…',choices:[
+    {label:'눈을 감고 버틴다',desc:'최대 체력 -5',fx:{maxHp:-5}},{label:'최면에 걸린다',desc:'코인 -30 · 무작위 기술 2장이 다른 기술로 바뀜',fx:{coins:-30,transform:2}},{label:'슬리퍼를 친다',desc:'슬리퍼·슬리프와 싸움',fx:{fight:['hypno','drowzee']}}]}}},
+  {id:'b_flood',bad:true,pool:'late',title:'불어난 강물',img:'mon:130',stages:{start:{text:'강물이 갑자기 불어나 길을 삼켰다. 물살 사이로 갸라도스의 꼬리가 번뜩인다.',choices:[
+    {label:'헤엄쳐 건넌다',desc:'체력 -14',fx:{hp:-14}},{label:'멀리 돌아간다',desc:'체력 -5 · 저주 「헤롱헤롱」',fx:{hp:-5,curse:'curse_dizzy'}},{label:'뗏목을 빌린다',desc:'코인 -60',cond:{coins:60},fx:{coins:-60}}]}}},
+  {id:'b_collector',bad:true,pool:'late',title:'빚 독촉',img:'mon:67',stages:{start:{text:'"지난번에 빌려 간 거 갚아야지?" 처음 보는 얼굴인데, 장부에 내 이름이 또박또박 적혀 있다.',choices:[
+    {label:'갚는다',desc:'코인 -50',fx:{coins:-50}},{label:'따진다',desc:'근육몬과 싸움',fx:{fight:['machoke']}},{label:'서명해 준다',desc:'저주 「빚 문서」',fx:{curse:'curse_debt'}}]}}},
   // 사당: 드물게, 한 판에 한 번
   {id:'s_upgrade',pool:'shrine',title:'기술 연습장',img:'tr:oak',stages:{start:{text:'"어서 오렴. 하나쯤은 제대로 가르쳐 주마."',choices:[{label:'배운다',desc:'기술 1장을 골라 강화',fx:{upgradePick:1}},{label:'사양한다',desc:'아무 일도 없음',fx:{}}]}}},
   {id:'s_purify',pool:'shrine',title:'정화의 샘',img:'item:super-potion',stages:{start:{text:'맑은 샘물이 솟는다. 마음속 잡념이 씻겨 내려가는 것 같다.',choices:[{label:'몸을 씻는다',desc:'기술(저주 포함) 1장 지우기',fx:{remove:1}},{label:'지나간다',desc:'아무 일도 없음',fx:{}}]}}},

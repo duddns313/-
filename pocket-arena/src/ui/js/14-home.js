@@ -69,7 +69,7 @@ function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch
   const tile=(attr,bg,art,title,sub,o={})=>`<button type="button" class="mtile${o.wide?' wide':''}${o.th?' th th-'+o.th:''}" ${attr}${o.th?'':` style="--bg:url(bg/${bg}.png)"`}><span class="mt-art">${art}</span><span class="mt-txt"><b>${title}${o.isNew?'<i class="mt-new">NEW</i>':''}</b><small>${sub}</small>${o.live?'<em class="mt-live">▶ 이어하기</em>':''}</span>${o.dot?'<i class="mt-dot"></i>':''}</button>`;
   const bs=(SAVE.bg||{}),bgl=bs.game&&!bs.game.over&&bs.game.phase!=='pick';
   const pks=SAVE.pk||{},pkl=pks.run&&!pks.run.over;
-  const ars=SAVE.arena||{},arr=ars.run;
+  const ars=SAVE.arena||{},arr=ars.run,gds=SAVE.gd||{},gdr=gds.run;
   const advNew=ch.stages.some(s=>stNew(ch,s));
   return `<section class="modes">
     ${tile(`data-adv="${ch.id}"`,ch.bg,S(25),`모험 ${ch.num}장 · ${ch.name}`,`이야기와 퍼즐 · ${an}/${ch.stages.length} 완료${advNew?' · 🆕 새 이야기':''}`,{wide:1,dot:advNew})}
@@ -77,7 +77,8 @@ function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch
     ${tile('data-pkm','city',S(52),'포커몬',pkl?`배지 ${Math.min(pks.run.ante,8)}/8 · 💰${pks.run.money}`:pks.stats&&pks.stats.runs?`${pks.stats.runs}판 · 클리어 ${pks.stats.wins}번`:'카드로 포커 족보',{live:pkl,isNew:!(pks.stats&&pks.stats.runs),th:'pk'})}
     ${tile('data-rogue','forest',S(r.run?r.run.dex:1),'포켓몬 로드',r.run?`${r.run.name} · ${r.run.act||1}막 ${r.run.floor}층`:`최고 ${r.stats.best}층`,{live:!!r.run,th:'rg'})}
     ${tile('data-arena','route',S(65),'드래프트 아레나',arr?(arr.phase==='draft'?`덱 만들기 ${arr.draft.list.length}/30`:`${arr.wins}승 ${arr.losses}패`):ars.stats&&ars.stats.runs?`${ars.stats.runs}판 · 최고 ${ars.stats.best}승`:'뽑은 카드로 7승',{live:!!arr,isNew:!(ars.stats&&ars.stats.runs),th:'ar'})}
-    ${LAB.stages.length?tile('data-adv="lab"','city',S(137),'배틀연구소',`고난도 퍼즐 · ${ln}/${LAB.stages.length}`,{th:'lab',wide:1}):''}</section>
+    ${tile('data-gd','route',S(66),'포켓몬 지킴이',gdr?`${(gdr.act||0)+1}막 · 에너지 ${gdr.energy}`:gds.stats&&gds.stats.runs?`원정 ${gds.stats.runs}번 · 완주 ${gds.stats.wins}`:'마을을 지켜라',{live:!!gdr,isNew:!(gds.stats&&gds.stats.runs),th:'gd'})}
+    ${LAB.stages.length?tile('data-adv="lab"','city',S(137),'배틀연구소',`고난도 퍼즐 · ${ln}/${LAB.stages.length}`,{th:'lab'}):''}</section>
     <button type="button" class="mstrip${claimable?' can':''}" data-missions><b>📋 오늘의 미션</b><span class="ms-bar"><i style="width:${claimedN/3*100}%"></i></span><small>${claimedN}/3${D.bonus?' ✓':''}</small>${claimable?'<em>받기!</em>':'<span class="ms-go">›</span>'}</button>`;}
 function missionsSheet(){ensureDaily();const D=SAVE.daily;
   const rows=D.list.map((m,i)=>{const d=MISSIONS[m.k],done=mDone(m);
@@ -150,6 +151,7 @@ function viewBattle(){
   V.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=bgHome);
   V.querySelectorAll('[data-pkm]').forEach(b=>b.onclick=pkHome);
   V.querySelectorAll('[data-arena]').forEach(b=>b.onclick=arHome);
+  V.querySelectorAll('[data-gd]').forEach(b=>b.onclick=gdHome);
   V.querySelectorAll('[data-missions]').forEach(b=>b.onclick=missionsSheet);
   const gymClick=b=>b.onclick=()=>{const g=nodeById(b.dataset.node);if(!openNode(g)){const prev=ROUTE[ROUTE.indexOf(g)-1];toast(prev.league?'먼저 🏆포켓몬 리그를 제패해야 해요.':`먼저 ${prev.name} 관장을 ★1 이상으로 이겨야 도전할 수 있어요.`);return;}if(g.league)leagueSheet(g.league);else levelSheet(g);};
   V.querySelectorAll('[data-node]').forEach(gymClick);

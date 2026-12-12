@@ -91,15 +91,15 @@ const GD_ACTS=[['forest','sea'],['desert','snow'],['volcano']];
 /* 보너스 목표: 하나에 별 1 */
 const GD_BONUS={
   kill:{text:n=>`적 ${n}마리 쫓아내기`},
-  mydmg:{text:()=>'내 포켓몬 피해 합 4 미만'},
-  town:{text:()=>'마을 피해 2 미만'},
+  mydmg:{text:()=>'내 포켓몬이 받은 피해 3 이하'},
+  town:{text:()=>'마을 피해 1 이하'},
   block:{text:()=>'등장 3번 막기'},
   center:{text:()=>'포켓몬센터 지키기 (에너지 +1)'},
   alpha:{text:()=>'강한 적 모두 쫓아내기'},
 };
 /* 레벨: 쫓아낸 적의 최대 체력만큼 경험치 */
 const GD_LV=[5,14,28];
-const GD_PERKS={hp:{name:'체력 +2',text:'최대 체력 +2'},move:{name:'이동 +1',text:'이동 +1칸'},power:{name:'기술 +1',text:'기술 피해 +1'},shield:{name:'방어막',text:'전투 첫 턴마다 방어막'}};
+const GD_PERKS={hp:{name:'체력 +2',text:'최대 체력 +2'},move:{name:'이동 +1',text:'이동 +1칸'},power:{name:'기술 +1',text:'기술 피해 +1'},shield:{name:'방어막',text:'전투 첫 턴에 방어막'}};
 const GD_RULES={turns:4,energy:7,energyMax:7,resist:15,maxFoes:7,spirit:2,
   /* 막마다 [처음 적 수, 적 차례 1·2·3번째에 나오는 수], 강한 적 확률 */
   act:[{start:3,spawn:[1,2,1],alpha:0},{start:3,spawn:[2,2,1],alpha:.25},{start:4,spawn:[2,2,1],alpha:.4}],

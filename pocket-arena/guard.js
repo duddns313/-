@@ -91,15 +91,15 @@ const GD_ACTS=[['forest','sea'],['desert','snow'],['volcano']];
 /* 보너스 목표: 하나에 별 1 */
 const GD_BONUS={
   kill:{text:n=>`적 ${n}마리 쫓아내기`},
-  mydmg:{text:()=>'내 포켓몬 피해 합 4 미만'},
-  town:{text:()=>'마을 피해 2 미만'},
+  mydmg:{text:()=>'내 포켓몬이 받은 피해 3 이하'},
+  town:{text:()=>'마을 피해 1 이하'},
   block:{text:()=>'등장 3번 막기'},
   center:{text:()=>'포켓몬센터 지키기 (에너지 +1)'},
   alpha:{text:()=>'강한 적 모두 쫓아내기'},
 };
 /* 레벨: 쫓아낸 적의 최대 체력만큼 경험치 */
 const GD_LV=[5,14,28];
-const GD_PERKS={hp:{name:'체력 +2',text:'최대 체력 +2'},move:{name:'이동 +1',text:'이동 +1칸'},power:{name:'기술 +1',text:'기술 피해 +1'},shield:{name:'방어막',text:'전투 첫 턴마다 방어막'}};
+const GD_PERKS={hp:{name:'체력 +2',text:'최대 체력 +2'},move:{name:'이동 +1',text:'이동 +1칸'},power:{name:'기술 +1',text:'기술 피해 +1'},shield:{name:'방어막',text:'전투 첫 턴에 방어막'}};
 const GD_RULES={turns:4,energy:7,energyMax:7,resist:15,maxFoes:7,spirit:2,
   /* 막마다 [처음 적 수, 적 차례 1·2·3번째에 나오는 수], 강한 적 확률 */
   act:[{start:3,spawn:[1,2,1],alpha:0},{start:3,spawn:[2,2,1],alpha:.25},{start:4,spawn:[2,2,1],alpha:.4}],
@@ -327,12 +327,14 @@ function clean(B){B.units=B.units.filter(u=>!(u.gone&&u.side==='foe'));
   B.units.forEach(u=>{if(u.st.web){const by=B.units.find(f=>f.id===u.st.web);if(!by||!alive(by)||!by.intent)u.st.web=0;}});}
 
 /* ---------- 적 차례 ---------- */
-function endTurn(B){if(B.phase!=='player'||B.over)return;B.phase='enemy';B.fx=[];B.units.forEach(u=>{u.from=null;});
+/* 화면에서 적 차례를 한 단계씩 보여 주기 위한 그림(저장하지 않음) */
+function frame(B,cap,hl){if(!B.anim)return;B.frames.push({cap,hl:hl||[],s:JSON.stringify({tiles:B.tiles,units:B.units,spawns:B.spawns,energy:B.energy,mons:B.mons,turn:B.turn})});}
+function endTurn(B){if(B.phase!=='player'||B.over)return;B.phase='enemy';B.fx=[];B.frames=[];B.units.forEach(u=>{u.from=null;});frame(B,'적 차례');
   log(B,'— 적 차례');
   /* 1. 불 */
   for(const u of B.units.filter(alive)){const t=tile(B,u.x,u.y);if(t.fire&&!flying(u)&&defOf(u).type!=='불꽃'&&!u.down)u.st.fire=1;
-    if(u.st.fire&&!u.down){log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} 불에 탄다.`);hurt(B,u,1,{});}}
-  clean(B);if(B.over)return finishPhase(B);
+    if(u.st.fire&&!u.down){log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} 불에 탄다.`);hurt(B,u,1,{});B.burned=1;}}
+  clean(B);if(B.burned){frame(B,'불에 탔다');B.burned=0;}if(B.over)return finishPhase(B);
   /* 2. 회복 오라 */
   if(foes(B).some(f=>F[f.k].aura==='heal'))for(const f of foes(B))if(!F[f.k].aura&&f.hp<f.max){f.hp++;fx(B,{t:'heal',x:f.x,y:f.y});}
   /* 3. 적 공격 (번호 순) */
@@ -340,7 +342,8 @@ function endTurn(B){if(B.phase!=='player'||B.over)return;B.phase='enemy';B.fx=[]
     if(!alive(f)||!f.intent)continue;const t=tile(B,f.x,f.y);
     if(f.st.ice||f.st.burrow){f.intent=null;continue;}
     if(t.smoke){log(B,`${nameOf(f)}${josa(nameOf(f),'은','는')} 모래바람 때문에 공격하지 못했다.`);f.intent=null;continue;}
-    useSkill(B,f,skillOf(B,f),f.intent);f.intent=null;clean(B);if(B.over)return finishPhase(B);}
+    const sk=skillOf(B,f),hl=tilesOf(B,f,sk,f.intent),nm=nameOf(f);frame(B,`${nm}의 ${sk.name}`,hl);
+    useSkill(B,f,sk,f.intent);f.intent=null;clean(B);frame(B,`${nm}의 ${sk.name}`,hl);if(B.over)return finishPhase(B);}
   B.units.forEach(u=>{u.st.web=0;});
   /* 4. 마지막 턴이면 끝 */
   if(B.turn>=R.turns){B.over='win';log(B,'남은 적들이 달아났다! 마을을 지켰다.');return finishPhase(B);}
@@ -348,6 +351,7 @@ function endTurn(B){if(B.phase!=='player'||B.over)return;B.phase='enemy';B.fx=[]
   for(const s of B.spawns){const o=unitAt(B,s.x,s.y);
     if(o){B.st.blocked++;log(B,`${nameOf(o)}${josa(nameOf(o),'이','가')} 땅에서 나오려는 적을 막았다.`);hurt(B,o,1,{bump:1});fx(B,{t:'block',x:s.x,y:s.y});}
     else if(foes(B).length<R.maxFoes){const u=addFoe(B,[s.x,s.y]);log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} 나타났다!`);fx(B,{t:'spawn',x:s.x,y:s.y,id:u.id});}}
+  if(B.spawns.length)frame(B,'땅에서 적이 나왔다',B.spawns.map(p=>[p.x,p.y]));
   B.spawns=[];clean(B);
   /* 6. 이동·예고 */
   foePlan(B);placeSpawns(B,B.turn);

@@ -1,0 +1,302 @@
+/* ============================================================
+   포켓몬 지킴이 엔진 — window.GD (화면 없음 · Node 시뮬레이터에서도 씀)
+   전투(B)와 원정(run)은 JSON으로 저장할 수 있는 순수 데이터. 난수는 B.rs / run.rs 씨앗으로만.
+   차례 순서(인투 더 브리치): 불 → 회복 오라 → 적 공격(번호 순) → 새 적 등장 → 적 이동·예고 → 내 차례
+   ============================================================ */
+(function(root){
+'use strict';
+const S=GD_SKILLS,M=GD_MONS,F=GD_FOES,R=GD_RULES,W=8,H=8;
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]],DIRN=['위','오른쪽','아래','왼쪽'];
+const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+function rng(o){o.rs=o.rs+0x6D2B79F5|0;let t=Math.imul(o.rs^o.rs>>>15,1|o.rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+const pick=(o,a)=>a[Math.floor(rng(o)*a.length)];
+const wpick=(o,obj)=>{const e=Object.entries(obj),t=e.reduce((s,[,w])=>s+w,0);let x=rng(o)*t;for(const[k,w]of e){x-=w;if(x<0)return k;}return e[0][0];};
+const CH=()=>root.PA&&root.PA.CHART;
+const superEff=(a,d)=>{const c=CH()&&CH()[a];return !!(c&&c[0].includes(d));};
+const defOf=u=>u.side==='me'?M[u.k]:F[u.k];
+const nameOf=u=>(u.alpha?'강한 ':'')+defOf(u).name;
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c<0||c>11171||c%28===0?b:a;};
+
+/* ---------- 판 · 칸 ---------- */
+const TK={'.':'g','T':'forest','s':'sand','M':'rock','~':'water','#':'chasm','L':'lava','H':'house','C':'center'};
+const tile=(B,x,y)=>B.tiles[y*W+x];
+const isBld=t=>t.k==='house'||t.k==='center';
+const blocks=t=>t.k==='rock'||t.k==='ruin'||isBld(t);
+const liquid=t=>t.k==='water'||t.k==='lava'||t.k==='chasm';
+const alive=u=>!u.gone&&!u.off;
+const unitAt=(B,x,y)=>B.units.find(u=>alive(u)&&u.x===x&&u.y===y);
+const foes=B=>B.units.filter(u=>u.side==='foe'&&alive(u));
+const mine=B=>B.units.filter(u=>u.side==='me'&&!u.gone);
+function log(B,t){B.log.push(t);}
+function fx(B,e){B.fx.push(e);}
+
+/* ---------- 유닛 만들기 ---------- */
+function mkFoe(B,k,x,y,alpha){const d=F[k];const u={id:++B.uid,side:'foe',k,x,y,hp:d.hp+(alpha?2:0),max:d.hp+(alpha?2:0),alpha:alpha?1:0,st:{},intent:null};B.units.push(u);return u;}
+function mkMe(B,m,i){const d=M[m.k];const u={id:++B.uid,side:'me',k:m.k,mi:i,x:-1,y:-1,hp:Math.max(1,m.hp),max:m.max,move:d.move+(m.perks.move||0),st:{},off:1};
+  if(m.perks.shield)u.st.shield=1;B.units.push(u);return u;}
+const moveOf=u=>u.side==='me'?u.move:F[u.k].move;
+const flying=u=>!!defOf(u).flying&&!u.st.ice;
+const swims=u=>!!defOf(u).swim;
+const massive=u=>!!defOf(u).massive;
+function skillOf(B,u){const d=defOf(u);if(!d.sk)return null;const s=Object.assign({},S[d.sk]);
+  if(u.side==='foe'){if(d.dmg)s.dmg=d.dmg;if(u.alpha)s.dmg=(s.dmg||0)+2;}
+  else{const m=B.mons&&B.mons[u.mi];if(m){if(m.up&&s.up){if(s.up.dmg)s.dmg=(s.dmg||0)+s.up.dmg;if(s.up.freeze2)s.freeze2=1;if(s.up.out)s.out=1;}if(m.perks.power&&(s.dmg>0||s.kind!=='pull'))s.dmg=(s.dmg||0)+m.perks.power;}}
+  return s;}
+
+/* ---------- 피해 ---------- */
+function auraGuard(B,u){return u.side==='foe'&&!F[u.k].aura&&foes(B).some(f=>f!==u&&F[f.k].aura==='guard');}
+function calm(B,u,why,src){u.gone=1;u.intent=null;B.st.kills++;if(u.alpha)B.st.alphaKills++;
+  log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} ${why||'진정해서 달아났다'}.`);fx(B,{t:'calm',x:u.x,y:u.y,id:u.id});
+  if(src&&src.side==='me'){B.xp[src.mi]=(B.xp[src.mi]||0)+u.max;}}
+function down(B,u){u.down=1;u.hp=0;u.spirit=R.spirit;u.st={};log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} 쓰러졌다! (2번 더 맞으면 야생으로 돌아가요)`);fx(B,{t:'down',x:u.x,y:u.y,id:u.id});}
+function lose(B,u){u.gone=1;u.lost=1;log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} 야생으로 돌아갔다…`);fx(B,{t:'lost',x:u.x,y:u.y,id:u.id});}
+/* 유닛 하나에 피해. o: {src,type,bump} → 실제로 깎인 체력 */
+function hurt(B,u,dmg,o={}){
+  if(!alive(u))return 0;
+  if(u.down){if(dmg>0){u.spirit--;fx(B,{t:'hit',x:u.x,y:u.y,n:0});if(u.spirit<=0)lose(B,u);}return 0;}
+  if(u.st.burrow){log(B,`${nameOf(u)}${josa(nameOf(u),'은','는')} 땅속이라 맞지 않았다.`);return 0;}
+  if(u.st.ice&&dmg>0){u.st.ice=0;log(B,`${nameOf(u)}의 얼음이 깨졌다.`);fx(B,{t:'thaw',x:u.x,y:u.y});return 0;}
+  if(u.st.shield&&dmg>0){u.st.shield=0;log(B,`${nameOf(u)}의 방어막이 막았다.`);fx(B,{t:'shield',x:u.x,y:u.y});return 0;}
+  let d=dmg;if(d>0&&o.type&&superEff(o.type,defOf(u).type))d++;if(d>0&&auraGuard(B,u))d--;
+  if(d<=0)return 0;
+  u.hp-=d;fx(B,{t:'hit',x:u.x,y:u.y,n:d});if(u.side==='me')B.st.myDmg+=d;
+  if(u.hp<=0){if(u.side==='foe')calm(B,u,null,o.src);else down(B,u);}
+  else if(defOf(u).burrow&&u.side==='foe'){u.st.burrow=1;u.intent=null;log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} 땅속으로 숨었다.`);}
+  return d;}
+/* 건물 한 칸에 공격 */
+function hitBld(B,x,y,why){const t=tile(B,x,y);
+  if(t.ice){t.ice=0;log(B,'얼음이 집을 지켜 줬다.');fx(B,{t:'thaw',x,y});return;}
+  if(t.shield){t.shield=0;log(B,'방어막이 집을 지켜 줬다.');fx(B,{t:'shield',x,y});return;}
+  if(rng(B)*100<R.resist){log(B,'집이 튼튼해서 버텨 냈다!');fx(B,{t:'resist',x,y});return;}
+  const c=t.k==='center';t.k='ruin';t.hp=0;B.energy=Math.max(0,B.energy-1);B.st.town++;if(c)B.st.centerLost=1;
+  log(B,`${c?'포켓몬센터가':'집이'} 부서졌다! 마을 에너지 −1 (${B.energy})`);fx(B,{t:'bld',x,y});
+  if(B.energy<=0){B.over='lose';log(B,'마을 에너지가 바닥났다…');}}
+/* 칸 하나에 공격: 유닛·건물·지형. o:{src,type,dmg,fire,freeze,smoke,push(방향),pull(방향)} */
+function hitTile(B,x,y,o){if(!inb(x,y))return;const t=tile(B,x,y),u=unitAt(B,x,y),dmg=o.dmg||0;
+  if(u){const sh=u.st.shield&&!u.down;hurt(B,u,dmg,o);
+    if(alive(u)&&!u.down){
+      if(sh&&dmg<=0&&(o.fire||o.freeze)){u.st.shield=0;log(B,`${nameOf(u)}의 방어막이 막았다.`);}
+      else if(!sh){
+        if(o.fire&&defOf(u).type!=='불꽃'){u.st.fire=1;u.st.ice=0;log(B,`${nameOf(u)}에게 불이 붙었다.`);}
+        if(o.freeze&&defOf(u).type!=='얼음'){u.st.ice=1;u.st.fire=0;u.intent=null;log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} 얼었다.`);fx(B,{t:'ice',x,y});}}}
+    if(alive(u)&&o.push!=null)push(B,u,o.push,o);
+    if(alive(u)&&o.pull!=null)push(B,u,o.pull,o);
+  }else if(isBld(t)){if(o.freeze){t.ice=1;log(B,'집이 얼음에 덮였다.');}else if(dmg>0)hitBld(B,x,y);}
+  else if(t.k==='rock'){if(dmg>0){t.hp--;fx(B,{t:'rock',x,y});if(t.hp<=0){t.k='g';log(B,'바위가 무너졌다.');}}}
+  if(t.k==='forest'&&(dmg>0||o.fire)){t.k='g';t.fire=1;log(B,'숲에 불이 붙었다.');}
+  else if(t.k==='sand'&&dmg>0){t.k='g';t.smoke=1;log(B,'모래바람이 일었다.');}
+  if(o.fire&&t.k==='g'){t.fire=1;t.smoke=0;}
+  if(o.smoke&&!isBld(t)){t.smoke=1;t.fire=0;fx(B,{t:'smoke',x,y});}
+  if(o.freeze&&t.fire){t.fire=0;}}
+/* 밀기 1칸 */
+function push(B,u,dir,o={}){if(!alive(u)||defOf(u).noPush||u.st.burrow)return;
+  const[dx,dy]=DIRS[dir],nx=u.x+dx,ny=u.y+dy;
+  if(u.down){/* 쓰러진 포켓몬도 밀린다 */}
+  if(!inb(nx,ny)){hurt(B,u,1,{bump:1});fx(B,{t:'bump',x:u.x,y:u.y});return;}
+  const b=unitAt(B,nx,ny),t=tile(B,nx,ny);
+  if(b){log(B,`${nameOf(u)}${josa(nameOf(u),'과','와')} ${nameOf(b)}${josa(nameOf(b),'이','가')} 부딪혔다.`);hurt(B,u,1,{bump:1});hurt(B,b,1,{bump:1});fx(B,{t:'bump',x:u.x,y:u.y});return;}
+  if(blocks(t)){log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} ${t.k==='rock'?'바위':t.k==='ruin'?'무너진 집':'집'}에 부딪혔다.`);hurt(B,u,1,{bump:1});if(isBld(t))hitBld(B,nx,ny);else if(t.k==='rock'){t.hp--;if(t.hp<=0)t.k='g';}fx(B,{t:'bump',x:u.x,y:u.y});return;}
+  fx(B,{t:'push',id:u.id,from:[u.x,u.y],to:[nx,ny]});u.x=nx;u.y=ny;if(u.st.ice){u.st.ice=0;}if(u.st.web){u.st.web=0;}
+  enter(B,u);}
+/* 칸에 들어섰을 때 */
+function enter(B,u){if(!alive(u))return;const t=tile(B,u.x,u.y);
+  if(liquid(t)&&!flying(u)&&!massive(u)){
+    if(t.k==='chasm'){if(u.side==='foe'){calm(B,u,'구멍에 빠져 달아났다');return;}
+      if(!u.down)down(B,u);u.off=1;log(B,`${nameOf(u)}${josa(nameOf(u),'은','는')} 구멍에 빠져 이번 전투에서 빠졌다.`);return;}
+    if(u.side==='foe'&&!swims(u)){calm(B,u,t.k==='lava'?'용암을 피해 달아났다':'물에 빠져 달아났다');return;}
+  }
+  if((t.k==='water')&&u.st.fire)u.st.fire=0;
+  if((t.k==='lava'||t.fire)&&!flying(u)&&defOf(u).type!=='불꽃'&&!u.down&&!u.st.fire){u.st.fire=1;log(B,`${nameOf(u)}에게 불이 붙었다.`);}}
+
+/* ---------- 기술: 맞는 칸 계산 ---------- */
+function firstHit(B,x,y,dir,self){const[dx,dy]=DIRS[dir];let cx=x+dx,cy=y+dy;
+  while(inb(cx,cy)){const u=unitAt(B,cx,cy);if((u&&u!==self)||blocks(tile(B,cx,cy)))return[cx,cy];cx+=dx;cy+=dy;}return null;}
+/* 기술 하나가 닿는 칸들 (예고 표시 · AI 평가용). opt={dir,d} */
+function tilesOf(B,u,sk,opt,at){const x=at?at[0]:u.x,y=at?at[1]:u.y,[dx,dy]=DIRS[opt.dir],out=[];
+  switch(sk.kind){
+    case 'melee':case 'web':case 'throw':out.push([x+dx,y+dy]);break;
+    case 'proj':case 'pull':{const h=firstHit(B,x,y,opt.dir,u);if(h)out.push(h);break;}
+    case 'lob':out.push([x+dx*opt.d,y+dy*opt.d]);if(sk.push==='out'||sk.out)for(const[ex,ey]of DIRS)out.push([x+dx*opt.d+ex,y+dy*opt.d+ey]);break;
+    case 'lob2':out.push([x+dx*opt.d,y+dy*opt.d],[x+dx*(opt.d+1),y+dy*(opt.d+1)]);break;
+    case 'line3':for(let k=1;k<=3;k++)out.push([x+dx*k,y+dy*k]);break;
+    case 'beam':for(let k=1;k<8;k++)out.push([x+dx*k,y+dy*k]);break;
+    case 'charge':{let cx=x,cy=y;while(true){const nx=cx+dx,ny=cy+dy;if(!inb(nx,ny))break;const b=unitAt(B,nx,ny);if((b&&b!==u)||blocks(tile(B,nx,ny))){out.push([nx,ny]);break;}if(liquid(tile(B,nx,ny))&&!massive(u))break;cx=nx;cy=ny;}break;}
+  }
+  return out.filter(([a,b])=>inb(a,b));}
+/* 기술 쓰기 (내 포켓몬·적 공통). 효과 결과는 B에 바로 반영 */
+function useSkill(B,u,sk,opt){const[dx,dy]=DIRS[opt.dir],o={src:u,type:sk.type,dmg:sk.dmg||0,fire:sk.fire,freeze:sk.freeze,smoke:sk.smoke};
+  const name=nameOf(u);log(B,`${name}의 ${sk.name}!`);fx(B,{t:'skill',id:u.id,sk:sk.name,dir:opt.dir});
+  switch(sk.kind){
+    case 'melee':case 'proj':{const tg=tilesOf(B,u,sk,opt)[0];if(!tg)break;hitTile(B,tg[0],tg[1],{...o,push:sk.push==='away'?opt.dir:null});
+      if(sk.freeze2){const bx=u.x-dx,by=u.y-dy;if(inb(bx,by))hitTile(B,bx,by,{freeze:1});}break;}
+    case 'pull':{const tg=tilesOf(B,u,sk,opt)[0];if(!tg)break;const t=unitAt(B,tg[0],tg[1]);
+      hitTile(B,tg[0],tg[1],{...o,pull:(t&&Math.abs(tg[0]-u.x)+Math.abs(tg[1]-u.y)>1)?(opt.dir+2)%4:null});break;}
+    case 'throw':{const tx=u.x+dx,ty=u.y+dy,t=unitAt(B,tx,ty);if(!t){hitTile(B,tx,ty,o);break;}
+      const bx=u.x-dx,by=u.y-dy;
+      if(!defOf(t).noPush&&!t.st.burrow&&inb(bx,by)&&!unitAt(B,bx,by)&&!blocks(tile(B,bx,by))){fx(B,{t:'push',id:t.id,from:[tx,ty],to:[bx,by]});t.x=bx;t.y=by;t.st.web=0;t.st.ice=0;log(B,`${nameOf(t)}${josa(nameOf(t),'을','를')} 뒤로 던졌다.`);hurt(B,t,o.dmg,o);enter(B,t);}
+      else hitTile(B,tx,ty,o);break;}
+    case 'lob':{const cx=u.x+dx*opt.d,cy=u.y+dy*opt.d;hitTile(B,cx,cy,{...o,push:sk.push==='away'?opt.dir:null});
+      if(sk.push==='out'||sk.out)DIRS.forEach(([ex,ey],k)=>{const ax=cx+ex,ay=cy+ey;if(!inb(ax,ay))return;const a=unitAt(B,ax,ay);if(a)push(B,a,k);});break;}
+    case 'lob2':case 'line3':case 'beam':for(const[a,b]of tilesOf(B,u,sk,opt))hitTile(B,a,b,o);break;
+    case 'web':{const tx=u.x+dx,ty=u.y+dy;hitTile(B,tx,ty,o);break;}
+    case 'charge':{let cx=u.x,cy=u.y;while(true){const nx=cx+dx,ny=cy+dy;if(!inb(nx,ny))break;const b=unitAt(B,nx,ny);if((b&&b!==u)||blocks(tile(B,nx,ny)))break;if(liquid(tile(B,nx,ny))&&!massive(u))break;cx=nx;cy=ny;}
+      if(cx!==u.x||cy!==u.y){fx(B,{t:'push',id:u.id,from:[u.x,u.y],to:[cx,cy]});u.x=cx;u.y=cy;enter(B,u);}
+      const nx=cx+dx,ny=cy+dy;if(alive(u)&&inb(nx,ny))hitTile(B,nx,ny,{...o,push:opt.dir});break;}
+  }}
+
+/* ---------- 이동 ---------- */
+function canStand(B,u,x,y){const t=tile(B,x,y);if(blocks(t))return false;if(unitAt(B,x,y))return false;
+  if(t.k==='chasm')return flying(u);
+  if(t.k==='water'||t.k==='lava')return flying(u)||u.side==='me'||swims(u)||massive(u);return true;}
+function canPass(B,u,x,y){const t=tile(B,x,y);if(blocks(t))return false;const o=unitAt(B,x,y);if(o&&o.side!==u.side)return false;
+  if(liquid(t)&&!flying(u)){if(t.k==='chasm')return false;if(u.side==='foe'&&!swims(u)&&!massive(u))return false;}return true;}
+/* 갈 수 있는 칸 (지금 칸 포함) */
+function reach(B,u,mv){const out=[[u.x,u.y]];if(u.st.ice||u.st.web||u.down)return out;const n=mv==null?moveOf(u):mv,seen=new Set([u.y*W+u.x]);let fr=[[u.x,u.y]];
+  for(let s=0;s<n;s++){const nf=[];for(const[x,y]of fr)for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy,k=ny*W+nx;if(!inb(nx,ny)||seen.has(k))continue;seen.add(k);if(!canPass(B,u,nx,ny))continue;nf.push([nx,ny]);if(canStand(B,u,nx,ny))out.push([nx,ny]);}fr=nf;}
+  return out;}
+
+/* ---------- 내 포켓몬: 기술 대상 ---------- */
+function canUse(B,u){if(!alive(u)||u.down||u.st.ice||u.acted)return false;const t=tile(B,u.x,u.y);if(t.smoke)return false;if((t.k==='water'||t.k==='lava')&&!flying(u)&&!swims(u))return false;return true;}
+/* 고를 수 있는 대상: [{dir,d,x,y}] — x,y는 화면에서 누를 칸 */
+function targets(B,u){const sk=skillOf(B,u);if(!sk)return[];const out=[];
+  for(let dir=0;dir<4;dir++){const[dx,dy]=DIRS[dir];
+    if(sk.kind==='lob'){for(let d=2;d<8;d++){const x=u.x+dx*d,y=u.y+dy*d;if(!inb(x,y))break;out.push({dir,d,x,y});}}
+    else{const x=u.x+dx,y=u.y+dy;if(!inb(x,y))continue;
+      if(sk.kind==='proj'||sk.kind==='pull'){const h=firstHit(B,u.x,u.y,dir,u);if(!h)continue;out.push({dir,x:h[0],y:h[1]});}
+      else out.push({dir,x,y});}}
+  return out;}
+
+/* ---------- 원정 ---------- */
+function newRun(squad,seed){const sq=GD_SQUADS.find(s=>s.id===squad)||GD_SQUADS[0];
+  const run={v:1,squad:sq.id,rs:(seed>>>0)||1,act:0,region:null,bi:0,energy:R.energy,stars:0,stats:{battles:0,kills:0,town:0,lost:0},
+    mons:sq.mons.map(k=>({k,hp:M[k].hp,max:M[k].hp,lv:0,xp:0,perks:{},up:0,lost:0})),phase:'region',battle:null,offers:null,pendingLv:[],logs:[]};
+  return run;}
+const regionChoices=run=>GD_ACTS[run.act]||[];
+function pickRegion(run,id){run.region=id;run.bi=0;run.phase='pick';run.offers=battleOffers(run);}
+/* 전투 고르기: 일반 전투는 2개 중 1개, 대장 전투는 1개 */
+function battleOffers(run){const rg=GD_REGIONS[run.region],boss=run.bi>=2,n=boss?1:2,out=[];const used=new Set();
+  for(let i=0;i<n;i++){let mi;do{mi=Math.floor(rng(run)*rg.maps.length);}while(used.has(mi)&&used.size<rg.maps.length);used.add(mi);
+    const map=rg.maps[mi],hasC=map.join('').includes('C');
+    const pool=['kill','mydmg','town','block','alpha'].filter(k=>k!=='alpha'||run.act>0);const bonus=[],want=hasC?2:(rng(run)<.5?2:1);
+    if(hasC)bonus.push({k:'center'});
+    while(bonus.length<want){const k=pick(run,pool);if(!bonus.some(b=>b.k===k))bonus.push({k,n:k==='kill'?(run.act>=1?7:5):0});}
+    out.push({map:mi,bonus,boss,seed:Math.floor(rng(run)*4294967296)});}
+  return out;}
+function newBattle(run,off){const rg=GD_REGIONS[run.region],map=rg.maps[off.map],A=R.act[run.act]||R.act[0],cfg=off.boss?R.boss:A;
+  const B={rs:off.seed>>>0||7,uid:0,turn:0,phase:'deploy',tiles:[],units:[],spawns:[],energy:run.energy,log:[],fx:[],xp:{},
+    st:{kills:0,alphaKills:0,alphas:0,myDmg:0,town:0,blocked:0,centerLost:0},bonus:off.bonus,boss:off.boss,region:run.region,act:run.act,
+    sched:cfg.spawn.slice(),alphaP:off.boss?A.alpha:A.alpha,resetLeft:1,snap:null,over:null,mons:run.mons.map(m=>({k:m.k,max:m.max,perks:m.perks,up:m.up}))};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=TK[map[y][x]]||'g';B.tiles.push({k,hp:k==='rock'?2:isBld({k})?1:0,fire:0,smoke:0,ice:0});}
+  run.mons.forEach((m,i)=>{if(!m.lost)mkMe(B,m,i);});
+  const n=cfg.start;if(off.boss){const p=freeSpawn(B,0,2);if(p)mkFoe(B,rg.boss,p[0],p[1],0);}
+  for(let i=0;i<n;i++){const p=freeSpawn(B,0,3);if(p)addFoe(B,p);}
+  log(B,`${rg.name}${off.boss?' · 대장 전투':''} — 포켓몬을 놓을 칸을 고르세요.`);
+  return B;}
+function addFoe(B,p,k){const rg=GD_REGIONS[B.region];k=k||wpick(B,rg.pool);const a=!F[k].aura&&rng(B)<B.alphaP;const u=mkFoe(B,k,p[0],p[1],a);if(a)B.st.alphas++;return u;}
+function freeSpawn(B,y0,y1){const c=[];for(let y=y0;y<=y1;y++)for(let x=0;x<W;x++){const t=tile(B,x,y);if((t.k==='g'||t.k==='forest'||t.k==='sand')&&!t.fire&&!unitAt(B,x,y)&&!B.spawns.some(s=>s.x===x&&s.y===y))c.push([x,y]);}return c.length?pick(B,c):null;}
+/* 놓을 수 있는 칸: 5~7번째 줄의 빈 땅 */
+function deployTiles(B){const out=[];for(let y=4;y<=6;y++)for(let x=0;x<W;x++){const t=tile(B,x,y);if(!blocks(t)&&!liquid(t)&&!t.fire&&!unitAt(B,x,y))out.push([x,y]);}return out;}
+function deploy(B,u,x,y){if(B.phase!=='deploy'||!deployTiles(B).some(([a,b])=>a===x&&b===y))return false;u.x=x;u.y=y;u.off=0;return true;}
+function autoDeploy(B){const left=B.units.filter(u=>u.side==='me'&&u.off&&!u.gone);const t=deployTiles(B);
+  const sc=([x,y])=>-Math.abs(x-3.5)-Math.abs(y-5)*.5;t.sort((a,b)=>sc(b)-sc(a));
+  for(const u of left){const p=t.find(([x,y])=>!unitAt(B,x,y)&&!B.units.some(o=>o!==u&&alive(o)&&Math.abs(o.x-x)+Math.abs(o.y-y)<2));const q=p||t.find(([x,y])=>!unitAt(B,x,y));if(q)deploy(B,u,q[0],q[1]);}}
+function startBattle(B){if(B.phase!=='deploy')return;autoDeploy(B);B.phase='player';B.turn=1;B.fx=[];foePlan(B);placeSpawns(B,0);beginTurn(B);}
+function beginTurn(B){B.units.forEach(u=>{if(u.side==='me'){u.moved=0;u.acted=0;u.from=null;}});
+  if(B.turn===1)B.units.forEach(u=>{if(u.side==='me'&&!u.gone&&B.mons[u.mi]&&B.mons[u.mi].perks.shield)u.st.shield=1;});
+  const s=Object.assign({},B);delete s.snap;B.snap=JSON.stringify(s);log(B,`— ${B.turn}턴 (남은 턴 ${R.turns-B.turn+1})`);}
+
+/* ---------- 내 차례 행동 ---------- */
+function move(B,u,x,y){if(B.phase!=='player'||u.moved||u.acted||!alive(u)||u.down)return false;if(!reach(B,u).some(([a,b])=>a===x&&b===y))return false;
+  u.from=[u.x,u.y];u.x=x;u.y=y;u.moved=1;B.fx=[];enter(B,u);return true;}
+function undoMove(B,u){if(!u.from||u.acted)return false;u.x=u.from[0];u.y=u.from[1];u.from=null;u.moved=0;return true;}
+function act(B,u,opt){if(B.phase!=='player'||!canUse(B,u))return false;const sk=skillOf(B,u);if(!sk)return false;
+  if(!targets(B,u).some(t=>t.dir===opt.dir&&(t.d||0)===(opt.d||0)))return false;
+  B.fx=[];useSkill(B,u,sk,opt);u.acted=1;u.moved=1;u.from=null;clean(B);return true;}
+/* 미리보기: 기술을 쓴 뒤 상태 (원래 상태는 그대로) */
+function preview(B,u,opt){const C=JSON.parse(JSON.stringify(Object.assign({},B,{snap:null})));const cu=C.units.find(x=>x.id===u.id);act(C,cu,opt);return C;}
+function lite(B){const s=Object.assign({},B,{snap:null,log:[],fx:[]});return JSON.parse(JSON.stringify(s));}
+function resetTurn(B){if(!B.resetLeft||!B.snap)return false;const s=JSON.parse(B.snap);const left=B.resetLeft-1;Object.keys(B).forEach(k=>delete B[k]);Object.assign(B,s);B.resetLeft=left;B.snap=JSON.stringify(s);log(B,'이번 턴을 처음부터 다시.');return true;}
+function clean(B){B.units=B.units.filter(u=>!(u.gone&&u.side==='foe'));
+  B.units.forEach(u=>{if(u.st.web){const by=B.units.find(f=>f.id===u.st.web);if(!by||!alive(by)||!by.intent)u.st.web=0;}});}
+
+/* ---------- 적 차례 ---------- */
+function endTurn(B){if(B.phase!=='player'||B.over)return;B.phase='enemy';B.fx=[];B.units.forEach(u=>{u.from=null;});
+  log(B,'— 적 차례');
+  /* 1. 불 */
+  for(const u of B.units.filter(alive)){const t=tile(B,u.x,u.y);if(t.fire&&!flying(u)&&defOf(u).type!=='불꽃'&&!u.down)u.st.fire=1;
+    if(u.st.fire&&!u.down){log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} 불에 탄다.`);hurt(B,u,1,{});}}
+  clean(B);if(B.over)return finishPhase(B);
+  /* 2. 회복 오라 */
+  if(foes(B).some(f=>F[f.k].aura==='heal'))for(const f of foes(B))if(!F[f.k].aura&&f.hp<f.max){f.hp++;fx(B,{t:'heal',x:f.x,y:f.y});}
+  /* 3. 적 공격 (번호 순) */
+  for(const f of foes(B).filter(f=>f.intent).sort((a,b)=>a.intent.ord-b.intent.ord)){
+    if(!alive(f)||!f.intent)continue;const t=tile(B,f.x,f.y);
+    if(f.st.ice||f.st.burrow){f.intent=null;continue;}
+    if(t.smoke){log(B,`${nameOf(f)}${josa(nameOf(f),'은','는')} 모래바람 때문에 공격하지 못했다.`);f.intent=null;continue;}
+    useSkill(B,f,skillOf(B,f),f.intent);f.intent=null;clean(B);if(B.over)return finishPhase(B);}
+  B.units.forEach(u=>{u.st.web=0;});
+  /* 4. 마지막 턴이면 끝 */
+  if(B.turn>=R.turns){B.over='win';log(B,'남은 적들이 달아났다! 마을을 지켰다.');return finishPhase(B);}
+  /* 5. 새 적 등장 */
+  for(const s of B.spawns){const o=unitAt(B,s.x,s.y);
+    if(o){B.st.blocked++;log(B,`${nameOf(o)}${josa(nameOf(o),'이','가')} 땅에서 나오려는 적을 막았다.`);hurt(B,o,1,{bump:1});fx(B,{t:'block',x:s.x,y:s.y});}
+    else if(foes(B).length<R.maxFoes){const u=addFoe(B,[s.x,s.y]);log(B,`${nameOf(u)}${josa(nameOf(u),'이','가')} 나타났다!`);fx(B,{t:'spawn',x:s.x,y:s.y,id:u.id});}}
+  B.spawns=[];clean(B);
+  /* 6. 이동·예고 */
+  foePlan(B);placeSpawns(B,B.turn);
+  B.turn++;B.phase='player';beginTurn(B);}
+function finishPhase(B){B.phase='over';if(!B.over)B.over='win';B.snap=null;}
+function placeSpawns(B,i){const n=B.sched[i]||0;for(let k=0;k<n;k++){const p=freeSpawn(B,0,3);if(p)B.spawns.push({x:p[0],y:p[1]});}}
+
+/* ---------- 적 AI: 움직일 칸과 칠 곳 ---------- */
+function optsOf(B,u,sk,at){const o=[];for(let dir=0;dir<4;dir++){if(sk.kind==='lob'||sk.kind==='lob2'){for(let d=2;d<8;d++){const[dx,dy]=DIRS[dir];if(!inb(at[0]+dx*d,at[1]+dy*d))break;o.push({dir,d});}}else o.push({dir});}return o;}
+function scoreAt(B,u,sk,opt,at){let s=0;
+  if(sk.kind==='charge'){/* 돌진: 맞는 칸만 */}
+  for(const[x,y]of tilesOf(B,u,sk,opt,at)){const t=tile(B,x,y),o=(x===u.x&&y===u.y)?null:unitAt(B,x,y);
+    if(o){if(o.side==='me')s+=o.down?.3:(o.st.shield||o.st.ice?.5:2);else if(o!==u)s-=2;}
+    else if(isBld(t))s+=t.ice||t.shield?.5:t.k==='center'?4:3;}
+  return s;}
+function foePlan(B){let ord=0;const list=foes(B);for(let i=list.length-1;i>0;i--){const j=Math.floor(rng(B)*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+  for(const u of list){if(!alive(u))continue;u.intent=null;if(u.st.burrow)u.st.burrow=0;if(u.st.ice)continue;
+    const d=F[u.k],sk=skillOf(B,u);
+    const pos=reach(B,u);
+    if(!sk){/* 오라: 내 포켓몬에게서 멀리 */const me=mine(B).filter(alive);const far=p=>Math.min(9,...me.map(m=>Math.abs(m.x-p[0])+Math.abs(m.y-p[1])));pos.sort((a,b)=>far(b)-far(a));const p=pos[0];moveTo(B,u,p);continue;}
+    const cand=[];for(const p of pos){const t=tile(B,p[0],p[1]);let pen=0;if(t.smoke)pen-=3;if(t.fire&&d.type!=='불꽃'&&!d.flying)pen-=1;if(B.spawns.some(s=>s.x===p[0]&&s.y===p[1]))pen-=.5;
+      for(const opt of optsOf(B,u,sk,p)){const sc=scoreAt(B,u,sk,opt,p)+pen;if(sc>0)cand.push({p,opt,sc});}}
+    if(!cand.length){/* 칠 게 없으면 가장 가까운 집 쪽으로 */const hs=[];B.tiles.forEach((t,i)=>{if(isBld(t))hs.push([i%W,Math.floor(i/W)]);});
+      const dist=p=>Math.min(99,...hs.map(h=>Math.abs(h[0]-p[0])+Math.abs(h[1]-p[1])));pos.sort((a,b)=>dist(a)-dist(b));moveTo(B,u,pos[0]);if(alive(u)){const o=optsOf(B,u,sk,[u.x,u.y]);if(o.length){u.intent=Object.assign({},o[0],{ord:++ord});}}continue;}
+    cand.sort((a,b)=>b.sc-a.sc);const top=cand.filter(c=>c.sc>=cand[0].sc-.6).slice(0,3);const c=pick(B,top);
+    moveTo(B,u,c.p);if(!alive(u))continue;u.intent=Object.assign({},c.opt,{ord:++ord});
+    if(sk.kind==='web'){const[dx,dy]=DIRS[c.opt.dir],t=unitAt(B,u.x+dx,u.y+dy);if(t&&t.side==='me'&&!t.down){t.st.web=u.id;log(B,`${nameOf(t)}${josa(nameOf(t),'이','가')} 실에 묶였다.`);}}}
+  clean(B);}
+function moveTo(B,u,p){if(p[0]===u.x&&p[1]===u.y)return;fx(B,{t:'move',id:u.id,from:[u.x,u.y],to:p});u.x=p[0];u.y=p[1];enter(B,u);}
+/* 예고 칸 (화면용): [{x,y,ord,id}] */
+function threats(B){const out=[];for(const f of foes(B))if(f.intent&&!f.st.ice&&!f.st.burrow&&!tile(B,f.x,f.y).smoke){const sk=skillOf(B,f);for(const[x,y]of tilesOf(B,f,sk,f.intent))out.push({x,y,ord:f.intent.ord,id:f.id,dmg:sk.dmg||0});}return out;}
+
+/* ---------- 전투 끝 → 원정에 반영 ---------- */
+function bonusOk(B,b){const s=B.st;switch(b.k){case 'kill':return s.kills>=b.n;case 'mydmg':return s.myDmg<4;case 'town':return s.town<2;case 'block':return s.blocked>=3;case 'center':return !s.centerLost;case 'alpha':return s.alphas>0?s.alphaKills>=s.alphas:true;}return false;}
+function finishBattle(run,B){const res={win:B.over==='win',stars:0,bonus:[],lv:[],lost:[],energy:0};
+  run.energy=B.energy;run.stats.battles++;run.stats.kills+=B.st.kills;run.stats.town+=B.st.town;
+  if(res.win)for(const b of B.bonus){const ok=bonusOk(B,b);res.bonus.push({k:b.k,n:b.n,ok});if(ok){res.stars++;if(b.k==='center'){run.energy=Math.min(R.energyMax+3,run.energy+1);res.energy++;}}}
+  run.stars+=res.stars;
+  for(const u of B.units.filter(u=>u.side==='me')){const m=run.mons[u.mi];if(!m)continue;
+    if(u.lost){m.lost=1;run.stats.lost++;res.lost.push(m.k);continue;}
+    m.hp=u.down?1:Math.max(1,u.hp);m.hp=m.max;/* 전투가 끝나면 모두 회복(원작처럼) */
+    const g=B.xp[u.mi]||0;m.xp+=g;while(m.lv<GD_LV.length&&m.xp>=GD_LV[m.lv]){m.lv++;run.pendingLv.push(u.mi);res.lv.push(u.mi);}}
+  const left=run.mons.filter(m=>!m.lost).length;
+  if(!res.win||run.energy<=0||!left){run.phase='over';run.result='lose';}
+  else{run.bi++;if(run.bi>=3){run.act++;if(run.act>=GD_ACTS.length){run.phase='over';run.result='win';}else run.phase='shop';}else{run.phase='pick';run.offers=battleOffers(run);}}
+  run.battle=null;return res;}
+function lvChoices(run,mi){const m=run.mons[mi],all=['hp','move','power','shield'].filter(k=>k!=='shield'||!m.perks.shield);const o=[];const r={rs:run.rs+mi*977+m.lv*31};while(o.length<3&&o.length<all.length){const k=pick(r,all);if(!o.includes(k))o.push(k);}return o;}
+function applyPerk(run,mi,k){const m=run.mons[mi];m.perks[k]=(m.perks[k]||0)+1;if(k==='hp'){m.max+=2;m.hp=m.max;}run.pendingLv=run.pendingLv.filter((x,i)=>i!==run.pendingLv.indexOf(mi));}
+function shopBuy(run,what,mi){const c=R.shop;
+  if(what==='energy'){if(run.stars<c.energy||run.energy>=R.energyMax)return false;run.stars-=c.energy;run.energy++;return true;}
+  if(what==='upgrade'){const m=run.mons[mi];if(!m||m.lost||m.up||run.stars<c.upgrade)return false;run.stars-=c.upgrade;m.up=1;return true;}
+  return false;}
+function leaveShop(run){if(run.phase==='shop'){run.phase='region';run.region=null;}}
+
+root.GD={W,H,DIRS,DIRN,S,M,F,R,SQUADS:GD_SQUADS,REGIONS:GD_REGIONS,ACTS:GD_ACTS,BONUS:GD_BONUS,LV:GD_LV,PERKS:GD_PERKS,AURA:GD_AURA_TEXT,
+  tile,unitAt,foes,mine,alive,defOf,nameOf,skillOf,reach,targets,tilesOf,threats,canUse,isBld,blocks,liquid,flying,
+  newRun,regionChoices,pickRegion,battleOffers,newBattle,deployTiles,deploy,autoDeploy,startBattle,move,undoMove,act,preview,resetTurn,endTurn,lite,
+  finishBattle,bonusOk,lvChoices,applyPerk,shopBuy,leaveShop,rng};
+})(typeof window!=='undefined'?window:globalThis);

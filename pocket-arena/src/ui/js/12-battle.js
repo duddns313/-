@@ -151,7 +151,7 @@ function render(){
   $('#hpAi').textContent=Math.max(0,ai.hp);$('#hpMe').textContent=Math.max(0,me.hp);
   for(const [el,p] of [['#armorAi',ai],['#armorMe',me]]){const a=$(el);a.hidden=!p.armor;a.textContent='🛡'+p.armor;}
   const aiSk=PA.SKILLS[ai.skill]||PA.SKILLS.neutral;
-  $('#nameAi').innerHTML=G.adv?`${ai.name}<small>📖 ${G.gym.title}${G.puzzle?' · 퍼즐':` · ${aiSk.icon}${aiSk.n}`}</small>`:`${ai.name}<small>${G.gym.title} · ★${G.level||1} ${PA.LEVELS[(G.level||1)-1].n} · ${aiSk.icon}${aiSk.n}</small>`;
+  $('#nameAi').innerHTML=G.adv?`${ai.name}<small>📖 ${G.gym.title}${G.puzzle?' · 퍼즐':` · ${aiSk.icon}${aiSk.n}`}</small>`:`${ai.name}<small>${G.gym.title} · ${G.arena?'🎟️ 아레나':`★${G.level||1} ${PA.LEVELS[(G.level||1)-1].n}`} · ${aiSk.icon}${aiSk.n}</small>`;
   $('#nameMe').innerHTML=`나<small>${esc(G.deckName)} · 덱 ${me.deck.length}${me.supporterUsed&&G.turn==='me'?' · <span class="sup">서포터 씀</span>':''}</small>`;
   if(!G.ui){ // 대전마다 한 번: 초상화와 필드 색
     const lead=G.adv&&G.adv.lead?{dex:G.adv.lead}:deckLead(SAVE.decks[SAVE.active]);
@@ -263,6 +263,7 @@ const advImg=s=>s.startsWith('tr:')?trImg(s.slice(3)):spr(+s.slice(4));
 const leaderImg=(g,cls='')=>g.img?`<img class="spr ${cls}${g.img.startsWith('mon:')?' advmon':''}" src="${advImg(g.img)}" alt="${g.name}">`:`<img class="spr ${cls}" src="trainers/${(LEADER[g.id]||[g.id])[0]}.png" alt="${g.name}">`;
 function showResult(){
   if(G&&G.adv){if(G.over&&!$('#layer .advres')&&!G.advShown){G.advShown=true;advResult();}return;}
+  if(G&&G.arena){if(G.over&&!$('#layer .result'))arResult();return;}
   if(!G||!G.over||$('#layer .result'))return;
   const win=G.over==='win',gym=G.gymRef||G.gym,lv=G.level||1;
   if(!G.rewarded){SND.stopBgm();win?SND.win():SND.lose();

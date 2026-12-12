@@ -1,0 +1,48 @@
+/* 드래프트 아레나 (모양은 .bg 화면을 같이 씀) */
+.ar .ar-hero{background:linear-gradient(135deg,#a0522d,#6b2f7a)}
+.ar-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ar-hrow{grid-template-columns:44px 1fr auto}
+.ar-hrow .ar-w{font-size:15px;color:#cfd6ff}.ar-hrow .ar-w.top{color:#ffd54a}
+.ar-prog{display:flex;align-items:center;gap:10px;margin:12px 16px 0;font-size:13px}
+.ar-bar{flex:1;height:8px;border-radius:99px;background:#ffffff1f;overflow:hidden}.ar-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffcf3f,#ff8f3f);transition:width .3s}
+.ar-rar{margin:10px auto 0;width:max-content;max-width:90%;padding:4px 14px;border-radius:99px;font-size:13.5px;font-weight:bold;color:#fff;background:#0006;box-shadow:inset 0 0 0 2px var(--rc)}
+.ar-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 12px 0}
+.ar-opt{position:relative;border:0;background:none;padding:4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit;font:inherit;transition:transform .15s}
+.ar-opt .cf{--w:min(29vw,118px)}
+.ar-opt.on{background:#ffd54a33;box-shadow:0 0 0 2.5px #ffd54a;transform:translateY(-4px)}
+.ar-with{font-size:11px;line-height:1.25;color:#ffe08a;text-align:center}
+.ar-have{font-size:10.5px;opacity:.7}
+.ar-desc{margin:10px 16px;padding:10px 12px;border-radius:12px;background:#ffffff12;font-size:13.5px;min-height:56px}
+.ar-desc p{margin:4px 0 0;line-height:1.45}.ar-desc small{display:block;margin-top:6px;color:#ffe08a}
+.ar #arTake:disabled{opacity:.45;filter:grayscale(.6)}
+.ar-curve{margin:14px 16px 10px;padding:10px 12px;border-radius:12px;background:#ffffff0d}
+.ar-cols{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;height:70px;align-items:end}
+.ar-cols>div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.ar-cols i{display:block;width:70%;background:#7fa6ff;border-radius:4px 4px 0 0;min-height:2px}
+.ar-cols em{font-style:normal;font-size:10.5px;position:absolute;top:0}.ar-cols small{font-size:10.5px;opacity:.7;margin-top:2px}
+.ar-curve p{margin:6px 0 0;font-size:12px;opacity:.8;text-align:center}
+.ar-deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;max-height:60vh;overflow-y:auto;padding:2px}
+.ar-deck button{border:0;background:none;padding:0;display:flex;justify-content:center}
+.ar-keep{margin:0 12px;max-height:none}.ar-keep button.got{opacity:.35}
+.ar-rec{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 16px 0}
+.ar-dots{display:flex;gap:6px;justify-content:center}.ar-dots i{width:18px;height:18px;border-radius:50%;background:#ffffff1f;box-shadow:inset 0 0 0 2px #ffffff33}
+.ar-dots i.on{background:radial-gradient(circle at 35% 35%,#fff6c0,#ffc107 60%,#c88a00);box-shadow:0 0 6px #ffc10788}
+.ar-hearts{font-size:16px;letter-spacing:2px}
+.ar-foe{position:relative;margin:12px 16px;padding:14px;border-radius:18px;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,#0000),#0003);box-shadow:inset 0 0 0 1.5px #ffffff26}
+.ar-foe small{opacity:.8}.ar-foe h2{margin:2px 0}.ar-foe p{margin:0;font-size:13px;opacity:.85}
+.ar-foe .ar-lead{display:block;margin:6px auto 0;height:96px;width:auto;image-rendering:pixelated}
+.ar-res{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:12px 16px 0}
+.ar-res span{font-size:12px;padding:3px 9px;border-radius:99px;background:#ffffff14}.ar-res .w{color:#9ff0a8}.ar-res .l{color:#ff9e9e}
+.ar-now{text-align:center;font-size:12.5px;opacity:.8;margin:12px 16px 6px}
+.ar .ar-quit{display:block;margin:0 auto}
+.ar-endh{text-align:center;margin:18px 0 6px}.ar-endh .big{font-size:30px;font-weight:bold;margin-bottom:8px}
+.ar-reward{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 16px 4px}
+.ar-reward span{background:#ffffff16;border-radius:99px;padding:5px 11px;font-size:13px}
+.ar-kc{display:flex;justify-content:center;margin-bottom:6px}
+.ar-rtab{display:flex;flex-direction:column;gap:3px}
+.ar-rtab div{display:grid;grid-template-columns:44px 1fr 1fr 1fr;padding:5px 10px;border-radius:8px;font-size:14px}
+.ar-rtab div:nth-child(odd){background:#0000000a}.ar-rtab div.on{background:#ffd54a55;font-weight:bold}
+.arlog .lg-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.arlog .lg-tabs .on{background:var(--accent,#ffcb05);color:#222}
+.arlog .lg-title{display:block;opacity:.75;margin-bottom:6px}
+.arlog .lg-body{max-height:58vh;overflow-y:auto}
+.mtile.th-ar{--c1:#c0632e;--c2:#5f2a6e;--pat:repeating-linear-gradient(45deg,#ffffff0e 0 6px,#fff0 6px 14px)}

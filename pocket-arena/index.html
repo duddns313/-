@@ -1765,6 +1765,14 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .next h2{font-size:27px}.next .meta{font-size:12.5px}
 .next .go{padding:8px 16px;font-size:15px;margin-top:6px}
 .next .nlead{height:104px;right:62px}.next .ace{width:98px;height:98px;right:-22px;bottom:-16px}
+
+/* 한 줄 알림 띠 (UI.band) */
+#uiBands{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.uiband{pointer-events:auto;max-width:min(92vw,420px);padding:10px 16px;border-radius:14px;background:#1d2340f0;color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 18px #0006;animation:uibIn .25s ease-out;transition:transform .25s,opacity .25s}
+.uiband.out{transform:translateY(-120%);opacity:0}
+.uiband.k-warn{border:2px solid #ff6b5b}
+@keyframes uibIn{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.uiband{animation:none;transition:none}}
 /* 드래프트 아레나 (모양은 .bg 화면을 같이 씀) */
 .ar .ar-hero{background:linear-gradient(135deg,#a0522d,#6b2f7a)}
 .ar-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -2163,12 +2171,12 @@ const anmPackOf=d=>Math.min(9,Math.floor((d-1)/25));
 const needAnim=d=>{const k=anmPackOf(+d);return ANM_PACK[k]||(ANM_PACK[k]=fetch(`anim/pack-${k}.json`).then(r=>r.json()).then(j=>{Object.assign(ANMX,j);fixImgs();}).catch(()=>{delete ANM_PACK[k];}));};
 const anm=d=>{if(ANMX[d])return ANMX[d];needAnim(d);return `${BLANK}#anm-${d}`;};
 function fixImgs(){document.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src')||'';let m=s.match(/#spr-(b?\d+)$/);if(m){const k=m[1],f=SPRX[k]||SPRX[k.replace('b','')];if(f)i.src=f;return;}m=s.match(/#anm-(\d+)$/);if(m){if(ANMX[m[1]])i.src=ANMX[m[1]];else needAnim(m[1]);return;}m=s.match(/^sprites\/(\d+)\.png$/);if(m&&SPRX[m[1]]){i.src=SPRX[m[1]];return;}m=s.match(/^items\/([a-z-]+)\.png$/);if(m&&ITMX[m[1]]){i.src=ITMX[m[1]];return;}m=s.match(/^trainers\/([a-z0-9-]+)\.png$/);if(m&&STX[m[1]]){i.src=STX[m[1]];return;}m=s.match(/^anim\/(\d+)\.gif$/);if(m){if(ANMX[m[1]])i.src=ANMX[m[1]];else needAnim(m[1]);}});}
-const SPR_READY=fetch('sprites/all.json').then(r=>r.json()).then(j=>{Object.assign(SPRX,j);fixImgs();}).catch(()=>{});
+const SPR_READY=fetch('sprites/all.json').then(r=>r.json()).then(j=>{Object.assign(SPRX,j);fixImgs();}).catch(e=>console.warn('sprites',e));
 /* 아이템 그림 26장과 모험 인물 그림도 파일 수 제한 때문에 json 하나씩으로 묶음 */
 const ITMX={},STX={};
 const itm=a=>ITMX[a]||`items/${a}.png`,trImg=n=>STX[n]||`trainers/${n}.png`;
-fetch('items/all.json').then(r=>r.json()).then(j=>{Object.assign(ITMX,j);fixImgs();}).catch(()=>{});
-fetch('trainers/story.json').then(r=>r.json()).then(j=>{Object.assign(STX,j);fixImgs();}).catch(()=>{});
+fetch('items/all.json').then(r=>r.json()).then(j=>{Object.assign(ITMX,j);fixImgs();}).catch(e=>console.warn('items',e));
+fetch('trainers/story.json').then(r=>r.json()).then(j=>{Object.assign(STX,j);fixImgs();}).catch(e=>console.warn('trainers',e));
 const animImg=(c,base)=>`<img class="spr anim" src="${anm(c.dex)}" alt="" style="width:${((ANIM_SIZE[c.dex]||[96])[0]/96*base).toFixed(1)}%">`;
 function finBurst(el,f){if(!el||!f)return;SND.sparkle();const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,F=finOf(f);
   const cols=f==='gold'?['#ffd86b','#fff3b0','#e8a52a']:['#ff7ab8','#ffe36b','#6bffb8','#6bc8ff','#c47bff'];
@@ -2425,9 +2433,34 @@ function recordBattle(win){
     hp:{me:G.me.hp,ai:G.ai.hp},armor:{me:G.me.armor,ai:G.ai.armor},
     deck,played:{me:G.me.played,ai:G.ai.played},stats:{me:G.me.stats,ai:G.ai.stats},
     log:(G.full||[]).join('\n').slice(-60000)};
-  CLOUD.db.doc('data/users/'+CLOUD.uid+'/battle-'+String(n%200).padStart(3,'0')).set(rec).catch(()=>{});
+  CLOUD.db.doc('data/users/'+CLOUD.uid+'/battle-'+String(n%200).padStart(3,'0')).set(rec).catch(e=>console.warn('battle log',e));
 }
 
+/* ============================================================
+   공통 화면 부품 이름공간 UI
+   (A2) 오류가 나도 홈으로 · 한 줄 알림 띠
+   ============================================================ */
+const UI={mode:null,err:{last:0,busy:false,dead:false,logged:0}};
+/* 지금 어느 모드인지 (오류 기록용) */
+UI.curMode=()=>{if(UI.mode)return UI.mode;try{if(G)return G.arena?'ar':G.puzzle?'adv':'cb';const r=$('#rogue');if(r&&!r.hidden&&r.firstElementChild)return 'rogue:'+String(r.firstElementChild.className).slice(0,24);}catch(e){console.warn(e);}return 'home';};
+/* 위에서 내려왔다가 잠시 뒤 올라가는 한 줄 띠 (B2에서 넓힘) */
+UI.band=(msg,kind)=>{let box=document.getElementById('uiBands');if(!box){box=document.createElement('div');box.id='uiBands';document.body.append(box);}
+  const b=document.createElement('div');b.className='uiband'+(kind?' k-'+kind:'');b.textContent=msg;b.onclick=()=>b.remove();box.append(b);setTimeout(()=>b.classList.add('out'),2200);setTimeout(()=>b.remove(),2600);return b;};
+/* 페이지 전체 오류 · 처리 안 된 비동기 오류 → 즉시 저장 → 창 닫기 → 홈 → 한 줄 */
+UI.fatal=ev=>{const E=UI.err;if(E.dead)return;
+  const er=ev&&(ev.error||ev.reason)||ev,msg=String((er&&er.message)||(ev&&ev.message)||er||'오류').slice(0,160);
+  if(/ResizeObserver loop/.test(msg))return;
+  const st=String((er&&er.stack)||'').split('\n').slice(0,4).map(s=>s.trim().replace(/\(?[a-z]+:\/\/[^\s)]*\//g,'')).join(' | ').slice(0,300);
+  if(E.logged<5){E.logged++;try{statLog({m:'err',msg,st,mode:UI.curMode()});}catch(x){console.warn('err log',x);}}
+  const now=Date.now();if(now-E.last<3000)return;E.last=now;
+  if(E.busy){E.dead=true;return;}E.busy=true;
+  try{saveNow();}catch(x){console.warn('save on error',x);}
+  try{closeLayer();UI.mode=null;if(UI.closeMode)UI.closeMode();showHome('battle');}catch(x){E.dead=true;E.busy=false;console.warn('home after error failed',x);return;}
+  E.busy=false;UI.band('⚠ 문제가 생겨 홈으로 돌아왔어','warn');};
+addEventListener('error',UI.fatal);
+addEventListener('unhandledrejection',UI.fatal);
+/* 개발용: 일부러 오류 내기 (window.__arena.devCrash()) */
+UI.devCrash=(async_)=>{if(async_)Promise.reject(new Error('dev crash (async)'));else setTimeout(()=>{throw new Error('dev crash');},0);};
 /* ---------- 겹창 ---------- */
 function openLayer(html,cls=''){
   const L=$('#layer');L.innerHTML=`<div class="veil ${cls}">${html}</div>`;
@@ -2467,7 +2500,7 @@ const showRules=()=>openLayer(`<div class="sheet"><h3>규칙</h3>${rulesHTML()}<
 const SND=(()=>{
   let ac=null;const buf={};let bgm=null;
   const on=()=>!SAVE.mute;
-  const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac;};
+  const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){console.warn('audio',e);}}if(ac&&ac.state==='suspended')ac.resume();return ac;};
   window.addEventListener('pointerdown',()=>ctx(),{passive:true});
   const load=src=>buf[src]||(buf[src]=fetch(src).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ctx().decodeAudioData(b,ok,no))).catch(()=>null));
   /* 울음소리는 파일 수를 줄이려고 4묶음(도감번호 % 4)의 JSON(base64)으로 모아 둠 */
@@ -3057,7 +3090,7 @@ function recordPuzzle(result){if(!G||!G.adv||!G.puzzle)return;const ch=chOf(G.ad
   if(result==='win')missionEvent('puzzle',1);if(result==='fail')st.fails++;if(result==='win'&&!st.clearMs)st.clearMs=Date.now()-st.first;save();
   if(!CLOUD.db||!CLOUD.uid)return;const n=SAVE.plogN=(SAVE.plogN||0)+1;
   CLOUD.db.doc('data/users/'+CLOUD.uid+'/puzzle-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,ms:Date.now()-(G.adv.t0||Date.now()),hints:G.adv.hint||0,
-    tries:st.tries,fails:st.fails,why:result==='fail'?(G.puzzle?failReason():''):'',played:G.me.played,log:(G.full||[]).join('\n').slice(-20000)}).catch(()=>{});}
+    tries:st.tries,fails:st.fails,why:result==='fail'?(G.puzzle?failReason():''):'',played:G.me.played,log:(G.full||[]).join('\n').slice(-20000)}).catch(e=>console.warn('adv log',e));}
 function startPuzzle(ch,i){const s=ch.stages[i];enterAdv(ch);pStat(ch,s).tries++;
   PA.setupPuzzle(JSON.parse(JSON.stringify(s.spec)));G=PA.G;G.gym=advFoe(ch,s);G.gymRef=G.gym;
   G.adv={ch:ch.id,i,lead:s.lead,hint:0,seed:s.spec.seed||1,t0:Date.now()};G.deckName=s.name;G.level=1;G.myList=[];
@@ -3110,7 +3143,7 @@ function puzzleSurvey(ch,s,result,done){
   L.querySelectorAll('.sv-row:not(.sv-stars)').forEach(r=>r.querySelectorAll('.sv-opt').forEach(b=>b.onclick=()=>{A[r.dataset.q]=b.dataset.v;r.querySelectorAll('.sv-opt').forEach(x=>x.classList.toggle('on',x===b));}));
   const t0=Date.now();const empty=()=>!A.fun&&!A.diff&&!A.aha&&!L.querySelector('.sv-note').value.trim();
   const finish=send=>{if(Date.now()-t0<700)return;if(send&&empty()){toast('하나라도 골라 주세요 (안 하려면 건너뛰기)');return;}if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
-      if(CLOUD.db&&CLOUD.uid){const n=SAVE.svN=(SAVE.svN||0)+1;save();CLOUD.db.doc('data/users/'+CLOUD.uid+'/survey-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,tries:st.tries,fails:st.fails,hints:st.hints,...A}).catch(()=>{});}
+      if(CLOUD.db&&CLOUD.uid){const n=SAVE.svN=(SAVE.svN||0)+1;save();CLOUD.db.doc('data/users/'+CLOUD.uid+'/survey-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,tries:st.tries,fails:st.fails,hints:st.hints,...A}).catch(e=>console.warn('survey',e));}
       toast('고마워요! 퍼즐 고치는 데 쓸게요.');}
     closeLayer();done();};
   L.querySelector('#svSend').onclick=()=>finish(true);L.querySelector('#svSkip').onclick=()=>finish(false);}
@@ -5637,6 +5670,6 @@ function firstRun(){
 // 정지 그림 묶음을 받은 뒤 첫 화면을 그린다(깨진 그림이 잠깐 보이지 않게). 늦으면 1.5초 뒤 그냥 시작
 Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toast(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
-window.__arena={SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
+window.__arena={UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();
 </script>

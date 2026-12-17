@@ -8,6 +8,6 @@ function recordBattle(win){
     hp:{me:G.me.hp,ai:G.ai.hp},armor:{me:G.me.armor,ai:G.ai.armor},
     deck,played:{me:G.me.played,ai:G.ai.played},stats:{me:G.me.stats,ai:G.ai.stats},
     log:(G.full||[]).join('\n').slice(-60000)};
-  CLOUD.db.doc('data/users/'+CLOUD.uid+'/battle-'+String(n%200).padStart(3,'0')).set(rec).catch(()=>{});
+  CLOUD.db.doc('data/users/'+CLOUD.uid+'/battle-'+String(n%200).padStart(3,'0')).set(rec).catch(e=>console.warn('battle log',e));
 }
 

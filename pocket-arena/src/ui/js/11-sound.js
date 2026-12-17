@@ -5,7 +5,7 @@
 const SND=(()=>{
   let ac=null;const buf={};let bgm=null;
   const on=()=>!SAVE.mute;
-  const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac;};
+  const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){console.warn('audio',e);}}if(ac&&ac.state==='suspended')ac.resume();return ac;};
   window.addEventListener('pointerdown',()=>ctx(),{passive:true});
   const load=src=>buf[src]||(buf[src]=fetch(src).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ctx().decodeAudioData(b,ok,no))).catch(()=>null));
   /* 울음소리는 파일 수를 줄이려고 4묶음(도감번호 % 4)의 JSON(base64)으로 모아 둠 */

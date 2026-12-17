@@ -19,8 +19,8 @@
 
 ## 1단계. 안전장치
 - [완료] A1 저장 안전장치
-- [진행] A2 오류가 나도 홈으로
-- [대기] A3 회귀 검사 틀
+- [완료] A2 오류가 나도 홈으로
+- [진행] A3 회귀 검사 틀
 - [대기] A4 모드 화면 열기·닫기 (전장·로드)
 - [대기] A5 공통 부품 추출
 
@@ -77,6 +77,13 @@
 - 깨질 수 있는 곳: save() 호출 직후 localStorage를 바로 읽는 시험(e2e). → 시험이 쓰는 경로는 `saveNow` 사용/확인.
 - 결과: 새 파일 `src/ui/js/01a-savekit.js`(SAVE_VER, LIMITS, MIGRATIONS, upgradeSave, checkRuns, trimLogs). `tools/test/save.test.js` 67개 통과(샘플 3종, 두 번 변환 같음, 높은 버전 읽기 전용, 깨진 판 5종). 브라우저: 쓰기 실패 흉내 → ⚠, 성공 → 사라짐. 소리·화면 시트에 "저장 66KB".
 - 지시와 다른 점: 기존 migrate()는 켤 때마다 돌았지만 조건이 모두 "한 번만" 성격이라 0→1 안에 넣어도 결과 같음. 빠른 시험용 `tools/test/quick.js` 추가.
+
+### A2 오류가 나도 홈으로
+- 읽은 것: `showHome`(14-home), `openLayer/closeLayer/toast`(10-layer), `statLog`(02-cloud).
+- 새 파일 `src/ui/js/09a-ui.js`: 이름공간 `UI` 시작. `UI.fatal`(error·unhandledrejection) → saveNow → closeLayer → showHome → `UI.band` 한 줄. 3초 안에 또 나면 한 번만, 홈 복귀가 실패하면 더 시도 안 함.
+- 오류 요약은 statLog `{m:'err',msg,st,mode}` (주소는 지움, 판당 최대 5줄).
+- 빈 catch 7곳에 console.warn (sprites/items/trainers fetch, 전투 기록·설문·모험 기록 업로드, AudioContext). 애니메이션 `.finished.catch`·오디오 `play().catch`는 정상 취소라 그대로 둠.
+- 결과: 로드 전투 중 `__arena.devCrash()` → 홈, 코인 같음, err 2줄(동기·비동기) 기록.
 
 ---
 

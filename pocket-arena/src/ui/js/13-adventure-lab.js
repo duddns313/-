@@ -102,7 +102,7 @@ function recordPuzzle(result){if(!G||!G.adv||!G.puzzle)return;const ch=chOf(G.ad
   if(result==='win')missionEvent('puzzle',1);if(result==='fail')st.fails++;if(result==='win'&&!st.clearMs)st.clearMs=Date.now()-st.first;save();
   if(!CLOUD.db||!CLOUD.uid)return;const n=SAVE.plogN=(SAVE.plogN||0)+1;
   CLOUD.db.doc('data/users/'+CLOUD.uid+'/puzzle-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,ms:Date.now()-(G.adv.t0||Date.now()),hints:G.adv.hint||0,
-    tries:st.tries,fails:st.fails,why:result==='fail'?(G.puzzle?failReason():''):'',played:G.me.played,log:(G.full||[]).join('\n').slice(-20000)}).catch(()=>{});}
+    tries:st.tries,fails:st.fails,why:result==='fail'?(G.puzzle?failReason():''):'',played:G.me.played,log:(G.full||[]).join('\n').slice(-20000)}).catch(e=>console.warn('adv log',e));}
 function startPuzzle(ch,i){const s=ch.stages[i];enterAdv(ch);pStat(ch,s).tries++;
   PA.setupPuzzle(JSON.parse(JSON.stringify(s.spec)));G=PA.G;G.gym=advFoe(ch,s);G.gymRef=G.gym;
   G.adv={ch:ch.id,i,lead:s.lead,hint:0,seed:s.spec.seed||1,t0:Date.now()};G.deckName=s.name;G.level=1;G.myList=[];
@@ -155,7 +155,7 @@ function puzzleSurvey(ch,s,result,done){
   L.querySelectorAll('.sv-row:not(.sv-stars)').forEach(r=>r.querySelectorAll('.sv-opt').forEach(b=>b.onclick=()=>{A[r.dataset.q]=b.dataset.v;r.querySelectorAll('.sv-opt').forEach(x=>x.classList.toggle('on',x===b));}));
   const t0=Date.now();const empty=()=>!A.fun&&!A.diff&&!A.aha&&!L.querySelector('.sv-note').value.trim();
   const finish=send=>{if(Date.now()-t0<700)return;if(send&&empty()){toast('하나라도 골라 주세요 (안 하려면 건너뛰기)');return;}if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
-      if(CLOUD.db&&CLOUD.uid){const n=SAVE.svN=(SAVE.svN||0)+1;save();CLOUD.db.doc('data/users/'+CLOUD.uid+'/survey-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,tries:st.tries,fails:st.fails,hints:st.hints,...A}).catch(()=>{});}
+      if(CLOUD.db&&CLOUD.uid){const n=SAVE.svN=(SAVE.svN||0)+1;save();CLOUD.db.doc('data/users/'+CLOUD.uid+'/survey-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,tries:st.tries,fails:st.fails,hints:st.hints,...A}).catch(e=>console.warn('survey',e));}
       toast('고마워요! 퍼즐 고치는 데 쓸게요.');}
     closeLayer();done();};
   L.querySelector('#svSend').onclick=()=>finish(true);L.querySelector('#svSkip').onclick=()=>finish(false);}

@@ -22,12 +22,12 @@ const anmPackOf=d=>Math.min(9,Math.floor((d-1)/25));
 const needAnim=d=>{const k=anmPackOf(+d);return ANM_PACK[k]||(ANM_PACK[k]=fetch(`anim/pack-${k}.json`).then(r=>r.json()).then(j=>{Object.assign(ANMX,j);fixImgs();}).catch(()=>{delete ANM_PACK[k];}));};
 const anm=d=>{if(ANMX[d])return ANMX[d];needAnim(d);return `${BLANK}#anm-${d}`;};
 function fixImgs(){document.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src')||'';let m=s.match(/#spr-(b?\d+)$/);if(m){const k=m[1],f=SPRX[k]||SPRX[k.replace('b','')];if(f)i.src=f;return;}m=s.match(/#anm-(\d+)$/);if(m){if(ANMX[m[1]])i.src=ANMX[m[1]];else needAnim(m[1]);return;}m=s.match(/^sprites\/(\d+)\.png$/);if(m&&SPRX[m[1]]){i.src=SPRX[m[1]];return;}m=s.match(/^items\/([a-z-]+)\.png$/);if(m&&ITMX[m[1]]){i.src=ITMX[m[1]];return;}m=s.match(/^trainers\/([a-z0-9-]+)\.png$/);if(m&&STX[m[1]]){i.src=STX[m[1]];return;}m=s.match(/^anim\/(\d+)\.gif$/);if(m){if(ANMX[m[1]])i.src=ANMX[m[1]];else needAnim(m[1]);}});}
-const SPR_READY=fetch('sprites/all.json').then(r=>r.json()).then(j=>{Object.assign(SPRX,j);fixImgs();}).catch(()=>{});
+const SPR_READY=fetch('sprites/all.json').then(r=>r.json()).then(j=>{Object.assign(SPRX,j);fixImgs();}).catch(e=>console.warn('sprites',e));
 /* 아이템 그림 26장과 모험 인물 그림도 파일 수 제한 때문에 json 하나씩으로 묶음 */
 const ITMX={},STX={};
 const itm=a=>ITMX[a]||`items/${a}.png`,trImg=n=>STX[n]||`trainers/${n}.png`;
-fetch('items/all.json').then(r=>r.json()).then(j=>{Object.assign(ITMX,j);fixImgs();}).catch(()=>{});
-fetch('trainers/story.json').then(r=>r.json()).then(j=>{Object.assign(STX,j);fixImgs();}).catch(()=>{});
+fetch('items/all.json').then(r=>r.json()).then(j=>{Object.assign(ITMX,j);fixImgs();}).catch(e=>console.warn('items',e));
+fetch('trainers/story.json').then(r=>r.json()).then(j=>{Object.assign(STX,j);fixImgs();}).catch(e=>console.warn('trainers',e));
 const animImg=(c,base)=>`<img class="spr anim" src="${anm(c.dex)}" alt="" style="width:${((ANIM_SIZE[c.dex]||[96])[0]/96*base).toFixed(1)}%">`;
 function finBurst(el,f){if(!el||!f)return;SND.sparkle();const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,F=finOf(f);
   const cols=f==='gold'?['#ffd86b','#fff3b0','#e8a52a']:['#ff7ab8','#ffe36b','#6bffb8','#6bc8ff','#c47bff'];

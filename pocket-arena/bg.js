@@ -356,6 +356,18 @@ function discover(P,tier,why){const ids=Object.keys(G.pool).filter(id=>G.pool[id
   if(!opts.length)return;P.pend={opts,why,tier};L(P,'d?'+opts.join(','));if(P.ai)pickDiscover(P,aiBestOf(P,opts));}
 function pickDiscover(P,j){if(!P.pend)return;const id=P.pend.opts[j]||P.pend.opts[0];P.pend=null;L(P,'d:'+id);if(G.pool[id]>0)G.pool[id]--;if(P.hand.length<R.handMax){P.hand.push(mk(id));checkTriple(P);}}
 /* 트레이너 능력 */
+/* 다음 상대 후보 (화면 표시용 순수 함수 — 난수 안 씀). pairUp은 무작위 순서 40번 중 "다시 만나기 없는" 짝을 고르므로:
+   그런 순서가 나올 확률 p를 세어, 40번 다 실패할 수 있으면(>1e-6) 살아 있는 모두, 아니면 그 짝들 안에서 i의 상대 모두. -1 = 유령(홀수) */
+function nextOpps(i){const L=alive().map(P=>P.i);if(!L.includes(i))return[];const bad=(x,y)=>G.players[x].opp.slice(-R.noRematch).includes(y);
+  const out=new Set();let good=0,all=0;
+  const rec=(rest,pairs,w)=>{if(!rest.length){all++;if(w>0){good+=w;const me=pairs.find(p=>p[0]===i||p[1]===i);out.add(me[0]===i?me[1]:me[0]);}return;}
+    const [a,...r]=rest;for(let k=0;k<r.length;k++){const o=(bad(a,r[k])?0:1)+(bad(r[k],a)?0:1);rec(r.filter((_,j)=>j!==k),pairs.concat([[a,r[k]]]),w*o/2);}};
+  if(L.length%2){for(let k=0;k<L.length;k++)rec(L.filter((_,j)=>j!==k),[[L[k],-1]],1);}else rec(L,[],1);
+  const p=all?good/all:0;
+  if(Math.pow(1-p,40)>1e-6)return L.filter(x=>x!==i).concat(L.length%2?[-1]:[]);
+  return[...out].sort((a,b)=>a-b);}
+/* 다음 라운드 등급업 값 (화면 표시용 순수 함수 — startTurn과 같은 계산) */
+function upCostNext(P){return P.tier>=6?null:Math.max(0,P.upCost-1);}
 function powerCost(P){const t=BG_TRAINERS.find(x=>x.id===P.tr);return t&&t.power.kind!=='passive'?t.power.cost:null;}
 function power(P,target){const t=BG_TRAINERS.find(x=>x.id===P.tr);if(!t||t.power.kind==='passive')return'늘 켜져 있는 능력이에요';if(P.powerUsed)return'이번 턴에 이미 썼어요';
   if(P.gold<t.power.cost)return'코인이 모자라요';if(t.power.kind==='target'&&!P.board[target])return'포켓몬을 골라 주세요';if((t.id==='brock'||t.id==='blaine')&&P.hand.length>=R.handMax)return'손이 가득 찼어요';if(t.id==='blaine'&&!P.shop.length)return'상점이 비었어요';if(t.id==='sabrina'&&P.board[target]&&P.board[target].a<1)return'공격이 0이면 못 바꿔요';
@@ -453,5 +465,5 @@ function aiArrange(P){const B=P.board;if(B.length<2)return;const n=G.ai.samples|
 
 root.BG={CHAL:BG_CHAL,RULES:R,CARDS:BG_CARDS,CARD,TYPES:BG_TYPES,KW:BG_KW,TRAINERS:BG_TRAINERS,STYLES:BG_STYLES,
   get G(){return G;},use(g){G=g;return g;},newGame,chooseTrainer,startRound,endRecruit,finishAi,buy,sell,play,roll,rollCost,up,freeze,move,power,powerCost,pickDiscover,buyCost,
-  fight,nameOf,dexOf,tierOf,fxOf,score,aiTurn,alive,mk:id=>mk(id)};
+  fight,upCostNext,nextOpps,nameOf,dexOf,tierOf,fxOf,score,aiTurn,alive,mk:id=>mk(id)};
 })(typeof window!=='undefined'?window:globalThis);

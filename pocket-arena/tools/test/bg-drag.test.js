@@ -30,5 +30,17 @@ let pw;try{pw=require('playwright');}catch(e){pw=require('/opt/node22/lib/node_m
   s=await st();ok(s.board.join()==='geodude,eevee'&&s.gold===g0+1,`진→상점 끌어서 팔기 (+${s.gold-g0})`);
   await drag('.bgboard .bgt',30,-20);s=await st();ok(s.board.join()==='geodude,eevee'&&!s.sel,'엉뚱한 곳에 놓으면 그대로');
   await p.locator('.bgboard .bgt').first().tap();await p.waitForTimeout(250);s=await st();ok(s.sel,'짧게 누르면 예전처럼 선택');
+  /* C2: 누르기 — 상점 누르면 사기, 손 누르면 놓을 자리(＋) 보이기 */
+  await p.evaluate(()=>{const A=window.__arena,BG=A.BG,P=BG.G.players[0];P.gold=10;P.shop=['pikachu','eevee'].map(id=>BG.mk(id));A.bgRecruit();});await p.waitForTimeout(200);
+  const g1=(await st()).gold,h1=(await st()).hand.length;await p.locator('.bgshopcards .bgt').first().tap();await p.waitForTimeout(350);
+  s=await st();ok(s.hand.length===h1+1&&s.gold===g1-3,'상점 누르면 바로 사기');
+  await p.locator('.bghand .bgt').first().tap();await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>document.querySelectorAll('.bgboard [data-slot]').length>0),'손 누르면 놓을 자리(＋) 보임');
+  await p.locator('.bgboard [data-slot]').first().tap();await p.waitForTimeout(350);s=await st();ok(s.board.length===3&&s.hand.length===h1,'＋ 누르면 내기');
+  /* C2: 상점 6칸 · 진 7칸 · 손 10장 · 버튼 줄이 스크롤 없이 */
+  const fit=await p.evaluate(()=>{const A=window.__arena,BG=A.BG,P=BG.G.players[0],ids=BG.CARDS.filter(c=>!c.token).map(c=>c.id);P.tier=5;
+    P.board=ids.slice(10,17).map(id=>BG.mk(id));P.hand=ids.slice(20,30).map(id=>BG.mk(id));P.shop=ids.slice(40,46).map(id=>BG.mk(id));A.bgRecruit();
+    const r=document.querySelector('#rogue'),go=document.querySelector('#bgGo').getBoundingClientRect();return{over:r.scrollHeight-r.clientHeight,bottom:go.bottom,h:innerHeight};});
+  ok(fit.over<=0&&fit.bottom<=fit.h,`꽉 찬 상점도 스크롤 없이 들어감 (넘침 ${fit.over}px)`);
   ok(!errs.length,`오류 없음${errs.length?': '+errs[0]:''}`);
   await b.close();srv.close();console.log(fail?`드래그 테스트 실패 ${fail}건`:'드래그 테스트 통과');process.exitCode=fail?1:0;})().catch(e=>{console.error(e);process.exit(1);});

@@ -21,7 +21,7 @@ function bgTok(m,w,i,o){o=o||{};if(m.id==='reward')return `<button type="button"
   return `<${tag}${o.div?'':' type="button"'} class="bgt${m.ev?' ev':''}${o.sel?' sel':''}${o.pair?' pair'+o.pair:''}${o.mag?' magok':''}" style="--tc:${ty.color}" data-w="${w}" data-i="${i}" data-u="${m.u}">
     <span class="bgt-tier${m.hi&&w==='s'?' hi':''}">${c.tier||1}</span>${kw?`<span class="bgt-kw">${kw}</span>`:''}
     <img src="${spr(BG.dexOf(m))}" alt="">${o.name?`<span class="bgt-nm">${BG.nameOf(m)}</span>`:''}${(()=>{const t=bgTrig(m);if(!t.length||o.notrig)return'';return o.name?`<span class="bgt-trig">${t.map(x=>x[0]+' '+x[1]).join(' · ')}</span>`:`<span class="bgt-ti">${t.map(x=>x[0]).join('')}</span>`;})()}
-    <b class="bgt-a">${m.a}</b><b class="bgt-h">${m.h}</b>${o.pair===2?'<i class="bgt-pair">진화!</i>':o.pair===1?'<i class="bgt-pair">2/3</i>':''}${o.mag?'<i class="bgt-pair">🧲 합체</i>':''}</${tag}>`;}
+    <b class="bgt-a">${m.a}</b><b class="bgt-h">${m.h}</b>${o.pair===2?'<i class="bgt-pair">2/3</i>':o.pair===1?'<i class="bgt-pair dim">1/3</i>':''}${o.mag?'<i class="bgt-pair">🧲 합체</i>':''}</${tag}>`;}
 function bgInfoHTML(m){if(m.id==='reward')return `<b>🎁 진화 보상</b><p>내면 지금 상점 등급보다 <b>한 등급 위</b> 포켓몬 3마리 중 하나를 골라요. 등급을 올린 다음에 쓰면 더 좋은 포켓몬이 나와요.</p>`;
   const c=BG.CARD[m.id],ty=bgType(m.t);const kws=bgKwList(m).filter(k=>BG.KW[k]);
   const extra=[...(m.mg||[]).map(g=>`🧲 ${BG.CARD[g.id].name} 합체${BG.CARD[g.id].text&&!/^합체$/.test(BG.CARD[g.id].text)?' — '+BG.CARD[g.id].text:''}`),...(m.dr||[]).map(d=>`쓰러지면: ${BG.CARD[d].name}(${BG.CARD[d].a}/${BG.CARD[d].h}) 소환`)];
@@ -81,35 +81,66 @@ function bgTrainerPick(){const g=BG.use(BGS().game);
 function bgRoundBanner(){const g=BG.G;if(typeof banner==='function')banner(`${g.round}라운드`);}
 
 /* ---------- 상점 단계 ---------- */
+/* 꾹 누르기(0.45초) → 한 줄 설명. 끌기가 시작되면(움직임) 취소 */
+function bgLongPress(el,fn){let t=null,x=0,y=0;const off=()=>{clearTimeout(t);t=null;};
+  el.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;off();t=setTimeout(()=>{t=null;el._lp=1;fn();},450);});
+  el.addEventListener('pointermove',e=>{if(t&&Math.abs(e.clientX-x)+Math.abs(e.clientY-y)>8)off();});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,off));
+  el.addEventListener('contextmenu',e=>e.preventDefault());}
+function bgOneLine(m){if(m.id==='reward')return'🎁 진화 보상: 한 등급 위 포켓몬 하나를 골라요';const c=BG.CARD[m.id],tx=(c.text||'').replace(/<[^>]+>/g,'');
+  return `<b>${esc(c.name)}${m.ev?'★':''}</b> ${m.a}/${m.h}${tx?' · '+esc(tx):''}`;}
+/* (C3) 상대 줄: 얼굴 · 체력 · 등급 · 주력 타입 · AI 성격 · 지난 라운드 승패 색 · 다음 상대 후보(진한 동그라미) */
+const BG_STYLE_IC={standard:'📈',tempo:'⚔️',greedy:'💰',triple:'✨'};
+function bgMainType(Q){const c={};Q.board.forEach(m=>{if(m.t)c[m.t]=(c[m.t]||0)+1;});const b=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return b&&b[1]>=2?b[0]:null;}
+function bgLobbyHTML(g,P){const nx=g.over?[]:BG.nextOpps(P.i),ghostI=nx.includes(-1)&&g.ghost?(g.players.find(Q=>Q.dead&&Q.name===g.ghost.name)||{}).i:null;
+  return g.players.slice().sort((a,b)=>(a.dead-b.dead)||(a.dead?a.place-b.place:(b.hp+b.armor)-(a.hp+a.armor))).map(Q=>{const mt=Q.dead?null:bgMainType(Q),res=g.round>1&&!Q.dead?(Q.lastDmg>0?' w':Q.lastDmg<0?' l':' t'):'';
+    const nxt=Q.i!==P.i&&(nx.includes(Q.i)||Q.i===ghostI)&&nx.length<BG.alive().length;
+    return `<button type="button" class="bgl${Q.i===P.i?' me':''}${Q.dead?' dead':''}${Q.i===P.lastOpp?' last':''}${res}${nxt?' next':''}${Q.i===ghostI?' ghost':''}" data-pl="${Q.i}" aria-label="${esc(Q.name)}"><img src="${bgTrImg(Q.tr)}" alt=""><b>${Q.dead?Q.place+'등':Q.hp}</b>${Q.armor&&!Q.dead?`<i>+${Q.armor}</i>`:''}${Q.dead?'':`<s>${Q.tier}</s>`}
+      <u>${Q.ai&&!Q.dead?`<em>${BG_STYLE_IC[Q.style]||''}</em>`:''}${mt?`<em>${BG.TYPES[mt].icon}</em>`:''}</u></button>`;}).join('');}
+/* 라운드 피해 = 이긴 쪽 상점 등급 + 남은 포켓몬 등급 합 (상한이 있으면 상한) — 기록된 마지막 장면에서 다시 셈 */
+function bgDmgParts(g,res){if(res.win<0||!res.steps||!res.steps.length)return null;const last=res.steps[res.steps.length-1].B[res.win];
+  const W=res.win===0?g.players[res.a]:res.b>=0?g.players[res.b]:null,tier=W?W.tier:(g.ghost?g.ghost.tier:1);
+  const surv=last.filter(u=>u.h>0).reduce((n,u)=>n+BG.tierOf(u),0);return{tier,surv,sum:tier+surv,dmg:res.dmg,cap:tier+surv>res.dmg};}
+/* 가장 활약한 포켓몬: 내 전투에서 상대에게 준 피해(공격·효과)를 모음 */
+function bgMvpAdd(g,res,flip){const S=res.steps||[];if(!S.length)return;const me=flip?1:0,mv=g.mvp||(g.mvp={});
+  for(let k=1;k<S.length;k++){const st=S[k],prev=S[k-1],hp=new Map(prev.B[1-me].map(u=>[u.u,u])),now=new Map(st.B[1-me].map(u=>[u.u,u]));
+    const lost=u=>{const o=hp.get(u),n=now.get(u);return o?Math.max(0,o.h-(n?Math.max(0,n.h):0)):0;};
+    if(st.k==='atk'&&st.s===me){const a=prev.B[me].find(u=>u.u===st.a);if(a){const d=(st.cl||[st.t]).reduce((n,u)=>n+lost(u),0);const key=a.id+(a.ev?'*':'');mv[key]=(mv[key]||0)+d;}}
+    (st.fx||[]).forEach(e=>{if(e.side!==me||e.slot<0)return;const src=prev.B[me].find(u=>u.u===e.u);const d=(e.tg||[]).filter(t=>t.side!==me&&t.dh<0).reduce((n,t)=>n-t.dh,0);if(src&&d){const key=src.id+(src.ev?'*':'');mv[key]=(mv[key]||0)+d;}});}}
 function bgCopies(P,id){return[...P.hand,...P.board].filter(x=>x.id===id&&!x.ev).length;}
+let bgLobbyX={};
 function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   const sel=BGsel,sm=sel?(sel.w==='s'?P.shop:sel.w==='b'?P.board:P.hand)[sel.i]:null;if(sel&&!sm)BGsel=null;
   const tr=bgTrOf(P.tr),pc=BG.powerCost(P),cost=BG.buyCost(P);
-  const lobby=g.players.slice().sort((a,b)=>(a.dead-b.dead)||(a.dead?a.place-b.place:(b.hp+b.armor)-(a.hp+a.armor))).map(Q=>`<button type="button" class="bgl${Q.i===0?' me':''}${Q.dead?' dead':''}${Q.i===P.lastOpp?' last':''}" data-pl="${Q.i}"><img src="${bgTrImg(Q.tr)}" alt=""><b>${Q.dead?Q.place+'등':Q.hp}</b>${Q.armor&&!Q.dead?`<i>+${Q.armor}</i>`:''}${Q.dead?'':`<s>${Q.tier}</s>`}</button>`).join('');
+  const lobby=bgLobbyHTML(g,P);
   const placing=BGplace!=null,pm=placing?P.hand[BGplace]:null;
   const boardHTML=placing&&pm&&pm.id!=='reward'?(()=>{let s='';const mag=pm.kw&&pm.kw.mag;
       for(let j=0;j<=P.board.length;j++){if(P.board.length<BG.RULES.boardMax)s+=`<button type="button" class="bgslot" data-slot="${j}">＋</button>`;if(j<P.board.length)s+=bgTok(P.board[j],'b',j,{mag:mag&&P.board[j].t==='elec'});}return s;})()
     :P.board.map((m,j)=>bgTok(m,'b',j,{sel:sel&&sel.w==='b'&&sel.i===j})).join('')||'<p class="bgempty">상점에서 포켓몬을 사서 손에서 내요</p>';
   const R=bgShow(`<div class="bg bgrec${g.chal>=3?' nosell':''}">
-    ${UI.top({chips:[{k:'bg-hp',ic:'hp',v:`${P.hp}${P.armor?`<i>+${UI.ic('block',14)}${P.armor}</i>`:''}`,n:P.hp+P.armor},{k:'bg-gold',ic:'coin',v:P.gold,n:P.gold},{k:'bg-rd',ic:'floor',v:`${g.round}R`}],
+    ${UI.top({chips:[{k:'bg-hp',ic:'hp',v:`${P.hp}${P.armor?`<i>+${UI.ic('block',14)}${P.armor}</i>`:''}`,n:P.hp+P.armor},{k:'bg-rd',ic:'floor',v:`${g.round}R`}],
       head:`${g.round}라운드${g.chal?` · 🔥${g.chal}`:''}`,back:()=>{BGsel=null;BGplace=null;bgHome();},
       menu:[(g.flogs||[]).length?{ic:'📜',t:'전투 기록',fn:()=>bgLogSheet()}:null,{ic:'❓',t:'규칙',fn:()=>bgRules()},UI.sndItem()]})}
     <div class="bglobby">${lobby}</div>
     <section class="bgsec bgshop${P.frozen?' frozen':''}"><div class="bgsec-h"><b>상점 ${'⭐'.repeat(P.tier)}</b><span class="bgtypes mini">${g.types.map(t=>BG.TYPES[t].icon).join('')}</span></div>
       <div class="bgshopcards">${P.shop.map((m,j)=>{const c=bgCopies(P,m.id);return bgTok(m,'s',j,{name:1,sel:sel&&sel.w==='s'&&sel.i===j,pair:c>=2?2:c===1?1:0});}).join('')||'<p class="bgempty">비었어요 — 새로고침!</p>'}</div>
-      <div class="bgshopbtn"><button type="button" id="bgUp"${P.tier>=6?' disabled':''} class="${P.tier<6&&P.gold>=P.upCost?'can':''}">⬆️ ${P.tier>=6?'최고 등급':`${P.tier+1}등급 <i>🪙${P.upCost}</i>`}</button>
-        <button type="button" id="bgRoll">🔄 새로고침 <i>${P.freeRolls?'무료':'🪙'+BG.rollCost(P)}</i></button><button type="button" id="bgFrz" class="${P.frozen?'on':''}">❄️ ${P.frozen?'얼림':'얼리기'}</button></div></section>
-    <section class="bgsec bgboard${placing?' placing':''}"><div class="bgsec-h"><b>내 진 ${P.board.length}/7</b><span>${placing?'놓을 자리(＋)를 눌러요':'왼쪽부터 공격해요'}</span></div><div class="bgrow">${boardHTML}</div></section>
+</section>
+    <section class="bgsec bgboard${placing?' placing':''}"><div class="bgsec-h"><b>내 진 ${P.board.length}/7</b><span>${placing?'놓을 자리(＋)를 눌러요':''}</span></div><div class="bgrow">${boardHTML}</div></section>
     <section class="bgsec bghand"><div class="bgsec-h"><b>손 ${P.hand.length}/10</b></div><div class="bgrow scroll${P.hand.length?'':' none'}">${P.hand.map((m,j)=>bgTok(m,'h',j,{sel:(sel&&sel.w==='h'&&sel.i===j)||BGplace===j})).join('')||'<p class="bgempty">산 포켓몬은 여기로 와요</p>'}</div></section>
     <div class="bgdock"><div class="bginfo" id="bgInfo"></div>
-      <div class="bgact"><button type="button" id="bgPow" class="${pc==null?'passive':P.powerUsed||P.gold<pc?'used':'ready'}"><img src="${bgTrImg(P.tr)}" alt=""><span>${pc==null?'늘 켜짐':P.powerUsed?'사용함':`능력 🪙${pc}`}</span></button><button type="button" id="bgGo">⚔️ 전투!</button></div></div></div>`);
+      <div class="bgact"><span class="bgcoin bggold">${UI.ic('coin',16)}<b>${P.gold}</b></span>
+        <button type="button" id="bgRoll" aria-label="새로고침">🔄<i>${P.freeRolls?'무료':BG.rollCost(P)}</i></button>
+        <button type="button" id="bgUp"${P.tier>=6?' disabled':''} class="${P.tier<6&&P.gold>=P.upCost?'can':''}" aria-label="등급 올리기">${P.tier>=6?'⭐6 최고':`⬆️⭐${P.tier+1}<i>${P.upCost} → ${BG.upCostNext(P)}</i>`}</button>
+        <button type="button" id="bgFrz" class="${P.frozen?'on':''}" aria-label="얼리기">❄️</button>
+        <button type="button" id="bgPow" class="${pc==null?'passive':P.powerUsed||P.gold<pc?'used':'ready'}" aria-label="능력"><img src="${bgTrImg(P.tr)}" alt="">${pc==null||P.powerUsed?'':`<i>${pc}</i>`}</button>
+        <button type="button" id="bgGo">⚔️ 전투</button></div></div></div>`);
   // 정보 칸
   const info=R.querySelector('#bgInfo');
   if(placing)info.innerHTML=`<p class="bgi-tip">${pm.kw&&pm.kw.mag&&P.board.some(x=>x.t==='elec')?'＋ 자리에 놓거나, 🧲 전기 포켓몬을 눌러 합체해요.':'＋ 자리를 눌러 놓아요. 등장 효과는 자리에 따라 달라져요.'}</p><div class="bgi-btns"><button type="button" id="bgCancel">취소</button></div>`;
   else if(BGsel&&sm){const btns=sel.w==='s'?`<button type="button" class="pri" id="bgBuy">사기 🪙${cost}</button>`:sel.w==='b'?`<button type="button" id="bgL"${sel.i===0?' disabled':''}>◀</button><button type="button" id="bgR"${sel.i>=P.board.length-1?' disabled':''}>▶</button><button type="button" id="bgSell">팔기 +🪙${g.chal>=3?0:1}</button>${tr.power.kind==='target'&&!P.powerUsed?`<button type="button" class="pri" id="bgPowT">능력 쓰기</button>`:''}`
       :`<button type="button" class="pri" id="bgPlay">${sm.id==='reward'?'열기':'내기'}</button>`;
     info.innerHTML=`<div class="bgi-body">${bgInfoHTML(sm)}</div><div class="bgi-btns">${btns}</div>`;}
-  else info.innerHTML=`<p class="bgi-tip">${msg||`포켓몬을 누르면 설명이 나와요. <b>${tr.name}</b>: ${tr.text}`}</p>`;
+  else if(msg)info.innerHTML=`<p class="bgi-tip">${msg}</p>`;else info.hidden=true;
   // 묶기
   const redo=m=>bgRecruit(m),err=e=>{if(e){bgRecruit('⚠️ '+e);return true;}return false;};
   const act=(fn,kind)=>{const t0=P.triples,g0=P.gold,tier0=P.tier,rects=bgRects(),ids=new Set([...P.hand,...P.board].map(m=>m.id));const e=fn();if(err(e))return;save();
@@ -118,10 +149,19 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
     if(P.msg){bgPop(P.msg);P.msg=null;save();}
     if(P.pend)UI.later(bgDiscover,P.triples>t0?1500:250);};
   UI.bindTop(R);
+  {const now={};R.querySelectorAll('.bgl[data-pl]').forEach(b=>{now[b.dataset.pl]=b.getBoundingClientRect().left;const o=bgLobbyX[b.dataset.pl];if(o!=null&&Math.abs(o-now[b.dataset.pl])>2&&!REDUCED)b.animate([{transform:`translateX(${o-now[b.dataset.pl]}px)`},{transform:'none'}],{duration:UI.t(380),easing:'ease-out'});});bgLobbyX=now;}
   R.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>bgPeek(+b.dataset.pl));
-  R.querySelectorAll('.bgt[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w,i=+b.dataset.i;
-    if(placing){if(w==='b'&&pm.kw&&pm.kw.mag&&P.board[i].t==='elec'){const hi=BGplace;BGplace=null;BGsel=null;act(()=>BG.play(P,hi,null,i));}return;}
-    BGsel=sel&&sel.w===w&&sel.i===i?null:{w,i};SND.card&&SND.card();redo();});
+  /* 누르기: 상점 = 사기 · 손 = 내기 · 진 = 팔기·자세히 · 꾹 = 한 줄 설명 */
+  const playHand=i=>{const m=P.hand[i];BGsel=null;if(!m)return;
+    if(m.id==='reward'||(!P.board.length&&!(m.kw&&m.kw.mag))||(P.board.length>=BG.RULES.boardMax&&!(m.kw&&m.kw.mag&&P.board.some(x=>x.t==='elec'))))return act(()=>BG.play(P,i,P.board.length));
+    BGplace=i;redo();};
+  R.querySelectorAll('.bgt[data-w]').forEach(b=>{bgLongPress(b,()=>{const w=b.dataset.w,m=(w==='s'?P.shop:w==='b'?P.board:P.hand)[+b.dataset.i];if(m)UI.band(bgOneLine(m),'info',{html:true});});
+    b.onclick=()=>{if(b._lp){b._lp=0;return;}const w=b.dataset.w,i=+b.dataset.i;
+    if(placing){if(w==='b'&&pm.kw&&pm.kw.mag&&P.board[i].t==='elec'){const hi=BGplace;BGplace=null;BGsel=null;act(()=>BG.play(P,hi,null,i));}
+      else if(w==='h'){BGplace=BGplace===i?null:i;redo();}return;}
+    if(w==='s'){BGsel=null;SND.card&&SND.card();return act(()=>BG.buy(P,i));}
+    if(w==='h')return playHand(i);
+    BGsel=sel&&sel.w===w&&sel.i===i?null:{w,i};SND.card&&SND.card();redo();};});
   R.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{const hi=BGplace;BGplace=null;BGsel=null;act(()=>BG.play(P,hi,+b.dataset.slot));});
   const on=(id,f)=>{const b=R.querySelector(id);if(b)b.onclick=f;};
   on('#bgCancel',()=>{BGplace=null;redo();});
@@ -129,9 +169,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   on('#bgSell',()=>{BGsel=null;act(()=>BG.sell(P,sel.i),'sell');});
   on('#bgL',()=>{BG.move(P,sel.i,sel.i-1);BGsel={w:'b',i:sel.i-1};save();redo();});
   on('#bgR',()=>{BG.move(P,sel.i,sel.i+1);BGsel={w:'b',i:sel.i+1};save();redo();});
-  on('#bgPlay',()=>{const m=P.hand[sel.i];BGsel=null;
-    if(m.id==='reward'||(!P.board.length&&!(m.kw&&m.kw.mag))||(P.board.length>=BG.RULES.boardMax&&!(m.kw&&m.kw.mag&&P.board.some(x=>x.t==='elec'))))return act(()=>BG.play(P,sel.i,P.board.length));
-    BGplace=sel.i;redo();});
+  on('#bgPlay',()=>playHand(sel.i));
   on('#bgUp',()=>act(()=>BG.up(P)));
   on('#bgRoll',()=>{BGsel=null;act(()=>BG.roll(P),'roll');});
   on('#bgFrz',()=>act(()=>BG.freeze(P)));
@@ -147,7 +185,7 @@ function bgFlip(before,kind){if(REDUCED)return;let k=0;
     else if(e.closest('.bgshopcards'))e.animate([{transform:'rotateY(90deg) scale(.8)',opacity:0},{transform:'none',opacity:1}],{duration:260,delay:70*k++,fill:'backwards',easing:'ease-out'});});
   if(kind==='sell')before.forEach((r,u)=>{if(!document.querySelector(`#rogue .bgt[data-u="${u}"]`)){floatText(r.left+r.width/2,r.top+r.height/2,(BG.G.chal>=3?'+🪙0':'+🪙1'),'info strong',0);particles(r.left+r.width/2,r.top+r.height/2,'#ffd54f',10,50);}});}
 function bgCoinFx(d){if(!d)return;const g=document.querySelector('#rogue .bggold');if(!g)return;const r=g.getBoundingClientRect();g.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:300});
-  floatText(r.left+r.width/2,r.top+r.height+6,(d>0?'+':'')+d,d>0?'heal':'dmg',0,15);}
+  floatText(r.left+r.width/2,r.top-8,(d>0?'+':'')+d,d>0?'heal':'dmg',0,15);}
 /* 진화 연출: 세 마리가 모여 반짝 → 진화한 모습 */
 function bgEvoShow(e){const c=BG.CARD[e.id],from=c.dex,to=BG.dexOf(e);SND.sparkle&&SND.sparkle();
   const d=document.createElement('div');d.className='bgevo';d.innerHTML=`<div class="bgevo-in"><div class="bgevo-three">${[0,1,2].map(i=>`<img class="e${i}" src="${spr(from)}" alt="">`).join('')}</div><img class="bgevo-new" src="${spr(to)}" alt=""><b>✨ 진화! ${c.name} → ${BG.nameOf(e)}</b><small>능력치·효과 2배 · 내면 🎁 진화 보상</small></div>`;
@@ -202,7 +240,9 @@ async function bgFightGo(){if(BGbusy)return;const P=bgMe();BGbusy=true;BGsel=nul
   const res=BG.endRecruit();save();const mine=res.find(r=>r.a===0||r.b===0);
   const flip=mine.b===0,oi=flip?mine.a:mine.b,opp=oi>=0?g.players[oi]:null;
   const won=mine.win===-1?0:mine.win===(flip?1:0)?1:-1,lost=pre[0]-P.hp-P.armor;
+  bgMvpAdd(g,mine,flip);
   await bgPlay(mine,flip,opp,{won,pre,oi});
+  {const d=bgDmgParts(g,mine);if(d&&mine.dmg>0)UI.band(`${won>0?'⚔️':'💥'} 등급 ${d.tier} + 남은 포켓몬 ${d.surv} = ${d.sum}${d.cap?` → 최대 ${d.dmg}`:''}`,won>0?'gain':'warn');}
   (g.flogs||(g.flogs=[])).push({t:`${g.round}라운드 · ${opp?opp.name:'유령'} · ${won>0?'이김':won<0?'짐':'비김'}`,l:[...bgFightLines(mine.steps||[],flip),won>0?`결과: 이김 · 상대에게 ${mine.dmg} 피해`:won<0?`결과: 짐 · 내 체력 -${lost}`:'결과: 비김']});g.flogs=g.flogs.slice(-LIMITS.fightLogs);save();
   const box=$('#bgFres');if(!box)return;
   box.innerHTML=`<b class="${won>0?'win':won<0?'lose':''}">${won>0?`이겼어요! ${opp?opp.name:'유령'}에게 ${mine.dmg} 피해`:won<0?`졌어요… 체력 -${lost}`:'비겼어요'}</b>
@@ -286,10 +326,18 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
       if(Object.values(tc).some(n=>n>=5))missionEvent('bgtype',1);}
     newTr=bgUnlocked().filter(id=>!before.includes(id));}
   const rows=g.players.slice().sort((a,b)=>a.place-b.place).map(Q=>`<div class="bgo-row${Q.i===0?' me':''}"><b>${Q.place}</b><img src="${bgTrImg(Q.tr)}" alt=""><span>${Q.name}${Q.i===0?' (나)':''}</span><small>${Q.board.slice(0,7).map(m=>`<img src="${spr(BG.dexOf(m))}" alt="">`).join('')}</small></div>`).join('');
-  const R=bgShow(`<div class="bg bgover"><div class="bgtop"><b>🏟️ 결과</b></div>
-    <div class="bgo-big ${P.place===1?'gold':P.place<=4?'top':''}"><span>${P.place===1?'🏆':P.place<=4?'🎖️':'🥲'}</span><b>${P.place}등</b><small>${P.place===1?'끝까지 살아남았어요!':P.place<=4?'4등 안에 들었어요!':'다음엔 더 잘할 수 있어요'}</small>
-      ${prize?`<div class="bgo-prize">${prize.coins?`<span>🪙 +${prize.coins}</span>`:''}${prize.tickets?`<span>🎫 카드팩 +${prize.tickets}</span>`:''}${P.triples?`<span>✨ 진화 ${P.triples}번</span>`:''}</div>`:''}${g.chal?`<div class="bgo-chal">🔥 도전 ${g.chal}단계</div>`:''}${g.chalUp?`<div class="bgo-chal up">🔓 도전 ${g.chalUp}단계가 열렸어요!</div>`:''}</div>
-    ${newTr.map(id=>`<div class="bgo-unlock"><img src="${bgTrImg(id)}" alt=""><span><b>🔓 새 트레이너: ${bgTrOf(id).name}</b><br>${bgTrOf(id).text}</span></div>`).join('')}
+  /* (C3) 순위 화면 위에 결과 시트: 등수 · 마지막 진 · 가장 활약한 포켓몬 · 받은 코인 */
+  const R=bgShow(`<div class="bg bgover"><div class="bgtop"><b>🏟️ 최종 순위</b></div>
     <div class="bgo-list">${rows}</div><div class="bgh-btns"><button type="button" class="bgbig" id="bgAgain">한 판 더</button><button type="button" class="bgbig sub" id="bgX">나가기</button></div></div>`);
+  const lastB=P.board.length?P.board.map(m=>({id:m.id,ev:m.ev})):((g.my||[]).filter(r=>r.board).slice(-1)[0]||{board:[]}).board.map(x=>{const k=x.split(' ')[0];return{id:k.replace('*',''),ev:k.endsWith('*')?1:0};});
+  const mv=Object.entries(g.mvp||{}).sort((a,b)=>b[1]-a[1])[0],mvm=mv?{id:mv[0].replace('*',''),ev:mv[0].endsWith('*')?1:0}:null;
+  const L=UI.resultSheet({cls:'bgosheet',big:`<span>${P.place===1?'🏆':P.place<=4?'🎖️':'🥲'}</span><b>${P.place}등</b>`,
+    body:`<div class="bgo-sb">${lastB.slice(0,7).map(m=>`<img src="${spr(BG.dexOf(m))}" alt="">`).join('')||'<small>진이 비었어요</small>'}</div>
+      ${mvm&&BG.CARD[mvm.id]?`<div class="bgo-mvp"><img src="${spr(BG.dexOf(mvm))}" alt=""><span><small>가장 활약</small><b>${esc(BG.CARD[mvm.id].name)}${mvm.ev?'★':''}</b><small>준 피해 ${mv[1]}</small></span></div>`:''}
+      ${prize?`<div class="bgo-prize">${prize.coins?`<span>${UI.ic('coin',14)} +${prize.coins}</span>`:''}${prize.tickets?`<span>🎫 +${prize.tickets}</span>`:''}${P.triples?`<span>✨ 진화 ${P.triples}</span>`:''}</div>`:''}
+      ${g.chal?`<div class="bgo-chal">🔥 도전 ${g.chal}단계</div>`:''}${g.chalUp?`<div class="bgo-chal up">🔓 도전 ${g.chalUp}단계 열림</div>`:''}
+      ${newTr.map(id=>`<div class="bgo-unlock"><img src="${bgTrImg(id)}" alt=""><span><b>🔓 ${bgTrOf(id).name}</b></span></div>`).join('')}`,
+    btns:`<button type="button" class="btn" data-close>순위 보기</button><button type="button" class="btn go" id="bgAgain2">한 판 더</button>`});
+  L.querySelector('#bgAgain2').onclick=()=>{closeLayer();bgNew();};
   S.game=null;save();if(P.place<=4)typeof confetti==='function'&&confetti(P.place===1?80:30);(P.place<=4?SND.win:SND.lose)();
   R.querySelector('#bgAgain').onclick=bgNew;R.querySelector('#bgX').onclick=bgHome;}

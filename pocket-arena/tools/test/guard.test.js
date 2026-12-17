@@ -44,4 +44,15 @@ const setT=(B,x,y,k)=>{const t=G.tile(B,x,y);t.k=k;t.hp=k==='rock'?2:G.isBld(t)?
   ok(run.phase==='over','원정이 끝남');}catch(e){err++;console.log(e.stack);}}ok(!err,'원정 자동 진행 오류 없음');}
 /* 11. 처음부터 다시 */
 {const{B}=blank();const a=me(B,0);a.x=3;a.y=4;foe(B,'ekans',4,4);B.snap=JSON.stringify(Object.assign({},B,{snap:null}));B.resetLeft=1;G.act(B,a,{dir:1});ok(G.resetTurn(B),'다시 하기');ok(G.foes(B).length===1&&!me(B,0).acted,'다시 하면 원래대로');ok(!G.resetTurn(B),'전투당 한 번만');}
+/* C4·C5: 자동 플레이 — 미리보기 = 실제(행동 1000번), 적 차례 예상 피해 = 실제 피해(200턴) */
+{let acts=0,pvBad=0,turns=0,fcBad=0,seed=1;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};const strip=X=>{const o=G.lite(X);delete o.log;delete o.fx;delete o.frames;return JSON.stringify(o);};
+  for(let g=0;g<200&&(acts<1000||turns<200);g++){const run=G.newRun(G.SQUADS[g%G.SQUADS.length].id,50+g);const ch=G.regionChoices(run);G.pickRegion(run,ch[g%ch.length]);
+    const B=G.newBattle(run,run.offers[0]);G.startBattle(B);let t=0;
+    while(B.phase==='player'&&!B.over&&t++<12){
+      for(const u of B.units.filter(u=>u.side==='me'&&G.alive(u)&&!u.down)){const R0=G.reach(B,u);const p=R0[Math.floor(rnd()*R0.length)];if(p&&(p[0]!==u.x||p[1]!==u.y))G.move(B,u,p[0],p[1]);
+        if(!G.canUse(B,u))continue;const tg=G.targets(B,u);if(!tg.length)continue;const o=tg[Math.floor(rnd()*tg.length)];
+        const pv=G.preview(B,u,o);G.act(B,u,o);acts++;if(strip(pv)!==strip(B))pvBad++;if(B.over)break;}
+      if(B.over||B.phase!=='player')break;
+      const f=G.forecast(B),pre=G.lite(B);G.endTurn(B);turns++;const real=G.sideLoss(pre,B);if(f.dmg!==real.dmg||f.lost!==real.lost)fcBad++;}}
+  ok(acts>=1000&&!pvBad,`미리보기 = 실제 (행동 ${acts}번, 틀림 ${pvBad})`);ok(turns>=200&&!fcBad,`적 차례 예상 피해 = 실제 (${turns}턴, 틀림 ${fcBad})`);}
 if(bad){console.log(`✗ guard ${bad}/${n} 실패`);process.exit(1);}console.log(`✅ guard ok (${n}개)`);

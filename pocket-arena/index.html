@@ -2022,6 +2022,21 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .gd-endh{text-align:center;margin:16px}.gd-endh .big{font-size:22px;font-weight:bold}
 .gd-team.big{justify-content:center;margin:10px 0 0;gap:8px}.gd-team.big span{display:flex;flex-direction:column;align-items:center}.gd-team.big img{width:56px;height:56px}.gd-team.big small{font-size:11px}
 .mtile.th-gd{--c1:#3a8f5c;--c2:#1d4a6e;--pat:linear-gradient(#ffffff0c 1px,#fff0 1px) 0 0/12px 12px,linear-gradient(90deg,#ffffff0c 1px,#fff0 1px) 0 0/12px 12px}
+/* C4·C5 */
+.gdthord{position:absolute;left:1px;bottom:0;font-size:9px;font-weight:900;color:#fff;background:#7a1010cc;border-radius:5px;padding:0 3px;line-height:12px;z-index:4}
+.gdc.dimth{opacity:.45}.gdu.dimu{opacity:.4;filter:grayscale(.6)}
+.gdpv{position:absolute;z-index:6;font-weight:900;line-height:1;pointer-events:none;text-shadow:0 1px 2px #000}
+.gdpv.d{right:1px;bottom:1px;font-size:12px;color:#fff;background:#d32f2f;border-radius:6px;padding:1px 3px;text-shadow:none}
+.gdpv.a{left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#ffe27a}
+.gdpv.s{left:1px;top:1px;font-size:13px}
+.gdu.risk{animation:gdRisk .9s ease-in-out infinite}
+@keyframes gdRisk{50%{box-shadow:0 0 0 2px #ff4d4d,0 0 8px #ff4d4d}}
+.gdc.gdblk{animation:gdBlk .7s ease-out}
+@keyframes gdBlk{0%{box-shadow:inset 0 0 0 3px #8fd3ff,0 0 14px #8fd3ff}100%{box-shadow:none}}
+.gd-btns .gdundo{min-width:44px;min-height:44px;font-size:20px;flex:none}
+.gd-btns .btn.arm{box-shadow:0 0 0 2px #ff4d4d;background:#c0392b;color:#fff}
+.uiband.tap{cursor:pointer}.uiband.tap span::after{content:" ›";opacity:.7}
+@media (prefers-reduced-motion:reduce){.gdu.risk{animation:none;box-shadow:0 0 0 2px #ff4d4d}.gdc.gdblk{animation:none}}
 </style>
 
 <div id="home" hidden>
@@ -2567,14 +2582,14 @@ UI.curMode=()=>{if(UI.mode)return UI.mode;try{if(G)return G.arena?'ar':G.puzzle?
 /* 위에서 내려왔다가 잠시 뒤 올라가는 한 줄 띠 (B2에서 넓힘) */
 /* (B2) 종류: info 💬 · gain 🎁 · ok ✅ · warn ⚠  — 한 번에 하나씩 줄 서서, 약 2초 보이고 누르면 바로 닫힘 */
 UI.BAND_IC={info:'💬',gain:'🎁',ok:'✅',warn:'⚠'};UI._bq=[];UI._bon=null;
-UI.band=(msg,kind,o={})=>{UI._bq.push({msg,kind:kind||'info',html:o.html});if(!UI._bon)UI._bandNext();};
+UI.band=(msg,kind,o={})=>{UI._bq.push({msg,kind:kind||'info',html:o.html,tap:o.onTap});if(!UI._bon)UI._bandNext();};
 UI._bandNext=()=>{const it=UI._bq.shift();UI._bon=null;if(!it)return;
   let box=document.getElementById('uiBands');if(!box){box=document.createElement('div');box.id='uiBands';document.body.append(box);}
   const b=document.createElement('div');b.className='uiband k-'+it.kind;b.setAttribute('role','status');
   const ic=document.createElement('i');ic.textContent=UI.BAND_IC[it.kind]||'';const t=document.createElement('span');
   if(it.html)t.innerHTML=String(it.msg).replace(/<br\s*\/?>/g,' · ');else t.textContent=it.msg;b.append(ic,t);box.append(b);UI._bon=b;
   let done=false;const close=()=>{if(done)return;done=true;b.classList.add('out');setTimeout(()=>{b.remove();UI._bandNext();},UI.reduced&&UI.reduced()?0:250);};
-  b.onclick=close;const len=(t.textContent||'').length;setTimeout(close,Math.min(3600,2000+Math.max(0,len-30)*30));return b;};
+  b.onclick=()=>{close();if(it.tap)try{it.tap();}catch(e){console.warn(e);}};if(it.tap)b.classList.add('tap');const len=(t.textContent||'').length;setTimeout(close,Math.min(3600,2000+Math.max(0,len-30)*30));return b;};
 /* 페이지 전체 오류 · 처리 안 된 비동기 오류 → 즉시 저장 → 창 닫기 → 홈 → 한 줄 */
 UI.fatal=ev=>{const E=UI.err;if(E.dead)return;
   const er=ev&&(ev.error||ev.reason)||ev,msg=String((er&&er.message)||(ev&&ev.message)||er||'오류').slice(0,160);
@@ -5792,7 +5807,7 @@ function gdSkText(sk){if(!sk)return '공격하지 않아요';const d=sk.dmg||0,d
 const GD_TNAME={g:'땅',forest:'숲 (맞거나 불이 닿으면 불타요)',sand:'모래 (맞으면 모래바람)',rock:'바위 (막아요 · 2번 맞으면 무너져요)',water:'물 (땅 적은 빠지면 달아나요 · 물 타입 말고는 물 위에서 기술 못 써요)',chasm:'구멍 (날지 못하면 빠져요)',lava:'용암 (땅 적은 빠지면 달아나요 · 들어가면 불이 붙어요)',house:'집 (부서지면 마을 에너지 −1)',center:'포켓몬센터 (지키면 에너지 +1)',ruin:'무너진 집 (막아요)'};
 
 /* ---------- 홈 ---------- */
-function gdHome(){const S=GDS(),r=S.run,st=S.stats;GDU={sel:null,mode:null,prev:null,anim:false};
+function gdHome(){UI.openMode('gd',()=>{GDU={sel:null,mode:null,prev:null,anim:false};});const S=GDS(),r=S.run,st=S.stats;GDU={sel:null,mode:null,prev:null,anim:false};
   const hist=S.hist.slice(0,6).map(h=>`<div class="bgh-row gd-hrow"><b class="${h.win?'top':''}">${h.win?'🏆':`${h.act}막`}</b><span>${GD.SQUADS.find(s=>s.id===h.squad).name} · ${h.battles}전 · 에너지 ${h.energy}${h.lost?` · 떠난 포켓몬 ${h.lost}`:''}</span><span class="bgh-mons">${(h.mons||[]).map(k=>`<img src="${spr(GD.M[k].dex)}" alt="">`).join('')}</span></div>`).join('');
   const R=gdShow(`<div class="bg gd">${gdTop('🛡️ 포켓몬 지킴이')}
     <div class="bgh-hero gd-hero"><h2>폭주한 야생 포켓몬에게서 마을을 지켜라!</h2><p>적은 <b>다음에 칠 곳을 미리 보여 줘요</b>. 밀고, 당기고, 얼려서 공격을 빗나가게 하세요.<br>집이 부서지면 <b>마을 에너지</b>가 줄고, 0이 되면 원정 실패.</p></div>
@@ -5842,10 +5857,13 @@ function gdPick(){const r=GDS().run,g=GD.REGIONS[r.region];
   gdBind(R);R.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{const B=GD.newBattle(r,r.offers[+b.dataset.off]);r.battle=B;save();GDU={sel:null,mode:null,prev:null,anim:false};gdBattle();});}
 
 /* ---------- 전투 ---------- */
-function gdCells(S,o={}){const th=GD.threats(S),thm={};th.forEach(t=>{const k=t.y*8+t.x;thm[k]=(thm[k]||0)+(t.dmg||0)+(t.dmg?0:.01);});
+function gdCells(S,o={}){const thAll=GD.threats(S),th=o.focus?thAll.filter(t=>t.id===o.focus):thAll,thm={},ordm={};th.forEach(t=>{const k=t.y*8+t.x;thm[k]=(thm[k]||0)+(t.dmg||0)+(t.dmg?0:.01);(ordm[k]||(ordm[k]=[])).push(t.ord);});
+  /* (C5) 예상 피해: 적 차례를 복사본에서 미리 돌린 결과 (같은 칸이면 합친 숫자) */
+  const fc=o.fc||null,risk=new Set(fc?fc.risk:[]);
   const set=a=>new Set((a||[]).map(([x,y])=>y*8+x));const rs=set(o.reach),ts=set(o.tg),ds=set(o.deploy),hl=set(o.hl),sp=set((S.spawns||[]).map(s=>[s.x,s.y]));
   let h='';for(let y=0;y<8;y++)for(let x=0;x<8;x++){const k=y*8+x,t=S.tiles[k],u=GD.unitAt(S,x,y);
     const cls=['gdc','t-'+t.k];if(t.fire)cls.push('fire');if(t.smoke)cls.push('smoke');if(t.ice)cls.push('iced');if(t.k==='rock'&&t.hp===1)cls.push('cracked');
+    if(o.focus&&thAll.some(t=>t.x===x&&t.y===y)&&thm[k]==null)cls.push('dimth');
     if(rs.has(k))cls.push('reach');if(ts.has(k))cls.push('tg');if(ds.has(k))cls.push('dep');if(hl.has(k))cls.push('hl');if(thm[k]!=null)cls.push('th');
     let inner=(t.k==='house'?'<span class="gdi">🏠</span>':t.k==='center'?'<span class="gdi">🏥</span>':t.k==='ruin'?'<span class="gdi">🧱</span>':t.k==='forest'?'<span class="gdi">🌲</span>':t.k==='rock'?'<span class="gdi">🪨</span>':'');
     if(t.ice&&GD.isBld(t))inner+='<span class="gdst">❄️</span>';
@@ -5853,13 +5871,26 @@ function gdCells(S,o={}){const th=GD.threats(S),thm={};th.forEach(t=>{const k=t.
     if(u){const me=u.side==='me',d=GD.defOf(u);const st=[u.st.fire&&'🔥',u.st.ice&&'❄️',u.st.web&&'🕸️',u.st.shield&&'🛡️',u.st.burrow&&'🕳️'].filter(Boolean).join('');
       const pips=u.down?`<i class="gdz">${'♥'.repeat(Math.max(0,u.spirit))}</i>`:`<i class="gdhp">${Array.from({length:u.max},(_,i)=>`<b class="${i<u.hp?'on':''}"></b>`).join('')}</i>`;
       const it=!me&&u.intent&&!u.st.ice&&!t.smoke?`<em class="gdord">${u.intent.ord}${'↑→↓←'[u.intent.dir]}</em>`:'';
-      inner+=`<div class="gdu ${me?'me':'foe'}${u.down?' down':''}${u.alpha?' alpha':''}${d.boss?' boss':''}${o.sel===u.id?' sel':''}${me&&(u.acted||u.down)?' done':''}"><img src="${spr(d.dex)}" alt="">${pips}${st?`<span class="gdst">${st}</span>`:''}${it}${d.aura?'<span class="gdaura">✦</span>':''}</div>`;}
-    if(thm[k]!=null&&thm[k]>=1)inner+=`<span class="gddmg">${Math.floor(thm[k])}</span>`;
+      inner+=`<div class="gdu ${me?'me':'foe'}${me&&(risk.has(u.id)||(u.down&&u.spirit<=1))?' risk':''}${!me&&o.focus&&o.focus!==u.id?' dimu':''}${u.down?' down':''}${u.alpha?' alpha':''}${d.boss?' boss':''}${o.sel===u.id?' sel':''}${me&&(u.acted||u.down)?' done':''}"><img src="${spr(d.dex)}" alt="">${pips}${st?`<span class="gdst">${st}</span>`:''}${it}${d.aura?'<span class="gdaura">✦</span>':''}</div>`;}
+    if(fc){const d=fc.cells[x+','+y];if(d&&(!o.focus||thm[k]!=null))inner+=`<span class="gddmg">${d}</span>`;}else if(thm[k]!=null&&thm[k]>=1)inner+=`<span class="gddmg">${Math.floor(thm[k])}</span>`;
+    if(ordm[k])inner+=`<span class="gdthord">${[...new Set(ordm[k])].sort((a,b)=>a-b).join('')}</span>`;
+    if(o.pv){const p=o.pv[x+','+y];if(p)inner+=p;}
     h+=`<button type="button" class="${cls.join(' ')}" data-c="${x},${y}">${inner}</button>`;}
   return h;}
-function gdBattle(){const r=GDS().run,B=r.battle;if(!B)return gdRoute();B.anim=1;
+/* (C4) 미리보기 표시: 대상별 피해 숫자 · 밀린 방향 화살표 · 이번 적 공격 중 막히는 칸 방패 */
+function gdPvMarks(B,P,fcP){const m={},add=(x,y,h)=>{const k=x+','+y;m[k]=(m[k]||'')+h;},AR='↑→↓←';
+  B.units.forEach(u=>{if(u.gone)return;const v=P.units.find(q=>q.id===u.id);if(!v){add(u.x,u.y,'<span class="gdpv d">💨</span>');return;}
+    const d=(u.hp||0)-(v.hp||0);if(v.x!==u.x||v.y!==u.y){const dx=Math.sign(v.x-u.x),dy=Math.sign(v.y-u.y);const dir=dy<0?0:dx>0?1:dy>0?2:3;add(v.x,v.y,`<span class="gdpv a">${AR[dir]}</span>`);}
+    if(d>0)add(v.x,v.y,`<span class="gdpv d">−${d}</span>`);if(v.gone)add(v.x,v.y,'<span class="gdpv d">💨</span>');});
+  B.tiles.forEach((t,i)=>{const d=(t.hp||0)-(P.tiles[i].hp||0);if(d>0&&GD.isBld(t))add(i%8,Math.floor(i/8),`<span class="gdpv d">−${d}</span>`);});
+  const fcB=GD.forecast(B);Object.entries(fcB.cells).forEach(([k,d])=>{if((fcP.cells[k]||0)<d){const[x,y]=k.split(',').map(Number);add(x,y,'<span class="gdpv s">🛡️</span>');}});
+  return m;}
+/* (C4) 이동 되돌리기: 이동 직전 상태를 통째로 기억(난수가 쓰였으면 불가) · 턴마다 1번 */
+function gdUndoOk(B){const U=GDU.undo;return!!(U&&U.turn===B.turn&&!U.used&&U.rs===B.rs&&B.phase==='player');}
+function gdBattle(){UI.openMode('gd');const r=GDS().run,B=r.battle;if(!B)return gdRoute();B.anim=1;
   const S=GDU.prev?GDU.prevState:B,sel=GDU.sel&&B.units.find(u=>u.id===GDU.sel);
-  const o={sel:GDU.sel};
+  const o={sel:GDU.sel,focus:GDU.focus||null};
+  if(B.phase==='player'&&!GDU.anim){o.fc=GD.forecast(S);if(GDU.prev)o.pv=gdPvMarks(B,S,o.fc);}
   if(B.phase==='deploy')o.deploy=GD.deployTiles(B);
   else if(sel&&!GDU.prev&&B.phase==='player'){if(GDU.mode==='move'&&!sel.moved&&!sel.acted&&!sel.down)o.reach=GD.reach(B,sel).filter(([x,y])=>x!==sel.x||y!==sel.y);
     if(GDU.mode==='tg'&&GD.canUse(B,sel))o.tg=GD.targets(B,sel).map(t=>[t.x,t.y]);}
@@ -5873,7 +5904,7 @@ function gdBattle(){const r=GDS().run,B=r.battle;if(!B)return gdRoute();B.anim=1
   else if(GDU.prev){info=`<b>미리보기</b> — 이대로 쓸까요?`;btns=`<button type="button" class="btn" id="gdPvNo">취소</button><button type="button" class="btn go" id="gdPvOk">기술 쓰기</button>`;}
   else if(sel){const d=GD.defOf(sel),sk=GD.skillOf(B,sel);
     info=`<b>${d.name}</b> ♥${sel.hp}/${sel.max} · 이동 ${sel.move}${d.flying?' · 비행':''}<br><b>${sk.name}</b> — ${gdSkText(sk)}${sel.down?'<br>쓰러져 있어요.':!GD.canUse(B,sel)&&!sel.acted?'<br><small>지금 칸에서는 기술을 쓸 수 없어요</small>':''}`;
-    btns=`${sel.from&&!sel.acted?'<button type="button" class="btn" id="gdUndo">이동 되돌리기</button>':''}${!sel.acted&&!sel.down?`<button type="button" class="btn${GDU.mode==='tg'?' on':''}" id="gdMode">${GDU.mode==='tg'?'🦶 이동':'✨ '+sk.name}</button>`:''}<button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
+    btns=`${gdUndoOk(B)&&GDU.undo.id===sel.id&&!sel.acted?'<button type="button" class="btn gdundo" id="gdUndo" aria-label="이동 되돌리기">↶</button>':''}${!sel.acted&&!sel.down?`<button type="button" class="btn${GDU.mode==='tg'?' on':''}" id="gdMode">${GDU.mode==='tg'?'🦶 이동':'✨ '+sk.name}</button>`:''}<button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
   else{info=B.phase==='player'?'내 포켓몬을 눌러 움직이고 기술을 쓰세요. 적이나 칸을 누르면 설명이 나와요.':'';btns=`<button type="button" class="btn" id="gdReset" ${B.resetLeft?'':'disabled'}>↺ 처음부터 다시 (${B.resetLeft})</button><button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
   const R=gdShow(`<div class="bg gd gdb">${gdTop(`${g.name}${B.boss?' 👑':''}`,{chips:[{k:'gd-en',ic:'⚡',v:`${S.energy}/${GD.R.energyMax}`,n:S.energy},{k:'gd-turn',ic:'turn',v:tl},{k:'gd-st',ic:'star',v:r.stars,n:r.stars}]})}
     <div class="gd-bonus">${B.bonus.map(b=>`<span>⭐ ${GD.BONUS[b.k].text(b.n)}</span>`).join('')}</div>
@@ -5888,13 +5919,13 @@ function gdBattle(){const r=GDS().run,B=r.battle;if(!B)return gdRoute();B.anim=1
   if($b('#gdStart'))$b('#gdStart').onclick=()=>{GD.startBattle(B);GDU.sel=null;save();SND.turn&&SND.turn();gdBattle();};
   if($b('#gdPvNo'))$b('#gdPvNo').onclick=()=>{GDU.prev=null;gdBattle();};
   if($b('#gdPvOk'))$b('#gdPvOk').onclick=gdDoAct;
-  if($b('#gdUndo'))$b('#gdUndo').onclick=()=>{GD.undoMove(B,sel);GDU.mode='move';save();gdBattle();};
+  if($b('#gdUndo'))$b('#gdUndo').onclick=()=>{if(!gdUndoOk(B))return gdBattle();const U=GDU.undo,snap=B.snap,st=JSON.parse(U.s);Object.keys(B).forEach(k=>delete B[k]);Object.assign(B,st);B.snap=snap;U.used=1;GDU.sel=U.id;GDU.mode='move';GDU.prev=null;save();gdBattle();};
   if($b('#gdMode'))$b('#gdMode').onclick=()=>{GDU.mode=GDU.mode==='tg'?'move':'tg';gdBattle();};
   if($b('#gdReset'))$b('#gdReset').onclick=()=>gdAsk('이번 턴을 처음부터 다시 할까요? (전투마다 한 번)',()=>{GD.resetTurn(B);GDU.sel=null;save();gdBattle();});
-  if($b('#gdEnd'))$b('#gdEnd').onclick=()=>{const left=mons.filter(u=>GD.alive(u)&&!u.down&&!u.acted&&GD.canUse(B,u)&&GD.targets(B,u).length);
-    if(left.length)gdAsk(`${left.map(u=>GD.defOf(u).name).join(', ')}이(가) 아직 기술을 안 썼어요. 턴을 끝낼까요?`,gdEndTurn);else gdEndTurn();};
+  if($b('#gdEnd'))$b('#gdEnd').onclick=()=>{const left=mons.filter(u=>GD.alive(u)&&!u.down&&!u.acted&&!u.moved);const e=$b('#gdEnd');
+    if(left.length){if(!e.classList.contains('arm')){e.dataset.t=e.textContent;e.textContent=`${left.length}마리 남음 · 한 번 더`;UI.later(()=>{if(e.isConnected&&e.dataset.t)e.textContent=e.dataset.t;},2000);}UI.armTap(e,gdEndTurn);}else gdEndTurn();};
   gdFloat(R,B);}
-function gdSelect(u){const B=GDS().run.battle;if(GDU.sel===u.id){GDU.mode=GDU.mode==='move'?'tg':'move';}else{GDU.sel=u.id;GDU.mode=u.moved||u.acted?'tg':'move';}GDU.prev=null;gdBattle();}
+function gdSelect(u){const B=GDS().run.battle;GDU.focus=null;if(GDU.sel===u.id){GDU.mode=GDU.mode==='move'?'tg':'move';}else{GDU.sel=u.id;GDU.mode=u.moved||u.acted?'tg':'move';}GDU.prev=null;gdBattle();}
 function gdTap(x,y){if(GDU.anim)return;const r=GDS().run,B=r.battle;const u=GD.unitAt(B,x,y),t=GD.tile(B,x,y);
   if(B.phase==='deploy'){if(u&&u.side==='me'){GDU.sel=u.id;gdBattle();return;}
     if(GD.deployTiles(B).some(([a,b])=>a===x&&b===y)){const mons=B.units.filter(m=>m.side==='me'&&!m.gone);const m=(GDU.sel&&mons.find(m=>m.id===GDU.sel))||mons.find(m=>m.off);if(m){GD.deploy(B,m,x,y);GDU.sel=(mons.find(q=>q.off)||{}).id||null;save();gdBattle();}}return;}
@@ -5903,10 +5934,11 @@ function gdTap(x,y){if(GDU.anim)return;const r=GDS().run,B=r.battle;const u=GD.u
   const sel=GDU.sel&&B.units.find(q=>q.id===GDU.sel);
   if(sel&&GDU.mode==='tg'&&GD.canUse(B,sel)){const tg=GD.targets(B,sel).filter(o=>o.x===x&&o.y===y);
     if(tg.length){GDU.prev=tg[0];GDU.prevState=GD.preview(B,sel,tg[0]);gdBattle();return;}}
-  if(sel&&GDU.mode==='move'&&!sel.moved&&!sel.acted&&GD.reach(B,sel).some(([a,b])=>a===x&&b===y)&&(x!==sel.x||y!==sel.y)){GD.move(B,sel,x,y);GDU.mode='tg';SND.card&&SND.card();save();gdBattle();return;}
+  if(sel&&GDU.mode==='move'&&!sel.moved&&!sel.acted&&GD.reach(B,sel).some(([a,b])=>a===x&&b===y)&&(x!==sel.x||y!==sel.y)){const pre=JSON.stringify(Object.assign({},B,{snap:null})),rs0=B.rs,used=GDU.undo&&GDU.undo.turn===B.turn&&GDU.undo.used;
+    GD.move(B,sel,x,y);GDU.undo=B.rs===rs0&&!used?{s:pre,rs:B.rs,turn:B.turn,id:sel.id}:(used?GDU.undo:null);GDU.mode='tg';SND.card&&SND.card();save();gdBattle();return;}
   if(u&&u.side==='me'){gdSelect(u);return;}
-  if(u){gdFoeInfo(B,u);return;}
-  GDU.sel=null;GDU.prev=null;gdBattle();
+  if(u){if(GDU.focus===u.id){GDU.focus=null;gdBattle();gdFoeInfo(B,u);return;}GDU.focus=u.id;gdBattle();const I=$('#rogue .gd-info');if(I){const sk=GD.skillOf(B,u);I.innerHTML=`<b>${GD.nameOf(u)}</b> ♥${u.hp}/${u.max}${u.intent&&!u.st.ice?` · 🎯 ${u.intent.ord}번째 ${GD.DIRN[u.intent.dir]}`:''}${sk?` · ${sk.name}`:''} <small>(한 번 더 누르면 자세히)</small>`;}return;}
+  GDU.sel=null;GDU.prev=null;GDU.focus=null;gdBattle();
   const sp=B.spawns.some(s=>s.x===x&&s.y===y),th=GD.threats(B).filter(q=>q.x===x&&q.y===y);
   const msg=[GD_TNAME[t.k]||'',t.fire?'불타는 칸 (들어서면 불이 붙어요)':'',t.smoke?'모래바람 (안에서는 공격 못 해요)':'',sp?'⚠️ 다음 적 차례에 적이 나와요. 위에 서 있으면 막아요(1 피해).':'',th.length?`🎯 ${th.map(q=>q.ord+'번').join(', ')} 공격이 와요`:''].filter(Boolean).join('<br>');
   const I=$('#rogue .gd-info');if(I)I.innerHTML=msg;}
@@ -5915,7 +5947,7 @@ function gdFoeInfo(B,u){const d=GD.defOf(u),sk=GD.skillOf(B,u);
     <p>${sk?`<b>${sk.name}</b> — ${gdSkText(sk)}`:`<b>오라</b> — ${GD.AURA[d.aura]}`}</p>${d.burrow?'<p>맞고 살아남으면 땅속으로 숨어요(그 차례 공격 취소, 다음 예고 전까지 맞지 않아요).</p>':''}
     ${u.intent&&!u.st.ice?`<p>🎯 ${u.intent.ord}번째로 ${GD.DIRN[u.intent.dir]} 방향 공격 예정</p>`:''}<div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);}
 function gdDoAct(){const r=GDS().run,B=r.battle,u=B.units.find(q=>q.id===GDU.sel);const o=GDU.prev;GDU.prev=null;if(!u||!o)return gdBattle();
-  if(GD.act(B,u,o)){const hits=B.fx.filter(f=>f.t==='hit');if(hits.length)SND.hit(Math.max(...hits.map(h=>h.n)));if(B.fx.some(f=>f.t==='calm'))SND.cry&&SND.cry(gdDex(u));GDU.mode=null;GDU.sel=null;}
+  if(GD.act(B,u,o)){if(GDU.undo&&!GDU.undo.used)GDU.undo=null;const hits=B.fx.filter(f=>f.t==='hit');if(hits.length)SND.hit(Math.max(...hits.map(h=>h.n)));if(B.fx.some(f=>f.t==='calm'))SND.cry&&SND.cry(gdDex(u));GDU.mode=null;GDU.sel=null;}
   save();gdBattle();if(B.over)gdAfter();}
 /* 맞은 숫자 띄우기 */
 function gdFloat(R,B){const bd=R.querySelector('.gdboard');if(!bd||!B.fx||!B.fx.length)return;
@@ -5923,13 +5955,17 @@ function gdFloat(R,B){const bd=R.querySelector('.gdboard');if(!bd||!B.fx||!B.fx.
     if(!txt)return;UI.float(c,txt,{tag:'span',cls:'gdfloat',delay:(i*0.06)+'s'});});
   B.fx=[];}
 /* 적 차례: 한 단계씩 보여 주기 */
-function gdEndTurn(){const r=GDS().run,B=r.battle;GDU.sel=null;GDU.prev=null;GD.endTurn(B);const frames=B.frames||[];B.frames=[];save();
+function gdEndTurn(){const r=GDS().run,B=r.battle;GDU.sel=null;GDU.prev=null;GDU.focus=null;GDU.undo=null;const pre=GD.lite(B);GD.endTurn(B);const sum=GD.sideLoss(pre,B),blk=(B.fx||[]).filter(f=>f.t==='block'||f.t==='shield');const frames=B.frames||[];B.frames=[];save();
   GDU.anim=true;let i=0;const g=GD.REGIONS[B.region];
-  const step=()=>{if(i>=frames.length||!$('#rogue .gdb')){GDU.anim=false;gdBattle();if(B.over)gdAfter();else SND.turn&&SND.turn();return;}
+  const step=()=>{if(i>=frames.length||!$('#rogue .gdb')){GDU.anim=false;gdBattle();
+      /* (C5) 요약 띠 + 막은 칸 반짝임 */
+      const bd=$('#rogue .gdboard');if(bd&&blk.length){blk.forEach(f=>{const c=bd.querySelector(`[data-c="${f.x},${f.y}"]`);if(c){c.classList.add('gdblk');UI.later(()=>c.classList.remove('gdblk'),700);}});UI.shake&&UI.shake(bd,3,{dur:220});}
+      if($('#rogue .gdb'))UI.band(`🛡️ 막음 ${blk.length} · 💥 피해 ${sum.dmg} · 🍃 잃음 ${sum.lost}`,sum.lost?'warn':sum.dmg?'info':'ok',{onTap:gdLogSheet});
+      if(B.over)gdAfter();else SND.turn&&SND.turn();return;}
     const f=frames[i++],S=JSON.parse(f.s);const bd=$('#rogue .gdboard');if(bd){bd.innerHTML=gdCells(S,{hl:f.hl});}
     const I=$('#rogue .gd-info');if(I)I.innerHTML=`<b>${esc(f.cap)}</b>`;const top=$('#rogue .gden');if(top)top.outerHTML=gdEnergy(S.energy);
     if(f.hl&&f.hl.length&&i%2===0)SND.hit(2);
-    setTimeout(step,UI.t(f.hl&&f.hl.length?520:380));};
+    UI.later(step,UI.t(f.hl&&f.hl.length?520:380));};
   const bt=$('#rogue .gd-btns');if(bt)bt.innerHTML='';step();}
 /* 전투 끝 */
 function gdAfter(){const S=GDS(),r=S.run,B=r.battle;if(!B||!B.over)return;

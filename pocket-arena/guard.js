@@ -384,6 +384,16 @@ function moveTo(B,u,p){if(p[0]===u.x&&p[1]===u.y)return;fx(B,{t:'move',id:u.id,f
 /* 예고 칸 (화면용): [{x,y,ord,id}] */
 function threats(B){const out=[];for(const f of foes(B))if(f.intent&&!f.st.ice&&!f.st.burrow&&!tile(B,f.x,f.y).smoke){const sk=skillOf(B,f);for(const[x,y]of tilesOf(B,f,sk,f.intent))out.push({x,y,ord:f.intent.ord,id:f.id,dmg:sk.dmg||0});}return out;}
 
+/* 적 차례 미리 셈 (화면용 순수 함수): 복사본에서 endTurn을 그대로 돌려 내 쪽이 잃는 것을 셈 — 원래 상태는 안 바뀜.
+   {cells:{"x,y":피해}, dmg:합, block:막은 수, lost:잃을 포켓몬 수, risk:[잃을 수 있는 포켓몬 id]} */
+function sideLoss(A,C){const out={cells:{},dmg:0,lost:0,risk:[]};
+  A.units.filter(u=>u.side==='me'&&!u.gone).forEach(u=>{const v=C.units.find(x=>x.id===u.id);if(!v)return;
+    const d=u.down?Math.max(0,u.spirit-(v.gone?0:v.spirit)):Math.max(0,u.hp-(v.down||v.gone?0:v.hp));
+    if(d){out.cells[u.x+','+u.y]=(out.cells[u.x+','+u.y]||0)+d;out.dmg+=d;}if(v.gone&&v.lost){out.lost++;out.risk.push(u.id);}});
+  A.tiles.forEach((t,i)=>{if(!isBld(t))return;const d=Math.max(0,(t.hp||0)-(C.tiles[i].hp||0));if(d){const k=(i%W)+','+Math.floor(i/W);out.cells[k]=(out.cells[k]||0)+d;out.dmg+=d;}});
+  return out;}
+function forecast(B){if(B.phase!=='player'||B.over)return{cells:{},dmg:0,block:0,lost:0,risk:[]};const C=lite(B);C.anim=0;endTurn(C);
+  const o=sideLoss(B,C);o.block=(C.fx||[]).filter(f=>f.t==='block'||f.t==='shield').length;return o;}
 /* ---------- 전투 끝 → 원정에 반영 ---------- */
 function bonusOk(B,b){const s=B.st;switch(b.k){case 'kill':return s.kills>=b.n;case 'mydmg':return s.myDmg<4;case 'town':return s.town<2;case 'block':return s.blocked>=3;case 'center':return !s.centerLost;case 'alpha':return s.alphas>0?s.alphaKills>=s.alphas:true;}return false;}
 function finishBattle(run,B){const res={win:B.over==='win',stars:0,bonus:[],lv:[],lost:[],energy:0};
@@ -409,5 +419,5 @@ function leaveShop(run){if(run.phase==='shop'){run.phase='region';run.region=nul
 root.GD={W,H,DIRS,DIRN,S,M,F,R,SQUADS:GD_SQUADS,REGIONS:GD_REGIONS,ACTS:GD_ACTS,BONUS:GD_BONUS,LV:GD_LV,PERKS:GD_PERKS,AURA:GD_AURA_TEXT,
   tile,unitAt,foes,mine,alive,defOf,nameOf,skillOf,reach,targets,tilesOf,threats,canUse,isBld,blocks,liquid,flying,
   newRun,regionChoices,pickRegion,battleOffers,newBattle,deployTiles,deploy,autoDeploy,startBattle,move,undoMove,act,preview,resetTurn,endTurn,lite,
-  finishBattle,bonusOk,lvChoices,applyPerk,shopBuy,leaveShop,rng};
+  forecast,sideLoss,finishBattle,bonusOk,lvChoices,applyPerk,shopBuy,leaveShop,rng};
 })(typeof window!=='undefined'?window:globalThis);

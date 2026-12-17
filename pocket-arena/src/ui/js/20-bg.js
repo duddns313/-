@@ -33,7 +33,7 @@ function bgInfoHTML(m){if(m.id==='reward')return `<b>🎁 진화 보상</b><p>�
 /* ---------- 첫 화면 ---------- */
 function bgHome(){UI.openMode('bg',()=>{BGbusy=false;BGsel=null;BGplace=null;});const S=BGS(),g=S.game,st=S.stats,live=g&&!g.over;
   const hist=(S.hist||[]).slice(0,6).map(h=>`<div class="bgh-row"><img src="${bgTrImg(h.tr)}" alt=""><b class="pl${h.place<=4?' top':''}">${h.place}등</b><span>${bgTrOf(h.tr).name} · ${h.round}라운드</span><span class="bgh-mons">${(h.board||[]).slice(0,7).map(x=>`<img src="${spr(x[1])}" alt="">`).join('')}</span></div>`).join('');
-  const R=bgShow(`<div class="bg bghome">${UI.top({title:'🏟️ 포켓몬 전장',back:bgExit,menu:[{ic:'❓',t:'규칙',fn:()=>bgRules()},UI.sndItem()]})}
+  const R=bgShow(`<div class="bg bghome">${UI.top({title:'🏟️ 포켓몬 전장',back:bgExit,menu:[{ic:'📊',t:'기록판',fn:()=>bgRecBoard()},{ic:'❓',t:'규칙',fn:()=>bgRules()},UI.sndItem()]})}
     <div class="bgh-hero"><h2>8명 중 마지막까지!</h2><p>상점에서 포켓몬을 사서 진을 짜면 전투는 저절로 진행돼요.<br>같은 포켓몬 <b>3마리</b>를 모으면 <b>진화</b>해요.</p></div>
     <div class="bgh-btns">${live?`<button type="button" class="bgbig" id="bgCont">이어하기 · ${g.round}라운드</button>`:''}<button type="button" class="bgbig${live?' sub':''}" id="bgNew">${live?'새로 시작':'시작하기'}</button><button type="button" class="bgbig sub" id="bgRules">규칙 보기</button></div>
     <div class="bgh-stats"><span>판 <b>${st.games}</b></span><span>1등 <b>${st.first}</b></span><span>4등 안 <b>${st.top4}</b></span><span>최고 <b>${st.best?st.best+'등':'-'}</b></span></div>
@@ -197,6 +197,11 @@ function bgRecap(g){const my=(g.my||[]).filter(r=>r.res&&r.hpAfter!=null);if(my.
   return `<div class="bgrecap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="라운드별 체력"><polyline points="${pts}" fill="none" stroke="#e5483a" stroke-width="2.5" stroke-linejoin="round"/>${dot(took,'#e5483a')}${dot(dealt,'#2fb24a')}</svg>
     <div class="bgrc-row">${dealt?`<span class="g">⚔️ ${amt(my[dealt.i])} <small>R${my[dealt.i].r}</small></span>`:''}${took?`<span class="r">💥 ${amt(my[took.i])} <small>R${my[took.i].r}</small></span>`:''}</div>
     ${best.length?`<div class="bgrc-best">${best.slice(0,7).map(m=>`<img src="${spr(BG.dexOf(m))}" alt="">`).join('')}</div>`:''}</div>`;}
+/* (D1) 기록판: 트레이너 × 도전 단계 (깸 = 1등). 도전 단계가 안 적힌 옛 기록은 도전을 연 적 없을 때만 기본 칸에 */
+function bgRecBoard(){const S=BGS();UI.recBoard({m:'bg',title:'전장 기록판',sub:'트레이너 × 도전 단계 · 별 = 1등',
+  rows:BG.TRAINERS.map(t=>({id:t.id,name:t.name,img:bgTrImg(t.id)})),cols:BG.CHAL.map((_,i)=>({id:i,t:i?'🔥'+i:'기본'})),
+  fill:F=>{(S.hist||[]).forEach(h=>{const c=h.ch!=null?h.ch:(S.chalMax?null:0);if(c!=null)F.put(h.tr,c,{win:h.place===1,v:-h.place,t:`${h.place}등`});});
+    for(const k of Object.keys(S.firstWin||{})){const[tr,c]=k.split(':');F.min(tr,+c);}}});}
 function bgEvoShow(e){const c=BG.CARD[e.id],from=c.dex,to=BG.dexOf(e);SND.sparkle&&SND.sparkle();
   const d=document.createElement('div');d.className='bgevo';d.innerHTML=`<div class="bgevo-in"><div class="bgevo-three">${[0,1,2].map(i=>`<img class="e${i}" src="${spr(from)}" alt="">`).join('')}</div><img class="bgevo-new" src="${spr(to)}" alt=""><b>✨ 진화! ${c.name} → ${BG.nameOf(e)}</b><small>능력치·효과 2배 · 내면 🎁 진화 보상</small></div>`;
   document.body.appendChild(d);fixImgs();const r=d.querySelector('.bgevo-new').getBoundingClientRect();
@@ -325,7 +330,7 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
   if(!g.recorded){g.recorded=1;const before=bgUnlocked();const st=S.stats;const b0=st.best,n0=st.games; /* (G3) */
     const fk=`${P.tr}:${g.chal||0}`,fw=S.firstWin||(S.firstWin={});g.recog=[n0>0&&(!b0||P.place<b0)?{k:'best',t:`${P.place}등`}:null,P.place===1&&!fw[fk]?{k:'first',t:`${g.chal?'🔥'+g.chal+' ':''}1등`}:null].filter(Boolean);if(P.place===1)fw[fk]=1;
     st.games++;if(P.place===1)st.first++;if(P.place<=4)st.top4++;st.best=st.best?Math.min(st.best,P.place):P.place;
-    (S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,LIMITS.bgHist);
+    UI.recAdd('bg',P.tr,g.chal||0,{win:P.place===1,v:-P.place,t:`${P.place}등`});(S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,ch:g.chal||0,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,LIMITS.bgHist);
     /* 분석용 자세한 기록: 마지막 3판만 */
     (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
     statLog({m:'bg',tr:P.tr,pl:P.place,rd:g.round,ch:g.chal||0,tri:P.triples,tier:P.tier,types:g.types});

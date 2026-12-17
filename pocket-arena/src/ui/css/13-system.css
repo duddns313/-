@@ -223,3 +223,21 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .uirec span{display:inline-flex;flex-direction:column;align-items:center;padding:4px 12px;border-radius:12px;font-weight:900;font-size:14px;color:#3a2a00;background:linear-gradient(#ffe48a,#ffc93c);box-shadow:0 2px 0 #b8860b}
 .uirec span.first{background:linear-gradient(#c9f5ff,#6fd3f0);color:#0b3a4a;box-shadow:0 2px 0 #2a8aa8}.uirec small{font-size:10.5px;font-weight:700;opacity:.85}
 .next .lossmk{position:absolute;right:10px;top:10px;font-style:normal;font-size:12px;font-weight:900;color:#fff;background:#e5483a;border-radius:999px;padding:2px 8px;box-shadow:0 2px 0 #0004}
+/* (D1) 결과 시트 차례로 올라오기 */
+.uiseq{animation:uiseqIn .28s ease-out both}
+.uiseq-done .uiseq{animation:none!important}
+@keyframes uiseqIn{from{opacity:0;transform:translateY(12px)}}
+.uigauge{height:10px;border-radius:6px;background:rgba(0,0,0,.15);overflow:hidden}.uigauge i{display:block;height:100%;background:var(--ok,#2fb24a);transition:width .6s ease-out}
+/* (D1) 기록판 */
+.uirb .rbwrap{overflow-x:auto;margin:6px -4px 8px;-webkit-overflow-scrolling:touch}
+.uirb table{border-collapse:separate;border-spacing:3px;margin:0 auto}
+.uirb th{font-size:11px;font-weight:800;color:var(--muted,#888);padding:0 2px;white-space:nowrap}
+.uirb tbody th{position:sticky;left:0;background:var(--cream);z-index:1;text-align:left;min-width:64px}
+.uirb tbody th img{width:30px;height:30px;vertical-align:middle;image-rendering:pixelated;object-fit:contain}
+.uirb tbody th span{display:inline-block;max-width:44px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;font-size:11px}
+.rbc{width:44px;height:44px;border-radius:9px;border:2px dashed rgba(128,128,128,.28);background:transparent;padding:0;font-size:15px;color:#fff;font-weight:900}
+.rbc.t{border:2px solid #8f7ad6;background:rgba(143,122,214,.10)}
+.rbc.w{border:2px solid #4b2fa8;background:linear-gradient(#8a6cf0,#5b3fc4);box-shadow:0 2px 0 #3a2490}
+.uirb .rbkey{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted,#888)}
+.uirb .rbkey i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px dashed rgba(128,128,128,.35);vertical-align:-2px;margin-right:4px}
+.uirb .rbkey i.t{border:2px solid #8f7ad6;background:rgba(143,122,214,.10)}.uirb .rbkey i.w{border:2px solid #4b2fa8;background:#6f52dc}

@@ -24,8 +24,8 @@ UI.logSheet=o=>{let k=0;const tabs=o.tabs;
     L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};
   draw();return L;};
 /* 결과 시트: 큰 글자 + 내용 줄 + 버튼 줄. o = {cls, big, body, btns, btnsStyle, layer} */
-UI.resultSheet=o=>openLayer(`<div class="sheet${o.cls?' '+o.cls:''}"><div class="big">${o.big}</div>${o.body||''}
-    <div class="btns"${o.btnsStyle?` style="${o.btnsStyle}"`:''}>${o.btns}</div></div>`,o.layer||'center lock');
+UI.resultSheet=o=>{const L=openLayer(`<div class="sheet${o.cls?' '+o.cls:''}"><div class="big">${o.big}</div>${o.body||''}
+    <div class="btns"${o.btnsStyle?` style="${o.btnsStyle}"`:''}>${o.btns}</div></div>`,o.layer||'center lock');UI.seqIn(L.querySelector('.sheet'));return L;};
 
 /* ---------- (B1) 공통 위쪽 바: ← · 숫자 칩 2~3개 · ⚙ ----------
    html = UI.top({chips:[{k,ic,v,n}], title, menu:[{ic,t,fn,lose}], head, back, lose})  → 화면을 그린 뒤 UI.bindTop(R)
@@ -119,3 +119,39 @@ UI.celebrate=(lv,o={})=>new Promise(res=>{lv=Math.max(1,Math.min(3,lv|0));const 
   try{if(typeof SND!=='undefined'){if(lv>=3&&SND.reveal)SND.reveal(4);else if(SND.sparkle)SND.sparkle();}}catch(e){}});
 /* ---------- (G3) 알아봐 주기 배지: UI.recBadges([{k:'best'|'first', t}]) → 작은 배지 줄 ---------- */
 UI.recBadges=L=>{L=(L||[]).filter(Boolean);return L.length?`<div class="uirec">${L.map(x=>`<span class="${x.k}">${x.k==='best'?'🏅 최고':'🌟 첫'}<small>${x.t}</small></span>`).join('')}</div>`:'';};
+/* ---------- (D1) 결과 시트 차례로 올라오기: UI.seqIn(sheet) ----------
+   줄마다 0.15초 간격으로 올라옴(공통 속도를 따름), "+숫자"는 0부터 세어 오름, 끝에 .uigauge i[data-to] 막대가 참.
+   누르면 바로 끝 상태. 동작 줄이기면 처음부터 끝 상태. */
+UI.seqIn=root=>{if(!root)return;const kids=[...root.children].filter(e=>!e.classList.contains('btns'));
+  const cnt=[];root.querySelectorAll('*').forEach(e=>{if(e.children.length)return;const m=/^([\s\S]*?\+\s?)(\d{2,6})([\s\S]*)$/.exec(e.textContent);if(m)cnt.push({e,a:m[1],n:+m[2],b:m[3]});});
+  const gs=[...root.querySelectorAll('.uigauge i[data-to]')];let done=false;
+  const fin=()=>{if(done)return;done=true;root.classList.add('uiseq-done');cnt.forEach(c=>c.e.textContent=c.a+c.n+c.b);gs.forEach(g=>g.style.width=g.dataset.to+'%');};
+  if(UI.reduced()||!kids.length){fin();return;}
+  const step=UI.t(150),dur=UI.t(500),t0=performance.now(),cStart=step*Math.max(1,kids.length-1)*.5,gAt=step*kids.length+dur;
+  kids.forEach((e,i)=>{e.classList.add('uiseq');e.style.animationDelay=Math.round(i*step)+'ms';});
+  cnt.forEach(c=>c.e.textContent=c.a+0+c.b);gs.forEach(g=>{g.style.width=(g.dataset.from||0)+'%';});
+  const tick=now=>{if(done||!root.isConnected)return;const t=now-t0,p=Math.max(0,Math.min(1,(t-cStart)/dur));
+    cnt.forEach(c=>c.e.textContent=c.a+Math.round(c.n*(1-Math.pow(1-p,3)))+c.b);
+    if(t>=gAt){gs.forEach(g=>g.style.width=g.dataset.to+'%');}
+    if(t>=gAt+UI.t(700)){fin();return;}requestAnimationFrame(tick);};
+  requestAnimationFrame(tick);root.addEventListener('pointerdown',fin,{capture:true,once:true});};
+/* ---------- (D1) 기록판: 모드마다 한 장 (세로 = 영웅·시작 동료·편성, 가로 = 도전 단계) ----------
+   SAVE.recb[모드]['행:열'] = {n:해본 판, w:깬 판, b:최고 값(클수록 좋음), t:최고 기록 글}. 처음 열 때 기존 기록(hist 등)으로 한 번 채움.
+   깬 칸 진하게, 해 보기만 한 칸 테두리, 안 해 본 칸 비움. 누르면 한 줄. */
+UI.recAdd=(m,row,col,o={})=>{const R=SAVE.recb||(SAVE.recb={});if(!R[m])return; // 아직 한 번도 안 열었으면 처음 열 때 hist에서 채움
+  const k=row+':'+col,c=R[m][k]||(R[m][k]={n:0,w:0});c.n++;if(o.win)c.w++;if(o.v!=null&&(c.b==null||o.v>c.b)){c.b=o.v;c.t=o.t;}};
+UI.recFill=(m,fill)=>{const R=SAVE.recb||(SAVE.recb={});if(R[m])return R[m];const S=R[m]={};
+  const get=(row,col)=>S[row+':'+col]||(S[row+':'+col]={n:0,w:0});
+  fill({put:(row,col,o={})=>{const c=get(row,col);c.n+=o.n==null?1:o.n;if(o.win)c.w++;if(o.v!=null&&(c.b==null||o.v>c.b)){c.b=o.v;c.t=o.t;}},
+    min:(row,col)=>{const c=get(row,col);c.n=Math.max(c.n,1);c.w=Math.max(c.w,1);}});
+  if(typeof save==='function')save();return S;};
+UI.recBoard=o=>{const S=UI.recFill(o.m,o.fill);
+  const cell=(r,c)=>{const x=S[r.id+':'+c.id];return `<button type="button" class="rbc${x?x.w?' w':' t':''}" data-r="${r.id}" data-c="${c.id}" aria-label="${r.name} ${c.t}">${x&&x.w?'★':''}</button>`;};
+  const L=openLayer(`<div class="sheet uirb"><h3>📊 ${o.title}</h3><p class="muted">${o.sub||''}</p>
+    <div class="rbwrap"><table><thead><tr><th></th>${o.cols.map(c=>`<th>${c.t}</th>`).join('')}</tr></thead><tbody>
+    ${o.rows.map(r=>`<tr><th>${r.img?`<img src="${r.img}" alt="">`:''}<span>${r.name}</span></th>${o.cols.map(c=>`<td>${cell(r,c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="rbkey"><span><i class="w"></i>깸</span><span><i class="t"></i>해 봄</span><span><i></i>아직</span></div>
+    <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  L.querySelectorAll('.rbc').forEach(b=>b.onclick=()=>{const r=o.rows.find(x=>String(x.id)===b.dataset.r),c=o.cols.find(x=>String(x.id)===b.dataset.c),x=S[b.dataset.r+':'+b.dataset.c];
+    UI.band(`${r.name} · ${c.t} — ${x?`${x.n}판${x.w?` · 깸 ${x.w}`:''}${x.t?` · 최고 ${x.t}`:''}`:'아직 안 해 봤어요'}`,'info');});
+  return L;};

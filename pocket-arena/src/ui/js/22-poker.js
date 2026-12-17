@@ -91,7 +91,7 @@ function pkDeckView(){const r=pkRun(),so=PK.SUIT_KEYS;const cs=r.deck.slice().so
 function pkHome(){PKbusy=false;const S=PKS(),st=S.stats,live=S.run&&!S.run.over;pkSync();
   const hist=(S.hist||[]).slice(0,6).map(h=>`<div class="pkh-row"><b>${h.won?'🏆':'🏅 '+Math.min(h.ante,8)}</b><span>${h.won?'클리어':`배지 ${h.ante-1}개`}${h.ch&&PK.CHAL[h.ch]?` · ${PK.CHAL[h.ch].icon} ${PK.CHAL[h.ch].name}`:h.bag&&h.bag!=='red'&&PK.BAG[h.bag]?` · ${PK.BAG[h.bag].name}`:''}${h.stake>1?` · ${h.stake}단계`:''} · 최고 한 방 ${pkFmt(h.best)}</span><span class="pkh-mons">${(h.jokers||[]).map(d=>`<img src="${spr(d)}" alt="">`).join('')}</span></div>`).join('');
   const nU=S.unl.length,tU=PK.UNLOCKS.length,seenN=S.seen.length,tJ=PK.JOKERS.length;
-  const R=pkShow(`<div class="pk pkhome">${UI.top({title:'🃏 포커몬',back:pkExit,menu:[{ic:'🃏',t:'족보와 규칙',fn:()=>pkRules()},UI.sndItem()]})}
+  const R=pkShow(`<div class="pk pkhome">${UI.top({title:'🃏 포커몬',back:pkExit,menu:[{ic:'📊',t:'기록판',fn:()=>pkRecBoard()},{ic:'🃏',t:'족보와 규칙',fn:()=>pkRules()},UI.sndItem()]})}
     <div class="pkh-hero"><h2>족보로 관장을 이겨라!</h2><p>포켓몬 카드로 포커 족보를 만들어 <b>목표 점수</b>를 넘기면 이겨요.<br>점수는 <b class="c">칩</b> × <b class="m">배수</b>. <b>동료 포켓몬</b>을 모으면 점수가 폭발해요.</p>
       <div class="pkh-cards">${[[7,'f'],[7,'w'],[7,'g'],[7,'e']].map(([r,s],i)=>pkCard({u:-1-i,r,s})).join('')}</div></div>
     <div class="bgh-btns">${live?`<button type="button" class="bgbig" id="pkCont">이어하기 · 배지 ${Math.min(S.run.ante,8)}/8</button>`:''}<button type="button" class="bgbig${live?' sub':''}" id="pkNew">${live?'새로 시작':'시작하기'}</button>
@@ -358,10 +358,16 @@ function pkFinish(run,quit){const S=PKS();if(run.rewarded)return null;run.reward
   if(!quit||run.won)SAVE.coins+=coin;else coin=0;run.recog=[(S.stats.bestAnte||0)>0&&run.ante>S.stats.bestAnte&&!run.won?{k:'best',t:`배지 ${Math.min(8,run.ante-1)}`}:null].filter(Boolean); /* (G3) */S.stats.bestAnte=Math.max(S.stats.bestAnte,run.ante);if(run.won){S.stats.wins++;if(run.ch){S.chw[run.ch]=1;coin+=50;if(!quit||run.won)SAVE.coins+=50;}else S.stk[run.bag]=Math.max(S.stk[run.bag]||0,run.stake||1);}
   if(!run.won&&!quit)S.life.losses=(S.life.losses||0)+1;pkSync();
   statLog({m:'pk',w:run.won?1:0,ante:run.ante,bag:run.bag,stk:run.stake||1,ch:run.ch||null,q:quit?1:0,jk:run.jokers.map(J=>J.id),bh:run.stats.bestHand||null,dk:run.deck.length});
+  if(!run.ch)UI.recAdd('pk',run.bag,run.stake||1,{win:run.won,v:run.won?99:run.ante,t:run.won?'클리어':`${Math.min(run.ante,8)}번째 관문`});
   S.hist.unshift({ante:run.ante,won:run.won,best:run.stats.best,bestHand:run.stats.bestHand,bag:run.bag,stake:run.stake,ch:run.ch||null,jokers:run.jokers.map(J=>PK.JOKER[J.id].dex),jk:run.jokers.map(J=>J.id),vch:(run.vouchers||[]).slice(),
     lv:Object.fromEntries(Object.entries(run.levels).filter(x=>x[1]>1)),plays:Object.fromEntries(Object.entries(run.plays).filter(x=>x[1])),rlog:run.rlog||[],st:run.stats,deck:run.deck.length,quit:!!quit,t:Date.now()});
   S.hist=S.hist.slice(0,20);S.hist.forEach((h,i)=>{if(i>=5){delete h.rlog;}}); // 자세한 라운드 기록은 최근 5판만
   return coin;}
+/* (D1) 기록판: 출발 가방 × 도전 단계 (챌린지 판은 빼고) */
+function pkRecBoard(){const S=PKS();UI.recBoard({m:'pk',title:'포커몬 기록판',sub:'출발 가방 × 도전 단계 · 별 = 클리어',
+  rows:PK.BAGS.map(b=>({id:b.id,name:b.name})),cols:PK.STAKES.map(s=>({id:s.n,t:String(s.n)})),
+  fill:F=>{(S.hist||[]).filter(h=>!h.ch).forEach(h=>F.put(h.bag,h.stake||1,{win:h.won,v:h.won?99:h.ante,t:h.won?'클리어':`${Math.min(h.ante,8)}번째 관문`}));
+    for(const[b,n]of Object.entries(S.stk||{}))for(let i=1;i<=n;i++)F.min(b,i);}});}
 function pkFreshHTML(){const S=PKS();const f=S.fresh.map(id=>PK.UNLOCKS.find(u=>u.id===id)).filter(Boolean);if(!f.length)return '';
   return `<div class="pkfresh"><b>🔓 이번 판에 새로 열렸어요!</b><div>${f.map(u=>`<span>${pkUIcon(u)}<small>${pkUName(u)}</small></span>`).join('')}</div></div>`;}
 function pkOver(){const r=pkRun();const coin=pkFinish(r)||0;r.ended=true;pkSave();

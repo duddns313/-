@@ -5,7 +5,7 @@ let GDU={sel:null,mode:null,prev:null,anim:false};
 const gdDex=u=>GD.defOf(u).dex;
 function gdShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;fixImgs();return R;}
 function gdExit(){GDU={sel:null,mode:null,prev:null,anim:false};save();const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
-const gdTop=(t,o={})=>UI.top({title:o.chips?null:t,chips:o.chips,head:o.chips?t:null,menu:[{ic:'📜',t:'전투 기록',fn:()=>gdLogSheet()},{ic:'❓',t:'규칙',fn:()=>gdRules()},UI.sndItem()]});
+const gdTop=(t,o={})=>UI.top({title:o.chips?null:t,chips:o.chips,head:o.chips?t:null,menu:[{ic:'📊',t:'기록판',fn:()=>gdRecBoard()},{ic:'📜',t:'전투 기록',fn:()=>gdLogSheet()},{ic:'❓',t:'규칙',fn:()=>gdRules()},UI.sndItem()]});
 function gdBind(R,back){UI.bindTop(R,back||gdExit);}
 const gdEnergy=(e,mx=GD.R.energyMax)=>`<span class="gden" title="마을 에너지">${Array.from({length:Math.max(mx,e)},(_,i)=>`<i class="${i<e?'on':''}"></i>`).join('')}</span>`;
 function gdSkText(sk){if(!sk)return '공격하지 않아요';const d=sk.dmg||0,dm=d?`${d} 피해`:'';const j=a=>a.filter(Boolean).join(' + ');
@@ -224,8 +224,13 @@ function gdEnd(){const S=GDS(),r=S.run;if(!r)return gdHome();const win=r.result=
       <div class="gd-team big">${r.mons.map(m=>`<span class="${m.lost?'lost':''}"><img src="${spr(GD.M[m.k].dex)}" alt=""><small>${GD.M[m.k].name} Lv${m.lv}${m.lost?' · 야생으로':''}</small></span>`).join('')}</div></div>
     <div class="reward ar-reward"><span>🪙 +${r.coin}</span></div>
     <div class="bgh-btns"><button type="button" class="bgbig" id="gdFin">끝내기</button></div></div>`);
-  gdBind(R);R.querySelector('#gdFin').onclick=()=>{S.hist.unshift({win:win?1:0,squad:r.squad,act:Math.min(r.act+1,3),battles:r.stats.battles,energy:r.energy,lost:r.stats.lost,mons:r.mons.filter(m=>!m.lost).map(m=>m.k),t:Date.now(),logs:r.logs||[]});
+  gdBind(R);R.querySelector('#gdFin').onclick=()=>{gdRecPut(UI.recAdd,r.squad,Math.min(r.act+1,3),win,r.stats.battles);S.hist.unshift({win:win?1:0,squad:r.squad,act:Math.min(r.act+1,3),battles:r.stats.battles,energy:r.energy,lost:r.stats.lost,mons:r.mons.filter(m=>!m.lost).map(m=>m.k),t:Date.now(),logs:r.logs||[]});
     S.hist.length=Math.min(S.hist.length,LIMITS.hist);trimLogs(SAVE);S.run=null;save();gdHome();};}
+/* (D1) 기록판: 편성 × 막 (깸 = 그 막을 넘김) */
+function gdRecPut(add,sq,act,win,bt){for(let c=1;c<=act;c++){const ok=c<act||!!win;if(add===UI.recAdd)add('gd',sq,c,{win:ok,v:bt,t:`${bt}전`});else add(sq,c,{win:ok,v:bt,t:`${bt}전`});}}
+function gdRecBoard(){const S=GDS();UI.recBoard({m:'gd',title:'지킴이 기록판',sub:'편성 × 막 · 별 = 그 막을 지킴',
+  rows:GD.SQUADS.map(s=>({id:s.id,name:s.name,img:spr(GD.M[s.mons[0]].dex)})),cols:[1,2,3].map(i=>({id:i,t:i+'막'})),
+  fill:F=>S.hist.forEach(h=>gdRecPut(F.put,h.squad,h.act,h.win,h.battles))});}
 /* 📜 기록: 지금 전투 + 최근 3전투 (원정이 끝났으면 지난 원정) */
 function gdLogSheet(){const S=GDS(),r=S.run,tabs=[];if(r&&r.battle)tabs.push({t:'이번 전투',l:r.battle.log});((r&&r.logs)||(S.hist[0]&&S.hist[0].logs)||[]).slice().reverse().forEach(x=>tabs.push(x));
   return UI.logSheet({h:'📜 전투 기록',cls:'arlog',bodyCls:'loglist',tabs,line:t=>/^— /.test(t)?`<div class="lg-turn">${esc(t)}</div>`:`<div>${esc(t)}</div>`,label:(x,i)=>x.t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0]&&tabs[0].t==='이번 전투'?0:1)}`,title:x=>x.t!=='이번 전투'?x.t:''});}

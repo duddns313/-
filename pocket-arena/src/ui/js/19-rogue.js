@@ -260,9 +260,14 @@ function rgStarterPick(){rgSyncLocks();
       <div class="rgs-axes">${ax.map((a,i)=>`<span class="${i>=3?'new':''}">${a[0]} ${a[1]}</span>`).join('')}</div></button>`;};
   const L=openLayer(`<div class="sheet rgsheet"><h3>함께 오를 포켓몬</h3><p class="muted">3막 · 막마다 지역을 골라요 · 보스를 이기면 진화</p>
   <div class="rgstarters">${RG.STARTERS.map(card).join('')}</div>
-  <div class="btns"><button type="button" class="btn" data-close>닫기</button><button type="button" class="btn" id="rgUnl">🔓 해금 목록</button>${(RGS().history||[]).length?'<button type="button" class="btn" id="rgHist">📜 기록</button>':''}</div></div>`);
-  L.querySelector('#rgUnl').onclick=()=>rgUnlockSheet();const hb=L.querySelector('#rgHist');if(hb)hb.onclick=()=>rgHistory();
+  <div class="btns"><button type="button" class="btn" data-close>닫기</button><button type="button" class="btn" id="rgUnl">🔓 해금 목록</button>${(RGS().history||[]).length?'<button type="button" class="btn" id="rgHist">📜 기록</button>':''}<button type="button" class="btn" id="rgRb" aria-label="기록판">📊</button></div></div>`);
+  L.querySelector('#rgUnl').onclick=()=>rgUnlockSheet();L.querySelector('#rgRb').onclick=()=>rgRecBoard();const hb=L.querySelector('#rgHist');if(hb)hb.onclick=()=>rgHistory();
   L.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{closeLayer();const sid=b.dataset.s;if(rgAscMax(sid)>0)rgAscPick(sid);else rgStartRun(sid,0);});}
+/* (D1) 기록판: 시작 동료 × 도전 단계 */
+function rgRecBoard(){const r=RGS();UI.recBoard({m:'rg',title:'로드 기록판',sub:'시작 동료 × 도전 단계 · 칸을 누르면 최고 기록',
+  rows:RG.STARTERS.map(s=>({id:s.id,name:s.name,img:spr(s.dex)})),cols:RG.ASC.map((_,i)=>({id:i,t:i?'🔥'+i:'기본'})),
+  fill:F=>{(r.history||[]).forEach(h=>F.put(h.s,h.asc||0,{win:h.win,v:h.score,t:h.score!=null?`점수 ${h.score}`:null}));
+    for(const[sid,a]of Object.entries(r.ascMax||{}))for(let i=0;i<a;i++)F.min(sid,i);}});}
 /* 지난 판 기록: 최근 15판 — 누르면 덱·물건·전투 기록 */
 const rgWhen=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
 const rgFoeNames=ids=>(ids||[]).map(id=>(RG.FOES[id]||{}).name||id).join(' · ');
@@ -558,7 +563,7 @@ function rgRecap(run){const m=run.map,vis=(run.visited||[]).map(id=>m&&m.nodes[i
   return path||ax?`<div class="rgrecap">${path?`<div class="rgrc-path">${path}</div>`:''}${ax}</div>`:'';}
 function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(win)r.stats.clears++;r.run=null;
   /* 판 기록(최근 15판): 밸런스 점검 때 실제 플레이와 시뮬레이터를 비교하려고 남긴다 */
-  (r.history||(r.history=[])).push({t:Date.now(),s:run.starter,win:!!win,act:run.act||1,map:run.mapId,floor:run.floor,hp:run.hp,max:run.maxHp,deck:run.deck.map(c=>c.id+(c.up?'+':'')),relics:run.relics,bless:run.bless||null,coins:run.coins,asc:run.asc||0,score:RG.runScore(run,win).total,killer:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,fights:run.flog||[],logs:run.logs||[]});r.history.slice(0,-3).forEach(x=>delete x.logs);if(r.history.length>15)r.history.shift();
+  (r.history||(r.history=[])).push({t:Date.now(),s:run.starter,win:!!win,act:run.act||1,map:run.mapId,floor:run.floor,hp:run.hp,max:run.maxHp,deck:run.deck.map(c=>c.id+(c.up?'+':'')),relics:run.relics,bless:run.bless||null,coins:run.coins,asc:run.asc||0,score:RG.runScore(run,win).total,killer:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,fights:run.flog||[],logs:run.logs||[]});{const h=r.history[r.history.length-1];UI.recAdd('rg',h.s,h.asc,{win:h.win,v:h.score,t:`점수 ${h.score}`});}r.history.slice(0,-3).forEach(x=>delete x.logs);if(r.history.length>15)r.history.shift();
   statLog({m:'rg',s:run.starter,w:win?1:0,ab:silent?1:0,act:run.act||1,map:run.mapId,fl:run.floor,asc:run.asc||0,lv:RG.lvOf(RGXP()[run.starter]||0),hp:run.hp,dk:run.deck.length,up:run.deck.filter(c=>c.up).length,rl:run.relics.length,sc:RG.runScore(run,win).total,k:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,bl:run.bless||null});
   let ascNew=0;if(win){const am=r.ascMax||(r.ascMax={}),a=run.asc||0;if(a>=(am[run.starter]||0)&&a<RG.ASC.length-1){am[run.starter]=a+1;ascNew=a+1;}}
   const sc0=RG.runScore(run,win),pb=r.bestScore||0;if(sc0.total>pb)r.bestScore=sc0.total; /* (G3) 새 필드 */

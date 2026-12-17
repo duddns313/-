@@ -5,7 +5,7 @@
 const BGS=()=>SAVE.bg||(SAVE.bg={game:null,stats:{games:0,first:0,top4:0,best:0},hist:[]});
 let BGsel=null,BGplace=null,BGbusy=false,BGspeed=2;
 const bgMe=()=>BG.G.players[0];
-const bgWait=ms=>new Promise(r=>setTimeout(r,ms));
+const bgWait=ms=>UI.wait(ms);
 function bgShow(html,music){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;fixImgs();SND.music(music||'route');return R;}
 function bgExit(){BGsel=null;BGplace=null;BGbusy=false;const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
 const bgTrOf=id=>BG.TRAINERS.find(x=>x.id===id)||BG.TRAINERS[0];
@@ -31,7 +31,7 @@ function bgInfoHTML(m){if(m.id==='reward')return `<b>🎁 진화 보상</b><p>�
     ${!m.ev&&c.evo?`<p class="bgi-x">같은 포켓몬 3마리 → ${c.evo[0]}${bgRo(c.evo[0])} 진화</p>`:!m.ev?`<p class="bgi-x">같은 포켓몬 3마리 → ✨빛나는 ${c.name}</p>`:''}`;}
 
 /* ---------- 첫 화면 ---------- */
-function bgHome(){const S=BGS(),g=S.game,st=S.stats,live=g&&!g.over;
+function bgHome(){UI.openMode('bg',()=>{BGbusy=false;BGsel=null;BGplace=null;});const S=BGS(),g=S.game,st=S.stats,live=g&&!g.over;
   const hist=(S.hist||[]).slice(0,6).map(h=>`<div class="bgh-row"><img src="${bgTrImg(h.tr)}" alt=""><b class="pl${h.place<=4?' top':''}">${h.place}등</b><span>${bgTrOf(h.tr).name} · ${h.round}라운드</span><span class="bgh-mons">${(h.board||[]).slice(0,7).map(x=>`<img src="${spr(x[1])}" alt="">`).join('')}</span></div>`).join('');
   const R=bgShow(`<div class="bg bghome"><div class="bgtop"><button type="button" class="bgbtn" id="bgX">← 나가기</button><b>🏟️ 포켓몬 전장</b></div>
     <div class="bgh-hero"><h2>8명 중 마지막까지!</h2><p>상점에서 포켓몬을 사서 진을 짜면 전투는 저절로 진행돼요.<br>같은 포켓몬 <b>3마리</b>를 모으면 <b>진화</b>해요.</p></div>
@@ -115,7 +115,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
     redo();bgFlip(rects,kind);bgCoinFx(P.gold-g0);if(P.tier>tier0){SND.sparkle&&SND.sparkle();bgPop(`⭐ 상점 ${P.tier}등급!`);}
     if(P.triples>t0){const ev=P.hand.filter(x=>x.ev&&!x.rewarded).pop();if(ev)bgEvoShow(ev);}
     if(P.msg){bgPop(P.msg);P.msg=null;save();}
-    if(P.pend)setTimeout(bgDiscover,P.triples>t0?1500:250);};
+    if(P.pend)UI.later(bgDiscover,P.triples>t0?1500:250);};
   R.querySelector('#bgX').onclick=()=>{BGsel=null;BGplace=null;bgHome();};R.querySelector('#bgHelp').onclick=bgRules;{const lb=R.querySelector('#bgLog');if(lb)lb.onclick=bgLogSheet;}
   R.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>bgPeek(+b.dataset.pl));
   R.querySelectorAll('.bgt[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w,i=+b.dataset.i;
@@ -151,9 +151,9 @@ function bgCoinFx(d){if(!d)return;const g=document.querySelector('#rogue .bggold
 function bgEvoShow(e){const c=BG.CARD[e.id],from=c.dex,to=BG.dexOf(e);SND.sparkle&&SND.sparkle();
   const d=document.createElement('div');d.className='bgevo';d.innerHTML=`<div class="bgevo-in"><div class="bgevo-three">${[0,1,2].map(i=>`<img class="e${i}" src="${spr(from)}" alt="">`).join('')}</div><img class="bgevo-new" src="${spr(to)}" alt=""><b>✨ 진화! ${c.name} → ${BG.nameOf(e)}</b><small>능력치·효과 2배 · 내면 🎁 진화 보상</small></div>`;
   document.body.appendChild(d);fixImgs();const r=d.querySelector('.bgevo-new').getBoundingClientRect();
-  setTimeout(()=>{particles(r.left+r.width/2,r.top+r.height/2,'#ffd54f',26,120);typeof ring==='function'&&ring(r.left+r.width/2,r.top+r.height/2,'#ffd54f',180);},650);
-  const close=()=>d.remove();d.onclick=close;setTimeout(close,1900);}
-function bgPop(text){const d=document.createElement('div');d.className='bgpop';d.textContent=text;document.body.appendChild(d);setTimeout(()=>d.remove(),1600);}
+  UI.later(()=>{particles(r.left+r.width/2,r.top+r.height/2,'#ffd54f',26,120);typeof ring==='function'&&ring(r.left+r.width/2,r.top+r.height/2,'#ffd54f',180);},650);
+  const close=()=>d.remove();d.onclick=close;UI.later(close,1900);}
+function bgPop(text){const d=document.createElement('div');d.className='bgpop';d.textContent=text;document.body.appendChild(d);UI.later(()=>d.remove(),1600);}
 /* 진화 보상 · 초련 능력: 3마리 중 하나 고르기 */
 function bgDiscover(){const P=bgMe();if(!P.pend)return bgRecruit();const pd=P.pend;
   const L=openLayer(`<div class="sheet bgdisc"><h3>${pd.why==='evo'?'🎁 진화 보상':'🔮 하나 골라요'} · ${pd.tier}등급</h3><div class="bgdisc-list">${pd.opts.map((id,j)=>{const m=BG.mk(id);return `<button type="button" class="bgdc" data-d="${j}">${bgTok(m,'d',j,{name:1,div:1})}<div class="bgdc-t">${bgInfoHTML(m)}</div></button>`;}).join('')}</div></div>`,'lock');

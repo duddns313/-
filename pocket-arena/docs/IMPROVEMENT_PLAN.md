@@ -21,8 +21,8 @@
 - [완료] A1 저장 안전장치
 - [완료] A2 오류가 나도 홈으로
 - [완료] A3 회귀 검사 틀
-- [진행] A4 모드 화면 열기·닫기 (전장·로드)
-- [대기] A5 공통 부품 추출
+- [완료] A4 모드 화면 열기·닫기 (전장·로드)
+- [진행] A5 공통 부품 추출
 
 ## 2단계. 공통 UI
 - [대기] B1 공통 위쪽 바
@@ -93,7 +93,15 @@
 - 기준 저장 후 비교 두 번: 둘 다 "전부 같음". 흔들림 없음.
 - 이후 "회귀 비교" = `node tools/test/regress.js`.
 
+### A4 모드 화면 열기·닫기
+- `09a-ui.js`: `UI.openMode(이름, 닫을 때 할 일)` / `UI.closeMode()` / `UI.later·every·raf·on·wait` / `UI.timerCount()`(개발용).
+- 로드(`rogueHome`)·전장(`bgHome`)만 옮김: 두 파일의 setTimeout 17곳 → `UI.later`, `rgWait`/`bgWait` → `UI.wait`. `showHome` 첫 줄에서 `UI.closeMode()`.
+- 닫을 때 남은 기다림은 풀지 않고 버림(풀면 사라진 화면을 건드려 오류 → A2가 홈으로 보내는 문제). 닫을 때 RGbusy/BGbusy 풀기.
+- 결과: 전장 전투 재생 도중(타이머 1개) 홈 → 0개 → 로드 열기 0개. 회귀 비교 전부 같음.
+
 ---
 
 ## 다음 후보
 (작업 중 보인 다른 개선거리 — 이번엔 고치지 않음)
+- 전장: 전투 재생 도중 나가면 그 라운드 전투 기록(flogs)이 남지 않음 (원래부터).
+- 21-bg-drag.js 의 끌기 중 window 이벤트·requestAnimationFrame 은 아직 UI.on/UI.raf 로 안 옮김(끌기가 끝나면 스스로 정리됨).

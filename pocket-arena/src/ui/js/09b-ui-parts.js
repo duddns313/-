@@ -45,3 +45,19 @@ UI.bindTop=(R,back)=>{R.querySelectorAll('[data-top]').forEach(bar=>{const o=UI.
 UI.menuSheet=(items,head)=>{const L=openLayer(`<div class="sheet uimenu">${head?`<div class="uim-head">${head}</div>`:''}${items.filter(Boolean).map((x,i)=>`<button type="button" class="uim-row${x.lose?' lose':''}" data-i="${i}"><i>${x.ic}</i><span>${x.t}</span></button>`).join('')}<div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   const list=items.filter(Boolean);L.querySelectorAll('.uim-row').forEach(b=>{const x=list[+b.dataset.i];b.onclick=()=>{if(x.lose)return UI.armTap(b,()=>{closeLayer();x.fn();});if(!x.keep)closeLayer();x.fn(b);};});return L;};
 UI.sndItem=after=>({ic:sndIcon(),t:'소리 · 화면',keep:1,fn:()=>soundSheet(()=>{const c=$('#cSnd');if(c)c.textContent=sndIcon();after&&after();})});
+
+/* ---------- (B2) 받은 코인·티켓이 위쪽 숫자로 날아감 ----------
+   UI.gainTo(el, to, ic): el 숫자를 to로. 늘었으면 아이콘 몇 개가 마지막으로 누른 자리(없으면 화면 가운데)에서 el로 0.5초 안에 날아가고 숫자가 오름.
+   동작 줄이기면 숫자만. 처음 그릴 때(이전 값 모름)는 바로 씀. */
+UI._tap=null;addEventListener('pointerdown',e=>{UI._tap={x:e.clientX,y:e.clientY,t:Date.now()};},true);
+UI.gainTo=(el,to,ic)=>{if(!el)return;const from=el.dataset.v!=null?+el.dataset.v:null;el.dataset.v=to;
+  if(from==null||to<=from||UI.reduced()||!el.getClientRects().length){el.textContent=to;return;}
+  el.textContent=from;const r=el.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2;
+  const tp=UI._tap&&Date.now()-UI._tap.t<4000?UI._tap:{x:innerWidth/2,y:innerHeight*.55};
+  const n=Math.min(6,Math.max(2,Math.ceil((to-from)/20)));
+  for(let i=0;i<n;i++){const s=document.createElement('span');s.className='uigain';s.textContent=ic;document.body.append(s);
+    const sx=tp.x+(i-(n-1)/2)*14,sy=tp.y;
+    s.animate([{transform:`translate(${sx-10}px,${sy-10}px) scale(1)`,opacity:1},{transform:`translate(${(sx+tx)/2-10}px,${Math.min(sy,ty)-40}px) scale(1.15)`,opacity:1,offset:.45},{transform:`translate(${tx-10}px,${ty-10}px) scale(.6)`,opacity:.3}],
+      {duration:380,delay:i*25,easing:'ease-in',fill:'forwards'}).onfinish=()=>s.remove();}
+  const t0=performance.now()+300,D=200;const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/D));el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(step);else{el.textContent=to;const c=el.closest('.cur')||el;c.classList.add('uigot');setTimeout(()=>c.classList.remove('uigot'),300);}};
+  requestAnimationFrame(step);};

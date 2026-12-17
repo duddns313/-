@@ -50,7 +50,7 @@ function bindDustShop(V){const q=s=>V.querySelector(s);
       ${picks.length?`<div class="dslist">${picks.map(c=>`<button type="button" class="lv" data-cid="${c.id}"><img class="spr" src="${c.dex?spr(c.dex):''}" alt="" style="width:40px;height:40px;${c.dex?'':'display:none'}"><span class="li"><strong>${c.core?'⭐ ':''}${c.name}</strong><small>${RARITY[c.r].n} · 가루 ${CRAFT[c.r]}</small></span></button>`).join('')}</div>`:'<p>추천할 카드가 없어요. "만들 수 있는 카드 보기"에서 골라 보세요.</p>'}
       <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
     L.querySelectorAll('[data-cid]').forEach(b=>b.onclick=()=>{closeLayer();collectionDetail(b.dataset.cid,()=>showHome());});};
-  if(q('#dsPack'))q('#dsPack').onclick=()=>{if(SAVE.dust<DUST_PACK)return;SAVE.dust-=DUST_PACK;SAVE.tickets=(SAVE.tickets||0)+1;save();toast(`🎫 카드팩 1개를 얻었어요 (가루 -${DUST_PACK})`);showHome();};}
+  if(q('#dsPack'))q('#dsPack').onclick=()=>{if(SAVE.dust<DUST_PACK)return;SAVE.dust-=DUST_PACK;SAVE.tickets=(SAVE.tickets||0)+1;save();toast(`🎫 카드팩 1개를 얻었어요 (가루 -${DUST_PACK})`,'gain');showHome();};}
 function viewCards(){
   const V=$('#view');
   const have=COLLECTIBLE.filter(c=>owned(c.id)).length,cores=COLLECTIBLE.filter(c=>c.core),coreHave=cores.filter(c=>owned(c.id)).length;

@@ -116,7 +116,7 @@ function puzzleRules(spec){const out=(spec.rules||[]).map(r=>{const [i,n,t]=PA.R
 function showPuzzleRules(spec){const R=puzzleRules(spec);if(!R.length)return;
   openLayer(`<div class="sheet"><h3>📜 이번 판 규칙</h3>${R.map(r=>`<div class="rulerow"><span class="ri">${r.i}</span><div><b>${r.n}</b><p>${r.t}</p></div></div>`).join('')}<div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}
 function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
-  if(!d||!deckCheck(d.list).ok){showHome('decks');toast('보스전은 내 덱으로 싸워요. 덱 탭에서 30장을 채워 주세요.');return;}
+  if(!d||!deckCheck(d.list).ok){showHome('decks');toast('보스전은 내 덱으로 싸워요. 덱 탭에서 30장을 채워 주세요.','warn');return;}
   enterAdv(ch);const foe=advFoe(ch,s);
   // 모험 전용 카드(모험 보상): 보스전에서는 가진 만큼 내 덱에 자동으로 더해져 함께 싸운다
   const pals=STORY_CARDS.filter(c=>owned(c.id)).map(c=>c.id);
@@ -156,9 +156,9 @@ function puzzleSurvey(ch,s,result,done){
   L.querySelectorAll('.sv-star').forEach(b=>b.onclick=()=>{A.fun=+b.dataset.v;L.querySelectorAll('.sv-star').forEach(x=>x.classList.toggle('on',+x.dataset.v<=A.fun));});
   L.querySelectorAll('.sv-row:not(.sv-stars)').forEach(r=>r.querySelectorAll('.sv-opt').forEach(b=>b.onclick=()=>{A[r.dataset.q]=b.dataset.v;r.querySelectorAll('.sv-opt').forEach(x=>x.classList.toggle('on',x===b));}));
   const t0=Date.now();const empty=()=>!A.fun&&!A.diff&&!A.aha&&!L.querySelector('.sv-note').value.trim();
-  const finish=send=>{if(Date.now()-t0<700)return;if(send&&empty()){toast('하나라도 골라 주세요 (안 하려면 건너뛰기)');return;}if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
+  const finish=send=>{if(Date.now()-t0<700)return;if(send&&empty()){toast('하나라도 골라 주세요 (안 하려면 건너뛰기)','warn');return;}if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
       if(CLOUD.db&&CLOUD.uid){const n=SAVE.svN=(SAVE.svN||0)+1;save();CLOUD.db.doc('data/users/'+CLOUD.uid+'/survey-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,tries:st.tries,fails:st.fails,hints:st.hints,...A}).catch(e=>console.warn('survey',e));}
-      toast('고마워요! 퍼즐 고치는 데 쓸게요.');}
+      toast('고마워요! 퍼즐 고치는 데 쓸게요.','ok');}
     closeLayer();done();};
   L.querySelector('#svSend').onclick=()=>finish(true);L.querySelector('#svSkip').onclick=()=>finish(false);}
 function advExit(id){if(G&&G.puzzle&&!G.over){recordPuzzle('quit');const ch=chOf(G.adv.ch),s=ch.stages[G.adv.i];if(pStat(ch,s).fails>=2||pStat(ch,s).tries>=3){const h=$('#advHud');if(h)h.hidden=true;PA.unseedRng();closeLayer();showHome('battle');puzzleSurvey(ch,s,'quit',()=>advSheet(id));return;}}const h=$('#advHud');if(h)h.hidden=true;PA.unseedRng();closeLayer();showHome('battle');advSheet(id);}

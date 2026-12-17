@@ -379,7 +379,7 @@ function leagueBonus(gym,lv){const b=PA.gymBonus(gym,lv),a=LEAGUE_ADJ[lv]||{};b.
 function startBattle(gym,level=1,run=null){
   {const h=$('#advHud');if(h)h.hidden=true;}
   const d=SAVE.decks[SAVE.active];
-  if(!d||!deckCheck(d.list).ok){showHome('decks');toast('대전에 쓸 덱이 완성되지 않았어요. 덱 탭에서 30장을 채워 주세요.');return;}
+  if(!d||!deckCheck(d.list).ok){showHome('decks');toast('대전에 쓸 덱이 완성되지 않았어요. 덱 탭에서 30장을 채워 주세요.','warn');return;}
   closeLayer();$('#home').hidden=true;$('#editor').hidden=true;$('#game').hidden=false;
   const L=PA.LEVELS[level-1];
   const first=newGame(d.list,{...gym,list:PA.gymDeck(gym,level),smart:L.smart},{meSmart:2,aiBonus:run?leagueBonus(gym,level):PA.gymBonus(gym,level)});

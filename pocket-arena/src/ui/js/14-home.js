@@ -12,7 +12,7 @@ function showHome(tab){UI.closeMode();{const rg=$('#rogue');if(rg){rg.hidden=tru
   $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;document.body.classList.remove('battle');SND.stopBgm();SND.music('town');
   document.body.dataset.tab=TAB;applyStyle();document.body.dataset.tod=timeOfDay();
   refreshFree();refreshWonder();ensureDaily();save();
-  $('#cCoin').textContent=SAVE.coins;$('#cDust').textContent=SAVE.dust;
+  UI.gainTo($('#cCoin'),SAVE.coins,'🪙');$('#cDust').textContent=SAVE.dust;
   document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===TAB);const dot=b.querySelector('.dot');if(dot)dot.remove();});
   const dot=tab=>{const s=document.createElement('span');s.className='dot';document.querySelector(`#tabs [data-tab="${tab}"] .ti`).append(s);};
   if(SAVE.freeReady>0||SAVE.tickets>0||SAVE.wonder.energy>0)dot('packs');
@@ -86,7 +86,7 @@ function missionsSheet(){ensureDaily();const D=SAVE.daily;
       ${done&&!m.claimed?`<button type="button" class="mbtn" data-claim="${i}">받기</button>`:!m.claimed&&!D.rerolled?`<button type="button" class="mbtn ghostb" data-reroll="${i}">↻</button>`:''}</div>`;}).join('');
   const L=openLayer(`<div class="sheet"><h3>📋 오늘의 미션 ${D.list.filter(m=>m.claimed).length}/3</h3><div style="display:flex;flex-direction:column;gap:6px">${rows}</div>
     <p class="hint" style="margin:8px 0 0">${D.bonus?'✓ 보너스 받음':`3개 모두: ${rewardText(DAILY_BONUS)}`}</p><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  L.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();missionsSheet();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>보너스 ${rewardText(DAILY_BONUS)}`:''}`);});
+  L.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();missionsSheet();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>보너스 ${rewardText(DAILY_BONUS)}`:''}`,'gain');});
   L.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();missionsSheet();});}
 function viewBattle(){
   const V=$('#view');
@@ -143,7 +143,7 @@ function viewBattle(){
   };
   const nb=V.querySelector('#hNext');if(nb)nb.onclick=()=>next.g.league?leagueSheet(next.g.league):startBattle(next.g,next.lv);
   V.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{if(b.dataset.reg==='johto'&&!johtoOpen){toast('🏆 포켓몬 리그(사천왕 4연전 → 챔피언)를 ★1 이상으로 제패하면 성도 지방으로 갈 수 있어요.');return;}SAVE.mapRegion=b.dataset.reg;save();const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;});
-  V.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>오늘 미션을 모두 끝냈어요! 보너스 ${rewardText(DAILY_BONUS)}`:''}`);});
+  V.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>오늘 미션을 모두 끝냈어요! 보너스 ${rewardText(DAILY_BONUS)}`:''}`,'gain');});
   V.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();});
   V.querySelector('#hPartner').onclick=partnerSheet;V.querySelector('#hStyle').onclick=()=>styleShop();
   V.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>advSheet(b.dataset.adv));

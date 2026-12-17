@@ -26,7 +26,7 @@ function arHome(){const S=AR(),r=S.run,st=S.stats;
   arBind(R);R.querySelector('#arRew').onclick=arRewardSheet;R.querySelector('#arRules').onclick=arRules;
   const c=R.querySelector('#arCont');if(c)c.onclick=arRoute;
   const n=R.querySelector('#arNew');if(n)n.onclick=arStart;}
-function arStart(){const S=AR();if(SAVE.coins<ARA.FEE){toast(`코인이 모자라요 (🪙${ARA.FEE} 필요)`);return;}
+function arStart(){const S=AR();if(SAVE.coins<ARA.FEE){toast(`코인이 모자라요 (🪙${ARA.FEE} 필요)`,'warn');return;}
   SAVE.coins-=ARA.FEE;S.run={phase:'draft',draft:ARA.newDraft(),wins:0,losses:0,res:[],foes:[],blogs:[],t:Date.now()};arSel=null;save();arDraft();}
 function arRules(){openLayer(`<div class="sheet bgrules"><h3>🎟️ 드래프트 아레나 규칙</h3><ul>
   <li>참가비 🪙${ARA.FEE}. 모든 카드 중에서 3장이 나오면 1장을 골라 덱에 넣어요. 30장이 될 때까지 반복해요.</li>
@@ -67,7 +67,7 @@ function arCurve(list){const n=[0,0,0,0,0,0,0,0];list.forEach(id=>n[Math.min(7,C
 function arDeckSheet(list,title='지금 덱'){const cnt=ARA.countOf(list),ids=Object.keys(cnt).sort((a,b)=>CARDS[a].cost-CARDS[b].cost||CARDS[a].name.localeCompare(CARDS[b].name));
   const L=openLayer(`<div class="sheet"><h3>${title} · ${list.length}장</h3>${list.length?`<div class="ar-deck">${ids.map(id=>`<button type="button" data-cd="${id}">${cardFace(CARDS[id],{w:76,fin:null,count:cnt[id]>1?cnt[id]:null})}</button>`).join('')}</div>`:'<p class="muted">아직 비어 있어요</p>'}
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  L.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const c=CARDS[b.dataset.cd];toast(`<b>${c.name}</b><br>${cardText(c)||(c.kind==='pokemon'?`공격 ${c.atk} · 체력 ${c.hp}`:'')}`);});}
+  L.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const c=CARDS[b.dataset.cd];toastBox(`<b>${c.name}</b><br>${cardText(c)||(c.kind==='pokemon'?`공격 ${c.atk} · 체력 ${c.hp}`:'')}`);});}
 function arFinishDraft(){const r=AR().run;r.deck=[...r.draft.list];r.phase='play';arNextFoe(r);save();arLobby();}
 function arNextFoe(r){const used=new Set(r.foes),pool=PA.GYMS.filter(g=>!used.has(g.id));const g=(pool.length?pool:PA.GYMS)[Math.floor(Math.random()*(pool.length||PA.GYMS.length))];
   r.next={g:g.id,list:ARA.aiDraft(g.concept),smart:ARA.AI_SMART(r.wins)};}

@@ -6,8 +6,16 @@ const UI={mode:null,err:{last:0,busy:false,dead:false,logged:0}};
 /* 지금 어느 모드인지 (오류 기록용) */
 UI.curMode=()=>{if(UI.mode)return UI.mode;try{if(G)return G.arena?'ar':G.puzzle?'adv':'cb';const r=$('#rogue');if(r&&!r.hidden&&r.firstElementChild)return 'rogue:'+String(r.firstElementChild.className).slice(0,24);}catch(e){console.warn(e);}return 'home';};
 /* 위에서 내려왔다가 잠시 뒤 올라가는 한 줄 띠 (B2에서 넓힘) */
-UI.band=(msg,kind)=>{let box=document.getElementById('uiBands');if(!box){box=document.createElement('div');box.id='uiBands';document.body.append(box);}
-  const b=document.createElement('div');b.className='uiband'+(kind?' k-'+kind:'');b.textContent=msg;b.onclick=()=>b.remove();box.append(b);setTimeout(()=>b.classList.add('out'),2200);setTimeout(()=>b.remove(),2600);return b;};
+/* (B2) 종류: info 💬 · gain 🎁 · ok ✅ · warn ⚠  — 한 번에 하나씩 줄 서서, 약 2초 보이고 누르면 바로 닫힘 */
+UI.BAND_IC={info:'💬',gain:'🎁',ok:'✅',warn:'⚠'};UI._bq=[];UI._bon=null;
+UI.band=(msg,kind,o={})=>{UI._bq.push({msg,kind:kind||'info',html:o.html});if(!UI._bon)UI._bandNext();};
+UI._bandNext=()=>{const it=UI._bq.shift();UI._bon=null;if(!it)return;
+  let box=document.getElementById('uiBands');if(!box){box=document.createElement('div');box.id='uiBands';document.body.append(box);}
+  const b=document.createElement('div');b.className='uiband k-'+it.kind;b.setAttribute('role','status');
+  const ic=document.createElement('i');ic.textContent=UI.BAND_IC[it.kind]||'';const t=document.createElement('span');
+  if(it.html)t.innerHTML=String(it.msg).replace(/<br\s*\/?>/g,' · ');else t.textContent=it.msg;b.append(ic,t);box.append(b);UI._bon=b;
+  let done=false;const close=()=>{if(done)return;done=true;b.classList.add('out');setTimeout(()=>{b.remove();UI._bandNext();},UI.reduced&&UI.reduced()?0:250);};
+  b.onclick=close;const len=(t.textContent||'').length;setTimeout(close,Math.min(3600,2000+Math.max(0,len-30)*30));return b;};
 /* 페이지 전체 오류 · 처리 안 된 비동기 오류 → 즉시 저장 → 창 닫기 → 홈 → 한 줄 */
 UI.fatal=ev=>{const E=UI.err;if(E.dead)return;
   const er=ev&&(ev.error||ev.reason)||ev,msg=String((er&&er.message)||(ev&&ev.message)||er||'오류').slice(0,160);
@@ -18,7 +26,7 @@ UI.fatal=ev=>{const E=UI.err;if(E.dead)return;
   if(E.busy){E.dead=true;return;}E.busy=true;
   try{saveNow();}catch(x){console.warn('save on error',x);}
   try{closeLayer();UI.mode=null;if(UI.closeMode)UI.closeMode();showHome('battle');}catch(x){E.dead=true;E.busy=false;console.warn('home after error failed',x);return;}
-  E.busy=false;UI.band('⚠ 문제가 생겨 홈으로 돌아왔어','warn');};
+  E.busy=false;UI.band('문제가 생겨 홈으로 돌아왔어','warn');};
 addEventListener('error',UI.fatal);
 addEventListener('unhandledrejection',UI.fatal);
 /* 개발용: 일부러 오류 내기 (window.__arena.devCrash()) */

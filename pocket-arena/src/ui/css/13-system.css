@@ -138,7 +138,7 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .next .nlead{height:104px;right:62px}.next .ace{width:98px;height:98px;right:-22px;bottom:-16px}
 
 /* 한 줄 알림 띠 (UI.band) */
-#uiBands{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#uiBands{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .uiband{pointer-events:auto;max-width:min(92vw,420px);padding:10px 16px;border-radius:14px;background:#1d2340f0;color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 18px #0006;animation:uibIn .25s ease-out;transition:transform .25s,opacity .25s}
 .uiband.out{transform:translateY(-120%);opacity:0}
 .uiband.k-warn{border:2px solid #ff6b5b}
@@ -163,3 +163,7 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 #advHud .uitop{position:static;background:none;padding:0;min-height:44px}
 #advHud .uitop>button{padding:0;width:44px;height:44px;font-size:20px;border-radius:12px}
 #advHud .uit-mid{justify-content:flex-start}#advHud .uit-title{color:#ffd86b;font-size:14px}
+.uiband{display:flex;align-items:center;gap:8px;cursor:pointer}.uiband>i{font-style:normal;font-size:16px;flex:none}
+.uiband.k-gain{border:2px solid #3ccf6e}.uiband.k-ok{border:2px solid #6fb7ff}
+.uigain{position:fixed;z-index:9998;pointer-events:none;font-size:20px;left:0;top:0;will-change:transform}
+.cur{transition:transform .25s}.cur.uigot{transform:scale(1.18);color:#7dffa5}

@@ -1770,7 +1770,7 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .next .nlead{height:104px;right:62px}.next .ace{width:98px;height:98px;right:-22px;bottom:-16px}
 
 /* 한 줄 알림 띠 (UI.band) */
-#uiBands{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#uiBands{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .uiband{pointer-events:auto;max-width:min(92vw,420px);padding:10px 16px;border-radius:14px;background:#1d2340f0;color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 18px #0006;animation:uibIn .25s ease-out;transition:transform .25s,opacity .25s}
 .uiband.out{transform:translateY(-120%);opacity:0}
 .uiband.k-warn{border:2px solid #ff6b5b}
@@ -1795,6 +1795,10 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 #advHud .uitop{position:static;background:none;padding:0;min-height:44px}
 #advHud .uitop>button{padding:0;width:44px;height:44px;font-size:20px;border-radius:12px}
 #advHud .uit-mid{justify-content:flex-start}#advHud .uit-title{color:#ffd86b;font-size:14px}
+.uiband{display:flex;align-items:center;gap:8px;cursor:pointer}.uiband>i{font-style:normal;font-size:16px;flex:none}
+.uiband.k-gain{border:2px solid #3ccf6e}.uiband.k-ok{border:2px solid #6fb7ff}
+.uigain{position:fixed;z-index:9998;pointer-events:none;font-size:20px;left:0;top:0;will-change:transform}
+.cur{transition:transform .25s}.cur.uigot{transform:scale(1.18);color:#7dffa5}
 /* 드래프트 아레나 (모양은 .bg 화면을 같이 씀) */
 .ar .ar-hero{background:linear-gradient(135deg,#a0522d,#6b2f7a)}
 .ar-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -2103,7 +2107,7 @@ function adoptSave(s){
   SAVE=s;document.body.classList.toggle("calm",!!SAVE.calm);
   migrate();saveNow();closeLayer();$('#tabs').hidden=false;showHome('battle');
   const cards=Object.values(SAVE.collection).reduce((a,b)=>a+b,0),badges=Object.keys(SAVE.clears||{}).length;
-  toast(`계정에 저장된 진행을 불러왔어요! (카드 ${cards}장 · 클리어 ${badges}곳)`);cloudMark(true);
+  toastBox(`계정에 저장된 진행을 불러왔어요! (카드 ${cards}장 · 클리어 ${badges}곳)`);cloudMark(true);
 }
 async function cloudInit(){
   if(!window.claude||!window.claude.use)return;
@@ -2466,8 +2470,16 @@ const UI={mode:null,err:{last:0,busy:false,dead:false,logged:0}};
 /* 지금 어느 모드인지 (오류 기록용) */
 UI.curMode=()=>{if(UI.mode)return UI.mode;try{if(G)return G.arena?'ar':G.puzzle?'adv':'cb';const r=$('#rogue');if(r&&!r.hidden&&r.firstElementChild)return 'rogue:'+String(r.firstElementChild.className).slice(0,24);}catch(e){console.warn(e);}return 'home';};
 /* 위에서 내려왔다가 잠시 뒤 올라가는 한 줄 띠 (B2에서 넓힘) */
-UI.band=(msg,kind)=>{let box=document.getElementById('uiBands');if(!box){box=document.createElement('div');box.id='uiBands';document.body.append(box);}
-  const b=document.createElement('div');b.className='uiband'+(kind?' k-'+kind:'');b.textContent=msg;b.onclick=()=>b.remove();box.append(b);setTimeout(()=>b.classList.add('out'),2200);setTimeout(()=>b.remove(),2600);return b;};
+/* (B2) 종류: info 💬 · gain 🎁 · ok ✅ · warn ⚠  — 한 번에 하나씩 줄 서서, 약 2초 보이고 누르면 바로 닫힘 */
+UI.BAND_IC={info:'💬',gain:'🎁',ok:'✅',warn:'⚠'};UI._bq=[];UI._bon=null;
+UI.band=(msg,kind,o={})=>{UI._bq.push({msg,kind:kind||'info',html:o.html});if(!UI._bon)UI._bandNext();};
+UI._bandNext=()=>{const it=UI._bq.shift();UI._bon=null;if(!it)return;
+  let box=document.getElementById('uiBands');if(!box){box=document.createElement('div');box.id='uiBands';document.body.append(box);}
+  const b=document.createElement('div');b.className='uiband k-'+it.kind;b.setAttribute('role','status');
+  const ic=document.createElement('i');ic.textContent=UI.BAND_IC[it.kind]||'';const t=document.createElement('span');
+  if(it.html)t.innerHTML=String(it.msg).replace(/<br\s*\/?>/g,' · ');else t.textContent=it.msg;b.append(ic,t);box.append(b);UI._bon=b;
+  let done=false;const close=()=>{if(done)return;done=true;b.classList.add('out');setTimeout(()=>{b.remove();UI._bandNext();},UI.reduced&&UI.reduced()?0:250);};
+  b.onclick=close;const len=(t.textContent||'').length;setTimeout(close,Math.min(3600,2000+Math.max(0,len-30)*30));return b;};
 /* 페이지 전체 오류 · 처리 안 된 비동기 오류 → 즉시 저장 → 창 닫기 → 홈 → 한 줄 */
 UI.fatal=ev=>{const E=UI.err;if(E.dead)return;
   const er=ev&&(ev.error||ev.reason)||ev,msg=String((er&&er.message)||(ev&&ev.message)||er||'오류').slice(0,160);
@@ -2478,7 +2490,7 @@ UI.fatal=ev=>{const E=UI.err;if(E.dead)return;
   if(E.busy){E.dead=true;return;}E.busy=true;
   try{saveNow();}catch(x){console.warn('save on error',x);}
   try{closeLayer();UI.mode=null;if(UI.closeMode)UI.closeMode();showHome('battle');}catch(x){E.dead=true;E.busy=false;console.warn('home after error failed',x);return;}
-  E.busy=false;UI.band('⚠ 문제가 생겨 홈으로 돌아왔어','warn');};
+  E.busy=false;UI.band('문제가 생겨 홈으로 돌아왔어','warn');};
 addEventListener('error',UI.fatal);
 addEventListener('unhandledrejection',UI.fatal);
 /* 개발용: 일부러 오류 내기 (window.__arena.devCrash()) */
@@ -2546,6 +2558,22 @@ UI.bindTop=(R,back)=>{R.querySelectorAll('[data-top]').forEach(bar=>{const o=UI.
 UI.menuSheet=(items,head)=>{const L=openLayer(`<div class="sheet uimenu">${head?`<div class="uim-head">${head}</div>`:''}${items.filter(Boolean).map((x,i)=>`<button type="button" class="uim-row${x.lose?' lose':''}" data-i="${i}"><i>${x.ic}</i><span>${x.t}</span></button>`).join('')}<div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
   const list=items.filter(Boolean);L.querySelectorAll('.uim-row').forEach(b=>{const x=list[+b.dataset.i];b.onclick=()=>{if(x.lose)return UI.armTap(b,()=>{closeLayer();x.fn();});if(!x.keep)closeLayer();x.fn(b);};});return L;};
 UI.sndItem=after=>({ic:sndIcon(),t:'소리 · 화면',keep:1,fn:()=>soundSheet(()=>{const c=$('#cSnd');if(c)c.textContent=sndIcon();after&&after();})});
+
+/* ---------- (B2) 받은 코인·티켓이 위쪽 숫자로 날아감 ----------
+   UI.gainTo(el, to, ic): el 숫자를 to로. 늘었으면 아이콘 몇 개가 마지막으로 누른 자리(없으면 화면 가운데)에서 el로 0.5초 안에 날아가고 숫자가 오름.
+   동작 줄이기면 숫자만. 처음 그릴 때(이전 값 모름)는 바로 씀. */
+UI._tap=null;addEventListener('pointerdown',e=>{UI._tap={x:e.clientX,y:e.clientY,t:Date.now()};},true);
+UI.gainTo=(el,to,ic)=>{if(!el)return;const from=el.dataset.v!=null?+el.dataset.v:null;el.dataset.v=to;
+  if(from==null||to<=from||UI.reduced()||!el.getClientRects().length){el.textContent=to;return;}
+  el.textContent=from;const r=el.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2;
+  const tp=UI._tap&&Date.now()-UI._tap.t<4000?UI._tap:{x:innerWidth/2,y:innerHeight*.55};
+  const n=Math.min(6,Math.max(2,Math.ceil((to-from)/20)));
+  for(let i=0;i<n;i++){const s=document.createElement('span');s.className='uigain';s.textContent=ic;document.body.append(s);
+    const sx=tp.x+(i-(n-1)/2)*14,sy=tp.y;
+    s.animate([{transform:`translate(${sx-10}px,${sy-10}px) scale(1)`,opacity:1},{transform:`translate(${(sx+tx)/2-10}px,${Math.min(sy,ty)-40}px) scale(1.15)`,opacity:1,offset:.45},{transform:`translate(${tx-10}px,${ty-10}px) scale(.6)`,opacity:.3}],
+      {duration:380,delay:i*25,easing:'ease-in',fill:'forwards'}).onfinish=()=>s.remove();}
+  const t0=performance.now()+300,D=200;const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/D));el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(step);else{el.textContent=to;const c=el.closest('.cur')||el;c.classList.add('uigot');setTimeout(()=>c.classList.remove('uigot'),300);}};
+  requestAnimationFrame(step);};
 /* ---------- 겹창 ---------- */
 function openLayer(html,cls=''){
   const L=$('#layer');L.innerHTML=`<div class="veil ${cls}">${html}</div>`;
@@ -2553,7 +2581,9 @@ function openLayer(html,cls=''){
   L.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeLayer);return L;
 }
 function closeLayer(){$('#layer').innerHTML='';}
-function toast(msg){openLayer(`<div class="sheet"><p>${msg}</p><div class="btns"><button type="button" class="btn" data-close>확인</button></div></div>`);}
+/* (B2) 그냥 알림 → 위쪽 띠. 꼭 멈춰 봐야 하는 것만 toastBox(확인 창) */
+function toast(msg,kind){UI.band(msg,kind||'info',{html:1});}
+function toastBox(msg){openLayer(`<div class="sheet"><p>${msg}</p><div class="btns"><button type="button" class="btn" data-close>확인</button></div></div>`);}
 function rulesHTML(){
   return `<div class="rules">
     <div>상대 트레이너의 <b>체력 30</b>을 먼저 0으로 만들면 이겨요.</div>
@@ -3040,7 +3070,7 @@ function leagueBonus(gym,lv){const b=PA.gymBonus(gym,lv),a=LEAGUE_ADJ[lv]||{};b.
 function startBattle(gym,level=1,run=null){
   {const h=$('#advHud');if(h)h.hidden=true;}
   const d=SAVE.decks[SAVE.active];
-  if(!d||!deckCheck(d.list).ok){showHome('decks');toast('대전에 쓸 덱이 완성되지 않았어요. 덱 탭에서 30장을 채워 주세요.');return;}
+  if(!d||!deckCheck(d.list).ok){showHome('decks');toast('대전에 쓸 덱이 완성되지 않았어요. 덱 탭에서 30장을 채워 주세요.','warn');return;}
   closeLayer();$('#home').hidden=true;$('#editor').hidden=true;$('#game').hidden=false;
   const L=PA.LEVELS[level-1];
   const first=newGame(d.list,{...gym,list:PA.gymDeck(gym,level),smart:L.smart},{meSmart:2,aiBonus:run?leagueBonus(gym,level):PA.gymBonus(gym,level)});
@@ -3181,7 +3211,7 @@ function puzzleRules(spec){const out=(spec.rules||[]).map(r=>{const [i,n,t]=PA.R
 function showPuzzleRules(spec){const R=puzzleRules(spec);if(!R.length)return;
   openLayer(`<div class="sheet"><h3>📜 이번 판 규칙</h3>${R.map(r=>`<div class="rulerow"><span class="ri">${r.i}</span><div><b>${r.n}</b><p>${r.t}</p></div></div>`).join('')}<div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}
 function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
-  if(!d||!deckCheck(d.list).ok){showHome('decks');toast('보스전은 내 덱으로 싸워요. 덱 탭에서 30장을 채워 주세요.');return;}
+  if(!d||!deckCheck(d.list).ok){showHome('decks');toast('보스전은 내 덱으로 싸워요. 덱 탭에서 30장을 채워 주세요.','warn');return;}
   enterAdv(ch);const foe=advFoe(ch,s);
   // 모험 전용 카드(모험 보상): 보스전에서는 가진 만큼 내 덱에 자동으로 더해져 함께 싸운다
   const pals=STORY_CARDS.filter(c=>owned(c.id)).map(c=>c.id);
@@ -3221,9 +3251,9 @@ function puzzleSurvey(ch,s,result,done){
   L.querySelectorAll('.sv-star').forEach(b=>b.onclick=()=>{A.fun=+b.dataset.v;L.querySelectorAll('.sv-star').forEach(x=>x.classList.toggle('on',+x.dataset.v<=A.fun));});
   L.querySelectorAll('.sv-row:not(.sv-stars)').forEach(r=>r.querySelectorAll('.sv-opt').forEach(b=>b.onclick=()=>{A[r.dataset.q]=b.dataset.v;r.querySelectorAll('.sv-opt').forEach(x=>x.classList.toggle('on',x===b));}));
   const t0=Date.now();const empty=()=>!A.fun&&!A.diff&&!A.aha&&!L.querySelector('.sv-note').value.trim();
-  const finish=send=>{if(Date.now()-t0<700)return;if(send&&empty()){toast('하나라도 골라 주세요 (안 하려면 건너뛰기)');return;}if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
+  const finish=send=>{if(Date.now()-t0<700)return;if(send&&empty()){toast('하나라도 골라 주세요 (안 하려면 건너뛰기)','warn');return;}if(send){A.note=L.querySelector('.sv-note').value.trim().slice(0,500);(all[k]=all[k]||{})[result]={...A,ts:Date.now()};save();
       if(CLOUD.db&&CLOUD.uid){const n=SAVE.svN=(SAVE.svN||0)+1;save();CLOUD.db.doc('data/users/'+CLOUD.uid+'/survey-'+String(n%100).padStart(3,'0')).set({v:1,ts:Date.now(),n,ch:ch.id,stage:s.id,ver:s.ver||1,result,tries:st.tries,fails:st.fails,hints:st.hints,...A}).catch(e=>console.warn('survey',e));}
-      toast('고마워요! 퍼즐 고치는 데 쓸게요.');}
+      toast('고마워요! 퍼즐 고치는 데 쓸게요.','ok');}
     closeLayer();done();};
   L.querySelector('#svSend').onclick=()=>finish(true);L.querySelector('#svSkip').onclick=()=>finish(false);}
 function advExit(id){if(G&&G.puzzle&&!G.over){recordPuzzle('quit');const ch=chOf(G.adv.ch),s=ch.stages[G.adv.i];if(pStat(ch,s).fails>=2||pStat(ch,s).tries>=3){const h=$('#advHud');if(h)h.hidden=true;PA.unseedRng();closeLayer();showHome('battle');puzzleSurvey(ch,s,'quit',()=>advSheet(id));return;}}const h=$('#advHud');if(h)h.hidden=true;PA.unseedRng();closeLayer();showHome('battle');advSheet(id);}
@@ -3310,7 +3340,7 @@ function showHome(tab){UI.closeMode();{const rg=$('#rogue');if(rg){rg.hidden=tru
   $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;document.body.classList.remove('battle');SND.stopBgm();SND.music('town');
   document.body.dataset.tab=TAB;applyStyle();document.body.dataset.tod=timeOfDay();
   refreshFree();refreshWonder();ensureDaily();save();
-  $('#cCoin').textContent=SAVE.coins;$('#cDust').textContent=SAVE.dust;
+  UI.gainTo($('#cCoin'),SAVE.coins,'🪙');$('#cDust').textContent=SAVE.dust;
   document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===TAB);const dot=b.querySelector('.dot');if(dot)dot.remove();});
   const dot=tab=>{const s=document.createElement('span');s.className='dot';document.querySelector(`#tabs [data-tab="${tab}"] .ti`).append(s);};
   if(SAVE.freeReady>0||SAVE.tickets>0||SAVE.wonder.energy>0)dot('packs');
@@ -3384,7 +3414,7 @@ function missionsSheet(){ensureDaily();const D=SAVE.daily;
       ${done&&!m.claimed?`<button type="button" class="mbtn" data-claim="${i}">받기</button>`:!m.claimed&&!D.rerolled?`<button type="button" class="mbtn ghostb" data-reroll="${i}">↻</button>`:''}</div>`;}).join('');
   const L=openLayer(`<div class="sheet"><h3>📋 오늘의 미션 ${D.list.filter(m=>m.claimed).length}/3</h3><div style="display:flex;flex-direction:column;gap:6px">${rows}</div>
     <p class="hint" style="margin:8px 0 0">${D.bonus?'✓ 보너스 받음':`3개 모두: ${rewardText(DAILY_BONUS)}`}</p><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  L.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();missionsSheet();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>보너스 ${rewardText(DAILY_BONUS)}`:''}`);});
+  L.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();missionsSheet();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>보너스 ${rewardText(DAILY_BONUS)}`:''}`,'gain');});
   L.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();missionsSheet();});}
 function viewBattle(){
   const V=$('#view');
@@ -3441,7 +3471,7 @@ function viewBattle(){
   };
   const nb=V.querySelector('#hNext');if(nb)nb.onclick=()=>next.g.league?leagueSheet(next.g.league):startBattle(next.g,next.lv);
   V.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{if(b.dataset.reg==='johto'&&!johtoOpen){toast('🏆 포켓몬 리그(사천왕 4연전 → 챔피언)를 ★1 이상으로 제패하면 성도 지방으로 갈 수 있어요.');return;}SAVE.mapRegion=b.dataset.reg;save();const st=$('#view').scrollTop;showHome();$('#view').scrollTop=st;});
-  V.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>오늘 미션을 모두 끝냈어요! 보너스 ${rewardText(DAILY_BONUS)}`:''}`);});
+  V.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>오늘 미션을 모두 끝냈어요! 보너스 ${rewardText(DAILY_BONUS)}`:''}`,'gain');});
   V.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();});
   V.querySelector('#hPartner').onclick=partnerSheet;V.querySelector('#hStyle').onclick=()=>styleShop();
   V.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>advSheet(b.dataset.adv));
@@ -3802,7 +3832,7 @@ function bindDustShop(V){const q=s=>V.querySelector(s);
       ${picks.length?`<div class="dslist">${picks.map(c=>`<button type="button" class="lv" data-cid="${c.id}"><img class="spr" src="${c.dex?spr(c.dex):''}" alt="" style="width:40px;height:40px;${c.dex?'':'display:none'}"><span class="li"><strong>${c.core?'⭐ ':''}${c.name}</strong><small>${RARITY[c.r].n} · 가루 ${CRAFT[c.r]}</small></span></button>`).join('')}</div>`:'<p>추천할 카드가 없어요. "만들 수 있는 카드 보기"에서 골라 보세요.</p>'}
       <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
     L.querySelectorAll('[data-cid]').forEach(b=>b.onclick=()=>{closeLayer();collectionDetail(b.dataset.cid,()=>showHome());});};
-  if(q('#dsPack'))q('#dsPack').onclick=()=>{if(SAVE.dust<DUST_PACK)return;SAVE.dust-=DUST_PACK;SAVE.tickets=(SAVE.tickets||0)+1;save();toast(`🎫 카드팩 1개를 얻었어요 (가루 -${DUST_PACK})`);showHome();};}
+  if(q('#dsPack'))q('#dsPack').onclick=()=>{if(SAVE.dust<DUST_PACK)return;SAVE.dust-=DUST_PACK;SAVE.tickets=(SAVE.tickets||0)+1;save();toast(`🎫 카드팩 1개를 얻었어요 (가루 -${DUST_PACK})`,'gain');showHome();};}
 function viewCards(){
   const V=$('#view');
   const have=COLLECTIBLE.filter(c=>owned(c.id)).length,cores=COLLECTIBLE.filter(c=>c.core),coreHave=cores.filter(c=>owned(c.id)).length;
@@ -4463,7 +4493,7 @@ function rgShop(){const run=RGS().run;if(!run.shop||run.shop.node!==run.pos){run
   R.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy;
     if(k==='x'){if(S.removeUsed||run.coins<S.removePrice)return;rgRemovePick(run,()=>{run.coins-=S.removePrice;run.removed=(run.removed||0)+1;S.removeUsed=true;save();rgShop();});return;}
     const o=k[0]==='c'?S.cards[+k.slice(1)]:S.relics[+k.slice(1)];if(o.sold||run.coins<o.price)return;run.coins-=o.price;o.sold=true;
-    if(k[0]==='c')run.deck.push({id:o.id,up:false});else run.relics.push(o.id);save();toast(k[0]==='c'?`${RG.CARD[o.id].name}을(를) 배웠어요`:`${RG.RELICS[o.id].name}을(를) 얻었어요`);rgShop();});
+    if(k[0]==='c')run.deck.push({id:o.id,up:false});else run.relics.push(o.id);save();toast(k[0]==='c'?`${RG.CARD[o.id].name}을(를) 배웠어요`:`${RG.RELICS[o.id].name}을(를) 얻었어요`,'gain');rgShop();});
   R.querySelector('#rgLeave').onclick=()=>{run.shop=null;save();rgMap();};}
 function rgRemovePick(run,done){const L=openLayer(`<div class="sheet rgsheet"><h3>잊을 기술 고르기</h3><div class="rggrid">${run.deck.map((c,i)=>rgCardHTML(c,i)).join('')}</div><div class="btns"><button type="button" class="btn" data-close>취소</button></div></div>`);
   L.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;rgConfirmCard(run.deck[i],'이 기술을 잊을까요?','잊기',()=>{const c=run.deck.splice(i,1)[0];toast(`${RG.cardOf(c).name}을(를) 잊었어요`);done();},()=>rgRemovePick(run,done));});}
@@ -4482,7 +4512,7 @@ function rgEvent(ev){const run=RGS().run;if(ev)run.ev={node:run.pos,id:ev.id,sta
     if(ch.esc){const k=est.tries||0,p=Math.min(0.95,ch.esc.base+ch.esc.step*k),hp=ch.esc.hp+ch.esc.hpStep*k;run.hp=Math.max(1,run.hp-hp);
       if(RG.rnd()<p){run.ev=null;return rgDoEvent(ch.esc.win,'손끝에 무언가 잡혔다!');}est.tries=k+1;est.msg=`따끔! 체력 -${hp}… 아직 아무것도 없다.`;save();return rgEvent();}
     if(ch.search){const k=est.found||0;if(RG.rnd()<ch.search.chance[k]){const rest=ch.search.rewards.slice(k).reduce((o,r)=>{for(const [x,v] of Object.entries(r))o[x]=(o[x]||0)+(typeof v==='number'?v:0)||v;return o;},{});run.ev=null;
-        toast('독침붕이 깨어났다!');return rgDoEvent({fight:ch.search.fight,after:rest});}
+        toast('독침붕이 깨어났다!','warn');return rgDoEvent({fight:ch.search.fight,after:rest});}
       const rw=ch.search.rewards[k];est.found=k+1;const lines=rgApply(rw);est.msg=`찾았다! ${lines.join(' · ')}`;save();if(rw.card){run.pend={title:'❓ 찾았다!',lines,choices:RG.cardChoices(run,rw.card==='U'?'elite':rw.card==='R'?'boss':'normal'),then:'event'};save();return rgPend();}return rgEvent();}
     if(ch.next){const lines=rgApply(ch.fx||{});run.ev.stage=ch.next;est.msg=lines.join(' · ');save();return rgEvent();}
     const back=run.ev;run.ev=null;rgDoEvent(ch.fx||{},undefined,back);});}
@@ -5399,7 +5429,7 @@ function arHome(){const S=AR(),r=S.run,st=S.stats;
   arBind(R);R.querySelector('#arRew').onclick=arRewardSheet;R.querySelector('#arRules').onclick=arRules;
   const c=R.querySelector('#arCont');if(c)c.onclick=arRoute;
   const n=R.querySelector('#arNew');if(n)n.onclick=arStart;}
-function arStart(){const S=AR();if(SAVE.coins<ARA.FEE){toast(`코인이 모자라요 (🪙${ARA.FEE} 필요)`);return;}
+function arStart(){const S=AR();if(SAVE.coins<ARA.FEE){toast(`코인이 모자라요 (🪙${ARA.FEE} 필요)`,'warn');return;}
   SAVE.coins-=ARA.FEE;S.run={phase:'draft',draft:ARA.newDraft(),wins:0,losses:0,res:[],foes:[],blogs:[],t:Date.now()};arSel=null;save();arDraft();}
 function arRules(){openLayer(`<div class="sheet bgrules"><h3>🎟️ 드래프트 아레나 규칙</h3><ul>
   <li>참가비 🪙${ARA.FEE}. 모든 카드 중에서 3장이 나오면 1장을 골라 덱에 넣어요. 30장이 될 때까지 반복해요.</li>
@@ -5440,7 +5470,7 @@ function arCurve(list){const n=[0,0,0,0,0,0,0,0];list.forEach(id=>n[Math.min(7,C
 function arDeckSheet(list,title='지금 덱'){const cnt=ARA.countOf(list),ids=Object.keys(cnt).sort((a,b)=>CARDS[a].cost-CARDS[b].cost||CARDS[a].name.localeCompare(CARDS[b].name));
   const L=openLayer(`<div class="sheet"><h3>${title} · ${list.length}장</h3>${list.length?`<div class="ar-deck">${ids.map(id=>`<button type="button" data-cd="${id}">${cardFace(CARDS[id],{w:76,fin:null,count:cnt[id]>1?cnt[id]:null})}</button>`).join('')}</div>`:'<p class="muted">아직 비어 있어요</p>'}
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  L.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const c=CARDS[b.dataset.cd];toast(`<b>${c.name}</b><br>${cardText(c)||(c.kind==='pokemon'?`공격 ${c.atk} · 체력 ${c.hp}`:'')}`);});}
+  L.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const c=CARDS[b.dataset.cd];toastBox(`<b>${c.name}</b><br>${cardText(c)||(c.kind==='pokemon'?`공격 ${c.atk} · 체력 ${c.hp}`:'')}`);});}
 function arFinishDraft(){const r=AR().run;r.deck=[...r.draft.list];r.phase='play';arNextFoe(r);save();arLobby();}
 function arNextFoe(r){const used=new Set(r.foes),pool=PA.GYMS.filter(g=>!used.has(g.id));const g=(pool.length?pool:PA.GYMS)[Math.floor(Math.random()*(pool.length||PA.GYMS.length))];
   r.next={g:g.id,list:ARA.aiDraft(g.concept),smart:ARA.AI_SMART(r.wins)};}
@@ -5719,7 +5749,7 @@ function gdLogSheet(){const S=GDS(),r=S.run,tabs=[];if(r&&r.battle)tabs.push({t:
 /* ---------- 첫 실행: 스타터 덱 고르기 ---------- */
 function firstRun(){
   $('#home').hidden=false;$('#tabs').hidden=true;
-  $('#cCoin').textContent=SAVE.coins;$('#cDust').textContent=SAVE.dust;
+  UI.gainTo($('#cCoin'),SAVE.coins,'🪙');$('#cDust').textContent=SAVE.dust;
   const V=$('#view');
   V.innerHTML=`<div class="welcome"><div class="mons"><img class="spr" src="${spr(4)}" alt=""><img class="spr" src="${spr(7)}" alt=""><img class="spr" src="${spr(1)}" alt=""></div>
       <h1>포켓 아레나</h1><p>포켓몬 카드로 관동의 관장 9명에게 도전해요. 첫 덱을 고른 덱으로 시작하고, 스타터 덱 3종 · 기본 카드 세트 · 🪙${ECON.start} · 무료 카드팩 ${ECON.freeMax}개를 모두 받아요.</p></div>
@@ -5731,11 +5761,11 @@ function firstRun(){
     grantBasics();
     SAVE.decks=[k,...Object.keys(STARTERS).filter(x=>x!==k)].map(x=>({name:STARTERS[x].name,list:[...STARTERS[x].list]}));SAVE.active=0;delete SAVE.fresh;save();
     $('#tabs').hidden=false;showHome('packs');
-    toast(`${J.eul(d.name)} 골랐어요! 다른 스타터 덱 2개와 기본 카드 세트도 함께 받았어요. 막히는 관장이 있으면 덱을 바꿔 도전해 보세요. 먼저 무료 카드팩을 열어 볼까요?`);
+    toastBox(`${J.eul(d.name)} 골랐어요! 다른 스타터 덱 2개와 기본 카드 세트도 함께 받았어요. 막히는 관장이 있으면 덱을 바꿔 도전해 보세요. 먼저 무료 카드팩을 열어 볼까요?`);
   });
 }
 // 정지 그림 묶음을 받은 뒤 첫 화면을 그린다(깨진 그림이 잠깐 보이지 않게). 늦으면 1.5초 뒤 그냥 시작
-Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toast(SAVE.notice);delete SAVE.notice;save();}}});
+Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toastBox(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
 window.__arena={rgLogSheet,bgLogSheet,pkLogSheet,arLogSheet,gdLogSheet,arResult,gdAfter,UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();

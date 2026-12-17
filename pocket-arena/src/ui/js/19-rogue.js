@@ -414,7 +414,7 @@ function rgShop(){const run=RGS().run;if(!run.shop||run.shop.node!==run.pos){run
   R.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy;
     if(k==='x'){if(S.removeUsed||run.coins<S.removePrice)return;rgRemovePick(run,()=>{run.coins-=S.removePrice;run.removed=(run.removed||0)+1;S.removeUsed=true;save();rgShop();});return;}
     const o=k[0]==='c'?S.cards[+k.slice(1)]:S.relics[+k.slice(1)];if(o.sold||run.coins<o.price)return;run.coins-=o.price;o.sold=true;
-    if(k[0]==='c')run.deck.push({id:o.id,up:false});else run.relics.push(o.id);save();toast(k[0]==='c'?`${RG.CARD[o.id].name}을(를) 배웠어요`:`${RG.RELICS[o.id].name}을(를) 얻었어요`);rgShop();});
+    if(k[0]==='c')run.deck.push({id:o.id,up:false});else run.relics.push(o.id);save();toast(k[0]==='c'?`${RG.CARD[o.id].name}을(를) 배웠어요`:`${RG.RELICS[o.id].name}을(를) 얻었어요`,'gain');rgShop();});
   R.querySelector('#rgLeave').onclick=()=>{run.shop=null;save();rgMap();};}
 function rgRemovePick(run,done){const L=openLayer(`<div class="sheet rgsheet"><h3>잊을 기술 고르기</h3><div class="rggrid">${run.deck.map((c,i)=>rgCardHTML(c,i)).join('')}</div><div class="btns"><button type="button" class="btn" data-close>취소</button></div></div>`);
   L.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;rgConfirmCard(run.deck[i],'이 기술을 잊을까요?','잊기',()=>{const c=run.deck.splice(i,1)[0];toast(`${RG.cardOf(c).name}을(를) 잊었어요`);done();},()=>rgRemovePick(run,done));});}
@@ -433,7 +433,7 @@ function rgEvent(ev){const run=RGS().run;if(ev)run.ev={node:run.pos,id:ev.id,sta
     if(ch.esc){const k=est.tries||0,p=Math.min(0.95,ch.esc.base+ch.esc.step*k),hp=ch.esc.hp+ch.esc.hpStep*k;run.hp=Math.max(1,run.hp-hp);
       if(RG.rnd()<p){run.ev=null;return rgDoEvent(ch.esc.win,'손끝에 무언가 잡혔다!');}est.tries=k+1;est.msg=`따끔! 체력 -${hp}… 아직 아무것도 없다.`;save();return rgEvent();}
     if(ch.search){const k=est.found||0;if(RG.rnd()<ch.search.chance[k]){const rest=ch.search.rewards.slice(k).reduce((o,r)=>{for(const [x,v] of Object.entries(r))o[x]=(o[x]||0)+(typeof v==='number'?v:0)||v;return o;},{});run.ev=null;
-        toast('독침붕이 깨어났다!');return rgDoEvent({fight:ch.search.fight,after:rest});}
+        toast('독침붕이 깨어났다!','warn');return rgDoEvent({fight:ch.search.fight,after:rest});}
       const rw=ch.search.rewards[k];est.found=k+1;const lines=rgApply(rw);est.msg=`찾았다! ${lines.join(' · ')}`;save();if(rw.card){run.pend={title:'❓ 찾았다!',lines,choices:RG.cardChoices(run,rw.card==='U'?'elite':rw.card==='R'?'boss':'normal'),then:'event'};save();return rgPend();}return rgEvent();}
     if(ch.next){const lines=rgApply(ch.fx||{});run.ev.stage=ch.next;est.msg=lines.join(' · ');save();return rgEvent();}
     const back=run.ev;run.ev=null;rgDoEvent(ch.fx||{},undefined,back);});}

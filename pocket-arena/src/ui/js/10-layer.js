@@ -5,7 +5,9 @@ function openLayer(html,cls=''){
   L.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeLayer);return L;
 }
 function closeLayer(){$('#layer').innerHTML='';}
-function toast(msg){openLayer(`<div class="sheet"><p>${msg}</p><div class="btns"><button type="button" class="btn" data-close>확인</button></div></div>`);}
+/* (B2) 그냥 알림 → 위쪽 띠. 꼭 멈춰 봐야 하는 것만 toastBox(확인 창) */
+function toast(msg,kind){UI.band(msg,kind||'info',{html:1});}
+function toastBox(msg){openLayer(`<div class="sheet"><p>${msg}</p><div class="btns"><button type="button" class="btn" data-close>확인</button></div></div>`);}
 function rulesHTML(){
   return `<div class="rules">
     <div>상대 트레이너의 <b>체력 30</b>을 먼저 0으로 만들면 이겨요.</div>

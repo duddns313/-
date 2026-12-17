@@ -32,7 +32,7 @@ UI.resultSheet=o=>openLayer(`<div class="sheet${o.cls?' '+o.cls:''}"><div class=
    칩 숫자(n)가 바뀌면 0.25초 튐 (늘면 초록, 줄면 빨강). 판을 잃는 동작(lose)만 두 번 눌러 확정(2초 안). */
 UI._tops={};UI._tn=0;UI._chipPrev={};
 UI.top=o=>{const id=++UI._tn;UI._tops[id]=o;if(UI._tn>40)delete UI._tops[UI._tn-40];
-  const chips=(o.chips||[]).filter(Boolean).map(c=>`<span class="uit-chip" data-ck="${c.k}"${c.n!=null?` data-cn="${c.n}"`:''}><i>${c.ic}</i><b>${c.v}</b></span>`).join('');
+  const chips=(o.chips||[]).filter(Boolean).map(c=>`<span class="uit-chip" data-ck="${c.k}"${c.n!=null?` data-cn="${c.n}"`:''}><i>${UI.PX&&UI.PX[c.ic]?UI.ic(c.ic):c.ic}</i><b>${c.v}</b></span>`).join('');
   return `<div class="uitop" data-top="${id}"><button type="button" class="uit-back" aria-label="나가기">←</button><div class="uit-mid">${o.title?`<b class="uit-title">${o.title}</b>`:''}${chips}</div>${o.menu&&o.menu.length?'<button type="button" class="uit-menu" aria-label="메뉴">⚙</button>':'<span class="uit-sp"></span>'}</div>`;};
 /* 두 번 눌러 확정: 첫 누름에 빨간 테두리, 2초 안에 다시 누르면 실행 */
 UI.armTap=(el,fn)=>{if(el.classList.contains('arm')){el.classList.remove('arm');clearTimeout(el._arm);fn();return;}
@@ -55,7 +55,7 @@ UI.gainTo=(el,to,ic)=>{if(!el)return;const from=el.dataset.v!=null?+el.dataset.v
   el.textContent=from;const r=el.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2;
   const tp=UI._tap&&Date.now()-UI._tap.t<4000?UI._tap:{x:innerWidth/2,y:innerHeight*.55};
   const n=Math.min(6,Math.max(2,Math.ceil((to-from)/20)));
-  for(let i=0;i<n;i++){const s=document.createElement('span');s.className='uigain';s.textContent=ic;document.body.append(s);
+  for(let i=0;i<n;i++){const s=document.createElement('span');s.className='uigain';if(UI.PX&&UI.PX[ic])s.innerHTML=UI.ic(ic,20);else s.textContent=ic;document.body.append(s);
     const sx=tp.x+(i-(n-1)/2)*14,sy=tp.y;
     s.animate([{transform:`translate(${sx-10}px,${sy-10}px) scale(1)`,opacity:1},{transform:`translate(${(sx+tx)/2-10}px,${Math.min(sy,ty)-40}px) scale(1.15)`,opacity:1,offset:.45},{transform:`translate(${tx-10}px,${ty-10}px) scale(.6)`,opacity:.3}],
       {duration:380,delay:i*25,easing:'ease-in',fill:'forwards'}).onfinish=()=>s.remove();}
@@ -86,3 +86,21 @@ UI.t=ms=>ms/UI.speed();
 UI.speedBtn=()=>`<button type="button" class="uispd" data-spd aria-label="전투 속도">${UI.SPD_IC[UI.speed()]}</button>`;
 UI.syncSpeed=()=>document.querySelectorAll('[data-spd]').forEach(x=>{x.textContent=UI.SPD_IC[UI.speed()];x.classList.toggle('fast',UI.speed()>1);});
 UI.bindSpeed=R=>{(R||document).querySelectorAll('[data-spd]').forEach(b=>{if(b._spd)return;b._spd=1;b.onclick=e=>{e.stopPropagation();const s=UI.speed();SAVE.speed=UI.SPD[(UI.SPD.indexOf(s)+1)%UI.SPD.length];save();UI.syncSpeed();};});UI.syncSpeed();};
+
+/* ---------- (B6) 같은 크기 픽셀 아이콘 12개 (10×10) ----------
+   UI.ic(name) → <svg class="pxi">. 글자 라벨 없이 쓴다. 몬스터 그림은 건드리지 않음. */
+UI.PX={
+  hp:{c:{r:'#ff4d3d',d:'#a3221a',w:'#ffd0c8'},m:['..........','.rr...rr..','rwrr.rrrr.','rwrrrrrrd.','rrrrrrrrd.','.rrrrrrd..','..rrrrd...','...rrd....','....d.....','..........']},
+  block:{c:{b:'#4aa3ff',d:'#1f5ea8',w:'#cfe6ff'},m:['..........','.bbbbbbbb.','.bwwbbbbd.','.bwbbbbbd.','.bbbbbbbd.','.bbbbbbbd.','..bbbbbd..','...bbbd...','....dd....','..........']},
+  atk:{c:{s:'#e8eef5',g:'#8a96a3',h:'#8a5a2b',y:'#ffd24a'},m:['........s.','.......sg.','......sg..','.....sg...','....sg....','.y.sg.....','..yg......','..hy......','.h..y.....','..........']},
+  coin:{c:{y:'#ffd24a',d:'#b8860b',w:'#fff4b8'},m:['..........','...yyyy...','..ywwyyy..','.ywyyddyd.','.ywyydyyd.','.yyyydyyd.','.yyyddyyd.','..yyyyyd..','...dddd...','..........']},
+  ticket:{c:{y:'#ffd24a',o:'#e09a1a',d:'#8a5a08'},m:['..........','..........','.yyyyyyyy.','.y.yyyyoy.','yyyyyyyyod','yyyyyyyyod','.y.yyyyoy.','.yyyyyyyy.','..dddddddd','..........']},
+  card:{c:{w:'#fbf5e6',b:'#3b82d6',d:'#1f4f8f'},m:['..........','..wwwwww..','..wbbbbw..','..wbddbw..','..wbddbw..','..wbbbbw..','..wbbbbw..','..wwwwww..','...dddddd.','..........']},
+  star:{c:{y:'#ffd24a',d:'#c89212'},m:['....yy....','....yy....','...yyyy...','yyyyyyyyyy','.yyyyyyyy.','..yyyyyy..','..yyddyy..','.yyd..dyy.','.yd....dy.','..........']},
+  turn:{c:{w:'#e8eef5',k:'#2a3550',b:'#4aa3ff'},m:['...kkkk...','..kwwwwk..','.kwwbwwwk.','.kwwbwwwk.','.kwwbbbwk.','.kwwwwwwk.','.kwwwwwwk.','..kwwwwk..','...kkkk...','..........']},
+  floor:{c:{g:'#4cd07a',d:'#1f7a3e',p:'#c8ccd2'},m:['.pgggg....','.pggggg...','.pgggggg..','.pggggd...','.pgdd.....','.p........','.p........','.p........','ppp.......','..........']},
+  lock:{c:{g:'#aab2bd',d:'#5a6370',k:'#2a3038'},m:['...dddd...','..d....d..','..d....d..','.gggggggg.','.gggkkggd.','.gggkkggd.','.ggggkggd.','.gggggggd.','..dddddd..','..........']},
+  new:{c:{o:'#ff8a1f',y:'#ffd24a',w:'#fff'},m:['....o.....','....o.....','...oyo....','oooywyooo.','...oyo....','....o.....','....o..y..','......yyy.','.......y..','..........']},
+  warn:{c:{r:'#ff4d3d',w:'#fff',d:'#a3221a'},m:['....rr....','...rrrr...','...rwwr...','..rrwwrr..','..rrwwrr..','.rrrwwrrr.','.rrrrrrrr.','rrrrwwrrrr','dddddddddd','..........']}};
+UI.ic=(n,sz=18)=>{const I=UI.PX[n];if(!I)return '';let r='';I.m.forEach((row,y)=>{for(let x=0;x<row.length;x++){const k=row[x];if(k!=='.'&&I.c[k])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${I.c[k]}"/>`;}});
+  return `<svg class="pxi" viewBox="0 0 10 10" width="${sz}" height="${sz}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;};

@@ -174,7 +174,7 @@ function rgBar(hp,max,block,key){const pct=v=>Math.max(0,Math.min(100,v/max*100)
   return `<div class="rgbar${block?' blk':''}">${prev>hp?`<b class="gh" style="width:${pct(prev)}%" data-to="${pct(hp)}%"></b>`:''}<i style="width:${pct(hp)}%"></i><span>${Math.max(0,hp)}/${max}</span>${block?`<em class="rgblk">🛡️${block}</em>`:''}</div>`;}
 function rgGhosts(R){const g=R.querySelectorAll('.rgbar .gh');if(g.length)UI.later(()=>g.forEach(x=>x.style.width=x.dataset.to),420);}
 function rgTop(run){const head=`${run.name}${run.asc?` · 🔥${run.asc}`:''}${run.easyFights>0?` · 🛡️${run.easyFights}`:''}`;
-  return UI.top({chips:[{k:'rg-hp',ic:'❤️',v:`${run.hp}/${run.maxHp}`,n:run.hp},{k:'rg-coin',ic:'🪙',v:run.coins,n:run.coins},{k:'rg-fl',ic:'🗺️',v:`${run.act}막 ${run.floor}층`}],head,
+  return UI.top({chips:[{k:'rg-hp',ic:'hp',v:`${run.hp}/${run.maxHp}`,n:run.hp},{k:'rg-coin',ic:'coin',v:run.coins,n:run.coins},{k:'rg-fl',ic:'floor',v:`${run.act}막 ${run.floor}층`}],head,
     back:()=>{save();rgExit();},menu:[{ic:'📜',t:'전투 기록',fn:()=>rgLogSheet()},{ic:'🃏',t:`덱 ${run.deck.length}장`,fn:()=>rgDeckView(RGS().run)},{ic:'📖',t:'도감',fn:rgEncyclopedia},UI.sndItem()]})
   +`<div class="rgrelbar" role="button" tabindex="0" aria-label="지닌 물건 보기">${rgMonImg(run)}<button type="button" class="rgdeck">🃏 ${run.deck.length}</button>${run.relics.length?`<small>지닌 물건</small>${run.relics.map(r=>`<i class="r-${RG.RELICS[r].r}">${rgIc(r)}</i>`).join('')}`:''}</div>`;}
 /* 지닌 물건 그림: 원작 도트 아이템 (이모지는 그림이 없을 때만). 저장되는 글줄에는 ⟦id⟧ 표시만 넣고 보여 줄 때 그림으로 바꿈 */

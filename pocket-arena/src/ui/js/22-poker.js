@@ -65,7 +65,7 @@ function pkJokerRow(o){o=o||{};const r=pkRun(),m=PK.mods(),sl=r.rd&&r.rd.sleepId
   const cons=r.cons.map((id,i)=>`<button type="button" class="pki k-${PK.ITEM[id].kind}" data-ci="${i}"><span>${pkItemIcon(id)}</span><small>${PK.ITEM[id].name}</small></button>`).join('')+Array(Math.max(0,m.cs-r.cons.length)).fill('<span class="pki empty"></span>').join('');
   return `<div class="pkrow"><div class="pkjs">${js}${empty}</div><div class="pkis">${cons}</div></div>`;}
 function pkTop(){const r=pkRun(),B=PK.BAG[r.bag]||PK.BAG.red;
-  return UI.top({chips:[{k:'pk-ante',ic:'🏅',v:`${Math.min(r.ante,8)}/8${r.ante>8?` ♾${r.ante-8}`:''}`},{k:'pk-money',ic:'💰',v:r.money,n:r.money}],
+  return UI.top({chips:[{k:'pk-ante',ic:'floor',v:`${Math.min(r.ante,8)}/8${r.ante>8?` ♾${r.ante-8}`:''}`},{k:'pk-money',ic:'coin',v:r.money,n:r.money}],
     head:`${B.name||'가방'}${r.ch?` · ${PK.CHAL[r.ch].icon} 챌린지`:''}${r.stake>1?` · ${r.stake}단계`:''}`,back:()=>{pkSave();pkHome();},
     menu:[{ic:'🎒',t:'판 정보',fn:()=>pkRunInfo()},{ic:'📜',t:'기록',fn:()=>pkLogSheet()},{ic:'🃏',t:'족보',fn:()=>pkRules()},UI.sndItem()]});}
 function pkLogSheet(){const r=pkRun(),tabs=[];if(r.rd&&r.phase==='play')tabs.push({t:'이번 라운드',l:r.rd.log||[]});(r.plog||[]).slice().reverse().forEach(x=>tabs.push(x));

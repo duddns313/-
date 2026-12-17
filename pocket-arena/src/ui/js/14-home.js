@@ -12,7 +12,7 @@ function showHome(tab){UI.closeMode();{const rg=$('#rogue');if(rg){rg.hidden=tru
   $('#game').hidden=true;$('#editor').hidden=true;$('#home').hidden=false;document.body.classList.remove('battle');SND.stopBgm();SND.music('town');
   document.body.dataset.tab=TAB;applyStyle();document.body.dataset.tod=timeOfDay();
   refreshFree();refreshWonder();ensureDaily();save();
-  UI.gainTo($('#cCoin'),SAVE.coins,'🪙');$('#cDust').textContent=SAVE.dust;
+  UI.gainTo($('#cCoin'),SAVE.coins,'coin');$('#cDust').textContent=SAVE.dust;
   document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===TAB);const dot=b.querySelector('.dot');if(dot)dot.remove();});
   const dot=tab=>{const s=document.createElement('span');s.className='dot';document.querySelector(`#tabs [data-tab="${tab}"] .ti`).append(s);};
   if(SAVE.freeReady>0||SAVE.tickets>0||SAVE.wonder.energy>0)dot('packs');
@@ -68,9 +68,9 @@ let PRIM='';/* 뽑기 탭: 지금 쓸 수 있는 첫 번째 열기 버튼만 빨
 /* (B3) 맨 위 이어하기 카드: 가장 최근 진행 판 하나 (SAVE.lastMode, 없으면 정해진 순서) */
 function continueHTML(){const r=RGS(),bs=SAVE.bg||{},pks=SAVE.pk||{},ars=SAVE.arena||{},gds=SAVE.gd||{};
   const C={
-    rg:r.run&&{a:'data-rogue',dex:r.run.dex||1,t:'포켓몬 로드',n:[`${r.run.act||1}막 ${r.run.floor}층`,`♥${r.run.hp}`]},
-    bg:bs.game&&!bs.game.over&&bs.game.phase!=='pick'&&{a:'data-bgm',dex:68,t:'포켓몬 전장',n:[`${bs.game.round}라운드`,`♥${bs.game.players[0].hp}`]},
-    pk:pks.run&&!pks.run.over&&{a:'data-pkm',dex:52,t:'포커몬',n:[`🏅${Math.min(pks.run.ante,8)}/8`,`💰${pks.run.money}`]},
+    rg:r.run&&{a:'data-rogue',dex:r.run.dex||1,t:'포켓몬 로드',n:[`${r.run.act||1}막 ${r.run.floor}층`,`${UI.ic('hp',14)}${r.run.hp}`]},
+    bg:bs.game&&!bs.game.over&&bs.game.phase!=='pick'&&{a:'data-bgm',dex:68,t:'포켓몬 전장',n:[`${bs.game.round}라운드`,`${UI.ic('hp',14)}${bs.game.players[0].hp}`]},
+    pk:pks.run&&!pks.run.over&&{a:'data-pkm',dex:52,t:'포커몬',n:[`🏅${Math.min(pks.run.ante,8)}/8`,`${UI.ic('coin',14)}${pks.run.money}`]},
     ar:ars.run&&{a:'data-arena',dex:65,t:'드래프트 아레나',n:ars.run.phase==='draft'?[`덱 ${ars.run.draft.list.length}/30`]:[`${ars.run.wins}승`,`${ars.run.losses}패`]},
     gd:gds.run&&{a:'data-gd',dex:66,t:'포켓몬 지킴이',n:[`${(gds.run.act||0)+1}막`,`⚡${gds.run.energy}`]}};
   const k=(SAVE.lastMode&&C[SAVE.lastMode])?SAVE.lastMode:['rg','bg','pk','ar','gd'].find(x=>C[x]);if(!k)return '';const c=C[k];
@@ -80,7 +80,7 @@ function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch
   // 모드 칸: 이모지 대신 그 모드를 대표하는 포켓몬 도트 그림, 모험(이야기)은 넓게, 나머지 넷은 2×2
   const S=d=>`<img class="spr" src="${spr(d)}" alt="">`;
   // 칩 최대 2개: ▶ 진행 중 · • 오늘 미션 남음 · ★ 새로 열림
-  const chips=o=>[o.live&&'<i class="mc live">▶</i>',o.mis&&'<i class="mc mis">•</i>',o.isNew&&'<i class="mc new">★</i>'].filter(Boolean).slice(0,2).join('');
+  const chips=o=>[o.live&&'<i class="mc live">▶</i>',o.mis&&'<i class="mc mis">•</i>',o.isNew&&`<i class="mc new">${UI.ic('new',16)}</i>`].filter(Boolean).slice(0,2).join('');
   const tile=(attr,bg,art,title,sub,o={})=>`<button type="button" class="mtile${o.wide?' wide':''}${o.th?' th th-'+o.th:''}" ${attr}${o.th?'':` style="--bg:url(bg/${bg}.png)"`}><span class="mt-art">${art}</span><span class="mt-chips">${chips(o)}</span><span class="mt-txt"><b>${title}</b><small>${sub}</small></span></button>`;
   const mis=c=>D.list.some(m=>MISSIONS[m.k]&&MISSIONS[m.k].c===c&&!m.claimed&&!mDone(m));
   const bs=(SAVE.bg||{}),bgl=bs.game&&!bs.game.over&&bs.game.phase!=='pick';

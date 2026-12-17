@@ -104,7 +104,7 @@ function gdBattle(){const r=GDS().run,B=r.battle;if(!B)return gdRoute();B.anim=1
     info=`<b>${d.name}</b> ♥${sel.hp}/${sel.max} · 이동 ${sel.move}${d.flying?' · 비행':''}<br><b>${sk.name}</b> — ${gdSkText(sk)}${sel.down?'<br>쓰러져 있어요.':!GD.canUse(B,sel)&&!sel.acted?'<br><small>지금 칸에서는 기술을 쓸 수 없어요</small>':''}`;
     btns=`${sel.from&&!sel.acted?'<button type="button" class="btn" id="gdUndo">이동 되돌리기</button>':''}${!sel.acted&&!sel.down?`<button type="button" class="btn${GDU.mode==='tg'?' on':''}" id="gdMode">${GDU.mode==='tg'?'🦶 이동':'✨ '+sk.name}</button>`:''}<button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
   else{info=B.phase==='player'?'내 포켓몬을 눌러 움직이고 기술을 쓰세요. 적이나 칸을 누르면 설명이 나와요.':'';btns=`<button type="button" class="btn" id="gdReset" ${B.resetLeft?'':'disabled'}>↺ 처음부터 다시 (${B.resetLeft})</button><button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
-  const R=gdShow(`<div class="bg gd gdb">${gdTop(`${g.name}${B.boss?' 👑':''}`,{chips:[{k:'gd-en',ic:'⚡',v:`${S.energy}/${GD.R.energyMax}`,n:S.energy},{k:'gd-turn',ic:'🕐',v:tl},{k:'gd-st',ic:'⭐',v:r.stars,n:r.stars}]})}
+  const R=gdShow(`<div class="bg gd gdb">${gdTop(`${g.name}${B.boss?' 👑':''}`,{chips:[{k:'gd-en',ic:'⚡',v:`${S.energy}/${GD.R.energyMax}`,n:S.energy},{k:'gd-turn',ic:'turn',v:tl},{k:'gd-st',ic:'star',v:r.stars,n:r.stars}]})}
     <div class="gd-bonus">${B.bonus.map(b=>`<span>⭐ ${GD.BONUS[b.k].text(b.n)}</span>`).join('')}</div>
     <div class="gdboard${GDU.prev?' pv':''}" style="--bgimg:url(bg/${g.bg}.png)">${gdCells(S,o)}</div>
     <div class="gd-cards">${cards}</div>

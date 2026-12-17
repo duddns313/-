@@ -180,3 +180,33 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .uispd:active{transform:scale(.92)}.uispd.fast{background:#1d5a33e6;border-color:#7dffa5}
 .uispd.inl{position:static;min-width:44px;height:auto;padding:inherit;border-radius:inherit;letter-spacing:-2px}
 .rgfield .uispd.fld{position:absolute;left:8px;top:48px;right:auto;bottom:auto;z-index:5;min-width:44px;height:36px;font-size:12px}
+
+/* ===== (B6) 색 변수표 — 색의 뜻은 하나 =====
+   --c-danger 빨강: 피해·위험·잃음·적의 공격만      --c-gain 초록: 얻음·회복·완료
+   --c-block  파랑: 막기·방어                       --c-gold 노랑: 코인·티켓 같은 재화
+   --c-cta    주황: 지금 누를 주요 버튼 하나          --c-new  주황+★: 새로 열림
+   --c-debuff 보라: 방해·저주                       타입 색(불꽃·물 …)과 포켓볼·도감(탭 바·카드 뒷면)은 포켓몬 컨셉이라 그대로 */
+:root{--c-danger:#ff4d3d;--c-gain:#4cd07a;--c-block:#4aa3ff;--c-gold:#ffd24a;--c-new:#ff8a1f;
+  --c-cta:#f27a12;--c-cta-hi:#ffa040;--c-cta-dk:#8f4106}
+/* 장식으로 쓰던 빨강 → 주황(주요 버튼) */
+.wide.red,.bgact #bgGo{background:linear-gradient(180deg,var(--c-cta-hi),var(--c-cta));color:#fff;box-shadow:0 3px 0 var(--c-cta-dk);text-shadow:0 1px 1px #0005}
+.endbtn.ready{box-shadow:0 4px 0 var(--c-cta-dk),0 0 16px #ffa04088}
+@keyframes uiNudge{50%{box-shadow:0 3px 0 var(--c-cta-dk),0 0 0 4px #ffa04066,0 0 18px #ffa040aa}}
+.tabs button.on{color:#7a3606}
+/* 새로 열림 표시 → 주황(+글자/★) */
+.mtile .mt-new,.mt-new,.rcard .nw,.opening .xn,.packsel .pnew,.mc .nw,.flip .tag{background:var(--c-new)}
+.newp{color:#b35a00}
+.tabs .dot{background:var(--c-new);box-shadow:0 0 0 2px #fff}
+/* 모드 칸 전장 테마: 빨강 → 자홍 */
+.mtile.th-bg{--c1:#b8407a;--c2:#5a1640}
+/* 카드팩 그림: 빨강 → 주황 */
+.pack{background:linear-gradient(150deg,#ff7a1f,#f0a43a 55%,#f7d65c);box-shadow:0 8px 0 #8a3c08,0 14px 30px #0006}
+/* 포커 배수: 빨강 → 주황 (칩=파랑은 숫자 칸 색이라 그대로) */
+.pkcm .m,.pkrules .m{background:#ef7d16}.pkf.m{color:#ffae5c}.pkc.e-mult{box-shadow:0 3px 0 #0005,inset 0 0 0 2px #ef7d16}
+/* 카드 대전 근성 표시: 빨강 → 주황 */
+.unit .kw.r{background:#d86a14}
+/* (B6) 픽셀 아이콘 */
+.pxi{display:inline-block;vertical-align:-3px;image-rendering:pixelated;flex:none}
+.pxslot{font-style:normal;display:inline-flex}
+.uit-chip i .pxi{vertical-align:-3px}
+.mtile .mc.new{background:#fff;padding:0 3px}

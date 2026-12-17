@@ -91,7 +91,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
       for(let j=0;j<=P.board.length;j++){if(P.board.length<BG.RULES.boardMax)s+=`<button type="button" class="bgslot" data-slot="${j}">＋</button>`;if(j<P.board.length)s+=bgTok(P.board[j],'b',j,{mag:mag&&P.board[j].t==='elec'});}return s;})()
     :P.board.map((m,j)=>bgTok(m,'b',j,{sel:sel&&sel.w==='b'&&sel.i===j})).join('')||'<p class="bgempty">상점에서 포켓몬을 사서 손에서 내요</p>';
   const R=bgShow(`<div class="bg bgrec${g.chal>=3?' nosell':''}">
-    ${UI.top({chips:[{k:'bg-hp',ic:'❤️',v:`${P.hp}${P.armor?`<i>+🛡️${P.armor}</i>`:''}`,n:P.hp+P.armor},{k:'bg-gold',ic:'🪙',v:P.gold,n:P.gold},{k:'bg-rd',ic:'🏟️',v:`${g.round}R`}],
+    ${UI.top({chips:[{k:'bg-hp',ic:'hp',v:`${P.hp}${P.armor?`<i>+${UI.ic('block',14)}${P.armor}</i>`:''}`,n:P.hp+P.armor},{k:'bg-gold',ic:'coin',v:P.gold,n:P.gold},{k:'bg-rd',ic:'floor',v:`${g.round}R`}],
       head:`${g.round}라운드${g.chal?` · 🔥${g.chal}`:''}`,back:()=>{BGsel=null;BGplace=null;bgHome();},
       menu:[(g.flogs||[]).length?{ic:'📜',t:'전투 기록',fn:()=>bgLogSheet()}:null,{ic:'❓',t:'규칙',fn:()=>bgRules()},UI.sndItem()]})}
     <div class="bglobby">${lobby}</div>

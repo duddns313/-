@@ -1,7 +1,7 @@
 /* ---------- 첫 실행: 스타터 덱 고르기 ---------- */
 function firstRun(){
   $('#home').hidden=false;$('#tabs').hidden=true;
-  UI.gainTo($('#cCoin'),SAVE.coins,'🪙');$('#cDust').textContent=SAVE.dust;
+  UI.gainTo($('#cCoin'),SAVE.coins,'coin');$('#cDust').textContent=SAVE.dust;
   const V=$('#view');
   V.innerHTML=`<div class="welcome"><div class="mons"><img class="spr" src="${spr(4)}" alt=""><img class="spr" src="${spr(7)}" alt=""><img class="spr" src="${spr(1)}" alt=""></div>
       <h1>포켓 아레나</h1><p>포켓몬 카드로 관동의 관장 9명에게 도전해요. 첫 덱을 고른 덱으로 시작하고, 스타터 덱 3종 · 기본 카드 세트 · 🪙${ECON.start} · 무료 카드팩 ${ECON.freeMax}개를 모두 받아요.</p></div>
@@ -19,6 +19,6 @@ function firstRun(){
 // 정지 그림 묶음을 받은 뒤 첫 화면을 그린다(깨진 그림이 잠깐 보이지 않게). 늦으면 1.5초 뒤 그냥 시작
 Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toastBox(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
-UI.bindSpeed($("#game"));
+UI.bindSpeed($("#game"));document.querySelectorAll("[data-ic]").forEach(e=>{e.innerHTML=UI.ic(e.dataset.ic);});
 window.__arena={rgLogSheet,bgLogSheet,pkLogSheet,arLogSheet,gdLogSheet,arResult,gdAfter,UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();

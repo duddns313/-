@@ -1807,6 +1807,11 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .mtile .mt-chips{position:absolute;left:8px;top:8px;right:auto;width:auto;display:flex;gap:4px;z-index:1}
 .mtile .mc{font-style:normal;flex:none;width:auto;max-width:34px;display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;font-size:12px;font-weight:900;color:#fff;box-shadow:0 0 0 2px #fff}
 .mtile .mc.live{background:#2e9e4f}.mtile .mc.mis{background:#3a6fd8;font-size:20px;line-height:0}.mtile .mc.new{background:#f2b705;color:#3a2a00}
+/* (B5) 전투 속도 버튼 */
+.uispd{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + var(--spd-b,12px));z-index:40;min-width:44px;height:44px;padding:0 8px;border-radius:12px;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:13px;font-weight:900;letter-spacing:-2px;transition:transform .1s}
+.uispd:active{transform:scale(.92)}.uispd.fast{background:#1d5a33e6;border-color:#7dffa5}
+.uispd.inl{position:static;min-width:44px;height:auto;padding:inherit;border-radius:inherit;letter-spacing:-2px}
+.rgfield .uispd.fld{position:absolute;left:8px;top:48px;right:auto;bottom:auto;z-index:5;min-width:44px;height:36px;font-size:12px}
 /* 드래프트 아레나 (모양은 .bg 화면을 같이 씀) */
 .ar .ar-hero{background:linear-gradient(135deg,#a0522d,#6b2f7a)}
 .ar-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1957,7 +1962,7 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
     <div class="side"><div class="opphand" id="handAi"></div><div class="mana"><span class="pips" id="pipsAi"></span><span class="mtxt" id="manaAi"></span></div></div>
   </div>
   <div class="board foe" id="boardAi"></div>
-  <div class="mid"><div id="status"></div><button class="stadium" id="btnStadium" type="button" hidden></button><button class="smallbtn" id="btnCancel" type="button" hidden>취소</button><button class="smallbtn" id="btnSnd" type="button" aria-label="소리 켜고 끄기">🔊</button><button class="smallbtn" id="btnLog" type="button">기록</button><button class="smallbtn" id="btnMenu" type="button" aria-label="규칙">?</button><button class="smallbtn quit" id="btnQuit" type="button">🏳 포기</button></div>
+  <div class="mid"><div id="status"></div><button class="stadium" id="btnStadium" type="button" hidden></button><button class="smallbtn" id="btnCancel" type="button" hidden>취소</button><button class="smallbtn" id="btnSnd" type="button" aria-label="소리 켜고 끄기">🔊</button><button class="smallbtn uispd inl" data-spd type="button" aria-label="전투 속도">▶</button><button class="smallbtn" id="btnLog" type="button">기록</button><button class="smallbtn" id="btnMenu" type="button" aria-label="규칙">?</button><button class="smallbtn quit" id="btnQuit" type="button">🏳 포기</button></div>
   <div class="board me" id="boardMe"></div>
   <div class="tbar me">
     <div class="face" id="faceMe" data-t="face:me"><span class="ava" id="avaMe"></span><span class="hpwrap"><span class="hpgem" id="hpMe">30</span><span class="armor" id="armorMe" hidden></span></span><div class="nm" id="nameMe"></div></div>
@@ -2027,7 +2032,7 @@ const MIGRATIONS=[
 ];
 /* 저장을 지금 버전으로. 더 높은 버전이면 건드리지 않고 {ro:true} */
 /* 새 필드 기본값 (없을 때만 넣음 — 지우거나 이름 바꾸지 않음) */
-const SAVE_DEFAULTS={lastMode:null};
+const SAVE_DEFAULTS={lastMode:null,speed:1};
 function upgradeSave(s,X){
   const v=s.sv|0;if(v>SAVE_VER)return{ro:true,from:v};
   for(let i=v;i<SAVE_VER;i++)MIGRATIONS[i](s,X);
@@ -2561,7 +2566,7 @@ UI.top=o=>{const id=++UI._tn;UI._tops[id]=o;if(UI._tn>40)delete UI._tops[UI._tn-
 /* 두 번 눌러 확정: 첫 누름에 빨간 테두리, 2초 안에 다시 누르면 실행 */
 UI.armTap=(el,fn)=>{if(el.classList.contains('arm')){el.classList.remove('arm');clearTimeout(el._arm);fn();return;}
   el.classList.add('arm');clearTimeout(el._arm);el._arm=setTimeout(()=>el.classList.remove('arm'),2000);};
-UI.bindTop=(R,back)=>{R.querySelectorAll('[data-top]').forEach(bar=>{const o=UI._tops[bar.dataset.top];if(!o)return;const bf=o.back||back;
+UI.bindTop=(R,back)=>{if(UI.bindSpeed)UI.bindSpeed(R);R.querySelectorAll('[data-top]').forEach(bar=>{const o=UI._tops[bar.dataset.top];if(!o)return;const bf=o.back||back;
   const bk=bar.querySelector('.uit-back');bk.onclick=()=>{if(!bf)return;if(o.lose)UI.armTap(bk,bf);else bf();};
   const mn=bar.querySelector('.uit-menu');if(mn)mn.onclick=()=>UI.menuSheet(o.menu,o.head);
   bar.querySelectorAll('[data-cn]').forEach(c=>{const k=c.dataset.ck,n=+c.dataset.cn,p=UI._chipPrev[k];UI._chipPrev[k]=n;
@@ -2601,6 +2606,15 @@ UI.zoomBack=V=>{const key=UI._back;UI._back=null;if(!key||UI.reduced())return;co
   const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;UI._trans=true;const g=UI._ghost(el,r),sx=innerWidth/r.width,sy=innerHeight/r.height;
   g.animate([{transform:`translate(${-r.left}px,${-r.top}px) scale(${sx},${sy})`,opacity:.6},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=()=>{g.remove();UI._trans=false;};
   setTimeout(()=>{if(g.isConnected){g.remove();UI._trans=false;}},400);};
+
+/* ---------- (B5) 전투 속도 하나: 1× / 2× / 4× (SAVE.speed, 기본 1) ----------
+   연출 시간 = 기본 시간 ÷ 속도 → UI.t(ms). 전투 화면 아래 오른쪽에 ▶ / ▶▶ / ▶▶▶ 버튼 하나(44pt). */
+UI.SPD=[1,2,4];UI.SPD_IC={1:'▶',2:'▶▶',4:'▶▶▶'};
+UI.speed=()=>{const s=typeof SAVE!=='undefined'&&SAVE&&SAVE.speed;return UI.SPD.includes(s)?s:1;};
+UI.t=ms=>ms/UI.speed();
+UI.speedBtn=()=>`<button type="button" class="uispd" data-spd aria-label="전투 속도">${UI.SPD_IC[UI.speed()]}</button>`;
+UI.syncSpeed=()=>document.querySelectorAll('[data-spd]').forEach(x=>{x.textContent=UI.SPD_IC[UI.speed()];x.classList.toggle('fast',UI.speed()>1);});
+UI.bindSpeed=R=>{(R||document).querySelectorAll('[data-spd]').forEach(b=>{if(b._spd)return;b._spd=1;b.onclick=e=>{e.stopPropagation();const s=UI.speed();SAVE.speed=UI.SPD[(UI.SPD.indexOf(s)+1)%UI.SPD.length];save();UI.syncSpeed();};});UI.syncSpeed();};
 /* ---------- 겹창 ---------- */
 function openLayer(html,cls=''){
   const L=$('#layer');L.innerHTML=`<div class="veil ${cls}">${html}</div>`;
@@ -3065,19 +3079,19 @@ async function aiTurn(){
   G.busy=true;
   banner(`${foeTitle()}의 턴`);
   act(()=>startTurn('ai'));
-  await sleep(PAUSE+200);
+  await sleep(UI.t(PAUSE+200));
   for(let k=0;k<40&&!G.over;k++){
     const a=aiNextAction('ai');if(!a)break;
     if(a.type==='play'){const h=G.ai.hand[a.i];if(h&&h.id!=='coin')await showcase(CARDS[h.id],`${foeTitle()}의 카드`,a.t);}
     if(a.type==='skill')await showSkill(PA.SKILLS[G.ai.skill]||PA.SKILLS.neutral,`${foeTitle()}의 트레이너 기술`,a.t);
     if(a.type==='attack')await lunge('u:'+a.uid,a.t);
     if(!act(()=>doAction('ai',a)))break;
-    await sleep(PAUSE);
+    await sleep(UI.t(PAUSE));
   }
   if(!G.over)act(()=>PA.endTurn('ai'));
   if(G.puzzle&&!G.over){puzzleJudge('foe');if(G.over||(G.myTurns||1)>=(G.puzzle.turns||1)){G.busy=false;render();if(G.over)setTimeout(showResult,500);return;}}
   if(G.over)return;
-  await sleep(250);
+  await sleep(UI.t(250));
   banner(G.puzzle&&(G.puzzle.turns||1)>1?`내 턴! (${(G.myTurns||1)+1}/${G.puzzle.turns})`:'내 턴!');
   act(()=>startTurn('me'));if(G.puzzle&&typeof advTurnHud==='function')advTurnHud();
   G.busy=false;render();
@@ -4445,7 +4459,7 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
     <div class="rgstand"><img src="${spr(f.dex)}" alt="" class="${f.elite?'elite':''}${f.boss?' boss':''}"></div>
     <div class="rgfi">${f.boss?'<i class="rgcrown">👑 보스</i>':''}<b>${f.name}</b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block,'f'+i)}</div>${f.gim&&f.hp>0?rgGimBadge(f):''}<div class="rgsts">${rgTraits(f)}${rgStatus(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`;}).join('');
   const incTag=inc&&inc.atk>0?`<span class="rginc${inc.after>0?'':' safe'}" title="이번 적 차례에 받을 피해">${inc.after>0?`⚔️ 받을 피해 <b>${inc.after}</b>${inc.blk&&inc.atk>inc.after?`<small>막기 전 ${inc.atk}</small>`:''}`:'🛡️ 모두 막아요'}</span>`:'';
-  const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button><div class="rgfoes">${foes}</div>
+  const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button>${UI.speedBtn().replace('class="uispd"','class="uispd fld"')}<div class="rgfoes">${foes}</div>
     <div class="rghero"><div class="rgstand me${h.tf&&h.gimmick==='fury'?' rage':''}">${rgMonImg({...run,dex:h.dex},'',true)}</div><div class="rgh-info"><div class="rgh-name"><b>${h.name}</b>${incTag}</div>${rgBar(h.hp,h.maxHp,h.block,'h')}${rgGimmick(h)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
     <div class="rgdock"><div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 뽑을 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ 버림 <b>${C.discard.length}</b></button><button type="button" class="btn go rgend${!RGbusy&&!C.hand.some((c,i)=>RG.canPlay(i))?' ready':''}" ${RGbusy?'disabled':''}>턴 끝</button></div>
     <p class="rghint">${rgSelHint()}</p>
@@ -4469,7 +4483,7 @@ async function rgPlay(i,fi){const C=RG.C;const c=RG.cardOf(C.hand[i]);if(!RG.can
   RG.playCard(i,fi);const q=C.fx.splice(0);rgCombat();await rgRunFx(q,false);RGbusy=false;
   if(C.over)return UI.later(rgAfter,500);rgCombat();}
 /* ---------- 연출 ---------- */
-const rgWait=ms=>UI.wait(REDUCED?0:ms);
+const rgWait=ms=>UI.wait(REDUCED?0:UI.t(ms));
 const rgCenter=el=>{if(!el)return {x:innerWidth/2,y:innerHeight/2};const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};};
 // 카드가 손에서 대상 쪽으로 날아감
 function rgFly(cardEl,tgtEl,col){if(REDUCED||!cardEl)return Promise.resolve();const r=cardEl.getBoundingClientRect(),t=rgCenter(tgtEl);const g=cardEl.cloneNode(true);g.classList.add('rgghost');
@@ -4662,7 +4676,7 @@ function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(win)r.stats
    규칙은 bg.js(BG). 한 판(G)은 순수 데이터라 SAVE.bg.game 에 그대로 저장한다. 화면 그릇은 #rogue 를 같이 쓴다.
    ============================================================ */
 const BGS=()=>SAVE.bg||(SAVE.bg={game:null,stats:{games:0,first:0,top4:0,best:0},hist:[]});
-let BGsel=null,BGplace=null,BGbusy=false,BGspeed=2;
+let BGsel=null,BGplace=null,BGbusy=false;
 const bgMe=()=>BG.G.players[0];
 const bgWait=ms=>UI.wait(ms);
 function bgShow(html,music){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;fixImgs();SND.music(music||'route');return R;}
@@ -4858,15 +4872,15 @@ async function bgFightGo(){if(BGbusy)return;const P=bgMe();BGbusy=true;BGsel=nul
 const bgC=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r};};
 async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
   const oppHp=opp?o.pre[o.oi]:0;
-  const R=bgShow(`<div class="bg bgfight"><div class="bgtop"><span class="bgr">${g.round}라운드 전투</span><button type="button" class="bgbtn" id="bgSpd">${BGspeed}배속</button><button type="button" class="bgbtn" id="bgSkip">넘기기 ⏭</button></div>
+  const R=bgShow(`<div class="bg bgfight"><div class="bgtop"><span class="bgr">${g.round}라운드 전투</span><button type="button" class="bgbtn" id="bgSkip">넘기기 ⏭</button></div>
     <div class="bgf-who foe"><img src="${opp?bgTrImg(opp.tr):'trainers/agatha.png'}" alt=""><b>${opp?opp.name:'유령 '+(r.ghost||'')}</b>${opp?`<span>❤️ <em>${oppHp}</em> · ${'⭐'.repeat(opp.tier)}</span>`:''}</div>
     <div class="bgf-row" id="bgF1"></div><div class="bgf-mid" id="bgFmsg"></div><div class="bgf-row" id="bgF0"></div>
     <div class="bgf-who me"><img src="${bgTrImg(P.tr)}" alt=""><b>나 · ${P.name}</b><span>❤️ <em>${o.pre[0]}</em></span></div>
     <div class="bgvs"><img class="l" src="${bgTrImg(P.tr)}" alt=""><b>VS</b><img class="r" src="${opp?bgTrImg(opp.tr):'trainers/agatha.png'}" alt=""></div>
-    <div class="bgf-res" id="bgFres" hidden></div></div>`,'battle');
+    <div class="bgf-res" id="bgFres" hidden></div>${UI.speedBtn()}</div>`,'battle');
   let skip=false;R.querySelector('#bgSkip').onclick=()=>{skip=true;};
-  R.querySelector('#bgSpd').onclick=e=>{BGspeed=BGspeed===1?2:BGspeed===2?4:1;e.target.textContent=BGspeed+'배속';};
-  const sides=B=>flip?[B[1],B[0]]:B;const T=ms=>skip?Promise.resolve():bgWait(ms/BGspeed);
+  UI.bindSpeed(R);
+  const sides=B=>flip?[B[1],B[0]]:B;const T=ms=>skip?Promise.resolve():bgWait(UI.t(ms));
   const draw=B=>{const [m,f]=sides(B);R.querySelector('#bgF0').innerHTML=m.map((u,j)=>bgTok(u,'f',j)).join('');R.querySelector('#bgF1').innerHTML=f.map((u,j)=>bgTok(u,'f',j)).join('');fixImgs();};
   const el=u=>R.querySelector(`.bgt[data-u="${u}"]`);const msg=t=>{const m=R.querySelector('#bgFmsg');if(m)m.textContent=t;};
   const vs=R.querySelector('.bgvs');if(!S.length){vs.remove();msg('');return;}
@@ -4879,7 +4893,7 @@ async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
     let att=null;
     if(st.k==='atk'){const a=el(st.a),t=el(st.t);att=before.get(String(st.a));
       if(a&&t&&!REDUCED){const ra=a.getBoundingClientRect(),rt=t.getBoundingClientRect();a.style.zIndex=5;
-        await a.animate([{transform:'none'},{transform:`translate(${(rt.left-ra.left)*.8}px,${(rt.top-ra.top)*.8}px) scale(1.12)`,offset:.55},{transform:'none'}],{duration:440/BGspeed,easing:'ease-in'}).finished.catch(()=>{});}
+        await a.animate([{transform:'none'},{transform:`translate(${(rt.left-ra.left)*.8}px,${(rt.top-ra.top)*.8}px) scale(1.12)`,offset:.55},{transform:'none'}],{duration:440/UI.speed(),easing:'ease-in'}).finished.catch(()=>{});}
       const hits=(st.cl||[st.t]).map(u=>el(u)).filter(Boolean);
       hits.forEach(h=>{const c=bgC(h);particles(c.x,c.y,att?bgType(att.t).color:'#fff',att&&att.a>=6?16:9,att&&att.a>=6?70:45);h.classList.add('hurt');});
       SND.hit&&SND.hit(Math.min(8,att?att.a:1));msg('');}
@@ -4889,7 +4903,7 @@ async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
       if(u.kw.includes('shield')&&(!n||!n.kw.includes('shield'))){floatText(c.x,c.y-10,'💠','info',0,22);typeof ring==='function'&&ring(c.x,c.y,'#8fd3ff',90);}
       if(!n){e.classList.add('faint');if(att&&att.kw.includes('poison')&&String(st.t)===id)floatText(c.x,c.y,'☠️','info',0,22);faint=faint||u;}
       else if(n.h<u.h)floatText(c.x,c.r.top+8,'-'+(u.h-n.h),'dmg',0,17);});
-    if(faint&&BGspeed<4&&SND.faint)SND.faint(BG.dexOf(faint));
+    if(faint&&UI.speed()<4&&SND.faint)SND.faint(BG.dexOf(faint));
     await T(220);draw(st.B);
     after.forEach((u,id)=>{const o2=before.get(id),e=el(id);if(!e)return;if(!o2){e.classList.add('born');}else if(u.a>o2.a||u.h>o2.h){e.classList.add('buff');}});
     await T(st.k==='atk'?380:600);}
@@ -4897,7 +4911,7 @@ async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
   // 끝: 남은 포켓몬이 진 쪽 트레이너에게 달려가 피해
   if(o.won!==0&&r.dmg>0){const mineWin=o.won>0,row=R.querySelector(mineWin?'#bgF0':'#bgF1'),tgt=R.querySelector(mineWin?'.bgf-who.foe img':'.bgf-who.me img');
     if(tgt&&row){const ct=bgC(tgt);msg(mineWin?'공격!':'아야!');
-      for(const e of row.querySelectorAll('.bgt')){if(skip||REDUCED)break;const r0=e.getBoundingClientRect();e.animate([{transform:'none'},{transform:`translate(${ct.x-r0.left-r0.width/2}px,${ct.y-r0.top-r0.height/2}px) scale(.8)`,opacity:.6},{transform:'none'}],{duration:380/BGspeed});await T(110);}
+      for(const e of row.querySelectorAll('.bgt')){if(skip||REDUCED)break;const r0=e.getBoundingClientRect();e.animate([{transform:'none'},{transform:`translate(${ct.x-r0.left-r0.width/2}px,${ct.y-r0.top-r0.height/2}px) scale(.8)`,opacity:.6},{transform:'none'}],{duration:380/UI.speed()});await T(110);}
       await T(250);floatText(ct.x,ct.y,'-'+r.dmg,'huge',0,34);particles(ct.x,ct.y,'#ff6b5a',22,90);SND.face&&SND.face();
       tgt.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});
       if(!mineWin&&typeof flash==='function')flash('hurt');
@@ -5059,7 +5073,7 @@ function PKS(){const S=SAVE.pk||(SAVE.pk={run:null,stats:{runs:0,wins:0,bestAnte
     (S.hist||[]).forEach(h=>{Object.entries(h.plays||{}).forEach(([k,v])=>{S.life['p_'+k]=(S.life['p_'+k]||0)+v;});(h.jk||[]).forEach(id=>{S.seen=S.seen||[];if(!S.seen.includes(id))S.seen.push(id);});});}
   S.unl=S.unl||[];S.seen=S.seen||[];S.stk=S.stk||{};S.fresh=S.fresh||[];S.chw=S.chw||{};return S;}
 let PKsel=[],PKsort='rank',PKbusy=false,PKtip=null;
-const pkWait=ms=>new Promise(r=>setTimeout(r,ms));
+const pkWait=ms=>new Promise(r=>setTimeout(r,UI.t(ms)));
 const pkFmt=n=>Math.floor(n).toLocaleString('ko-KR');
 function pkShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.querySelectorAll('.pkhand').forEach(pkFitHand);fixImgs();SND.music('route');return R;}
 // 손패가 몇 장이든 화면 너비 안에 들어가게 카드 겹침을 정한다 (8장 → 살짝, 10장 이상 → 더 많이)
@@ -5252,7 +5266,7 @@ function pkPlay(){const r=pkRun(),rd=r.rd,b=PK.blindInfo(r.blind),boss=PK.curBos
     <div class="pkcalc" id="pkCalc">${pkCalcHTML()}</div>
     <div class="pkplayed" id="pkPlayed">${tip?`<div class="pktip">${tip}</div>`:''}</div>
     <div class="pkhand" id="pkHand">${pkSorted(rd.hand).map(c=>pkCard(c,{sel:PKsel.includes(c.u),down:rd.down.includes(c.u),dim:PKsel.length&&PKsel.includes(c.u)&&!sc.has(c.u),deb:PK.debuffed(c)})).join('')}</div>
-    <div class="pkinfo"><span>🃏 덱 ${rd.draw.length}장</span><button type="button" class="pksort" id="pkSort">${PKsort==='rank'?'🔢 숫자순':'🎨 타입순'}</button><span>${PKsel.length}/5장</span></div>
+    <div class="pkinfo"><span>🃏 덱 ${rd.draw.length}장</span><button type="button" class="pksort" id="pkSort">${PKsort==='rank'?'🔢 숫자순':'🎨 타입순'}</button><span>${PKsel.length}/5장</span>${UI.speedBtn().replace('class="uispd"','class="pksort uispd inl"')}</div>
     <div class="pkctl"><button type="button" class="pkbtn disc" id="pkDisc" ${rd.disc&&PKsel.length?'':'disabled'}>버리기<small>${rd.disc}번 남음</small></button>
       <button type="button" class="pkbtn play" id="pkPlayB" ${PK.canPlay(PKsel)?'':'disabled'}>내기<small>${rd.hands}번 남음</small></button></div></div>`);
   pkBindCommon(R);
@@ -5695,7 +5709,7 @@ function gdBattle(){const r=GDS().run,B=r.battle;if(!B)return gdRoute();B.anim=1
     <div class="gd-bonus">${B.bonus.map(b=>`<span>⭐ ${GD.BONUS[b.k].text(b.n)}</span>`).join('')}</div>
     <div class="gdboard${GDU.prev?' pv':''}" style="--bgimg:url(bg/${g.bg}.png)">${gdCells(S,o)}</div>
     <div class="gd-cards">${cards}</div>
-    <div class="gd-info">${info}</div><div class="gd-btns">${btns}</div></div>`);
+    <div class="gd-info">${info}</div><div class="gd-btns">${btns}</div>${UI.speedBtn()}</div>`);
   gdBind(R);
   R.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const[x,y]=b.dataset.c.split(',').map(Number);gdTap(x,y);});
   R.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{const u=B.units.find(x=>x.id===+b.dataset.mc);if(!u||u.gone)return;if(B.phase==='deploy'){GDU.sel=u.id;gdBattle();return;}gdSelect(u);});
@@ -5745,7 +5759,7 @@ function gdEndTurn(){const r=GDS().run,B=r.battle;GDU.sel=null;GDU.prev=null;GD.
     const f=frames[i++],S=JSON.parse(f.s);const bd=$('#rogue .gdboard');if(bd){bd.innerHTML=gdCells(S,{hl:f.hl});}
     const I=$('#rogue .gd-info');if(I)I.innerHTML=`<b>${esc(f.cap)}</b>`;const top=$('#rogue .gden');if(top)top.outerHTML=gdEnergy(S.energy);
     if(f.hl&&f.hl.length&&i%2===0)SND.hit(2);
-    setTimeout(step,f.hl&&f.hl.length?520:380);};
+    setTimeout(step,UI.t(f.hl&&f.hl.length?520:380));};
   const bt=$('#rogue .gd-btns');if(bt)bt.innerHTML='';step();}
 /* 전투 끝 */
 function gdAfter(){const S=GDS(),r=S.run,B=r.battle;if(!B||!B.over)return;
@@ -5810,6 +5824,7 @@ function firstRun(){
 // 정지 그림 묶음을 받은 뒤 첫 화면을 그린다(깨진 그림이 잠깐 보이지 않게). 늦으면 1.5초 뒤 그냥 시작
 Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toastBox(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
+UI.bindSpeed($("#game"));
 window.__arena={rgLogSheet,bgLogSheet,pkLogSheet,arLogSheet,gdLogSheet,arResult,gdAfter,UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();
 </script>

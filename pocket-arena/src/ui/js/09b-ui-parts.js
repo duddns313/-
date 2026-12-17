@@ -37,7 +37,7 @@ UI.top=o=>{const id=++UI._tn;UI._tops[id]=o;if(UI._tn>40)delete UI._tops[UI._tn-
 /* 두 번 눌러 확정: 첫 누름에 빨간 테두리, 2초 안에 다시 누르면 실행 */
 UI.armTap=(el,fn)=>{if(el.classList.contains('arm')){el.classList.remove('arm');clearTimeout(el._arm);fn();return;}
   el.classList.add('arm');clearTimeout(el._arm);el._arm=setTimeout(()=>el.classList.remove('arm'),2000);};
-UI.bindTop=(R,back)=>{R.querySelectorAll('[data-top]').forEach(bar=>{const o=UI._tops[bar.dataset.top];if(!o)return;const bf=o.back||back;
+UI.bindTop=(R,back)=>{if(UI.bindSpeed)UI.bindSpeed(R);R.querySelectorAll('[data-top]').forEach(bar=>{const o=UI._tops[bar.dataset.top];if(!o)return;const bf=o.back||back;
   const bk=bar.querySelector('.uit-back');bk.onclick=()=>{if(!bf)return;if(o.lose)UI.armTap(bk,bf);else bf();};
   const mn=bar.querySelector('.uit-menu');if(mn)mn.onclick=()=>UI.menuSheet(o.menu,o.head);
   bar.querySelectorAll('[data-cn]').forEach(c=>{const k=c.dataset.ck,n=+c.dataset.cn,p=UI._chipPrev[k];UI._chipPrev[k]=n;
@@ -77,3 +77,12 @@ UI.zoomBack=V=>{const key=UI._back;UI._back=null;if(!key||UI.reduced())return;co
   const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;UI._trans=true;const g=UI._ghost(el,r),sx=innerWidth/r.width,sy=innerHeight/r.height;
   g.animate([{transform:`translate(${-r.left}px,${-r.top}px) scale(${sx},${sy})`,opacity:.6},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=()=>{g.remove();UI._trans=false;};
   setTimeout(()=>{if(g.isConnected){g.remove();UI._trans=false;}},400);};
+
+/* ---------- (B5) 전투 속도 하나: 1× / 2× / 4× (SAVE.speed, 기본 1) ----------
+   연출 시간 = 기본 시간 ÷ 속도 → UI.t(ms). 전투 화면 아래 오른쪽에 ▶ / ▶▶ / ▶▶▶ 버튼 하나(44pt). */
+UI.SPD=[1,2,4];UI.SPD_IC={1:'▶',2:'▶▶',4:'▶▶▶'};
+UI.speed=()=>{const s=typeof SAVE!=='undefined'&&SAVE&&SAVE.speed;return UI.SPD.includes(s)?s:1;};
+UI.t=ms=>ms/UI.speed();
+UI.speedBtn=()=>`<button type="button" class="uispd" data-spd aria-label="전투 속도">${UI.SPD_IC[UI.speed()]}</button>`;
+UI.syncSpeed=()=>document.querySelectorAll('[data-spd]').forEach(x=>{x.textContent=UI.SPD_IC[UI.speed()];x.classList.toggle('fast',UI.speed()>1);});
+UI.bindSpeed=R=>{(R||document).querySelectorAll('[data-spd]').forEach(b=>{if(b._spd)return;b._spd=1;b.onclick=e=>{e.stopPropagation();const s=UI.speed();SAVE.speed=UI.SPD[(UI.SPD.indexOf(s)+1)%UI.SPD.length];save();UI.syncSpeed();};});UI.syncSpeed();};

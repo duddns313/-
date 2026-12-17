@@ -3,7 +3,7 @@
    규칙은 bg.js(BG). 한 판(G)은 순수 데이터라 SAVE.bg.game 에 그대로 저장한다. 화면 그릇은 #rogue 를 같이 쓴다.
    ============================================================ */
 const BGS=()=>SAVE.bg||(SAVE.bg={game:null,stats:{games:0,first:0,top4:0,best:0},hist:[]});
-let BGsel=null,BGplace=null,BGbusy=false,BGspeed=2;
+let BGsel=null,BGplace=null,BGbusy=false;
 const bgMe=()=>BG.G.players[0];
 const bgWait=ms=>UI.wait(ms);
 function bgShow(html,music){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;fixImgs();SND.music(music||'route');return R;}
@@ -199,15 +199,15 @@ async function bgFightGo(){if(BGbusy)return;const P=bgMe();BGbusy=true;BGsel=nul
 const bgC=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r};};
 async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
   const oppHp=opp?o.pre[o.oi]:0;
-  const R=bgShow(`<div class="bg bgfight"><div class="bgtop"><span class="bgr">${g.round}라운드 전투</span><button type="button" class="bgbtn" id="bgSpd">${BGspeed}배속</button><button type="button" class="bgbtn" id="bgSkip">넘기기 ⏭</button></div>
+  const R=bgShow(`<div class="bg bgfight"><div class="bgtop"><span class="bgr">${g.round}라운드 전투</span><button type="button" class="bgbtn" id="bgSkip">넘기기 ⏭</button></div>
     <div class="bgf-who foe"><img src="${opp?bgTrImg(opp.tr):'trainers/agatha.png'}" alt=""><b>${opp?opp.name:'유령 '+(r.ghost||'')}</b>${opp?`<span>❤️ <em>${oppHp}</em> · ${'⭐'.repeat(opp.tier)}</span>`:''}</div>
     <div class="bgf-row" id="bgF1"></div><div class="bgf-mid" id="bgFmsg"></div><div class="bgf-row" id="bgF0"></div>
     <div class="bgf-who me"><img src="${bgTrImg(P.tr)}" alt=""><b>나 · ${P.name}</b><span>❤️ <em>${o.pre[0]}</em></span></div>
     <div class="bgvs"><img class="l" src="${bgTrImg(P.tr)}" alt=""><b>VS</b><img class="r" src="${opp?bgTrImg(opp.tr):'trainers/agatha.png'}" alt=""></div>
-    <div class="bgf-res" id="bgFres" hidden></div></div>`,'battle');
+    <div class="bgf-res" id="bgFres" hidden></div>${UI.speedBtn()}</div>`,'battle');
   let skip=false;R.querySelector('#bgSkip').onclick=()=>{skip=true;};
-  R.querySelector('#bgSpd').onclick=e=>{BGspeed=BGspeed===1?2:BGspeed===2?4:1;e.target.textContent=BGspeed+'배속';};
-  const sides=B=>flip?[B[1],B[0]]:B;const T=ms=>skip?Promise.resolve():bgWait(ms/BGspeed);
+  UI.bindSpeed(R);
+  const sides=B=>flip?[B[1],B[0]]:B;const T=ms=>skip?Promise.resolve():bgWait(UI.t(ms));
   const draw=B=>{const [m,f]=sides(B);R.querySelector('#bgF0').innerHTML=m.map((u,j)=>bgTok(u,'f',j)).join('');R.querySelector('#bgF1').innerHTML=f.map((u,j)=>bgTok(u,'f',j)).join('');fixImgs();};
   const el=u=>R.querySelector(`.bgt[data-u="${u}"]`);const msg=t=>{const m=R.querySelector('#bgFmsg');if(m)m.textContent=t;};
   const vs=R.querySelector('.bgvs');if(!S.length){vs.remove();msg('');return;}
@@ -220,7 +220,7 @@ async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
     let att=null;
     if(st.k==='atk'){const a=el(st.a),t=el(st.t);att=before.get(String(st.a));
       if(a&&t&&!REDUCED){const ra=a.getBoundingClientRect(),rt=t.getBoundingClientRect();a.style.zIndex=5;
-        await a.animate([{transform:'none'},{transform:`translate(${(rt.left-ra.left)*.8}px,${(rt.top-ra.top)*.8}px) scale(1.12)`,offset:.55},{transform:'none'}],{duration:440/BGspeed,easing:'ease-in'}).finished.catch(()=>{});}
+        await a.animate([{transform:'none'},{transform:`translate(${(rt.left-ra.left)*.8}px,${(rt.top-ra.top)*.8}px) scale(1.12)`,offset:.55},{transform:'none'}],{duration:440/UI.speed(),easing:'ease-in'}).finished.catch(()=>{});}
       const hits=(st.cl||[st.t]).map(u=>el(u)).filter(Boolean);
       hits.forEach(h=>{const c=bgC(h);particles(c.x,c.y,att?bgType(att.t).color:'#fff',att&&att.a>=6?16:9,att&&att.a>=6?70:45);h.classList.add('hurt');});
       SND.hit&&SND.hit(Math.min(8,att?att.a:1));msg('');}
@@ -230,7 +230,7 @@ async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
       if(u.kw.includes('shield')&&(!n||!n.kw.includes('shield'))){floatText(c.x,c.y-10,'💠','info',0,22);typeof ring==='function'&&ring(c.x,c.y,'#8fd3ff',90);}
       if(!n){e.classList.add('faint');if(att&&att.kw.includes('poison')&&String(st.t)===id)floatText(c.x,c.y,'☠️','info',0,22);faint=faint||u;}
       else if(n.h<u.h)floatText(c.x,c.r.top+8,'-'+(u.h-n.h),'dmg',0,17);});
-    if(faint&&BGspeed<4&&SND.faint)SND.faint(BG.dexOf(faint));
+    if(faint&&UI.speed()<4&&SND.faint)SND.faint(BG.dexOf(faint));
     await T(220);draw(st.B);
     after.forEach((u,id)=>{const o2=before.get(id),e=el(id);if(!e)return;if(!o2){e.classList.add('born');}else if(u.a>o2.a||u.h>o2.h){e.classList.add('buff');}});
     await T(st.k==='atk'?380:600);}
@@ -238,7 +238,7 @@ async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
   // 끝: 남은 포켓몬이 진 쪽 트레이너에게 달려가 피해
   if(o.won!==0&&r.dmg>0){const mineWin=o.won>0,row=R.querySelector(mineWin?'#bgF0':'#bgF1'),tgt=R.querySelector(mineWin?'.bgf-who.foe img':'.bgf-who.me img');
     if(tgt&&row){const ct=bgC(tgt);msg(mineWin?'공격!':'아야!');
-      for(const e of row.querySelectorAll('.bgt')){if(skip||REDUCED)break;const r0=e.getBoundingClientRect();e.animate([{transform:'none'},{transform:`translate(${ct.x-r0.left-r0.width/2}px,${ct.y-r0.top-r0.height/2}px) scale(.8)`,opacity:.6},{transform:'none'}],{duration:380/BGspeed});await T(110);}
+      for(const e of row.querySelectorAll('.bgt')){if(skip||REDUCED)break;const r0=e.getBoundingClientRect();e.animate([{transform:'none'},{transform:`translate(${ct.x-r0.left-r0.width/2}px,${ct.y-r0.top-r0.height/2}px) scale(.8)`,opacity:.6},{transform:'none'}],{duration:380/UI.speed()});await T(110);}
       await T(250);floatText(ct.x,ct.y,'-'+r.dmg,'huge',0,34);particles(ct.x,ct.y,'#ff6b5a',22,90);SND.face&&SND.face();
       tgt.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});
       if(!mineWin&&typeof flash==='function')flash('hurt');

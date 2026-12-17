@@ -175,3 +175,8 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .mtile .mt-chips{position:absolute;left:8px;top:8px;right:auto;width:auto;display:flex;gap:4px;z-index:1}
 .mtile .mc{font-style:normal;flex:none;width:auto;max-width:34px;display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;font-size:12px;font-weight:900;color:#fff;box-shadow:0 0 0 2px #fff}
 .mtile .mc.live{background:#2e9e4f}.mtile .mc.mis{background:#3a6fd8;font-size:20px;line-height:0}.mtile .mc.new{background:#f2b705;color:#3a2a00}
+/* (B5) 전투 속도 버튼 */
+.uispd{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + var(--spd-b,12px));z-index:40;min-width:44px;height:44px;padding:0 8px;border-radius:12px;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:13px;font-weight:900;letter-spacing:-2px;transition:transform .1s}
+.uispd:active{transform:scale(.92)}.uispd.fast{background:#1d5a33e6;border-color:#7dffa5}
+.uispd.inl{position:static;min-width:44px;height:auto;padding:inherit;border-radius:inherit;letter-spacing:-2px}
+.rgfield .uispd.fld{position:absolute;left:8px;top:48px;right:auto;bottom:auto;z-index:5;min-width:44px;height:36px;font-size:12px}

@@ -323,7 +323,7 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
     <div class="rgstand"><img src="${spr(f.dex)}" alt="" class="${f.elite?'elite':''}${f.boss?' boss':''}"></div>
     <div class="rgfi">${f.boss?'<i class="rgcrown">👑 보스</i>':''}<b>${f.name}</b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block,'f'+i)}</div>${f.gim&&f.hp>0?rgGimBadge(f):''}<div class="rgsts">${rgTraits(f)}${rgStatus(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`;}).join('');
   const incTag=inc&&inc.atk>0?`<span class="rginc${inc.after>0?'':' safe'}" title="이번 적 차례에 받을 피해">${inc.after>0?`⚔️ 받을 피해 <b>${inc.after}</b>${inc.blk&&inc.atk>inc.after?`<small>막기 전 ${inc.atk}</small>`:''}`:'🛡️ 모두 막아요'}</span>`:'';
-  const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button><div class="rgfoes">${foes}</div>
+  const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button>${UI.speedBtn().replace('class="uispd"','class="uispd fld"')}<div class="rgfoes">${foes}</div>
     <div class="rghero"><div class="rgstand me${h.tf&&h.gimmick==='fury'?' rage':''}">${rgMonImg({...run,dex:h.dex},'',true)}</div><div class="rgh-info"><div class="rgh-name"><b>${h.name}</b>${incTag}</div>${rgBar(h.hp,h.maxHp,h.block,'h')}${rgGimmick(h)}<div class="rgsts">${rgStatus(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
     <div class="rgdock"><div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 뽑을 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ 버림 <b>${C.discard.length}</b></button><button type="button" class="btn go rgend${!RGbusy&&!C.hand.some((c,i)=>RG.canPlay(i))?' ready':''}" ${RGbusy?'disabled':''}>턴 끝</button></div>
     <p class="rghint">${rgSelHint()}</p>
@@ -347,7 +347,7 @@ async function rgPlay(i,fi){const C=RG.C;const c=RG.cardOf(C.hand[i]);if(!RG.can
   RG.playCard(i,fi);const q=C.fx.splice(0);rgCombat();await rgRunFx(q,false);RGbusy=false;
   if(C.over)return UI.later(rgAfter,500);rgCombat();}
 /* ---------- 연출 ---------- */
-const rgWait=ms=>UI.wait(REDUCED?0:ms);
+const rgWait=ms=>UI.wait(REDUCED?0:UI.t(ms));
 const rgCenter=el=>{if(!el)return {x:innerWidth/2,y:innerHeight/2};const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};};
 // 카드가 손에서 대상 쪽으로 날아감
 function rgFly(cardEl,tgtEl,col){if(REDUCED||!cardEl)return Promise.resolve();const r=cardEl.getBoundingClientRect(),t=rgCenter(tgtEl);const g=cardEl.cloneNode(true);g.classList.add('rgghost');

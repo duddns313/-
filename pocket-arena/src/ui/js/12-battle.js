@@ -347,19 +347,19 @@ async function aiTurn(){
   G.busy=true;
   banner(`${foeTitle()}의 턴`);
   act(()=>startTurn('ai'));
-  await sleep(PAUSE+200);
+  await sleep(UI.t(PAUSE+200));
   for(let k=0;k<40&&!G.over;k++){
     const a=aiNextAction('ai');if(!a)break;
     if(a.type==='play'){const h=G.ai.hand[a.i];if(h&&h.id!=='coin')await showcase(CARDS[h.id],`${foeTitle()}의 카드`,a.t);}
     if(a.type==='skill')await showSkill(PA.SKILLS[G.ai.skill]||PA.SKILLS.neutral,`${foeTitle()}의 트레이너 기술`,a.t);
     if(a.type==='attack')await lunge('u:'+a.uid,a.t);
     if(!act(()=>doAction('ai',a)))break;
-    await sleep(PAUSE);
+    await sleep(UI.t(PAUSE));
   }
   if(!G.over)act(()=>PA.endTurn('ai'));
   if(G.puzzle&&!G.over){puzzleJudge('foe');if(G.over||(G.myTurns||1)>=(G.puzzle.turns||1)){G.busy=false;render();if(G.over)setTimeout(showResult,500);return;}}
   if(G.over)return;
-  await sleep(250);
+  await sleep(UI.t(250));
   banner(G.puzzle&&(G.puzzle.turns||1)>1?`내 턴! (${(G.myTurns||1)+1}/${G.puzzle.turns})`:'내 턴!');
   act(()=>startTurn('me'));if(G.puzzle&&typeof advTurnHud==='function')advTurnHud();
   G.busy=false;render();

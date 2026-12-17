@@ -9,7 +9,7 @@ function PKS(){const S=SAVE.pk||(SAVE.pk={run:null,stats:{runs:0,wins:0,bestAnte
     (S.hist||[]).forEach(h=>{Object.entries(h.plays||{}).forEach(([k,v])=>{S.life['p_'+k]=(S.life['p_'+k]||0)+v;});(h.jk||[]).forEach(id=>{S.seen=S.seen||[];if(!S.seen.includes(id))S.seen.push(id);});});}
   S.unl=S.unl||[];S.seen=S.seen||[];S.stk=S.stk||{};S.fresh=S.fresh||[];S.chw=S.chw||{};return S;}
 let PKsel=[],PKsort='rank',PKbusy=false,PKtip=null;
-const pkWait=ms=>new Promise(r=>setTimeout(r,ms));
+const pkWait=ms=>new Promise(r=>setTimeout(r,UI.t(ms)));
 const pkFmt=n=>Math.floor(n).toLocaleString('ko-KR');
 function pkShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.querySelectorAll('.pkhand').forEach(pkFitHand);fixImgs();SND.music('route');return R;}
 // 손패가 몇 장이든 화면 너비 안에 들어가게 카드 겹침을 정한다 (8장 → 살짝, 10장 이상 → 더 많이)
@@ -202,7 +202,7 @@ function pkPlay(){const r=pkRun(),rd=r.rd,b=PK.blindInfo(r.blind),boss=PK.curBos
     <div class="pkcalc" id="pkCalc">${pkCalcHTML()}</div>
     <div class="pkplayed" id="pkPlayed">${tip?`<div class="pktip">${tip}</div>`:''}</div>
     <div class="pkhand" id="pkHand">${pkSorted(rd.hand).map(c=>pkCard(c,{sel:PKsel.includes(c.u),down:rd.down.includes(c.u),dim:PKsel.length&&PKsel.includes(c.u)&&!sc.has(c.u),deb:PK.debuffed(c)})).join('')}</div>
-    <div class="pkinfo"><span>🃏 덱 ${rd.draw.length}장</span><button type="button" class="pksort" id="pkSort">${PKsort==='rank'?'🔢 숫자순':'🎨 타입순'}</button><span>${PKsel.length}/5장</span></div>
+    <div class="pkinfo"><span>🃏 덱 ${rd.draw.length}장</span><button type="button" class="pksort" id="pkSort">${PKsort==='rank'?'🔢 숫자순':'🎨 타입순'}</button><span>${PKsel.length}/5장</span>${UI.speedBtn().replace('class="uispd"','class="pksort uispd inl"')}</div>
     <div class="pkctl"><button type="button" class="pkbtn disc" id="pkDisc" ${rd.disc&&PKsel.length?'':'disabled'}>버리기<small>${rd.disc}번 남음</small></button>
       <button type="button" class="pkbtn play" id="pkPlayB" ${PK.canPlay(PKsel)?'':'disabled'}>내기<small>${rd.hands}번 남음</small></button></div></div>`);
   pkBindCommon(R);

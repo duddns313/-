@@ -108,7 +108,7 @@ function gdBattle(){const r=GDS().run,B=r.battle;if(!B)return gdRoute();B.anim=1
     <div class="gd-bonus">${B.bonus.map(b=>`<span>⭐ ${GD.BONUS[b.k].text(b.n)}</span>`).join('')}</div>
     <div class="gdboard${GDU.prev?' pv':''}" style="--bgimg:url(bg/${g.bg}.png)">${gdCells(S,o)}</div>
     <div class="gd-cards">${cards}</div>
-    <div class="gd-info">${info}</div><div class="gd-btns">${btns}</div></div>`);
+    <div class="gd-info">${info}</div><div class="gd-btns">${btns}</div>${UI.speedBtn()}</div>`);
   gdBind(R);
   R.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const[x,y]=b.dataset.c.split(',').map(Number);gdTap(x,y);});
   R.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{const u=B.units.find(x=>x.id===+b.dataset.mc);if(!u||u.gone)return;if(B.phase==='deploy'){GDU.sel=u.id;gdBattle();return;}gdSelect(u);});
@@ -158,7 +158,7 @@ function gdEndTurn(){const r=GDS().run,B=r.battle;GDU.sel=null;GDU.prev=null;GD.
     const f=frames[i++],S=JSON.parse(f.s);const bd=$('#rogue .gdboard');if(bd){bd.innerHTML=gdCells(S,{hl:f.hl});}
     const I=$('#rogue .gd-info');if(I)I.innerHTML=`<b>${esc(f.cap)}</b>`;const top=$('#rogue .gden');if(top)top.outerHTML=gdEnergy(S.energy);
     if(f.hl&&f.hl.length&&i%2===0)SND.hit(2);
-    setTimeout(step,f.hl&&f.hl.length?520:380);};
+    setTimeout(step,UI.t(f.hl&&f.hl.length?520:380));};
   const bt=$('#rogue .gd-btns');if(bt)bt.innerHTML='';step();}
 /* 전투 끝 */
 function gdAfter(){const S=GDS(),r=S.run,B=r.battle;if(!B||!B.over)return;

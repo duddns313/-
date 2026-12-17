@@ -61,3 +61,19 @@ UI.gainTo=(el,to,ic)=>{if(!el)return;const from=el.dataset.v!=null?+el.dataset.v
       {duration:380,delay:i*25,easing:'ease-in',fill:'forwards'}).onfinish=()=>s.remove();}
   const t0=performance.now()+300,D=200;const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/D));el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(step);else{el.textContent=to;const c=el.closest('.cur')||el;c.classList.add('uigot');setTimeout(()=>c.classList.remove('uigot'),300);}};
   requestAnimationFrame(step);};
+
+/* ---------- (B4) 화면 전환 ----------
+   탭별 스크롤 위치 기억(메모리만) · 모드 칸 → 모드 0.25초 커지기, 돌아올 땐 반대 · 전환 중 누름 무시 */
+UI.scroll={};UI._trans=false;UI._back=null;
+UI._ghost=(el,r)=>{const g=el.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  Object.assign(g.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,zIndex:9000,pointerEvents:'none',transformOrigin:'0 0'});document.body.append(g);return g;};
+UI.zoomIn=(el,key,fn)=>{if(UI._trans)return;if(!el||UI.reduced()||!el.getClientRects().length){UI._back=key;fn();return;}
+  UI._trans=true;const r=el.getBoundingClientRect(),g=UI._ghost(el,r),sx=innerWidth/r.width,sy=innerHeight/r.height;
+  const a=g.animate([{transform:'none',opacity:1},{transform:`translate(${-r.left*1}px,${-r.top}px) scale(${sx},${sy})`,opacity:.9}],{duration:220,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'});
+  const done=()=>{UI._back=key;try{fn();}finally{g.animate([{opacity:.9},{opacity:0}],{duration:80,fill:'forwards'}).onfinish=()=>{g.remove();UI._trans=false;};}};
+  a.onfinish=done;setTimeout(()=>{if(UI._trans&&g.isConnected&&a.playState!=='finished'){a.cancel();done();}},400);};
+/* 홈을 다시 그린 직후: 들어갔던 칸이 보이면 화면 크기에서 그 칸 크기로 줄어듦 */
+UI.zoomBack=V=>{const key=UI._back;UI._back=null;if(!key||UI.reduced())return;const el=V.querySelector(`.mtile[${key}]`)||V.querySelector(`[${key}]`);if(!el)return;
+  const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;UI._trans=true;const g=UI._ghost(el,r),sx=innerWidth/r.width,sy=innerHeight/r.height;
+  g.animate([{transform:`translate(${-r.left}px,${-r.top}px) scale(${sx},${sy})`,opacity:.6},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=()=>{g.remove();UI._trans=false;};
+  setTimeout(()=>{if(g.isConnected){g.remove();UI._trans=false;}},400);};

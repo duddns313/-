@@ -18,9 +18,12 @@ function showHome(tab){UI.closeMode();{const rg=$('#rogue');if(rg){rg.hidden=tru
   if(SAVE.freeReady>0||SAVE.tickets>0||SAVE.wonder.energy>0)dot('packs');
   if(missionClaimable())dot('battle');
   clearInterval(timerId);
-  ({battle:viewBattle,packs:viewPacks,cards:viewCards,decks:viewDecks})[TAB]();
+  const V0=$('#view');UI._rs=true;({battle:viewBattle,packs:viewPacks,cards:viewCards,decks:viewDecks})[TAB]();
+  V0.scrollTop=UI.scroll[TAB]||0;UI._rs=false;UI.zoomBack(V0);
 }
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){$('#view').scrollTop=0;showHome(b.dataset.tab);}});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&!UI._trans)showHome(b.dataset.tab);});
+/* (B4) 탭별 스크롤 위치 기억 (메모리만) */
+$('#view').addEventListener('scroll',()=>{if(!UI._rs&&!$('#home').hidden)UI.scroll[TAB]=$('#view').scrollTop;},{passive:true});
 
 const conceptColor=id=>TYPE_COLOR[(CONCEPTS.find(c=>c.id===id)||CONCEPTS[0]).types[0]];
 const deckLead=d=>d&&d.list.map(id=>CARDS[id]).filter(c=>c.kind==='pokemon').sort((a,b)=>RORDER.indexOf(b.r)-RORDER.indexOf(a.r)||b.cost-a.cost)[0];
@@ -160,11 +163,11 @@ function viewBattle(){
   V.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();});
   V.querySelector('#hPartner').onclick=partnerSheet;V.querySelector('#hStyle').onclick=()=>styleShop();
   V.querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>advSheet(b.dataset.adv));
-  V.querySelectorAll('[data-rogue]').forEach(b=>b.onclick=()=>{SAVE.lastMode='rg';rogueHome();});
-  V.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=()=>{SAVE.lastMode='bg';bgHome();});
-  V.querySelectorAll('[data-pkm]').forEach(b=>b.onclick=()=>{SAVE.lastMode='pk';pkHome();});
-  V.querySelectorAll('[data-arena]').forEach(b=>b.onclick=()=>{SAVE.lastMode='ar';arHome();});
-  V.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{SAVE.lastMode='gd';gdHome();});
+  V.querySelectorAll('[data-rogue]').forEach(b=>b.onclick=()=>UI.zoomIn(b,'data-rogue',()=>{SAVE.lastMode='rg';rogueHome();}));
+  V.querySelectorAll('[data-bgm]').forEach(b=>b.onclick=()=>UI.zoomIn(b,'data-bgm',()=>{SAVE.lastMode='bg';bgHome();}));
+  V.querySelectorAll('[data-pkm]').forEach(b=>b.onclick=()=>UI.zoomIn(b,'data-pkm',()=>{SAVE.lastMode='pk';pkHome();}));
+  V.querySelectorAll('[data-arena]').forEach(b=>b.onclick=()=>UI.zoomIn(b,'data-arena',()=>{SAVE.lastMode='ar';arHome();}));
+  V.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>UI.zoomIn(b,'data-gd',()=>{SAVE.lastMode='gd';gdHome();}));
   V.querySelectorAll('[data-missions]').forEach(b=>b.onclick=missionsSheet);
   const gymClick=b=>b.onclick=()=>{const g=nodeById(b.dataset.node);if(!openNode(g)){const prev=ROUTE[ROUTE.indexOf(g)-1];toast(prev.league?'먼저 🏆포켓몬 리그를 제패해야 해요.':`먼저 ${prev.name} 관장을 ★1 이상으로 이겨야 도전할 수 있어요.`);return;}if(g.league)leagueSheet(g.league);else levelSheet(g);};
   V.querySelectorAll('[data-node]').forEach(gymClick);
@@ -202,7 +205,7 @@ function levelSheet(g){
 let PACKMODE='packs';
 const MANY_MAX=50,coinN=()=>Math.min(MANY_MAX,Math.floor(SAVE.coins/ECON.pack)); // 한번에 여는 최대 팩 수
 function segHTML(){refreshWonder();return `<div class="seg"><button type="button" data-mode="packs" class="${PACKMODE==='packs'?'on':''}">🎁 카드팩</button><button type="button" data-mode="wonder" class="${PACKMODE==='wonder'?'on':''}">🃏 골라 받기 · ${SAVE.wonder.energy}회</button></div>`;}
-function bindSeg(V){V.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{PACKMODE=b.dataset.mode;$('#view').scrollTop=0;showHome();});}
+function bindSeg(V){V.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{PACKMODE=b.dataset.mode;UI.scroll[TAB]=0;showHome();});}
 function viewPacks(){
   if(PACKMODE==='wonder')return viewWonder();
   const V=$('#view');

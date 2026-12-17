@@ -6,11 +6,11 @@ const AR=()=>{const S=SAVE.arena||(SAVE.arena={});S.stats=S.stats||{runs:0,best:
 let arSel=null;
 function arShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.scrollTop=0;fixImgs();SND.music('route');return R;}
 function arExit(){arSel=null;const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
-const arTop=(t,back='← 나가기')=>`<div class="bgtop"><button type="button" class="bgbtn" id="arOut">${back}</button><b>${t}</b><button type="button" class="bgbtn" id="arLog">📜 기록</button></div>`;
+const arTop=(t,o={})=>UI.top({title:t,chips:o.chips,head:o.head,menu:[{ic:'📜',t:'전투 기록',fn:()=>arLogSheet()},UI.sndItem()]});
 const arGym=id=>PA.GYMS.find(g=>g.id===id)||PA.GYMS[0];
 const arByR=list=>[...new Set(list)].sort((a,b)=>PA.RORDER.indexOf(CARDS[b].r)-PA.RORDER.indexOf(CARDS[a].r)||CARDS[a].cost-CARDS[b].cost);
 const arLead=list=>arByR(list).filter(id=>CARDS[id].kind==='pokemon').slice(0,3);
-function arBind(R,back){R.querySelector('#arOut').onclick=back||arExit;R.querySelector('#arLog').onclick=()=>arLogSheet();}
+function arBind(R,back){UI.bindTop(R,back||arExit);}
 function arRoute(){const r=AR().run;if(!r)return arHome();if(r.phase==='draft')return arDraft();if(r.phase==='play')return arLobby();return arEnd();}
 
 /* ---------- 홈 ---------- */
@@ -48,7 +48,7 @@ function arDraft(){const r=AR().run,d=r.draft;
   const o=d.offer,cnt=ARA.countOf(d.list);if(arSel&&!o.ids.includes(arSel))arSel=null;
   const opts=o.ids.map(id=>{const nd=ARA.needs(id,cnt);return `<button type="button" class="ar-opt${arSel===id?' on':''}" data-pick="${id}">${cardFace(CARDS[id],{fin:null})}${nd.length?`<span class="ar-with">+ ${nd.map(x=>CARDS[x].name).join(' + ')} 같이</span>`:''}${cnt[id]?`<span class="ar-have">덱에 ${cnt[id]}장</span>`:''}</button>`;}).join('');
   const s=arSel&&CARDS[arSel],nd=s?ARA.needs(arSel,cnt):[];
-  const R=arShow(`<div class="bg ar">${arTop('덱 만들기','← 나가기')}
+  const R=arShow(`<div class="bg ar">${arTop('덱 만들기')}
     <div class="ar-prog"><div class="ar-bar"><i style="width:${d.list.length/ARA.SIZE*100}%"></i></div><span><b>${d.list.length}</b>/30장</span></div>
     <div class="ar-rar" style="--rc:var(--r-${o.r})">${o.guar?'⭐ 희귀 이상 · ':''}${RARITY[o.r].m} ${RARITY[o.r].n}</div>
     <div class="ar-opts">${opts}</div>

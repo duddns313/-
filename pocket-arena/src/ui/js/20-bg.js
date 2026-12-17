@@ -33,12 +33,12 @@ function bgInfoHTML(m){if(m.id==='reward')return `<b>🎁 진화 보상</b><p>�
 /* ---------- 첫 화면 ---------- */
 function bgHome(){UI.openMode('bg',()=>{BGbusy=false;BGsel=null;BGplace=null;});const S=BGS(),g=S.game,st=S.stats,live=g&&!g.over;
   const hist=(S.hist||[]).slice(0,6).map(h=>`<div class="bgh-row"><img src="${bgTrImg(h.tr)}" alt=""><b class="pl${h.place<=4?' top':''}">${h.place}등</b><span>${bgTrOf(h.tr).name} · ${h.round}라운드</span><span class="bgh-mons">${(h.board||[]).slice(0,7).map(x=>`<img src="${spr(x[1])}" alt="">`).join('')}</span></div>`).join('');
-  const R=bgShow(`<div class="bg bghome"><div class="bgtop"><button type="button" class="bgbtn" id="bgX">← 나가기</button><b>🏟️ 포켓몬 전장</b></div>
+  const R=bgShow(`<div class="bg bghome">${UI.top({title:'🏟️ 포켓몬 전장',back:bgExit,menu:[{ic:'❓',t:'규칙',fn:()=>bgRules()},UI.sndItem()]})}
     <div class="bgh-hero"><h2>8명 중 마지막까지!</h2><p>상점에서 포켓몬을 사서 진을 짜면 전투는 저절로 진행돼요.<br>같은 포켓몬 <b>3마리</b>를 모으면 <b>진화</b>해요.</p></div>
     <div class="bgh-btns">${live?`<button type="button" class="bgbig" id="bgCont">이어하기 · ${g.round}라운드</button>`:''}<button type="button" class="bgbig${live?' sub':''}" id="bgNew">${live?'새로 시작':'시작하기'}</button><button type="button" class="bgbig sub" id="bgRules">규칙 보기</button></div>
     <div class="bgh-stats"><span>판 <b>${st.games}</b></span><span>1등 <b>${st.first}</b></span><span>4등 안 <b>${st.top4}</b></span><span>최고 <b>${st.best?st.best+'등':'-'}</b></span></div>
     ${hist?`<h3 class="bgh-t">최근 기록</h3><div class="bgh-list">${hist}</div>`:''}</div>`);
-  R.querySelector('#bgX').onclick=bgExit;R.querySelector('#bgRules').onclick=bgRules;
+  UI.bindTop(R);{const r=R.querySelector('#bgRules');if(r)r.onclick=bgRules;}
   R.querySelector('#bgNew').onclick=()=>live?bgAsk('지금 판을 그만두고 새로 시작할까요?',bgNew):bgNew();
   const c=R.querySelector('#bgCont');if(c)c.onclick=bgContinue;}
 function bgRules(){openLayer(`<div class="sheet bgrules"><h3>🏟️ 포켓몬 전장 규칙</h3><ul>
@@ -72,12 +72,12 @@ function bgContinue(){const g=BG.use(BGS().game);if(g.over)return bgOver();if(g.
 
 /* ---------- 트레이너 고르기 ---------- */
 function bgTrainerPick(){const g=BG.use(BGS().game);
-  const R=bgShow(`<div class="bg bgpick"><div class="bgtop"><button type="button" class="bgbtn" id="bgX">← 나가기</button><b>트레이너를 골라요</b></div>
+  const R=bgShow(`<div class="bg bgpick">${UI.top({title:'트레이너를 골라요',back:bgHome})}
     <div class="bgtypes">이번 판 타입 ${g.types.map(t=>`<span style="--tc:${BG.TYPES[t].color}">${BG.TYPES[t].icon} ${BG.TYPES[t].name}</span>`).join('')}<span style="--tc:#a8a878">⚪ 노말</span></div>
     <div class="bgtr-list">${g.offer.map(id=>{const t=bgTrOf(id);return `<button type="button" class="bgtr" data-tr="${id}"><img src="${bgTrImg(id)}" alt=""><div><b>${t.name}</b><p>${t.text}</p><small>❤️ ${t.hp||BG.RULES.hp}${t.armor?` · 🛡️ 방어도 ${t.armor}`:''}</small></div></button>`;}).join('')}</div>
     <p class="bghint">방어도는 체력보다 먼저 깎여요. 능력이 셀수록 방어도가 적어요.</p>
     ${(()=>{const un=bgUnlocked(),L=BG.TRAINERS.filter(t=>!un.includes(t.id));return L.length?`<div class="bglocks">${L.map(t=>`<div><img src="${bgTrImg(t.id)}" alt=""><span><b>🔒 ${t.name}</b> ${bgLockText(t)}</span></div>`).join('')}</div>`:'';})()}</div>`);
-  R.querySelector('#bgX').onclick=bgHome;R.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{BG.chooseTrainer(b.dataset.tr);save();SND.card&&SND.card();bgRecruit();bgRoundBanner();});}
+  UI.bindTop(R);R.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{BG.chooseTrainer(b.dataset.tr);save();SND.card&&SND.card();bgRecruit();bgRoundBanner();});}
 function bgRoundBanner(){const g=BG.G;if(typeof banner==='function')banner(`${g.round}라운드`);}
 
 /* ---------- 상점 단계 ---------- */
@@ -91,8 +91,9 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
       for(let j=0;j<=P.board.length;j++){if(P.board.length<BG.RULES.boardMax)s+=`<button type="button" class="bgslot" data-slot="${j}">＋</button>`;if(j<P.board.length)s+=bgTok(P.board[j],'b',j,{mag:mag&&P.board[j].t==='elec'});}return s;})()
     :P.board.map((m,j)=>bgTok(m,'b',j,{sel:sel&&sel.w==='b'&&sel.i===j})).join('')||'<p class="bgempty">상점에서 포켓몬을 사서 손에서 내요</p>';
   const R=bgShow(`<div class="bg bgrec${g.chal>=3?' nosell':''}">
-    <div class="bgtop"><button type="button" class="bgbtn" id="bgX" aria-label="나가기">←</button><span class="bgr">${g.round}라운드</span>${g.chal?`<span class="bgchtag">🔥${g.chal}</span>`:''}
-      <span class="bghp">❤️<b>${P.hp}</b>${P.armor?`<i>🛡️${P.armor}</i>`:''}</span><span class="bggold">🪙<b>${P.gold}</b></span>${(g.flogs||[]).length?'<button type="button" class="bgbtn" id="bgLog" aria-label="전투 기록">📜</button>':''}<button type="button" class="bgbtn" id="bgHelp">?</button></div>
+    ${UI.top({chips:[{k:'bg-hp',ic:'❤️',v:`${P.hp}${P.armor?`<i>+🛡️${P.armor}</i>`:''}`,n:P.hp+P.armor},{k:'bg-gold',ic:'🪙',v:P.gold,n:P.gold},{k:'bg-rd',ic:'🏟️',v:`${g.round}R`}],
+      head:`${g.round}라운드${g.chal?` · 🔥${g.chal}`:''}`,back:()=>{BGsel=null;BGplace=null;bgHome();},
+      menu:[(g.flogs||[]).length?{ic:'📜',t:'전투 기록',fn:()=>bgLogSheet()}:null,{ic:'❓',t:'규칙',fn:()=>bgRules()},UI.sndItem()]})}
     <div class="bglobby">${lobby}</div>
     <section class="bgsec bgshop${P.frozen?' frozen':''}"><div class="bgsec-h"><b>상점 ${'⭐'.repeat(P.tier)}</b><span class="bgtypes mini">${g.types.map(t=>BG.TYPES[t].icon).join('')}</span></div>
       <div class="bgshopcards">${P.shop.map((m,j)=>{const c=bgCopies(P,m.id);return bgTok(m,'s',j,{name:1,sel:sel&&sel.w==='s'&&sel.i===j,pair:c>=2?2:c===1?1:0});}).join('')||'<p class="bgempty">비었어요 — 새로고침!</p>'}</div>
@@ -116,7 +117,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
     if(P.triples>t0){const ev=P.hand.filter(x=>x.ev&&!x.rewarded).pop();if(ev)bgEvoShow(ev);}
     if(P.msg){bgPop(P.msg);P.msg=null;save();}
     if(P.pend)UI.later(bgDiscover,P.triples>t0?1500:250);};
-  R.querySelector('#bgX').onclick=()=>{BGsel=null;BGplace=null;bgHome();};R.querySelector('#bgHelp').onclick=bgRules;{const lb=R.querySelector('#bgLog');if(lb)lb.onclick=bgLogSheet;}
+  UI.bindTop(R);
   R.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>bgPeek(+b.dataset.pl));
   R.querySelectorAll('.bgt[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w,i=+b.dataset.i;
     if(placing){if(w==='b'&&pm.kw&&pm.kw.mag&&P.board[i].t==='elec'){const hi=BGplace;BGplace=null;BGsel=null;act(()=>BG.play(P,hi,null,i));}return;}

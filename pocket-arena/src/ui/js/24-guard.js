@@ -5,8 +5,8 @@ let GDU={sel:null,mode:null,prev:null,anim:false};
 const gdDex=u=>GD.defOf(u).dex;
 function gdShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;fixImgs();return R;}
 function gdExit(){GDU={sel:null,mode:null,prev:null,anim:false};save();const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
-const gdTop=(t,o={})=>`<div class="bgtop gdtop"><button type="button" class="bgbtn" id="gdOut">${o.back||'← 나가기'}</button><b>${t}</b>${o.right||''}<button type="button" class="bgbtn" id="gdLog">📜</button></div>`;
-function gdBind(R,back){R.querySelector('#gdOut').onclick=back||gdExit;R.querySelector('#gdLog').onclick=gdLogSheet;}
+const gdTop=(t,o={})=>UI.top({title:o.chips?null:t,chips:o.chips,head:o.chips?t:null,menu:[{ic:'📜',t:'전투 기록',fn:()=>gdLogSheet()},{ic:'❓',t:'규칙',fn:()=>gdRules()},UI.sndItem()]});
+function gdBind(R,back){UI.bindTop(R,back||gdExit);}
 const gdEnergy=(e,mx=GD.R.energyMax)=>`<span class="gden" title="마을 에너지">${Array.from({length:Math.max(mx,e)},(_,i)=>`<i class="${i<e?'on':''}"></i>`).join('')}</span>`;
 function gdSkText(sk){if(!sk)return '공격하지 않아요';const d=sk.dmg||0,dm=d?`${d} 피해`:'';const j=a=>a.filter(Boolean).join(' + ');
   switch(sk.kind){
@@ -50,7 +50,7 @@ function gdRoute(){const r=GDS().run;if(!r)return gdHome();
 
 /* ---------- 대 고르기 ---------- */
 function gdSquad(){let pick=GD.SQUADS[0].id;const draw=()=>{
-  const R=gdShow(`<div class="bg gd">${gdTop('대 고르기',{back:'←'})}
+  const R=gdShow(`<div class="bg gd">${gdTop('대 고르기')}
     <div class="gd-squads">${GD.SQUADS.map(s=>`<button type="button" class="gd-sq${s.id===pick?' on':''}" data-sq="${s.id}"><b>${s.name}</b><span class="gd-sqm">${s.mons.map(k=>`<img src="${spr(GD.M[k].dex)}" alt="">`).join('')}</span><small>${s.text}</small></button>`).join('')}</div>
     <div class="gd-sqd">${GD.SQUADS.find(s=>s.id===pick).mons.map(k=>{const m=GD.M[k],sk=GD.S[m.sk];return `<div class="gd-mrow"><img src="${spr(m.dex)}" alt=""><div><b>${m.name}</b> <small>${m.type} · 체력 ${m.hp} · 이동 ${m.move}${m.flying?' · 비행':''}</small><p><b>${sk.name}</b> — ${gdSkText(sk)}</p></div></div>`;}).join('')}</div>
     <div class="bgh-btns"><button type="button" class="bgbig" id="gdGo">이 대로 출발</button></div></div>`);
@@ -104,7 +104,7 @@ function gdBattle(){const r=GDS().run,B=r.battle;if(!B)return gdRoute();B.anim=1
     info=`<b>${d.name}</b> ♥${sel.hp}/${sel.max} · 이동 ${sel.move}${d.flying?' · 비행':''}<br><b>${sk.name}</b> — ${gdSkText(sk)}${sel.down?'<br>쓰러져 있어요.':!GD.canUse(B,sel)&&!sel.acted?'<br><small>지금 칸에서는 기술을 쓸 수 없어요</small>':''}`;
     btns=`${sel.from&&!sel.acted?'<button type="button" class="btn" id="gdUndo">이동 되돌리기</button>':''}${!sel.acted&&!sel.down?`<button type="button" class="btn${GDU.mode==='tg'?' on':''}" id="gdMode">${GDU.mode==='tg'?'🦶 이동':'✨ '+sk.name}</button>`:''}<button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
   else{info=B.phase==='player'?'내 포켓몬을 눌러 움직이고 기술을 쓰세요. 적이나 칸을 누르면 설명이 나와요.':'';btns=`<button type="button" class="btn" id="gdReset" ${B.resetLeft?'':'disabled'}>↺ 처음부터 다시 (${B.resetLeft})</button><button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
-  const R=gdShow(`<div class="bg gd gdb">${gdTop(`${g.name}${B.boss?' 👑':''} · ${tl}`,{right:gdEnergy(S.energy)})}
+  const R=gdShow(`<div class="bg gd gdb">${gdTop(`${g.name}${B.boss?' 👑':''}`,{chips:[{k:'gd-en',ic:'⚡',v:`${S.energy}/${GD.R.energyMax}`,n:S.energy},{k:'gd-turn',ic:'🕐',v:tl},{k:'gd-st',ic:'⭐',v:r.stars,n:r.stars}]})}
     <div class="gd-bonus">${B.bonus.map(b=>`<span>⭐ ${GD.BONUS[b.k].text(b.n)}</span>`).join('')}</div>
     <div class="gdboard${GDU.prev?' pv':''}" style="--bgimg:url(bg/${g.bg}.png)">${gdCells(S,o)}</div>
     <div class="gd-cards">${cards}</div>

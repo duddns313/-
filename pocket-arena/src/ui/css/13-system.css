@@ -144,3 +144,22 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .uiband.k-warn{border:2px solid #ff6b5b}
 @keyframes uibIn{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.uiband{animation:none;transition:none}}
+
+/* 공통 위쪽 바 (UI.top) */
+.uitop{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 8px;padding-top:max(4px,env(safe-area-inset-top,0px));background:#141a33e6;color:#fff;position:sticky;top:0;z-index:20}
+.uitop>button{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff14;color:#fff;font-size:20px;font-weight:800;display:grid;place-items:center;transition:transform .1s}
+.uitop>button:active{transform:scale(.92)}
+.uitop .uit-sp{flex:0 0 44px}
+.uitop .uit-back.arm,.uim-row.arm{border:2px solid #ff4d4d;box-shadow:0 0 0 2px #ff4d4d55}
+.uit-mid{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;overflow:hidden}
+.uit-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uit-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#ffffff1a;font-size:14px;white-space:nowrap;transition:transform .25s,background .25s}
+.uit-chip i{font-style:normal;font-size:15px}.uit-chip b{font-variant-numeric:tabular-nums}
+.uit-chip.bump{transform:scale(1.18)}.uit-chip.up{background:#2e9e4f}.uit-chip.down{background:#c0392b}
+.uimenu .uim-head{font-weight:800;margin:0 2px 8px;opacity:.8}
+.uim-row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:12px;border:2px solid #0002;background:#fff;font:inherit;font-size:15px;text-align:left}
+.uim-row i{font-style:normal;font-size:18px;width:24px;text-align:center}
+@media (prefers-reduced-motion:reduce){.uit-chip{transition:none}.uit-chip.bump{transform:none}}
+#advHud .uitop{position:static;background:none;padding:0;min-height:44px}
+#advHud .uitop>button{padding:0;width:44px;height:44px;font-size:20px;border-radius:12px}
+#advHud .uit-mid{justify-content:flex-start}#advHud .uit-title{color:#ffd86b;font-size:14px}

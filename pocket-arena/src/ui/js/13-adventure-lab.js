@@ -127,13 +127,15 @@ function startAdvBattle(ch,i){const s=ch.stages[i],d=SAVE.decks[SAVE.active];
 function advHud(ch,s){let h=$('#advHud');if(!h){h=document.createElement('div');h.id='advHud';$('#game').prepend(h);}
   const rules=s.kind==='puzzle'?puzzleRules(s.spec):[],mates=s.kind==='battle'?STORY_CARDS.filter(c=>owned(c.id)):[],deck=s.kind==='puzzle'&&s.spec.me.deck&&s.spec.me.deck.length?s.spec.me.deck:null;
   // 1줄: ← 나가기 · 단계 이름 · 다시/힌트  /  2줄: 목표(가장 크게)  /  3줄: 규칙·덱 같은 덧붙임(작게, 있을 때만)
-  h.hidden=false;h.innerHTML=`<div class="ah-row"><button type="button" id="ahQuit" class="ah-x" aria-label="나가기">←</button><b class="ah-name">${s.icon} ${s.name}${s.kind==='puzzle'&&(s.spec.goal.turns||1)>1?` <i class="ah-turn" id="ahTurn"></i>`:''}</b><div class="ah-btns">${s.kind==='puzzle'?'<button type="button" id="ahRetry">↺ 다시</button><button type="button" id="ahHint">💡 힌트</button>':''}</div></div>
+  const pz=s.kind==='puzzle';
+  h.hidden=false;h.innerHTML=`${UI.top({title:`<span class="ah-name">${s.icon} ${s.name}</span>${pz&&(s.spec.goal.turns||1)>1?` <i class="ah-turn" id="ahTurn"></i>`:''}`,lose:true,
+    back:()=>{if(G&&G.busy)return;advExit(ch.id);},
+    menu:[pz?{ic:'↺',t:'처음부터 다시',lose:1,fn:()=>{if(G&&G.busy)return;if(G&&G.puzzle&&!G.over)recordPuzzle('retry');closeLayer();startPuzzle(ch,chOf(ch.id).stages.indexOf(s));}}:null,
+      pz?{ic:'💡',t:'힌트',fn:()=>showHint()}:null,rules.length?{ic:'📜',t:'규칙',fn:()=>showPuzzleRules(s.spec)}:null,UI.sndItem()]})}
     <div class="ah-goal">🎯 ${s.goal}</div>${rules.length||mates.length||deck?`<div class="ah-chips">${rules.length?`<button type="button" class="ah-rules" id="ahRules">📜 규칙 ${rules.map(r=>r.i).join('')}</button>`:''}${deck?`<span class="ah-deck">🂠 덱: ${deck.map(id=>PA.CARDS[id].name).join(' → ')}</span>`:''}${mates.length?`<span class="ah-deck">📖 모험 동료: ${mates.map(c=>c.name).join('·')} (덱에 자동 추가)</span>`:''}</div>`:''}`;
-  const r=h.querySelector('#ahRetry');if(r)r.onclick=()=>{if(G&&G.busy)return;if(G&&G.puzzle&&!G.over)recordPuzzle('retry');closeLayer();startPuzzle(ch,chOf(ch.id).stages.indexOf(s));};
-  const hb=h.querySelector('#ahHint');if(hb)hb.onclick=showHint;
+  UI.bindTop(h);
   advTurnHud();
-  const rb=h.querySelector('#ahRules');if(rb)rb.onclick=()=>showPuzzleRules(s.spec);
-  h.querySelector('#ahQuit').onclick=()=>{if(G&&G.busy)return;advExit(ch.id);};}
+  const rb=h.querySelector('#ahRules');if(rb)rb.onclick=()=>showPuzzleRules(s.spec);}
 function advTurnHud(){const t=document.getElementById('ahTurn');if(t&&G&&G.puzzle)t.textContent=`🕐 ${G.myTurns||1}/${G.puzzle.turns||1}턴`;}
 function showHint(){if(!G||!G.adv)return;const ch0=chOf(G.adv.ch),s=ch0.stages[G.adv.i],k=Math.min(G.adv.hint,s.hints.length-1);if(G.adv.hint<=k)pStat(ch0,s).hints++;G.adv.hint=k+1;
   openLayer(`<div class="sheet"><h3>💡 힌트 ${k+1}/${s.hints.length}</h3><p style="line-height:1.6">${s.hints[k]}</p><div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}

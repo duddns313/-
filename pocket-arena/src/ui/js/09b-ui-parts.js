@@ -26,3 +26,22 @@ UI.logSheet=o=>{let k=0;const tabs=o.tabs;
 /* 결과 시트: 큰 글자 + 내용 줄 + 버튼 줄. o = {cls, big, body, btns, btnsStyle, layer} */
 UI.resultSheet=o=>openLayer(`<div class="sheet${o.cls?' '+o.cls:''}"><div class="big">${o.big}</div>${o.body||''}
     <div class="btns"${o.btnsStyle?` style="${o.btnsStyle}"`:''}>${o.btns}</div></div>`,o.layer||'center lock');
+
+/* ---------- (B1) 공통 위쪽 바: ← · 숫자 칩 2~3개 · ⚙ ----------
+   html = UI.top({chips:[{k,ic,v,n}], title, menu:[{ic,t,fn,lose}], head, back, lose})  → 화면을 그린 뒤 UI.bindTop(R)
+   칩 숫자(n)가 바뀌면 0.25초 튐 (늘면 초록, 줄면 빨강). 판을 잃는 동작(lose)만 두 번 눌러 확정(2초 안). */
+UI._tops={};UI._tn=0;UI._chipPrev={};
+UI.top=o=>{const id=++UI._tn;UI._tops[id]=o;if(UI._tn>40)delete UI._tops[UI._tn-40];
+  const chips=(o.chips||[]).filter(Boolean).map(c=>`<span class="uit-chip" data-ck="${c.k}"${c.n!=null?` data-cn="${c.n}"`:''}><i>${c.ic}</i><b>${c.v}</b></span>`).join('');
+  return `<div class="uitop" data-top="${id}"><button type="button" class="uit-back" aria-label="나가기">←</button><div class="uit-mid">${o.title?`<b class="uit-title">${o.title}</b>`:''}${chips}</div>${o.menu&&o.menu.length?'<button type="button" class="uit-menu" aria-label="메뉴">⚙</button>':'<span class="uit-sp"></span>'}</div>`;};
+/* 두 번 눌러 확정: 첫 누름에 빨간 테두리, 2초 안에 다시 누르면 실행 */
+UI.armTap=(el,fn)=>{if(el.classList.contains('arm')){el.classList.remove('arm');clearTimeout(el._arm);fn();return;}
+  el.classList.add('arm');clearTimeout(el._arm);el._arm=setTimeout(()=>el.classList.remove('arm'),2000);};
+UI.bindTop=(R,back)=>{R.querySelectorAll('[data-top]').forEach(bar=>{const o=UI._tops[bar.dataset.top];if(!o)return;const bf=o.back||back;
+  const bk=bar.querySelector('.uit-back');bk.onclick=()=>{if(!bf)return;if(o.lose)UI.armTap(bk,bf);else bf();};
+  const mn=bar.querySelector('.uit-menu');if(mn)mn.onclick=()=>UI.menuSheet(o.menu,o.head);
+  bar.querySelectorAll('[data-cn]').forEach(c=>{const k=c.dataset.ck,n=+c.dataset.cn,p=UI._chipPrev[k];UI._chipPrev[k]=n;
+    if(p==null||p===n||UI.reduced())return;c.classList.add('bump',n>p?'up':'down');setTimeout(()=>c.classList.remove('bump','up','down'),600);});});};
+UI.menuSheet=(items,head)=>{const L=openLayer(`<div class="sheet uimenu">${head?`<div class="uim-head">${head}</div>`:''}${items.filter(Boolean).map((x,i)=>`<button type="button" class="uim-row${x.lose?' lose':''}" data-i="${i}"><i>${x.ic}</i><span>${x.t}</span></button>`).join('')}<div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  const list=items.filter(Boolean);L.querySelectorAll('.uim-row').forEach(b=>{const x=list[+b.dataset.i];b.onclick=()=>{if(x.lose)return UI.armTap(b,()=>{closeLayer();x.fn();});if(!x.keep)closeLayer();x.fn(b);};});return L;};
+UI.sndItem=after=>({ic:sndIcon(),t:'소리 · 화면',keep:1,fn:()=>soundSheet(()=>{const c=$('#cSnd');if(c)c.textContent=sndIcon();after&&after();})});

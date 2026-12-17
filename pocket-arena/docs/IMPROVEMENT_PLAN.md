@@ -20,8 +20,8 @@
 ## 1단계. 안전장치
 - [완료] A1 저장 안전장치
 - [완료] A2 오류가 나도 홈으로
-- [진행] A3 회귀 검사 틀
-- [대기] A4 모드 화면 열기·닫기 (전장·로드)
+- [완료] A3 회귀 검사 틀
+- [진행] A4 모드 화면 열기·닫기 (전장·로드)
 - [대기] A5 공통 부품 추출
 
 ## 2단계. 공통 UI
@@ -84,6 +84,14 @@
 - 오류 요약은 statLog `{m:'err',msg,st,mode}` (주소는 지움, 판당 최대 5줄).
 - 빈 catch 7곳에 console.warn (sprites/items/trainers fetch, 전투 기록·설문·모험 기록 업로드, AudioContext). 애니메이션 `.finished.catch`·오디오 `play().catch`는 정상 취소라 그대로 둠.
 - 결과: 로드 전투 중 `__arena.devCrash()` → 홈, 코인 같음, err 2줄(동기·비동기) 기록.
+
+### A3 회귀 검사 틀
+- `tools/test/regress.js` (`save` = 기준 저장, 인자 없음 = 비교, `--only bg,rg`). 기준: `tools/test/regress.base.json`.
+- 규칙 파일만 vm으로 읽고, **Math.random도 판마다 씨앗 고정**(엔진이 평소 쓰는 난수까지 같게).
+- 판 수: 메인 대전 AI끼리 500 · 드래프트 120 · 전장 200 · 로드 204(시작 동료 6 × 34, 3막 고정 전투 묶음) · 포커 60 · 지킴이 18(대 3 × 6). 합계 약 2분.
+- 자동 플레이어는 규칙 쪽에 새로 만들지 않고 기존 시뮬(`rogue.sim.js` autoTurn, `guard.sim.js` playRun)에서 그대로 떼어 씀 → 규칙 파일 변경 없음.
+- 기준 저장 후 비교 두 번: 둘 다 "전부 같음". 흔들림 없음.
+- 이후 "회귀 비교" = `node tools/test/regress.js`.
 
 ---
 

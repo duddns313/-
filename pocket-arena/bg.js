@@ -243,28 +243,35 @@ function fight(A,B,opt){opt=opt||{};const rng=rngFrom(opt.seed||1);let nu=0,cur=
       else{const c=CARD[id];const kw={};(c.kw||[]).forEach(k=>kw[k]=1);u={u:'s'+(++nu),id,a:c.a,h:c.h,kw,t:c.t||'',ev:0,side:s,src:0};}
       const at=ctx.pos!=null?ctx.pos++:Math.min(L.length,L.indexOf(ctx.self)+1||L.length);L.splice(at,0,u);
       const av=CARD[u.id].fx&&CARD[u.id].fx.avenge;if(av)u.avc=av.n;return u;}};
-  const fire=(u,key,s,extra)=>fxOf(u,key).forEach(([L,k])=>doFx(L,k,Object.assign(ctxOf(u,s),extra||{})));
+  /* 발동 기록(opt.rec일 때만): 계산은 그대로, 전후 능력치만 비교해 {칸, 시점, 대상, 변화량}을 남김 — 난수·순서 안 건드림 */
+  let pend=[],depth=0;const stOf=()=>{const m=new Map();sides.forEach(S=>S.us.forEach(u=>m.set(u.u,{a:u.a,h:u.h,kw:Object.keys(u.kw).filter(k=>u.kw[k]).join(',')})));return m;};
+  const R_=(meta,fn)=>{if(!opt.rec||depth)return fn();depth++;const b=stOf();try{fn();}finally{depth--;}const tg=[],sm=[];
+    sides.forEach(S=>S.us.forEach(u=>{const o=b.get(u.u);if(!o){sm.push({u:u.u,id:u.id,side:u.side});return;}const da=u.a-o.a,dh=u.h-o.h;const kw=Object.keys(u.kw).filter(k=>u.kw[k]).join(',');
+      if(da||dh||kw!==o.kw)tg.push({u:u.u,id:u.id,side:u.side,da,dh,kw:kw!==o.kw?kw:undefined,kw0:kw!==o.kw?o.kw:undefined});}));
+    pend.push(Object.assign(meta,{tg,sm}));};
+  const fire=(u,key,s,extra)=>{const fx=fxOf(u,key);if(!fx.length)return;R_({key,u:u.u,id:u.id,side:s,slot:sides[s].us.indexOf(u)},()=>fx.forEach(([L,k])=>doFx(L,k,Object.assign(ctxOf(u,s),extra||{}))));};
+  const take=()=>pend.splice(0);
   function cleanup(){for(let loop=0;loop<50;loop++){
       for(const s of [cur,1-cur]){const q=sides[s].hurtQ;sides[s].hurtQ=[];q.forEach(u=>{if(u.h>0)fire(u,'hurt',s);});}
       let any=false;
       for(const s of [cur,1-cur]){const S=sides[s];
         for(let i=0;i<S.us.length;i++){const u=S.us[i];if(u.h>0)continue;any=true;S.us.splice(i,1);
           if(u.killer&&u.killer.h>0)fire(u.killer,'kill',u.killer.side);
-          if(S.koga&&u.killer&&u.killer.h>0&&u.killer.side!==s){S.koga=false;u.killer.h=0;u.killer.killer=null;}
+          if(S.koga&&u.killer&&u.killer.h>0&&u.killer.side!==s){const kl=u.killer;R_({key:'hero',tr:'koga',side:s,slot:-1},()=>{S.koga=false;kl.h=0;kl.killer=null;});}
           const drs=fxOf(u,'dr');if(drs.length){let times=1+S.us.filter(x=>x.h>0).reduce((n,x)=>n+fxOf(x,'aura').reduce((m,[L,k])=>m+(L.some(e=>e.k==='drTwice')?k:0),0),0);
-            if(S.erika){times++;S.erika=false;}const pos={pos:i};for(let t=0;t<times;t++)drs.forEach(([L,k])=>doFx(L,k,Object.assign(ctxOf(u,s),pos)));}
+            let er=0;if(S.erika){times++;S.erika=false;er=1;}const pos={pos:i};for(let t=0;t<times;t++)R_({key:'dr',u:u.u,id:u.id,side:s,slot:i,hero:er&&t===times-1?'erika':undefined},()=>drs.forEach(([L,k])=>doFx(L,k,Object.assign(ctxOf(u,s),pos))));}
           if(u.kw.reborn){const c=CARD[u.id];const kw={};(c.kw||[]).forEach(k=>{if(k!=='reborn')kw[k]=1;});
-            const r=cb.summon({side:s,pos:Math.min(i,S.us.length),self:u},null,{...u,a:c.a*(u.ev?2:1),h:1,kw,mg:null,dr:null});if(r)fire(r,'reborn',s);}
-          S.us.filter(x=>x.h>0&&x.avc).forEach(x=>{if(--x.avc<=0){const av=CARD[x.id].fx.avenge;x.avc=av.n;doFx(av.fx,x.ev?2:1,ctxOf(x,s));}});
+            let r;R_({key:'reborn',u:u.u,id:u.id,side:s,slot:i},()=>{r=cb.summon({side:s,pos:Math.min(i,S.us.length),self:u},null,{...u,a:c.a*(u.ev?2:1),h:1,kw,mg:null,dr:null});});if(r)fire(r,'reborn',s);}
+          S.us.filter(x=>x.h>0&&x.avc).forEach(x=>{if(--x.avc<=0){const av=CARD[x.id].fx.avenge;x.avc=av.n;R_({key:'avenge',u:x.u,id:x.id,side:s,slot:S.us.indexOf(x)},()=>doFx(av.fx,x.ev?2:1,ctxOf(x,s)));}});
           i=-1;}}
       if(!any&&!sides[0].hurtQ.length&&!sides[1].hurtQ.length)return;}}
   // 누가 먼저: 포켓몬이 많은 쪽 (같으면 무작위)
   const n0=sides[0].us.length,n1=sides[1].us.length;cur=n0>n1?0:n1>n0?1:(rng()<.5?0:1);const first=cur;
   if(opt.rec)steps.push({k:'pre',B:snap(),first});
-  for(const s of [first,1-first]){const S=sides[s];if(S.X.P&&S.X.P.poisonNext){const c=S.us.filter(u=>!u.kw.poison);if(c.length)pickR(c,rng).kw.poison=1;}
-    if(S.X.P&&S.X.P.tr==='surge')for(let n=0;n<(S.X.tier||1)+1;n++){const c=sides[1-s].us.filter(u=>u.h>0);if(!c.length)break;cb.hit(pickR(c,rng),1,null);}
+  for(const s of [first,1-first]){const S=sides[s];if(S.X.P&&S.X.P.poisonNext){const c=S.us.filter(u=>!u.kw.poison);if(c.length)R_({key:'hero',tr:'poison',side:s,slot:-1},()=>{pickR(c,rng).kw.poison=1;});}
+    if(S.X.P&&S.X.P.tr==='surge')R_({key:'hero',tr:'surge',side:s,slot:-1},()=>{for(let n=0;n<(S.X.tier||1)+1;n++){const c=sides[1-s].us.filter(u=>u.h>0);if(!c.length)break;cb.hit(pickR(c,rng),1,null);}});
     S.us.slice().forEach(u=>{if(u.h>0)fire(u,'soc',s);});}
-  cleanup();if(opt.rec)steps.push({k:'soc',B:snap()});
+  cleanup();if(opt.rec)steps.push({k:'soc',B:snap(),fx:take()});
   function nextAtt(S){const L=S.us;if(!L.length)return null;for(let j=0;j<L.length;j++){const u=L[(S.ptr+j)%L.length];if(u.a>0&&u.h>0)return u;}return null;}
   while(sides[0].us.length&&sides[1].us.length&&guard++<400){
     const S=sides[cur],att=nextAtt(S);
@@ -275,7 +282,7 @@ function fight(A,B,opt){opt=opt||{};const rng=rngFrom(opt.seed||1);let nu=0,cur=
       fire(att,'atk',cur);
       const ti=foe.indexOf(tgt);const hits=[tgt];if(att.kw.cleave){if(foe[ti-1])hits.unshift(foe[ti-1]);if(foe[ti+1])hits.push(foe[ti+1]);}
       const da=att.a,dt=tgt.a;hits.forEach(x=>cb.hit(x,da,att));cb.hit(att,dt,tgt);
-      cleanup();if(opt.rec)steps.push({k:'atk',s:cur,a:att.u,t:tgt.u,cl:hits.length>1?hits.map(x=>x.u):null,B:snap()});}
+      cleanup();if(opt.rec)steps.push({k:'atk',s:cur,a:att.u,t:tgt.u,cl:hits.length>1?hits.map(x=>x.u):null,B:snap(),fx:take()});}
     const ni=S.us.indexOf(att);S.ptr=ni>=0?ni+1:idx0;if(S.ptr>=S.us.length)S.ptr=0;
     cur=1-cur;}
   const L0=sides[0].us.length,L1=sides[1].us.length;const win=L0&&!L1?0:L1&&!L0?1:-1;

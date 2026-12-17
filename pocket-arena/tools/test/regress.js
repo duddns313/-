@@ -38,6 +38,17 @@ MODES.bg=()=>{const c=ctxWith(['bg.js']),BG=c.BG,out=[];
     out.push({seed,k:'bg',v:`r${G.round} `+G.players.map(P=>`${P.tr}:${P.place}:${P.hp}`).join(' ')});}
   return out;};
 
+/* ---- 포켓몬 전장 전투만: 고정 씨앗 보드 쌍 2000개 (C1 — 전투 기록을 켜도 결과 같음) ---- */
+MODES.bgf=()=>{const c=ctxWith(['bg.js']),BG=c.BG,out=[];const ids=BG.CARDS.map(x=>x.id).filter(id=>!BG.CARD[id].token),trs=BG.TRAINERS.map(t=>t.id);
+  let uid=0;const unit=id=>{const d=BG.CARD[id],ev=rand()<.15?1:0,kw={};(d.kw||[]).forEach(k=>kw[k]=1);return{u:++uid,id,a:d.a*(ev?2:1),h:d.h*(ev?2:1),kw,t:d.t||'',ev};};
+  const side=()=>{const n=1+Math.floor(rand()*7),b=[];for(let i=0;i<n;i++)b.push(unit(ids[Math.floor(rand()*ids.length)]));const tier=1+Math.floor(rand()*6);
+    return{board:b,tier,P:rand()<.5?{tr:trs[Math.floor(rand()*trs.length)],poisonNext:rand()<.1?1:0,tier}:null};};
+  const res=r=>{const L=r.steps.length?r.steps[r.steps.length-1].B:null;const sv=L&&r.win>=0?L[r.win].filter(u=>u.h>0).map(u=>u.id+':'+u.a+'/'+u.h).join(','):'';return`${r.win} d${r.dmg} n${r.surv} ${sv}`;};
+  for(let i=0;i<2000;i++){const seed=9000+i;reseed(seed);const A=side(),B=side();const fs=seed*31+7;
+    const r0=BG.fight(A,B,{seed:fs}),r1=BG.fight(A,B,{seed:fs,rec:true});const v1=res(r1),v0=`${r0.win} d${r0.dmg} n${r0.surv}`;
+    out.push({seed,k:'bgf',v:v1+(v1.startsWith(v0+' ')?'':' REC≠'+v0)});}
+  return out;};
+
 /* ---- 포켓몬 로드: 시작 동료마다 고정 전투 묶음 ---- */
 MODES.rg=()=>{const c=ctxWith(['engine.js','rogue.js']),RG=c.RG,out=[];
   vm.runInContext('var RG=globalThis.RG;'+grab('rogue.sim.js','function autoTurn','function cloneC')+';globalThis.__auto=autoTurn;',c);

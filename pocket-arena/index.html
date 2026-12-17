@@ -1354,6 +1354,18 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 .bgshopcards .bgt{height:92px}.bgshopcards .bgt img{width:60px;height:60px;margin-top:0}
 .bgrec .bgsec{background:#0c1230b8;box-shadow:inset 0 0 0 1px #ffffff1c}.bgrec .bgshop{background:linear-gradient(180deg,#5a3d1dcc,#3a2814cc);box-shadow:inset 0 0 0 1px #c9a06a77}
 .bgrec .bgshop.frozen{background:linear-gradient(180deg,#3d7fb8cc,#1d4a7acc)}
+
+/* C1 효과 발동 */
+.bgskip{position:fixed;right:62px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:40;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:13px;font-weight:900;transition:transform .1s}
+.bgskip:active{transform:scale(.92)}
+.bgfx-ic{position:fixed;z-index:60;transform:translate(-50%,-70%);font-size:20px;pointer-events:none;filter:drop-shadow(0 1px 2px #000c);animation:bgfxIc .5s ease-out forwards}
+@keyframes bgfxIc{0%{opacity:0;transform:translate(-50%,-40%) scale(.6)}20%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%)}}
+.bgfx-line{position:fixed;z-index:59;height:3px;margin-top:-1.5px;transform-origin:0 50%;pointer-events:none;background:linear-gradient(90deg,#fff0,#ffe27a 40%,#fff);border-radius:2px;box-shadow:0 0 6px #ffe27a;animation:bgfxLn .42s ease-out forwards}
+@keyframes bgfxLn{0%{clip-path:inset(0 100% 0 0);opacity:1}45%{clip-path:inset(0 0 0 0);opacity:1}100%{opacity:0}}
+.bgfx-glow{animation:bgfxGl .5s ease-out}
+@keyframes bgfxGl{0%,100%{filter:none}40%{filter:drop-shadow(0 0 8px #ffe27a) brightness(1.4)}}
+.rglog .lg-sub.fx{color:#7a4b00;font-weight:700}
+@media (prefers-reduced-motion:reduce){.bgfx-ic{animation:none;opacity:1}}
 /* 포켓몬 전장 · 드래그 (21-bg-drag.js 와 짝) — 규칙은 .bgrec.bgd(드래그 켜짐)일 때만 적용 */
 .bgrec.bgd .bghand .bgt{touch-action:pan-x}
 .bgrec.bgd .bgshopcards .bgt,.bgrec.bgd .bgboard .bgt{touch-action:none}
@@ -4887,6 +4899,19 @@ function bgPeek(i){const g=BG.G,Q=g.players[i],t=bgTrOf(Q.tr);
     ${i!==0&&g.players[0].opp.length?`<p class="bghint">지난 상대: ${g.players[0].lastOpp>=0?g.players[g.players[0].lastOpp].name:'유령'}</p>`:''}
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);fixImgs();}
 
+/* ---------- 효과 발동 (C1): 시점 아이콘 12종 · 기록 줄 "칸 · 시점 · 대상 · +2/+0" ---------- */
+const BGFX_IC={soc:'📣',atk:'⚔️',hurt:'💢',kill:'🎯',dr:'👻',reborn:'♻️',avenge:'🔥',surge:'⚡',poison:'☠️',koga:'🗡️',erika:'🌸',hero:'⭐'};
+const bgFxKey=e=>e.key==='hero'?(e.tr||'hero'):(e.hero||e.key);
+function bgFxLine(e,flip){const me=s=>(s===0)!==!!flip,who=s=>me(s)?'내':'상대',nm=id=>BG.CARD[id]?BG.CARD[id].name:id,sg=n=>(n>=0?'+':'')+n;
+  const tr=e.key==='hero'||e.hero?BG.TRAINERS.find(t=>t.id===(e.tr==='poison'?'':e.tr||e.hero)):null;
+  const src=e.slot>=0?`${e.slot+1}번 ${who(e.side)} ${nm(e.id)}`:`${who(e.side)} 트레이너${tr?' '+tr.name:''}`;
+  const kwN=k=>BG.KW[k]?BG.KW[k][0]:k;
+  const tg=(e.tg||[]).map(t=>{const p=[];if(t.da||t.dh)p.push(`${sg(t.da)}/${sg(t.dh)}`);
+      if(t.kw!=null){const o=(t.kw0||'').split(',').filter(Boolean),n=(t.kw||'').split(',').filter(Boolean);
+        n.filter(k=>!o.includes(k)).forEach(k=>p.push('+'+kwN(k)));o.filter(k=>!n.includes(k)).forEach(k=>p.push(k==='shield'?'방어막 깨짐':'-'+kwN(k)));}
+      return `${who(t.side)} ${nm(t.id)} ${p.join(' ')}`;})
+    .concat((e.sm||[]).map(t=>`${who(t.side)} ${nm(t.id)} 등장`));
+  return `${src} · ${BGFX_IC[bgFxKey(e)]||'✨'} · ${tg.join(', ')||'변화 없음'}`;}
 /* ---------- 전투 기록: 누가 누구를 쳤는지, 체력 변화, 쓰러짐 (최근 3번 저장) ---------- */
 function bgFightLines(S,flip){const L=[],nm=(x,s)=>`${s===0?'내':'상대'} ${BG.CARD[x.id].name}${x.ev?'★':''}`;let prev=null;
   const diff=(A,B)=>{for(const s of [0,1]){for(const x of A[s]){const y=B[s].find(z=>z.u===x.u);if(!y)L.push(`   · ${nm(x,s)} 쓰러짐`);else if(y.h!==x.h||y.a!==x.a)L.push(`   · ${nm(x,s)} ${x.a}/${x.h} → ${y.a}/${y.h}`);}
@@ -4894,11 +4919,12 @@ function bgFightLines(S,flip){const L=[],nm=(x,s)=>`${s===0?'내':'상대'} ${BG
   for(const st of S){const B=flip?[st.B[1],st.B[0]]:st.B;
     if(st.k==='pre'){L.push('— 전투 시작 —');L.push('내 편: '+(B[0].map(x=>`${BG.CARD[x.id].name}${x.ev?'★':''} ${x.a}/${x.h}`).join(', ')||'없음'));L.push('상대: '+(B[1].map(x=>`${BG.CARD[x.id].name}${x.ev?'★':''} ${x.a}/${x.h}`).join(', ')||'없음'));L.push(((st.first===0)!==flip)?'내가 먼저 공격':'상대가 먼저 공격');}
     else if(prev){const find=u=>{for(const s of [0,1]){const x=prev[s].find(y=>y.u===u);if(x)return [x,s];}return [null,-1];};
-      if(st.k==='atk'){const [a,as]=find(st.a),[t,ts]=find(st.t);if(a&&t)L.push(`${nm(a,as)} → ${nm(t,ts)}`);}else if(st.k==='soc')L.push('시작 효과');const n0=L.length;diff(prev,B);if(st.k==='soc'&&L.length===n0)L.pop();}
+      if(st.k==='atk'){const [a,as]=find(st.a),[t,ts]=find(st.t);if(a&&t)L.push(`${nm(a,as)} → ${nm(t,ts)}`);}else if(st.k==='soc')L.push('시작 효과');const n0=L.length;
+      (st.fx||[]).forEach(e=>L.push('   ✦ '+bgFxLine(e,flip)));diff(prev,B);if(st.k==='soc'&&L.length===n0)L.pop();}
     prev=B;}
   return L;}
 function bgLogSheet(){const g=BG.G,tabs=(g&&g.flogs||[]).slice().reverse();
-  const line=t=>/^— /.test(t)?`<div class="lg-turn">${esc(t.replace(/—/g,'').trim())}</div>`:/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${/^내 /.test(t)?' me':''}">${esc(t)}</div>`;
+  const line=t=>/^— /.test(t)?`<div class="lg-turn">${esc(t.replace(/—/g,'').trim())}</div>`:/^ +✦ /.test(t)?`<div class="lg-sub fx">${esc(t.replace(/^ +✦ /,''))}</div>`:/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${/^내 /.test(t)?' me':''}">${esc(t)}</div>`;
   return UI.logSheet({h:'📜 전투 기록',cls:'rgsheet rglog',tabs,line,empty:'아직 전투가 없어요',toEnd:false,label:(x,i)=>i===0?'방금':`${i}번 전`,title:x=>x.t});}
 /* ---------- 전투 보기 ---------- */
 function bgAsk(text,yes){const L=openLayer(`<div class="sheet"><p>${text}</p><div class="btns"><button type="button" class="btn" data-close>아니요</button><button type="button" class="btn go" id="bgYes">네</button></div></div>`);L.querySelector('#bgYes').onclick=()=>{closeLayer();yes();};}
@@ -4920,31 +4946,42 @@ async function bgFightGo(){if(BGbusy)return;const P=bgMe();BGbusy=true;BGsel=nul
 const bgC=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r};};
 async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
   const oppHp=opp?o.pre[o.oi]:0;
-  const R=bgShow(`<div class="bg bgfight"><div class="bgtop"><span class="bgr">${g.round}라운드 전투</span><button type="button" class="bgbtn" id="bgSkip">넘기기 ⏭</button></div>
+  const R=bgShow(`<div class="bg bgfight"><div class="bgtop"><span class="bgr">${g.round}라운드 전투</span></div>
     <div class="bgf-who foe"><img src="${opp?bgTrImg(opp.tr):'trainers/agatha.png'}" alt=""><b>${opp?opp.name:'유령 '+(r.ghost||'')}</b>${opp?`<span>❤️ <em>${oppHp}</em> · ${'⭐'.repeat(opp.tier)}</span>`:''}</div>
     <div class="bgf-row" id="bgF1"></div><div class="bgf-mid" id="bgFmsg"></div><div class="bgf-row" id="bgF0"></div>
     <div class="bgf-who me"><img src="${bgTrImg(P.tr)}" alt=""><b>나 · ${P.name}</b><span>❤️ <em>${o.pre[0]}</em></span></div>
     <div class="bgvs"><img class="l" src="${bgTrImg(P.tr)}" alt=""><b>VS</b><img class="r" src="${opp?bgTrImg(opp.tr):'trainers/agatha.png'}" alt=""></div>
-    <div class="bgf-res" id="bgFres" hidden></div>${UI.speedBtn()}</div>`,'battle');
-  let skip=false;R.querySelector('#bgSkip').onclick=()=>{skip=true;};
+    <div class="bgf-res" id="bgFres" hidden></div>${UI.speedBtn()}<button type="button" class="bgskip" id="bgSkip">결과로 ⏭</button></div>`,'battle');
+  let skip=false;const sk=R.querySelector('#bgSkip');sk.onclick=()=>{skip=true;sk.remove();};
   UI.bindSpeed(R);
   const sides=B=>flip?[B[1],B[0]]:B;const T=ms=>skip?Promise.resolve():bgWait(UI.t(ms));
   const draw=B=>{const [m,f]=sides(B);R.querySelector('#bgF0').innerHTML=m.map((u,j)=>bgTok(u,'f',j)).join('');R.querySelector('#bgF1').innerHTML=f.map((u,j)=>bgTok(u,'f',j)).join('');fixImgs();};
   const el=u=>R.querySelector(`.bgt[data-u="${u}"]`);const msg=t=>{const m=R.querySelector('#bgFmsg');if(m)m.textContent=t;};
-  const vs=R.querySelector('.bgvs');if(!S.length){vs.remove();msg('');return;}
+  /* 효과 발동 보여주기: 카드 0.1초 커짐 · 시점 아이콘 0.5초 · 대상에게 선. 영웅 능력은 초상이 빛남. 동시 발동은 순서대로 짧게 */
+  const who=s=>(s===0)!==flip?'me':'foe';
+  const fxLine=(a,b)=>{const p=bgC(a),q=bgC(b),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<4)return;const l=document.createElement('i');l.className='bgfx-line';
+    l.style.cssText=`left:${p.x}px;top:${p.y}px;width:${d}px;transform:rotate(${Math.atan2(dy,dx)}rad)`;document.body.appendChild(l);setTimeout(()=>l.remove(),UI.t(420)+50);};
+  async function playFx(list){if(!list||!list.length)return;const gap=list.length>4?140:260;
+    for(const e of list){if(skip||!R.isConnected)return;const hero=e.slot<0||e.hero;
+      const src=e.slot>=0?el(e.u):null,por=hero?R.querySelector(`.bgf-who.${who(e.side)} img`):null,at=src||por;if(!at)continue;
+      if(por){por.classList.remove('bgfx-glow');void por.offsetWidth;por.classList.add('bgfx-glow');}
+      if(src&&!REDUCED)src.animate([{transform:'scale(1)'},{transform:'scale(1.15)',offset:.5},{transform:'scale(1)'}],{duration:UI.t(200)});
+      const c=bgC(at),ic=document.createElement('b');ic.className='bgfx-ic';ic.textContent=BGFX_IC[bgFxKey(e)]||'✨';ic.style.cssText=`left:${c.x}px;top:${c.r.top}px`;document.body.appendChild(ic);setTimeout(()=>ic.remove(),UI.t(500)+50);
+      if(!REDUCED)(e.tg||[]).forEach(t=>{const b=el(t.u);if(b&&b!==at)fxLine(at,b);});
+      await T(gap);}}
+  const vs=R.querySelector('.bgvs');if(!S.length){vs.remove();msg('');sk.remove();return;}
   draw(S[0].B);await T(1500);vs.remove();
   const meFirst=(S[0].first===0)!==flip;msg(meFirst?'내 포켓몬이 먼저 공격해요':'상대가 먼저 공격해요');await T(700);
   for(let k=1;k<S.length&&!skip;k++){const st=S[k],prev=S[k-1];if(!R.isConnected)return;
     const before=new Map(prev.B.flat().map(u=>[String(u.u),u])),after=new Map(st.B.flat().map(u=>[String(u.u),u]));
-    if(st.k==='soc'){if(JSON.stringify(st.B)!==JSON.stringify(prev.B)){msg('🔔 전투 시작 효과!');SND.sparkle&&SND.sparkle();
-        before.forEach((u,id)=>{const e=el(id);if(e&&BG.CARD[u.id].fx&&BG.CARD[u.id].fx.soc){e.classList.add('glow');const c=bgC(e);particles(c.x,c.y,bgType(u.t).color,12,60);}});await T(500);}}
+    if(st.k==='soc'&&st.fx&&st.fx.length){msg('🔔 전투 시작 효과!');SND.sparkle&&SND.sparkle();await playFx(st.fx);await T(200);}
     let att=null;
     if(st.k==='atk'){const a=el(st.a),t=el(st.t);att=before.get(String(st.a));
       if(a&&t&&!REDUCED){const ra=a.getBoundingClientRect(),rt=t.getBoundingClientRect();a.style.zIndex=5;
         await a.animate([{transform:'none'},{transform:`translate(${(rt.left-ra.left)*.8}px,${(rt.top-ra.top)*.8}px) scale(1.12)`,offset:.55},{transform:'none'}],{duration:440/UI.speed(),easing:'ease-in'}).finished.catch(()=>{});}
       const hits=(st.cl||[st.t]).map(u=>el(u)).filter(Boolean);
       hits.forEach(h=>{const c=bgC(h);particles(c.x,c.y,att?bgType(att.t).color:'#fff',att&&att.a>=6?16:9,att&&att.a>=6?70:45);h.classList.add('hurt');});
-      SND.hit&&SND.hit(Math.min(8,att?att.a:1));msg('');}
+      SND.hit&&SND.hit(Math.min(8,att?att.a:1));msg('');if(st.fx&&st.fx.length)await playFx(st.fx);}
     // 피해 숫자 · 방어막 · 맹독 · 쓰러짐 (지우기 전 자리에서)
     let faint=null;
     before.forEach((u,id)=>{const e=el(id);if(!e)return;const n=after.get(id);const c=bgC(e);
@@ -4955,7 +4992,7 @@ async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
     await T(220);draw(st.B);
     after.forEach((u,id)=>{const o2=before.get(id),e=el(id);if(!e)return;if(!o2){e.classList.add('born');}else if(u.a>o2.a||u.h>o2.h){e.classList.add('buff');}});
     await T(st.k==='atk'?380:600);}
-  draw(S[S.length-1].B);msg('');
+  draw(S[S.length-1].B);msg('');if(sk.isConnected)sk.remove();
   // 끝: 남은 포켓몬이 진 쪽 트레이너에게 달려가 피해
   if(o.won!==0&&r.dmg>0){const mineWin=o.won>0,row=R.querySelector(mineWin?'#bgF0':'#bgF1'),tgt=R.querySelector(mineWin?'.bgf-who.foe img':'.bgf-who.me img');
     if(tgt&&row){const ct=bgC(tgt);msg(mineWin?'공격!':'아야!');
@@ -5873,6 +5910,6 @@ function firstRun(){
 Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toastBox(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
 UI.bindSpeed($("#game"));document.querySelectorAll("[data-ic]").forEach(e=>{e.innerHTML=UI.ic(e.dataset.ic);});
-window.__arena={rgLogSheet,bgLogSheet,pkLogSheet,arLogSheet,gdLogSheet,arResult,gdAfter,UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
+window.__arena={rgLogSheet,bgLogSheet,bgFightLines,pkLogSheet,arLogSheet,gdLogSheet,arResult,gdAfter,UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();
 </script>

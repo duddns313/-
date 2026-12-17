@@ -11,9 +11,15 @@ async function run(URL,speed){const b=await pw.chromium.launch();const p=await b
   await A('#bgNew');await p.waitForTimeout(200);await A('#bgYes');await p.waitForTimeout(200);await A('#chGo');await p.waitForTimeout(200);await A('.bgtr');await p.waitForTimeout(300);
   for(let rd=0;rd<3;rd++){await A('#bgGo');await p.waitForFunction(()=>{const r=document.querySelector('#bgFres');return r&&!r.hidden;},null,{timeout:60000});await A('#bgNext');await p.waitForTimeout(200);}
   const st=await p.evaluate(()=>window.__arena.BG.G.players.map(P=>[P.hp,P.armor,P.tier,P.dead?1:0,P.gold,P.board.map(m=>m.id+':'+m.a+'/'+m.h).join(',')]));
-  await b.close();return {st,errs};}
+  /* C1: 기록 시트의 효과 줄 수 = 실제 발동 수 (보드 쌍 300개) */
+  const fxc=await p.evaluate(()=>{const B=window.BG,ids=B.CARDS.filter(c=>!c.token).map(c=>c.id);let ev=0,ln=0,bad=0;
+    for(let i=0;i<300;i++){const side=k=>({board:Array.from({length:1+(i*7+k)%7},(_,j)=>B.mk(ids[(i*31+j*17+k*5)%ids.length])),tier:1+i%6,P:{tr:['surge','koga','erika','brock'][i%4],poisonNext:i%5===0?1:0}});
+      const r=B.fight(side(1),side(2),{seed:i+1,rec:true});const n=r.steps.reduce((t,s)=>t+(s.fx||[]).length,0);const L=window.__arena.bgFightLines(r.steps,i%2===1).filter(x=>/^ +✦ /.test(x)).length;ev+=n;ln+=L;if(n!==L)bad++;}
+    return{ev,ln,bad};});
+  await b.close();return {st,errs,fxc};}
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL=`http://127.0.0.1:${srv.address().port}/index.html`;
   const a=await run(URL,1),c=await run(URL,4);srv.close();
   const same=JSON.stringify(a.st)===JSON.stringify(c.st),errs=[...a.errs,...c.errs];
   console.log(same?'  ✓ 1×와 4× 결과 같음':'  ✗ 1×와 4× 결과 다름');if(errs.length)console.log('  ✗ 오류',errs);
-  if(!same||errs.length)process.exit(1);console.log('전투 속도 테스트 통과');})();
+  const f=a.fxc;console.log(f.bad?`  ✗ 기록 줄 ${f.ln} ≠ 발동 ${f.ev}`:`  ✓ 기록 줄 수 = 발동 수 (${f.ev})`);
+  if(!same||errs.length||f.bad||!f.ev)process.exit(1);console.log('전투 속도 테스트 통과');})();

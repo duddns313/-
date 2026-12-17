@@ -149,7 +149,7 @@ function gdDoAct(){const r=GDS().run,B=r.battle,u=B.units.find(q=>q.id===GDU.sel
 /* 맞은 숫자 띄우기 */
 function gdFloat(R,B){const bd=R.querySelector('.gdboard');if(!bd||!B.fx||!B.fx.length)return;
   B.fx.forEach((f,i)=>{if(!('x' in f))return;const c=bd.querySelector(`[data-c="${f.x},${f.y}"]`);if(!c)return;const txt=f.t==='hit'?(f.n?`−${f.n}`:''):f.t==='calm'?'💨':f.t==='bld'?'💥':f.t==='resist'?'버팀!':f.t==='block'?'막음!':f.t==='shield'?'🛡️':f.t==='thaw'?'❄️':f.t==='ice'?'❄️':f.t==='lost'?'🍃':f.t==='down'?'💫':'';
-    if(!txt)return;const s=document.createElement('span');s.className='gdfloat';s.textContent=txt;s.style.animationDelay=(i*0.06)+'s';c.appendChild(s);});
+    if(!txt)return;UI.float(c,txt,{tag:'span',cls:'gdfloat',delay:(i*0.06)+'s'});});
   B.fx=[];}
 /* 적 차례: 한 단계씩 보여 주기 */
 function gdEndTurn(){const r=GDS().run,B=r.battle;GDU.sel=null;GDU.prev=null;GD.endTurn(B);const frames=B.frames||[];B.frames=[];save();
@@ -168,10 +168,10 @@ function gdAfter(){const S=GDS(),r=S.run,B=r.battle;if(!B||!B.over)return;
   const rows=res.bonus.map(b=>`<li class="${b.ok?'ok':'no'}">${b.ok?'⭐':'✗'} ${GD.BONUS[b.k].text(b.n)}</li>`).join('');
   const lost=res.lost.map(k=>`<span>🍃 ${GD.M[k].name}이(가) 야생으로 돌아갔어요</span>`).join('');
   if(res.win)SND.win();else SND.lose();
-  const L=openLayer(`<div class="sheet gdres"><div class="big">${res.win?(r.result==='lose'?'원정 실패…':'마을을 지켰다!'):'원정 실패…'}</div>
-    <p>쫓아낸 적 ${B.st.kills} · 마을 피해 ${B.st.town} · 남은 에너지 ${r.energy}</p>${rows?`<ul class="gd-bl">${rows}</ul>`:''}
-    <div class="reward">${res.stars?`<span>⭐ +${res.stars}</span>`:''}${res.energy?`<span>⚡ 에너지 +${res.energy}</span>`:''}${res.lv.map(mi=>`<span>⬆️ ${GD.M[r.mons[mi].k].name} 레벨 업</span>`).join('')}${lost}</div>
-    <div class="btns"><button type="button" class="btn" id="gdRl">📜 기록</button><button type="button" class="btn go" id="gdRn">계속 ›</button></div></div>`,'center lock');
+  const L=UI.resultSheet({cls:'gdres',big:res.win?(r.result==='lose'?'원정 실패…':'마을을 지켰다!'):'원정 실패…',
+    body:`<p>쫓아낸 적 ${B.st.kills} · 마을 피해 ${B.st.town} · 남은 에너지 ${r.energy}</p>${rows?`<ul class="gd-bl">${rows}</ul>`:''}
+    <div class="reward">${res.stars?`<span>⭐ +${res.stars}</span>`:''}${res.energy?`<span>⚡ 에너지 +${res.energy}</span>`:''}${res.lv.map(mi=>`<span>⬆️ ${GD.M[r.mons[mi].k].name} 레벨 업</span>`).join('')}${lost}</div>`,
+    btns:`<button type="button" class="btn" id="gdRl">📜 기록</button><button type="button" class="btn go" id="gdRn">계속 ›</button>`});
   L.querySelector('#gdRl').onclick=gdLogSheet;L.querySelector('#gdRn').onclick=()=>{closeLayer();if(r.phase==='over')return gdEnd();gdRoute();};}
 /* 레벨 업: 3개 중 하나 */
 function gdLevel(){const r=GDS().run,mi=r.pendingLv[0],m=r.mons[mi],ch=GD.lvChoices(r,mi);
@@ -201,9 +201,4 @@ function gdEnd(){const S=GDS(),r=S.run;if(!r)return gdHome();const win=r.result=
     S.hist.length=Math.min(S.hist.length,LIMITS.hist);trimLogs(SAVE);S.run=null;save();gdHome();};}
 /* 📜 기록: 지금 전투 + 최근 3전투 (원정이 끝났으면 지난 원정) */
 function gdLogSheet(){const S=GDS(),r=S.run,tabs=[];if(r&&r.battle)tabs.push({t:'이번 전투',l:r.battle.log});((r&&r.logs)||(S.hist[0]&&S.hist[0].logs)||[]).slice().reverse().forEach(x=>tabs.push(x));
-  let k=0;const draw=()=>{const L=$('#layer .arlog');if(!L)return;
-    L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${x.t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0]&&tabs[0].t==='이번 전투'?0:1)}`}</button>`).join('');
-    L.querySelector('.lg-title').textContent=tabs[k]&&tabs[k].t!=='이번 전투'?tabs[k].t:'';const b=L.querySelector('.lg-body');
-    b.innerHTML=tabs[k]?tabs[k].l.map(t=>/^— /.test(t)?`<div class="lg-turn">${esc(t)}</div>`:`<div>${esc(t)}</div>`).join(''):'<p class="muted">아직 기록이 없어요</p>';b.scrollTop=b.scrollHeight;
-    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};
-  openLayer(`<div class="sheet arlog"><h3>📜 전투 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body loglist"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);draw();}
+  return UI.logSheet({h:'📜 전투 기록',cls:'arlog',bodyCls:'loglist',tabs,line:t=>/^— /.test(t)?`<div class="lg-turn">${esc(t)}</div>`:`<div>${esc(t)}</div>`,label:(x,i)=>x.t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0]&&tabs[0].t==='이번 전투'?0:1)}`,title:x=>x.t!=='이번 전투'?x.t:''});}

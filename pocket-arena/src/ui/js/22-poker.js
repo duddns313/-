@@ -66,12 +66,9 @@ function pkJokerRow(o){o=o||{};const r=pkRun(),m=PK.mods(),sl=r.rd&&r.rd.sleepId
   return `<div class="pkrow"><div class="pkjs">${js}${empty}</div><div class="pkis">${cons}</div></div>`;}
 function pkTop(){const r=pkRun(),B=PK.BAG[r.bag]||PK.BAG.red;return `<div class="pktop"><button type="button" class="bgbtn" id="pkX">←</button><span class="pkbadge">🏅 <b>${Math.min(r.ante,8)}</b>/8${r.ante>8?` · ♾${r.ante-8}`:''}</span>
   <button type="button" class="pkbagchip" id="pkRunInfo" style="--bc:${B.color}">${r.ch?PK.CHAL[r.ch].icon+' 챌린지':'🎒'}${r.stake>1?` ${r.stake}단계`:''}${r.vouchers.length?` · 🧰${r.vouchers.length}`:''}</button><span class="pkmoney">💰<b>${r.money}</b></span><button type="button" class="bgbtn" id="pkLog" aria-label="기록">📜</button><button type="button" class="bgbtn" id="pkHelp">족보</button></div>`;}
-function pkLogSheet(){const r=pkRun(),tabs=[];if(r.rd&&r.phase==='play')tabs.push({t:'이번 라운드',l:r.rd.log||[]});(r.plog||[]).slice().reverse().forEach(x=>tabs.push(x));let k=0;
+function pkLogSheet(){const r=pkRun(),tabs=[];if(r.rd&&r.phase==='play')tabs.push({t:'이번 라운드',l:r.rd.log||[]});(r.plog||[]).slice().reverse().forEach(x=>tabs.push(x));
   const line=t=>/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${/^버림/.test(t)?'':' me'}">${esc(t)}</div>`;
-  const L=openLayer(`<div class="sheet rgsheet rglog"><h3>📜 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  const draw=()=>{L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${x.t==='이번 라운드'?'이번':`${i+(tabs[0]&&tabs[0].t==='이번 라운드'?0:1)}번 전`}</button>`).join('');
-    L.querySelector('.lg-title').textContent=tabs[k]&&tabs[k].t!=='이번 라운드'?tabs[k].t:'';const b=L.querySelector('.lg-body');b.innerHTML=tabs[k]&&tabs[k].l.length?tabs[k].l.map(line).join(''):'<p class="muted">아직 기록이 없어요</p>';b.scrollTop=b.scrollHeight;
-    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};draw();}
+  return UI.logSheet({h:'📜 기록',cls:'rgsheet rglog',tabs,line,fillEmpty:true,label:(x,i)=>x.t==='이번 라운드'?'이번':`${i+(tabs[0]&&tabs[0].t==='이번 라운드'?0:1)}번 전`,title:x=>x.t!=='이번 라운드'?x.t:''});}
 function pkBindCommon(R){const x=R.querySelector('#pkX');if(x)x.onclick=()=>{pkSave();pkHome();};const h=R.querySelector('#pkHelp');if(h)h.onclick=pkRules;const lg=R.querySelector('#pkLog');if(lg)lg.onclick=pkLogSheet;const ri=R.querySelector('#pkRunInfo');if(ri)ri.onclick=pkRunInfo;
   R.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>pkJokerSheet(+b.dataset.j));R.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>pkConsSheet(+b.dataset.ci));}
 const pkTrImg=img=>trImg(img);
@@ -213,7 +210,7 @@ function pkPlay(){const r=pkRun(),rd=r.rd,b=PK.blindInfo(r.blind),boss=PK.curBos
   R.querySelector('#pkDisc').onclick=()=>{if(PKbusy||!PKsel.length)return;const out=PK.discard(PKsel);if(out){SND.tear&&SND.tear();PKsel=[];PKtip=null;
     if(out.lvup)pkToastLv(out.lvup,'🔥 마그마');if(out.tm)pkNote('🎀 보라 리본: 기술머신을 받았어요');pkSave();pkPlay();}};
   R.querySelector('#pkPlayB').onclick=pkDoPlay;}
-function pkFloat(el,txt,cls){if(!el)return;const f=document.createElement('i');f.className='pkf '+(cls||'');f.textContent=txt;el.appendChild(f);setTimeout(()=>f.remove(),900);}
+function pkFloat(el,txt,cls){UI.float(el,txt,{tag:'i',cls:'pkf '+(cls||''),life:900});}
 function pkPop(el,cls){if(!el)return;el.classList.remove(cls||'pop');void el.offsetWidth;el.classList.add(cls||'pop');}
 const pkNum=v=>Number.isInteger(v)||v>=100?pkFmt(v):(+v.toFixed(2)).toString();
 async function pkDoPlay(){if(PKbusy)return;const r=pkRun(),uids=PKsel.slice();if(!PK.canPlay(uids)){pkNote(PK.bossFx()&&PK.bossFx().must5?'초련: 반드시 5장을 내야 해요.':'낼 수 없어요.');return;}

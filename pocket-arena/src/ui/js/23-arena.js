@@ -103,9 +103,10 @@ function arResult(){const S=AR(),r=S.run,win=G.over==='win',g=G.gymRef;
       if(r.wins>=ARA.MAX_WIN||r.losses>=ARA.MAX_LOSS)r.phase='end';else arNextFoe(r);}
     recordBattle(win);G.arDone=missionBattle({win,level:2,played:G.me.played,stats:G.me.stats});save();}
   const LD=LEADER[g.id],line=`${g.name}: "${LD?(win?LD[3]:LD[4]):(win?'좋은 승부였어!':'다시 도전해 봐!')}"`,end=r&&r.phase==='end';
-  const L=openLayer(`<div class="sheet"><div class="big">${win?'승리!':G.surrendered?'포기':'패배…'}</div><div class="rlead">${leaderImg(g,'rl')}</div><p class="rline">${line}</p>
-    <div class="reward"><span>${r?`${r.wins}승 ${r.losses}패`:''}</span>${(G.arDone||[]).map(t=>`<span>📋 미션 완료: ${t}</span>`).join('')}</div>
-    <div class="btns" style="width:100%"><button type="button" class="btn" id="arRl">📜 기록</button><button type="button" class="btn go" id="arRn">${end?'결과 보기 ›':'다음 ›'}</button></div></div>`,'result center lock');
+  const L=UI.resultSheet({big:win?'승리!':G.surrendered?'포기':'패배…',layer:'result center lock',btnsStyle:'width:100%',
+    body:`<div class="rlead">${leaderImg(g,'rl')}</div><p class="rline">${line}</p>
+    <div class="reward"><span>${r?`${r.wins}승 ${r.losses}패`:''}</span>${(G.arDone||[]).map(t=>`<span>📋 미션 완료: ${t}</span>`).join('')}</div>`,
+    btns:`<button type="button" class="btn" id="arRl">📜 기록</button><button type="button" class="btn go" id="arRn">${end?'결과 보기 ›':'다음 ›'}</button>`});
   L.querySelector('#arRl').onclick=()=>arLogSheet();
   L.querySelector('#arRn').onclick=()=>{closeLayer();arRoute();};}
 
@@ -136,10 +137,5 @@ function arFinish(){const S=AR(),r=S.run;if(!r)return;
 
 /* ---------- 📜 기록: 지금 판 최근 3전투, 없으면 지난 판 ---------- */
 function arLogSheet(){const S=AR(),src=S.run&&S.run.blogs&&S.run.blogs.length?S.run.blogs:(S.hist[0]&&S.hist[0].logs)||[];
-  const tabs=src.slice().reverse();let k=0;
-  const draw=()=>{const L=$('#layer .arlog');if(!L)return;
-    L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${i?`${i+1}전 전`:'최근'}</button>`).join('');
-    L.querySelector('.lg-title').textContent=tabs[k]?tabs[k].t:'';const b=L.querySelector('.lg-body');
-    b.innerHTML=tabs[k]?tabs[k].l.map(x=>`<div class="${x.who||''}">${esc(x.text)}</div>`).join(''):'<p class="muted">아직 기록이 없어요</p>';b.scrollTop=b.scrollHeight;
-    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};
-  openLayer(`<div class="sheet arlog"><h3>📜 대전 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body loglist"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);draw();}
+  const tabs=src.slice().reverse();
+  return UI.logSheet({h:'📜 대전 기록',cls:'arlog',bodyCls:'loglist',tabs,line:x=>`<div class="${x.who||''}">${esc(x.text)}</div>`,label:(x,i)=>i?`${i+1}전 전`:'최근',title:x=>x.t});}

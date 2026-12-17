@@ -181,12 +181,9 @@ function rgRelicHTML(r,bare){const x=RG.RELICS[r],rar={C:'일반',U:'고급',R:'
 function rgBindTop(R){const mb=R.querySelector('.rgmus');if(mb)mb.onclick=()=>soundSheet(()=>{mb.textContent=sndIcon();const c=$('#cSnd');if(c)c.textContent=sndIcon();});const g=R.querySelector('.rgbook');if(g)g.onclick=rgEncyclopedia;const d=R.querySelector('.rgdeck');if(d)d.onclick=()=>rgDeckView(RGS().run);const q=R.querySelector('.rgquit');if(q)q.onclick=()=>{save();rgExit();};const rb=R.querySelector('.rgrelbar');if(rb)rb.onclick=rgRelicSheet;}
 /* 전투 기록: 이번 전투 + 지난 전투 3개 (run.logs, 저장됨) */
 function rgLogSheet(ext){const run=ext||RGS().run,C=ext?null:RG.C,tabs=[];if(C&&!C.over&&C.run===run)tabs.push({t:'이번 전투',l:C.log});(run.logs||[]).slice().reverse().forEach(x=>tabs.push(x));
-  if(!tabs.length)tabs.push({t:'기록 없음',l:[]});let k=0;
+  if(!tabs.length)tabs.push({t:'기록 없음',l:[]});
   const line=t=>/^— /.test(t)?`<div class="lg-turn">${esc(t.replace(/—/g,'').trim())}</div>`:/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${t.startsWith(run.name+'의 ')||t.startsWith((C&&C.hero&&C.hero.name||run.name)+'의 ')?' me':''}">${esc(t)}</div>`;
-  const draw=()=>{const L=$('#layer .rglog');if(!L)return;L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${i===0&&tabs[0].t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0].t==='이번 전투'?0:1)}`}</button>`).join('');
-    L.querySelector('.lg-title').textContent=tabs[k].t==='이번 전투'?'':tabs[k].t;const b=L.querySelector('.lg-body');b.innerHTML=tabs[k].l.map(line).join('')||'<p class="muted">아직 기록이 없어요</p>';b.scrollTop=b.scrollHeight;
-    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};
-  openLayer(`<div class="sheet rgsheet rglog"><h3>📜 전투 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);draw();}
+  return UI.logSheet({h:'📜 전투 기록',cls:'rgsheet rglog',tabs,line,fillEmpty:true,label:(x,i)=>i===0&&tabs[0].t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0].t==='이번 전투'?0:1)}`,title:x=>x.t==='이번 전투'?'':x.t});}
 function rgRelicSheet(){const run=RGS().run;openLayer(`<div class="sheet rgsheet"><h3>${rgLink('지닌 물건')} (${run.relics.length}개)</h3><div class="rgrelics">${run.relics.map(r=>rgRelicHTML(r)).join('')}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);}
 function rgDeckView(run,pickUp){const sorted=run.deck.map((c,i)=>[c,i]).sort((a,b)=>RG.CARD[a[0].id].cost-RG.CARD[b[0].id].cost);
   const L=openLayer(`<div class="sheet rgsheet"><h3>${pickUp?'강화할 기술 고르기':'내 기술 덱'} (${run.deck.length}장)</h3><div class="rggrid">${sorted.map(([c,i])=>rgCardHTML(c,i,{dim:pickUp&&(c.up||!RG.CARD[c.id].up)})).join('')}</div>
@@ -385,7 +382,7 @@ async function rgRunFx(q,seq){for(const e of q){const el=rgEl(e.target),{x,y}=rg
       case 'debuff':floatText(x,y-30,'🔻 '+e.text,'info se',0);break;
       case 'fbuff':floatText(x,y-30,e.text,'info',0);break;
       default:if(e.text&&e.cls==='info')floatText(x,y-30,e.text,'info',0);}}}
-function rgShake(p){if(NOSHAKE())return;const g=$('#rogue');g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.5}px,0)`},{transform:'none'}],{duration:260});}
+function rgShake(p){UI.shake($('#rogue'),p,{k3:.5,dur:260});}
 function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=run.curEnc||{},res=RG.endCombat();delete run.liveLog;
   (run.flog||(run.flog=[])).push({f:run.floor,k:enc.kind||node.type,foes:enc.foes,hp:run.hp,t:C.turn}); /* 테스트용 기록: 층·종류·적·남은 체력·턴 수 */
   run.inCombat=null;run.curEnc=null;

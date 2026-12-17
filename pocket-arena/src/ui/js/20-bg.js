@@ -175,12 +175,9 @@ function bgFightLines(S,flip){const L=[],nm=(x,s)=>`${s===0?'내':'상대'} ${BG
       if(st.k==='atk'){const [a,as]=find(st.a),[t,ts]=find(st.t);if(a&&t)L.push(`${nm(a,as)} → ${nm(t,ts)}`);}else if(st.k==='soc')L.push('시작 효과');const n0=L.length;diff(prev,B);if(st.k==='soc'&&L.length===n0)L.pop();}
     prev=B;}
   return L;}
-function bgLogSheet(){const g=BG.G,tabs=(g&&g.flogs||[]).slice().reverse();let k=0;
+function bgLogSheet(){const g=BG.G,tabs=(g&&g.flogs||[]).slice().reverse();
   const line=t=>/^— /.test(t)?`<div class="lg-turn">${esc(t.replace(/—/g,'').trim())}</div>`:/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${/^내 /.test(t)?' me':''}">${esc(t)}</div>`;
-  const L=openLayer(`<div class="sheet rgsheet rglog"><h3>📜 전투 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  const draw=()=>{L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${i===0?'방금':`${i}번 전`}</button>`).join('');
-    L.querySelector('.lg-title').textContent=tabs[k]?tabs[k].t:'';const b=L.querySelector('.lg-body');b.innerHTML=tabs[k]?tabs[k].l.map(line).join(''):'<p class="muted">아직 전투가 없어요</p>';
-    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};draw();}
+  return UI.logSheet({h:'📜 전투 기록',cls:'rgsheet rglog',tabs,line,empty:'아직 전투가 없어요',toEnd:false,label:(x,i)=>i===0?'방금':`${i}번 전`,title:x=>x.t});}
 /* ---------- 전투 보기 ---------- */
 function bgAsk(text,yes){const L=openLayer(`<div class="sheet"><p>${text}</p><div class="btns"><button type="button" class="btn" data-close>아니요</button><button type="button" class="btn go" id="bgYes">네</button></div></div>`);L.querySelector('#bgYes').onclick=()=>{closeLayer();yes();};}
 function bgFight(){if(BGbusy)return;const P=bgMe();if(P.pend)return bgDiscover();

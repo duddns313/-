@@ -22,10 +22,10 @@
 - [완료] A2 오류가 나도 홈으로
 - [완료] A3 회귀 검사 틀
 - [완료] A4 모드 화면 열기·닫기 (전장·로드)
-- [진행] A5 공통 부품 추출
+- [완료] A5 공통 부품 추출
 
 ## 2단계. 공통 UI
-- [대기] B1 공통 위쪽 바
+- [진행] B1 공통 위쪽 바
 - [대기] B2 알림 띠
 - [대기] B3 홈 모드 허브
 - [대기] B4 화면 전환
@@ -98,6 +98,12 @@
 - 로드(`rogueHome`)·전장(`bgHome`)만 옮김: 두 파일의 setTimeout 17곳 → `UI.later`, `rgWait`/`bgWait` → `UI.wait`. `showHome` 첫 줄에서 `UI.closeMode()`.
 - 닫을 때 남은 기다림은 풀지 않고 버림(풀면 사라진 화면을 건드려 오류 → A2가 홈으로 보내는 문제). 닫을 때 RGbusy/BGbusy 풀기.
 - 결과: 전장 전투 재생 도중(타이머 1개) 홈 → 0개 → 로드 열기 0개. 회귀 비교 전부 같음.
+
+### A5 공통 부품 추출
+- 새 파일 `src/ui/js/09b-ui-parts.js`(빌드 목록에서 모드 화면보다 앞): `UI.shake`, `UI.float`, `UI.logSheet`, `UI.resultSheet`, `UI.calm`(동작 줄이기 확인 한 곳).
+- 껍데기로 바꾼 것: `shake`(카드 대전), `rgShake`, `shakeEl`(팩) / `floatText`, `pkFloat`, `gdFloat`의 글자 / `rgLogSheet`, `bgLogSheet`, `pkLogSheet`, `arLogSheet`, `gdLogSheet` / 결과 창 `arResult`, `gdAfter`. 모드별 차이(탭 이름, 빈 글, 맨 아래로 내리기 등)는 인자로.
+- 결과: 7가지 기록 창(빈 기록 포함) 전후 HTML 완전히 같음, 스크린샷은 창 영역 같음(차이는 뒤 홈 배경 애니메이션뿐). 회귀 비교 전부 같음.
+- 나머지 결과 창(전장·포커·로드·카드 대전)은 C8에서 옮김.
 
 ---
 

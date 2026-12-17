@@ -2477,6 +2477,34 @@ UI.raf=fn=>{const M=UI.M;const id=requestAnimationFrame(t=>{M.rafs.delete(id);fn
 UI.on=(el,ev,fn,opt)=>{el.addEventListener(ev,fn,opt);const off=()=>el.removeEventListener(ev,fn,opt);UI.M.offs.push(off);return off;};
 UI.wait=ms=>new Promise(r=>{const M=UI.M;if(!M.name)return r();const done=()=>{M.waits.delete(done);r();};M.waits.add(done);UI.later(done,ms);});
 UI.timerCount=()=>UI.M.timers.size+UI.M.ivs.size+UI.M.rafs.size+UI.M.offs.length;
+/* ============================================================
+   (A5) 공통 부품: 흔들기 · 떠오르는 숫자 · 기록 시트 · 결과 시트
+   모드별 함수(shake, rgShake, shakeEl, floatText, pkFloat, gdFloat, *LogSheet, 결과 창)는 이름을 남기고 이것을 부른다.
+   "동작 줄이기"(기기 설정·흔들림 끄기) 확인은 UI.calm 한 곳에서만.
+   ============================================================ */
+UI.reduced=()=>REDUCED;
+UI.calm=()=>NOSHAKE();
+/* 흔들기: k3 = 세 번째 칸 x 비율, k3y = y 비율, k4 = 네 번째 칸(없으면 4칸) */
+UI.shake=(el,p,o={})=>{if(UI.calm()||!el)return;const k3=o.k3??.6,k3y=o.k3y??0;
+  const fr=[{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*k3}px,${k3y?-p*k3y+'px':0})`}];
+  if(o.k4)fr.push({transform:`translate(${p*o.k4}px,${p*o.k4/2}px)`});fr.push({transform:'none'});
+  const opt={duration:o.dur||300};if(o.easing)opt.easing=o.easing;el.animate(fr,opt);};
+/* 떠오르는 글자/숫자: parent 안에 붙였다가 life ms 뒤 지움(life 없으면 그대로 둠) */
+UI.float=(parent,text,o={})=>{if(!parent)return null;const d=document.createElement(o.tag||'div');d.className=o.cls||'float';d.textContent=text;
+  if(o.x!=null){d.style.left=o.x+'px';d.style.top=o.y+'px';}if(o.delay!=null)d.style.animationDelay=o.delay;if(o.size)d.style.fontSize=o.size+'px';
+  parent.appendChild(d);if(o.life)setTimeout(()=>d.remove(),o.life);return d;};
+/* 기록 시트: 아래서 올라오는 줄 목록 + 위쪽 탭(최근 몇 판)
+   o = {h, cls, bodyCls, tabs:[{t,l}], label(x,i), title(x), line(t), empty, fillEmpty, toEnd} */
+UI.logSheet=o=>{let k=0;const tabs=o.tabs;
+  const L=openLayer(`<div class="sheet ${o.cls}"><h3>${o.h}</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body${o.bodyCls?' '+o.bodyCls:''}"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  const draw=()=>{L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${o.label(x,i)}</button>`).join('');
+    const t=tabs[k];L.querySelector('.lg-title').textContent=t?o.title(t):'';const b=L.querySelector('.lg-body');
+    const html=t?t.l.map(o.line).join(''):'';b.innerHTML=t&&(html||!o.fillEmpty)?html:`<p class="muted">${o.empty||'아직 기록이 없어요'}</p>`;if(o.toEnd!==false)b.scrollTop=b.scrollHeight;
+    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};
+  draw();return L;};
+/* 결과 시트: 큰 글자 + 내용 줄 + 버튼 줄. o = {cls, big, body, btns, btnsStyle, layer} */
+UI.resultSheet=o=>openLayer(`<div class="sheet${o.cls?' '+o.cls:''}"><div class="big">${o.big}</div>${o.body||''}
+    <div class="btns"${o.btnsStyle?` style="${o.btnsStyle}"`:''}>${o.btns}</div></div>`,o.layer||'center lock');
 /* ---------- 겹창 ---------- */
 function openLayer(html,cls=''){
   const L=$('#layer');L.innerHTML=`<div class="veil ${cls}">${html}</div>`;
@@ -2642,11 +2670,7 @@ function ring(x,y,color,size){
 /* 손패를 화면 폭에 맞춰 겹친다 — 옆으로 밀어야 보이는 카드가 없게 */
 function fitBattleHand(){const el=$('#hand'),b=el.querySelectorAll(':scope>button'),n=b.length;el.classList.toggle('fit',n>1);if(n<2)return;
   const cw=b[0].offsetWidth||80,w=el.clientWidth-20,step=Math.min(cw+8,(w-cw)/(n-1));el.style.setProperty('--hov',Math.min(8,step-cw)+'px');}
-function shake(power){
-  if(NOSHAKE())return;
-  const g=$('#game'),p=Math.min(14,power);
-  g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.6}px,${-p*.3}px)`},{transform:`translate(${p*.4}px,${p*.2}px)`},{transform:'none'}],{duration:320+power*12,easing:'ease-out'});
-}
+function shake(power){UI.shake($('#game'),Math.min(14,power),{k3:.6,k3y:.3,k4:.4,dur:320+power*12,easing:'ease-out'});}
 function flash(kind){
   if(REDUCED)return;
   const f=$('#flash');f.className=kind;void f.offsetWidth;f.classList.add('go');
@@ -2658,11 +2682,7 @@ function shatter(r){
     $('#fx').append(g);g.animate([{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.25) rotate(4deg)'}],{duration:450,easing:'ease-out'}).finished.then(()=>g.remove(),()=>g.remove());}
   floatText(x,y,'기절!','info ko',0);
 }
-function floatText(x,y,text,cls,delay,size){
-  const d=document.createElement('div');d.className='float '+cls;d.textContent=text;
-  d.style.left=x+'px';d.style.top=y+'px';d.style.animationDelay=delay+'ms';if(size)d.style.fontSize=size+'px';
-  $('#fx').append(d);setTimeout(()=>d.remove(),1700+delay);
-}
+function floatText(x,y,text,cls,delay,size){UI.float($('#fx'),text,{cls:'float '+cls,x,y,delay:delay+'ms',size,life:1700+delay});}
 function spawnFx(list,rects,dexOf={}){
   const count={};let maxHit=0,faceHit=0,se=false;
   for(const f of list){
@@ -3572,7 +3592,7 @@ function styleShop(tab){tab=tab||'scene';const s=STY();
 /* ---------- 카드 획득 연출: 등급이 높을수록 화려하게 ---------- */
 const RCOLOR={C:'#d8d2bf',U:'#58d37a',R:'#4f9bff',E:'#c27bff',L:'#ffcf3a'};
 const rankOf=c=>RORDER.indexOf(c.r);
-function shakeEl(el,p){if(NOSHAKE()||!el)return;el.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.6}px,0)`},{transform:'none'}],{duration:360,easing:'ease-out'});}
+function shakeEl(el,p){UI.shake(el,p,{k3:.6,dur:360,easing:'ease-out'});}
 function confetti(n){
   if(REDUCED)return;
   const layer=$('#fx'),cols=['#ffcf3a','#ff7a5c','#58d37a','#4f9bff','#c27bff','#fbf5e6'];
@@ -4167,12 +4187,9 @@ function rgRelicHTML(r,bare){const x=RG.RELICS[r],rar={C:'일반',U:'고급',R:'
 function rgBindTop(R){const mb=R.querySelector('.rgmus');if(mb)mb.onclick=()=>soundSheet(()=>{mb.textContent=sndIcon();const c=$('#cSnd');if(c)c.textContent=sndIcon();});const g=R.querySelector('.rgbook');if(g)g.onclick=rgEncyclopedia;const d=R.querySelector('.rgdeck');if(d)d.onclick=()=>rgDeckView(RGS().run);const q=R.querySelector('.rgquit');if(q)q.onclick=()=>{save();rgExit();};const rb=R.querySelector('.rgrelbar');if(rb)rb.onclick=rgRelicSheet;}
 /* 전투 기록: 이번 전투 + 지난 전투 3개 (run.logs, 저장됨) */
 function rgLogSheet(ext){const run=ext||RGS().run,C=ext?null:RG.C,tabs=[];if(C&&!C.over&&C.run===run)tabs.push({t:'이번 전투',l:C.log});(run.logs||[]).slice().reverse().forEach(x=>tabs.push(x));
-  if(!tabs.length)tabs.push({t:'기록 없음',l:[]});let k=0;
+  if(!tabs.length)tabs.push({t:'기록 없음',l:[]});
   const line=t=>/^— /.test(t)?`<div class="lg-turn">${esc(t.replace(/—/g,'').trim())}</div>`:/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${t.startsWith(run.name+'의 ')||t.startsWith((C&&C.hero&&C.hero.name||run.name)+'의 ')?' me':''}">${esc(t)}</div>`;
-  const draw=()=>{const L=$('#layer .rglog');if(!L)return;L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${i===0&&tabs[0].t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0].t==='이번 전투'?0:1)}`}</button>`).join('');
-    L.querySelector('.lg-title').textContent=tabs[k].t==='이번 전투'?'':tabs[k].t;const b=L.querySelector('.lg-body');b.innerHTML=tabs[k].l.map(line).join('')||'<p class="muted">아직 기록이 없어요</p>';b.scrollTop=b.scrollHeight;
-    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};
-  openLayer(`<div class="sheet rgsheet rglog"><h3>📜 전투 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);draw();}
+  return UI.logSheet({h:'📜 전투 기록',cls:'rgsheet rglog',tabs,line,fillEmpty:true,label:(x,i)=>i===0&&tabs[0].t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0].t==='이번 전투'?0:1)}`,title:x=>x.t==='이번 전투'?'':x.t});}
 function rgRelicSheet(){const run=RGS().run;openLayer(`<div class="sheet rgsheet"><h3>${rgLink('지닌 물건')} (${run.relics.length}개)</h3><div class="rgrelics">${run.relics.map(r=>rgRelicHTML(r)).join('')}</div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);}
 function rgDeckView(run,pickUp){const sorted=run.deck.map((c,i)=>[c,i]).sort((a,b)=>RG.CARD[a[0].id].cost-RG.CARD[b[0].id].cost);
   const L=openLayer(`<div class="sheet rgsheet"><h3>${pickUp?'강화할 기술 고르기':'내 기술 덱'} (${run.deck.length}장)</h3><div class="rggrid">${sorted.map(([c,i])=>rgCardHTML(c,i,{dim:pickUp&&(c.up||!RG.CARD[c.id].up)})).join('')}</div>
@@ -4371,7 +4388,7 @@ async function rgRunFx(q,seq){for(const e of q){const el=rgEl(e.target),{x,y}=rg
       case 'debuff':floatText(x,y-30,'🔻 '+e.text,'info se',0);break;
       case 'fbuff':floatText(x,y-30,e.text,'info',0);break;
       default:if(e.text&&e.cls==='info')floatText(x,y-30,e.text,'info',0);}}}
-function rgShake(p){if(NOSHAKE())return;const g=$('#rogue');g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.5}px,0)`},{transform:'none'}],{duration:260});}
+function rgShake(p){UI.shake($('#rogue'),p,{k3:.5,dur:260});}
 function rgAfter(){const C=RG.C,run=C.run,node=run.map.nodes[run.inCombat],enc=run.curEnc||{},res=RG.endCombat();delete run.liveLog;
   (run.flog||(run.flog=[])).push({f:run.floor,k:enc.kind||node.type,foes:enc.foes,hp:run.hp,t:C.turn}); /* 테스트용 기록: 층·종류·적·남은 체력·턴 수 */
   run.inCombat=null;run.curEnc=null;
@@ -4698,12 +4715,9 @@ function bgFightLines(S,flip){const L=[],nm=(x,s)=>`${s===0?'내':'상대'} ${BG
       if(st.k==='atk'){const [a,as]=find(st.a),[t,ts]=find(st.t);if(a&&t)L.push(`${nm(a,as)} → ${nm(t,ts)}`);}else if(st.k==='soc')L.push('시작 효과');const n0=L.length;diff(prev,B);if(st.k==='soc'&&L.length===n0)L.pop();}
     prev=B;}
   return L;}
-function bgLogSheet(){const g=BG.G,tabs=(g&&g.flogs||[]).slice().reverse();let k=0;
+function bgLogSheet(){const g=BG.G,tabs=(g&&g.flogs||[]).slice().reverse();
   const line=t=>/^— /.test(t)?`<div class="lg-turn">${esc(t.replace(/—/g,'').trim())}</div>`:/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${/^내 /.test(t)?' me':''}">${esc(t)}</div>`;
-  const L=openLayer(`<div class="sheet rgsheet rglog"><h3>📜 전투 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  const draw=()=>{L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${i===0?'방금':`${i}번 전`}</button>`).join('');
-    L.querySelector('.lg-title').textContent=tabs[k]?tabs[k].t:'';const b=L.querySelector('.lg-body');b.innerHTML=tabs[k]?tabs[k].l.map(line).join(''):'<p class="muted">아직 전투가 없어요</p>';
-    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};draw();}
+  return UI.logSheet({h:'📜 전투 기록',cls:'rgsheet rglog',tabs,line,empty:'아직 전투가 없어요',toEnd:false,label:(x,i)=>i===0?'방금':`${i}번 전`,title:x=>x.t});}
 /* ---------- 전투 보기 ---------- */
 function bgAsk(text,yes){const L=openLayer(`<div class="sheet"><p>${text}</p><div class="btns"><button type="button" class="btn" data-close>아니요</button><button type="button" class="btn go" id="bgYes">네</button></div></div>`);L.querySelector('#bgYes').onclick=()=>{closeLayer();yes();};}
 function bgFight(){if(BGbusy)return;const P=bgMe();if(P.pend)return bgDiscover();
@@ -4982,12 +4996,9 @@ function pkJokerRow(o){o=o||{};const r=pkRun(),m=PK.mods(),sl=r.rd&&r.rd.sleepId
   return `<div class="pkrow"><div class="pkjs">${js}${empty}</div><div class="pkis">${cons}</div></div>`;}
 function pkTop(){const r=pkRun(),B=PK.BAG[r.bag]||PK.BAG.red;return `<div class="pktop"><button type="button" class="bgbtn" id="pkX">←</button><span class="pkbadge">🏅 <b>${Math.min(r.ante,8)}</b>/8${r.ante>8?` · ♾${r.ante-8}`:''}</span>
   <button type="button" class="pkbagchip" id="pkRunInfo" style="--bc:${B.color}">${r.ch?PK.CHAL[r.ch].icon+' 챌린지':'🎒'}${r.stake>1?` ${r.stake}단계`:''}${r.vouchers.length?` · 🧰${r.vouchers.length}`:''}</button><span class="pkmoney">💰<b>${r.money}</b></span><button type="button" class="bgbtn" id="pkLog" aria-label="기록">📜</button><button type="button" class="bgbtn" id="pkHelp">족보</button></div>`;}
-function pkLogSheet(){const r=pkRun(),tabs=[];if(r.rd&&r.phase==='play')tabs.push({t:'이번 라운드',l:r.rd.log||[]});(r.plog||[]).slice().reverse().forEach(x=>tabs.push(x));let k=0;
+function pkLogSheet(){const r=pkRun(),tabs=[];if(r.rd&&r.phase==='play')tabs.push({t:'이번 라운드',l:r.rd.log||[]});(r.plog||[]).slice().reverse().forEach(x=>tabs.push(x));
   const line=t=>/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${/^버림/.test(t)?'':' me'}">${esc(t)}</div>`;
-  const L=openLayer(`<div class="sheet rgsheet rglog"><h3>📜 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  const draw=()=>{L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${x.t==='이번 라운드'?'이번':`${i+(tabs[0]&&tabs[0].t==='이번 라운드'?0:1)}번 전`}</button>`).join('');
-    L.querySelector('.lg-title').textContent=tabs[k]&&tabs[k].t!=='이번 라운드'?tabs[k].t:'';const b=L.querySelector('.lg-body');b.innerHTML=tabs[k]&&tabs[k].l.length?tabs[k].l.map(line).join(''):'<p class="muted">아직 기록이 없어요</p>';b.scrollTop=b.scrollHeight;
-    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};draw();}
+  return UI.logSheet({h:'📜 기록',cls:'rgsheet rglog',tabs,line,fillEmpty:true,label:(x,i)=>x.t==='이번 라운드'?'이번':`${i+(tabs[0]&&tabs[0].t==='이번 라운드'?0:1)}번 전`,title:x=>x.t!=='이번 라운드'?x.t:''});}
 function pkBindCommon(R){const x=R.querySelector('#pkX');if(x)x.onclick=()=>{pkSave();pkHome();};const h=R.querySelector('#pkHelp');if(h)h.onclick=pkRules;const lg=R.querySelector('#pkLog');if(lg)lg.onclick=pkLogSheet;const ri=R.querySelector('#pkRunInfo');if(ri)ri.onclick=pkRunInfo;
   R.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>pkJokerSheet(+b.dataset.j));R.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>pkConsSheet(+b.dataset.ci));}
 const pkTrImg=img=>trImg(img);
@@ -5129,7 +5140,7 @@ function pkPlay(){const r=pkRun(),rd=r.rd,b=PK.blindInfo(r.blind),boss=PK.curBos
   R.querySelector('#pkDisc').onclick=()=>{if(PKbusy||!PKsel.length)return;const out=PK.discard(PKsel);if(out){SND.tear&&SND.tear();PKsel=[];PKtip=null;
     if(out.lvup)pkToastLv(out.lvup,'🔥 마그마');if(out.tm)pkNote('🎀 보라 리본: 기술머신을 받았어요');pkSave();pkPlay();}};
   R.querySelector('#pkPlayB').onclick=pkDoPlay;}
-function pkFloat(el,txt,cls){if(!el)return;const f=document.createElement('i');f.className='pkf '+(cls||'');f.textContent=txt;el.appendChild(f);setTimeout(()=>f.remove(),900);}
+function pkFloat(el,txt,cls){UI.float(el,txt,{tag:'i',cls:'pkf '+(cls||''),life:900});}
 function pkPop(el,cls){if(!el)return;el.classList.remove(cls||'pop');void el.offsetWidth;el.classList.add(cls||'pop');}
 const pkNum=v=>Number.isInteger(v)||v>=100?pkFmt(v):(+v.toFixed(2)).toString();
 async function pkDoPlay(){if(PKbusy)return;const r=pkRun(),uids=PKsel.slice();if(!PK.canPlay(uids)){pkNote(PK.bossFx()&&PK.bossFx().must5?'초련: 반드시 5장을 내야 해요.':'낼 수 없어요.');return;}
@@ -5416,9 +5427,10 @@ function arResult(){const S=AR(),r=S.run,win=G.over==='win',g=G.gymRef;
       if(r.wins>=ARA.MAX_WIN||r.losses>=ARA.MAX_LOSS)r.phase='end';else arNextFoe(r);}
     recordBattle(win);G.arDone=missionBattle({win,level:2,played:G.me.played,stats:G.me.stats});save();}
   const LD=LEADER[g.id],line=`${g.name}: "${LD?(win?LD[3]:LD[4]):(win?'좋은 승부였어!':'다시 도전해 봐!')}"`,end=r&&r.phase==='end';
-  const L=openLayer(`<div class="sheet"><div class="big">${win?'승리!':G.surrendered?'포기':'패배…'}</div><div class="rlead">${leaderImg(g,'rl')}</div><p class="rline">${line}</p>
-    <div class="reward"><span>${r?`${r.wins}승 ${r.losses}패`:''}</span>${(G.arDone||[]).map(t=>`<span>📋 미션 완료: ${t}</span>`).join('')}</div>
-    <div class="btns" style="width:100%"><button type="button" class="btn" id="arRl">📜 기록</button><button type="button" class="btn go" id="arRn">${end?'결과 보기 ›':'다음 ›'}</button></div></div>`,'result center lock');
+  const L=UI.resultSheet({big:win?'승리!':G.surrendered?'포기':'패배…',layer:'result center lock',btnsStyle:'width:100%',
+    body:`<div class="rlead">${leaderImg(g,'rl')}</div><p class="rline">${line}</p>
+    <div class="reward"><span>${r?`${r.wins}승 ${r.losses}패`:''}</span>${(G.arDone||[]).map(t=>`<span>📋 미션 완료: ${t}</span>`).join('')}</div>`,
+    btns:`<button type="button" class="btn" id="arRl">📜 기록</button><button type="button" class="btn go" id="arRn">${end?'결과 보기 ›':'다음 ›'}</button>`});
   L.querySelector('#arRl').onclick=()=>arLogSheet();
   L.querySelector('#arRn').onclick=()=>{closeLayer();arRoute();};}
 
@@ -5449,13 +5461,8 @@ function arFinish(){const S=AR(),r=S.run;if(!r)return;
 
 /* ---------- 📜 기록: 지금 판 최근 3전투, 없으면 지난 판 ---------- */
 function arLogSheet(){const S=AR(),src=S.run&&S.run.blogs&&S.run.blogs.length?S.run.blogs:(S.hist[0]&&S.hist[0].logs)||[];
-  const tabs=src.slice().reverse();let k=0;
-  const draw=()=>{const L=$('#layer .arlog');if(!L)return;
-    L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${i?`${i+1}전 전`:'최근'}</button>`).join('');
-    L.querySelector('.lg-title').textContent=tabs[k]?tabs[k].t:'';const b=L.querySelector('.lg-body');
-    b.innerHTML=tabs[k]?tabs[k].l.map(x=>`<div class="${x.who||''}">${esc(x.text)}</div>`).join(''):'<p class="muted">아직 기록이 없어요</p>';b.scrollTop=b.scrollHeight;
-    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};
-  openLayer(`<div class="sheet arlog"><h3>📜 대전 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body loglist"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);draw();}
+  const tabs=src.slice().reverse();
+  return UI.logSheet({h:'📜 대전 기록',cls:'arlog',bodyCls:'loglist',tabs,line:x=>`<div class="${x.who||''}">${esc(x.text)}</div>`,label:(x,i)=>i?`${i+1}전 전`:'최근',title:x=>x.t});}
 /* ---------- 포켓몬 지킴이 (설계: docs/GUARD.md) ----------
    규칙은 guard.js(GD). 원정(run)과 전투(run.battle)는 순수 데이터라 SAVE.gd.run 에 그대로 저장한다. 화면 그릇은 #rogue */
 const GDS=()=>{const S=SAVE.gd||(SAVE.gd={});S.stats=S.stats||{runs:0,wins:0,best:0};S.hist=S.hist||[];return S;};
@@ -5607,7 +5614,7 @@ function gdDoAct(){const r=GDS().run,B=r.battle,u=B.units.find(q=>q.id===GDU.sel
 /* 맞은 숫자 띄우기 */
 function gdFloat(R,B){const bd=R.querySelector('.gdboard');if(!bd||!B.fx||!B.fx.length)return;
   B.fx.forEach((f,i)=>{if(!('x' in f))return;const c=bd.querySelector(`[data-c="${f.x},${f.y}"]`);if(!c)return;const txt=f.t==='hit'?(f.n?`−${f.n}`:''):f.t==='calm'?'💨':f.t==='bld'?'💥':f.t==='resist'?'버팀!':f.t==='block'?'막음!':f.t==='shield'?'🛡️':f.t==='thaw'?'❄️':f.t==='ice'?'❄️':f.t==='lost'?'🍃':f.t==='down'?'💫':'';
-    if(!txt)return;const s=document.createElement('span');s.className='gdfloat';s.textContent=txt;s.style.animationDelay=(i*0.06)+'s';c.appendChild(s);});
+    if(!txt)return;UI.float(c,txt,{tag:'span',cls:'gdfloat',delay:(i*0.06)+'s'});});
   B.fx=[];}
 /* 적 차례: 한 단계씩 보여 주기 */
 function gdEndTurn(){const r=GDS().run,B=r.battle;GDU.sel=null;GDU.prev=null;GD.endTurn(B);const frames=B.frames||[];B.frames=[];save();
@@ -5626,10 +5633,10 @@ function gdAfter(){const S=GDS(),r=S.run,B=r.battle;if(!B||!B.over)return;
   const rows=res.bonus.map(b=>`<li class="${b.ok?'ok':'no'}">${b.ok?'⭐':'✗'} ${GD.BONUS[b.k].text(b.n)}</li>`).join('');
   const lost=res.lost.map(k=>`<span>🍃 ${GD.M[k].name}이(가) 야생으로 돌아갔어요</span>`).join('');
   if(res.win)SND.win();else SND.lose();
-  const L=openLayer(`<div class="sheet gdres"><div class="big">${res.win?(r.result==='lose'?'원정 실패…':'마을을 지켰다!'):'원정 실패…'}</div>
-    <p>쫓아낸 적 ${B.st.kills} · 마을 피해 ${B.st.town} · 남은 에너지 ${r.energy}</p>${rows?`<ul class="gd-bl">${rows}</ul>`:''}
-    <div class="reward">${res.stars?`<span>⭐ +${res.stars}</span>`:''}${res.energy?`<span>⚡ 에너지 +${res.energy}</span>`:''}${res.lv.map(mi=>`<span>⬆️ ${GD.M[r.mons[mi].k].name} 레벨 업</span>`).join('')}${lost}</div>
-    <div class="btns"><button type="button" class="btn" id="gdRl">📜 기록</button><button type="button" class="btn go" id="gdRn">계속 ›</button></div></div>`,'center lock');
+  const L=UI.resultSheet({cls:'gdres',big:res.win?(r.result==='lose'?'원정 실패…':'마을을 지켰다!'):'원정 실패…',
+    body:`<p>쫓아낸 적 ${B.st.kills} · 마을 피해 ${B.st.town} · 남은 에너지 ${r.energy}</p>${rows?`<ul class="gd-bl">${rows}</ul>`:''}
+    <div class="reward">${res.stars?`<span>⭐ +${res.stars}</span>`:''}${res.energy?`<span>⚡ 에너지 +${res.energy}</span>`:''}${res.lv.map(mi=>`<span>⬆️ ${GD.M[r.mons[mi].k].name} 레벨 업</span>`).join('')}${lost}</div>`,
+    btns:`<button type="button" class="btn" id="gdRl">📜 기록</button><button type="button" class="btn go" id="gdRn">계속 ›</button>`});
   L.querySelector('#gdRl').onclick=gdLogSheet;L.querySelector('#gdRn').onclick=()=>{closeLayer();if(r.phase==='over')return gdEnd();gdRoute();};}
 /* 레벨 업: 3개 중 하나 */
 function gdLevel(){const r=GDS().run,mi=r.pendingLv[0],m=r.mons[mi],ch=GD.lvChoices(r,mi);
@@ -5659,12 +5666,7 @@ function gdEnd(){const S=GDS(),r=S.run;if(!r)return gdHome();const win=r.result=
     S.hist.length=Math.min(S.hist.length,LIMITS.hist);trimLogs(SAVE);S.run=null;save();gdHome();};}
 /* 📜 기록: 지금 전투 + 최근 3전투 (원정이 끝났으면 지난 원정) */
 function gdLogSheet(){const S=GDS(),r=S.run,tabs=[];if(r&&r.battle)tabs.push({t:'이번 전투',l:r.battle.log});((r&&r.logs)||(S.hist[0]&&S.hist[0].logs)||[]).slice().reverse().forEach(x=>tabs.push(x));
-  let k=0;const draw=()=>{const L=$('#layer .arlog');if(!L)return;
-    L.querySelector('.lg-tabs').innerHTML=tabs.map((x,i)=>`<button type="button" class="chipbtn${i===k?' on':''}" data-k="${i}">${x.t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0]&&tabs[0].t==='이번 전투'?0:1)}`}</button>`).join('');
-    L.querySelector('.lg-title').textContent=tabs[k]&&tabs[k].t!=='이번 전투'?tabs[k].t:'';const b=L.querySelector('.lg-body');
-    b.innerHTML=tabs[k]?tabs[k].l.map(t=>/^— /.test(t)?`<div class="lg-turn">${esc(t)}</div>`:`<div>${esc(t)}</div>`).join(''):'<p class="muted">아직 기록이 없어요</p>';b.scrollTop=b.scrollHeight;
-    L.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{k=+x.dataset.k;draw();});};
-  openLayer(`<div class="sheet arlog"><h3>📜 전투 기록</h3><div class="lg-tabs"></div><small class="lg-title"></small><div class="lg-body loglist"></div><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);draw();}
+  return UI.logSheet({h:'📜 전투 기록',cls:'arlog',bodyCls:'loglist',tabs,line:t=>/^— /.test(t)?`<div class="lg-turn">${esc(t)}</div>`:`<div>${esc(t)}</div>`,label:(x,i)=>x.t==='이번 전투'?'이번 전투':`지난 ${i+(tabs[0]&&tabs[0].t==='이번 전투'?0:1)}`,title:x=>x.t!=='이번 전투'?x.t:''});}
 /* ---------- 첫 실행: 스타터 덱 고르기 ---------- */
 function firstRun(){
   $('#home').hidden=false;$('#tabs').hidden=true;
@@ -5686,6 +5688,6 @@ function firstRun(){
 // 정지 그림 묶음을 받은 뒤 첫 화면을 그린다(깨진 그림이 잠깐 보이지 않게). 늦으면 1.5초 뒤 그냥 시작
 Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toast(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
-window.__arena={UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
+window.__arena={rgLogSheet,bgLogSheet,pkLogSheet,arLogSheet,gdLogSheet,arResult,gdAfter,UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();
 </script>

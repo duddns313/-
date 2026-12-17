@@ -50,11 +50,7 @@ function ring(x,y,color,size){
 /* 손패를 화면 폭에 맞춰 겹친다 — 옆으로 밀어야 보이는 카드가 없게 */
 function fitBattleHand(){const el=$('#hand'),b=el.querySelectorAll(':scope>button'),n=b.length;el.classList.toggle('fit',n>1);if(n<2)return;
   const cw=b[0].offsetWidth||80,w=el.clientWidth-20,step=Math.min(cw+8,(w-cw)/(n-1));el.style.setProperty('--hov',Math.min(8,step-cw)+'px');}
-function shake(power){
-  if(NOSHAKE())return;
-  const g=$('#game'),p=Math.min(14,power);
-  g.animate([{transform:'none'},{transform:`translate(${-p}px,${p/2}px)`},{transform:`translate(${p}px,${-p/2}px)`},{transform:`translate(${-p*.6}px,${-p*.3}px)`},{transform:`translate(${p*.4}px,${p*.2}px)`},{transform:'none'}],{duration:320+power*12,easing:'ease-out'});
-}
+function shake(power){UI.shake($('#game'),Math.min(14,power),{k3:.6,k3y:.3,k4:.4,dur:320+power*12,easing:'ease-out'});}
 function flash(kind){
   if(REDUCED)return;
   const f=$('#flash');f.className=kind;void f.offsetWidth;f.classList.add('go');
@@ -66,11 +62,7 @@ function shatter(r){
     $('#fx').append(g);g.animate([{opacity:.9,transform:'scale(1)'},{opacity:0,transform:'scale(1.25) rotate(4deg)'}],{duration:450,easing:'ease-out'}).finished.then(()=>g.remove(),()=>g.remove());}
   floatText(x,y,'기절!','info ko',0);
 }
-function floatText(x,y,text,cls,delay,size){
-  const d=document.createElement('div');d.className='float '+cls;d.textContent=text;
-  d.style.left=x+'px';d.style.top=y+'px';d.style.animationDelay=delay+'ms';if(size)d.style.fontSize=size+'px';
-  $('#fx').append(d);setTimeout(()=>d.remove(),1700+delay);
-}
+function floatText(x,y,text,cls,delay,size){UI.float($('#fx'),text,{cls:'float '+cls,x,y,delay:delay+'ms',size,life:1700+delay});}
 function spawnFx(list,rects,dexOf={}){
   const count={};let maxHit=0,faceHit=0,se=false;
   for(const f of list){

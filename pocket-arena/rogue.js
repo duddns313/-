@@ -1491,6 +1491,19 @@ function foeAct(f){const m=f.intent,h=C.hero;log(`${f.name}의 ${m.name}!`);cons
   if(m.dmg&&f.hp>0){if(has('flamebody'))applySt(f,{burn:2});if(has('rockyhelmet')&&h.stance==='shell')hurtFoe(f,5);}
   if(m.st){applySt(h,m.st);fx('hero',Object.keys(m.st).map(k=>ST_NAME[k]).join(' '),'info',{kind:'debuff'});}
   if(m.selfst){applySt(f,m.selfst);fx(ft,'⬆️ '+Object.keys(m.selfst).map(k=>ST_NAME[k]).join(' '),'info',{kind:'fbuff'});}}
+/* ---------- (C6) 화면용 미리 셈: 복사본에서 그대로 돌림 (원래 전투·난수는 안 바뀜) ----------
+   forecast(pre): 지금(또는 pre로 카드를 낸 뒤) 턴을 끝내면 다음 내 턴 시작까지 잃는 체력. {loss, hp, after, block, badges:[적마다 기믹 배지]} */
+function gimBadges(f){if(!f||!f.gim||f.hp<=0||f.fled)return[];const G=RG_GIM[f.gim];if(!G)return[];const o=[],b=t=>o.push({ic:G.icon,t,gim:f.gim});
+  switch(f.gim){case 'veil':if(f.veil>0)b('첫 타 −6');break;case 'tailwind':b('비행 '+(f.fly||0));break;case 'moon':b(['🌑 ×1.5','🌓 ×1','🌕 ×0.5'][f.moon]);break;
+    case 'claw':if(f.intent&&f.intent.key==='charge'){b((f.turnDmg||0)+'/'+Math.round(f.maxHp*0.15));}break;case 'static':b((C.played||0)+'/6');break;
+    case 'grudge':if(f.st.atk>0)b('공격↑'+f.st.atk);else b('원한');break;case 'coinarmor':b('💰'+(f.stolen||0));break;case 'chill':b((C.hero.st.chill||0)+'/5');break;
+    case 'heatwave':b('손 '+C.hand.length+' → −'+C.hand.length*3);break;case 'enrage':b('공격↑'+(f.st.atk||0));break;case 'armor':b('맞을 때 −6');break;
+    case 'reflect':if(f.intent&&f.intent.reflect)b('이번 차례 반사');break;}
+  return o;}
+function forecast(pre){if(!C||C.over)return null;const keep=C,rs=RS,hk=HIT_K;let out=null;
+  try{C=JSON.parse(JSON.stringify(keep));if(pre)pre();const badges=C.foes.map(f=>gimBadges(f).map(x=>x.t).join('|'));const h=C.hero,hp=h.hp,block=h.block;
+    if(!C.over)endTurn();out={loss:Math.max(0,hp-Math.max(0,C.hero.hp)),hp,after:Math.max(0,C.hero.hp),block,badges,dead:C.over==='lose',win:C.over==='win'};}
+  catch(e){out=null;}finally{C=keep;RS=rs;HIT_K=hk;}return out;}
 /* 의도 글자: 화면과 시뮬레이터가 같이 씀 */
 const ST_NAME={weak:'약화',vuln:'취약',frail:'손상',poison:'독',burn:'화상',atk:'공격↑',def:'방어↑'};
 function intentText(f){const m=f.intent;if(!m)return '';const parts=[];if(f.st&&f.st.sleep>0)return `💤 잠듦${f.st.sleep>1?' '+f.st.sleep:''}`;if(m.intent==='stun')return '💫 쉼';if(m.intent==='charge')return '💤 기 모으는 중';
@@ -1551,6 +1564,6 @@ function relicChoice(run,minR){const own=new Set(run.relics);const g=(RG_STARTER
   const any=Object.keys(RG_RELICS).filter(k=>ok(k)&&RG_RELICS[k].r!=='X');return any.length?pick(any):null;}
 function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);run.logs=[...(run.logs||[]),{t:`${run.act||1}막 ${run.floor}층 · ${C.foes.map(f=>f.name).join('·')} · ${C.over==='win'?'승리':'패배'}`,l:C.log.slice(-300)}].slice(-3);if(C.over==='win'){if(run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);if(run.relics.includes('luckyegg'))run.hp=Math.min(run.maxHp,run.hp+4);if(run.relics.includes('expshare'))run.coins+=8;if(run.relics.includes('amuletcoin'))run.coins+=12;}return C.over;}
 
-root.RG={FURY,DREAM,MIM,FAM:RG_FAM,dozeMax:f=>dozeMax(f),mimMoves,seedVal,incoming,ASC:RG_ASC,restHeal,GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,SHARED_UNLOCKS:RG_SHARED_UNLOCKS,sharedLvOf,normalChoices,NORMAL:RG_NORMAL,UNLOCK_XP:RG_UNLOCK_XP,UNLOCK_XP_V1:RG_UNLOCK_XP_V1,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
+root.RG={forecast,gimBadges,FURY,DREAM,MIM,FAM:RG_FAM,dozeMax:f=>dozeMax(f),mimMoves,seedVal,incoming,ASC:RG_ASC,restHeal,GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,SHARED_UNLOCKS:RG_SHARED_UNLOCKS,sharedLvOf,normalChoices,NORMAL:RG_NORMAL,UNLOCK_XP:RG_UNLOCK_XP,UNLOCK_XP_V1:RG_UNLOCK_XP_V1,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
   get C(){return C;},set C(v){C=v;},get SCALE(){return RG_SCALE;},CARDS:RG_CARDS,CARD:RG_CARD,STARTERS:RG_STARTERS,FOES:RG_FOES,ACT1:RG_ACT1,RELICS:RG_RELICS,NORMAL:RG_NORMAL};
 })(typeof window!=='undefined'?window:globalThis);

@@ -361,3 +361,15 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 .rgrelbar>img{width:30px;height:30px;image-rendering:pixelated;flex:none}
 .rgrelbar .rgdeck{flex:none;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff1a;color:#fff;font:inherit;font-size:13px;margin-right:4px}
 #rogue .uitop{background:#0b1f17ee}
+/* [C6] 체력 막대 위 예측 · 기믹 배지 */
+.rgbar u{position:absolute;top:0;bottom:0;text-decoration:none;pointer-events:none}
+.rgbar u.ovr{background:repeating-linear-gradient(45deg,#ff4a3a,#ff4a3a 4px,#c8281c 4px,#c8281c 8px);opacity:.9;animation:rgovr 1.2s ease-in-out infinite}
+.rgbar u.ovb{background:#4aa3ff;opacity:.75}
+.rgbar u.ovg{width:3px;margin-left:-1.5px;background:#d8d8d8;box-shadow:0 0 0 1px #0008}
+@keyframes rgovr{50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.rgbar u.ovr{animation:none}}
+.rginc s.rgaft{text-decoration:none;font-weight:600;color:#e6e6e6;background:#0005;border-radius:8px;padding:0 5px;margin-left:3px}
+.rggb{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:3px auto 0;border-radius:10px;border:2px solid transparent;padding:1px}
+.rggb.hot{border-color:#ff9a2a;box-shadow:0 0 6px #ff9a2a88}
+.rggbi{min-height:26px;padding:2px 8px;border-radius:9px;background:#3a2a5a;color:#f3e6ff;border:1px solid #8a6ac8;font:700 11px/1.2 inherit;cursor:pointer;position:relative}
+.rggbi::after{content:'';position:absolute;inset:-9px -2px}
+.rggb i{font-style:normal;font-size:10.5px;color:#ffe08a;align-self:center}

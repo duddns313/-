@@ -9,7 +9,8 @@ function PKS(){const S=SAVE.pk||(SAVE.pk={run:null,stats:{runs:0,wins:0,bestAnte
     (S.hist||[]).forEach(h=>{Object.entries(h.plays||{}).forEach(([k,v])=>{S.life['p_'+k]=(S.life['p_'+k]||0)+v;});(h.jk||[]).forEach(id=>{S.seen=S.seen||[];if(!S.seen.includes(id))S.seen.push(id);});});}
   S.unl=S.unl||[];S.seen=S.seen||[];S.stk=S.stk||{};S.fresh=S.fresh||[];S.chw=S.chw||{};return S;}
 let PKsel=[],PKsort='rank',PKbusy=false,PKtip=null;
-const pkWait=ms=>UI.wait(UI.t(ms)); // (C8) 나가면 멈춤
+let PKskip=false; // (G5) 점수 세는 동안 누르면 끝으로
+const pkWait=ms=>PKskip?Promise.resolve():UI.wait(UI.t(ms)); // (C8) 나가면 멈춤
 const pkFmt=n=>Math.floor(n).toLocaleString('ko-KR');
 function pkShow(html){UI.openMode('pk',()=>{PKbusy=false;});const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.querySelectorAll('.pkhand').forEach(pkFitHand);fixImgs();SND.music('route');return R;}
 // 손패가 몇 장이든 화면 너비 안에 들어가게 카드 겹침을 정한다 (8장 → 살짝, 10장 이상 → 더 많이)
@@ -227,6 +228,7 @@ async function pkDoPlay(){if(PKbusy)return;const r=pkRun(),uids=PKsel.slice();if
   const C=R.querySelector('#pkC'),M=R.querySelector('#pkM'),HN=R.querySelector('.pkhn');let chips=0,mult=0;
   const set=()=>{C.textContent=pkNum(chips);M.textContent=pkNum(mult);};
   const sc=new Set(res.ev.scoring.map(c=>c.u));P.querySelectorAll('.pkc').forEach(el=>{if(!sc.has(+el.dataset.u))el.classList.add('dim');else el.classList.add('up');});
+  PKskip=false;const pkSkipH=()=>{PKskip=true;};R.addEventListener('pointerdown',pkSkipH);
   await pkWait(260);
   const n=res.steps.length,dt=Math.max(80,300-n*8);const cried=new Set();
   for(const st of res.steps){
@@ -251,8 +253,10 @@ async function pkDoPlay(){if(PKbusy)return;const r=pkRun(),uids=PKsel.slice();if
   SND.hit(Math.min(8,Math.log10(tot+1)*2),tot>=tgt*0.5);
   for(let k=1;k<=steps;k++){scEl.textContent=pkFmt(from+(to-from)*k/steps);bar.style.width=Math.min(100,(from+(to-from)*k/steps)/tgt*100)+'%';await pkWait(30);}
   if(to>=tgt)R.querySelector('.pkprog').classList.add('fire');
+  if(tot>=tgt*2)UI.celebrate(2,{el:R.querySelector('#pkCalc'),num:`×${Math.floor(tot/tgt)} 한 방!`,color:'#ffd86b'}); // (G1) 목표 2배 이상 한 손
   if(tot>PKS().stats.bestScore)PKS().stats.bestScore=tot;
   await pkWait(550);
+  R.removeEventListener('pointerdown',pkSkipH);PKskip=false;
   // 낸 뒤 일어난 일
   const notes=[];
   (res.broke||[]).forEach(u=>{const el=P.querySelector(`[data-u="${u}"]`);if(el){el.classList.add('broke');pkFloat(el,'💎 깨짐!','x');}});if(res.broke&&res.broke.length)notes.push(`💎 유리 카드 ${res.broke.length}장이 깨졌어요`);
@@ -262,7 +266,7 @@ async function pkDoPlay(){if(PKbusy)return;const r=pkRun(),uids=PKsel.slice();if
   if(res.hooked&&res.hooked.length)notes.push(`독수: ${res.hooked.length}장 버려짐`);
   if(notes.length){pkNote(notes.join(' · '));await pkWait(500);}
   PKbusy=false;pkSave();
-  if(res.win){SND.win&&SND.win();pkCash();}else if(res.lose){SND.lose&&SND.lose();pkOver();}else pkPlay();}
+  if(res.win){SND.win&&SND.win();await UI.celebrate(1,{num:'✅ 통과!'});pkCash();}else if(res.lose){SND.lose&&SND.lose();pkOver();}else pkPlay();}
 
 /* ---------- 정산 ---------- */
 function pkCash(){const r=pkRun(),C=r.cash;
@@ -351,7 +355,7 @@ function pkConsSheet(i){const r=pkRun(),id=r.cons[i];if(!id||PKbusy)return;const
 /* ---------- 끝 ---------- */
 function pkFinish(run,quit){const S=PKS();if(run.rewarded)return null;run.rewarded=true;pkSync();
   const badges=Math.min(8,run.ante-1)+(run.won&&run.ante<=8?1:0);let coin=badges*10+(run.won?100:0)+Math.max(0,run.ante-9)*20+(run.won?((run.stake||1)-1)*20:0);
-  if(!quit||run.won)SAVE.coins+=coin;else coin=0;S.stats.bestAnte=Math.max(S.stats.bestAnte,run.ante);if(run.won){S.stats.wins++;if(run.ch){S.chw[run.ch]=1;coin+=50;if(!quit||run.won)SAVE.coins+=50;}else S.stk[run.bag]=Math.max(S.stk[run.bag]||0,run.stake||1);}
+  if(!quit||run.won)SAVE.coins+=coin;else coin=0;run.recog=[(S.stats.bestAnte||0)>0&&run.ante>S.stats.bestAnte&&!run.won?{k:'best',t:`배지 ${Math.min(8,run.ante-1)}`}:null].filter(Boolean); /* (G3) */S.stats.bestAnte=Math.max(S.stats.bestAnte,run.ante);if(run.won){S.stats.wins++;if(run.ch){S.chw[run.ch]=1;coin+=50;if(!quit||run.won)SAVE.coins+=50;}else S.stk[run.bag]=Math.max(S.stk[run.bag]||0,run.stake||1);}
   if(!run.won&&!quit)S.life.losses=(S.life.losses||0)+1;pkSync();
   statLog({m:'pk',w:run.won?1:0,ante:run.ante,bag:run.bag,stk:run.stake||1,ch:run.ch||null,q:quit?1:0,jk:run.jokers.map(J=>J.id),bh:run.stats.bestHand||null,dk:run.deck.length});
   S.hist.unshift({ante:run.ante,won:run.won,best:run.stats.best,bestHand:run.stats.bestHand,bag:run.bag,stake:run.stake,ch:run.ch||null,jokers:run.jokers.map(J=>PK.JOKER[J.id].dex),jk:run.jokers.map(J=>J.id),vch:(run.vouchers||[]).slice(),
@@ -362,14 +366,14 @@ function pkFreshHTML(){const S=PKS();const f=S.fresh.map(id=>PK.UNLOCKS.find(u=>
   return `<div class="pkfresh"><b>🔓 이번 판에 새로 열렸어요!</b><div>${f.map(u=>`<span>${pkUIcon(u)}<small>${pkUName(u)}</small></span>`).join('')}</div></div>`;}
 function pkOver(){const r=pkRun();const coin=pkFinish(r)||0;r.ended=true;pkSave();
   const rd=r.rd;const b=PK.blindInfo(r.blind);
-  const R=UI.resultSheet({cls:'pkres lose',big:`<img src="${pkTrImg(b.img)}" alt=""><span>${b.name}에게 졌어요</span>`,body:`<p class="pkres-sc">${rd?`${pkFmt(rd.score)} / ${pkFmt(rd.target)}점`:''}</p>
+  const R=UI.resultSheet({cls:'pkres lose',big:`<img src="${pkTrImg(b.img)}" alt=""><span>${b.name}에게 졌어요</span>`,body:`${UI.recBadges(r.recog)}<p class="pkres-sc">${rd?`${pkFmt(rd.score)} / ${pkFmt(rd.target)}점`:''}</p>
     <div class="pkend-st"><span>모은 배지<b>${Math.min(8,r.ante-1)+(r.won?1:0)}</b></span><span>최고 한 방<b>${pkFmt(r.stats.best)}</b></span><span>${r.stats.bestHand?PK.HAND[r.stats.bestHand].name:'-'}<b>${r.stats.hands}번 냄</b></span></div>
     <div class="pkend-js">${r.jokers.map(J=>`<img src="${spr(PK.JOKER[J.id].dex)}" alt="">`).join('')}</div>
     <p class="pkend-rw">🎁 보상 🪙 +${coin}</p>${pkFreshHTML()}`,btns:`<button type="button" class="btn" id="pkHomeB">처음으로</button><button type="button" class="btn go" id="pkAgain">다시 하기</button>`});fixImgs();
   R.querySelector('#pkAgain').onclick=()=>{closeLayer();pkSetup();};R.querySelector('#pkHomeB').onclick=()=>{closeLayer();pkHome();};}
 function pkWon(){const r=pkRun();const pre=80+100+((r.stake||1)-1)*20+(r.ch?50:0);
-  const S=PKS();if(r.ch)S.chw[r.ch]=1;else S.stk[r.bag]=Math.max(S.stk[r.bag]||0,r.stake||1);pkSave();
-  const R=UI.resultSheet({cls:'pkres win',big:`<i class="pkend-trophy">🏆</i><span>배지 8개! 클리어!</span>`,body:`<p>${r.ch?`${PK.CHAL[r.ch].icon} 챌린지 「${PK.CHAL[r.ch].name}」 성공!`:`${PK.BAG[r.bag].name} · 도전 ${r.stake}단계 — 관장들을 모두 이겼어요.${r.stake<8&&pkMaxStake()>r.stake?`<br><b>도전 ${r.stake+1}단계</b>가 열렸어요!`:''}`}</p>
+  const S=PKS();r.recogW=[r.ch?(!S.chw[r.ch]?{k:'first',t:'챌린지'}:null):((S.stk[r.bag]||0)<(r.stake||1)?{k:'first',t:`도전 ${r.stake||1}`}:null)].filter(Boolean); /* (G3) */if(r.ch)S.chw[r.ch]=1;else S.stk[r.bag]=Math.max(S.stk[r.bag]||0,r.stake||1);pkSave();
+  const R=UI.resultSheet({cls:'pkres win',big:`<i class="pkend-trophy">🏆</i><span>배지 8개! 클리어!</span>`,body:`${UI.recBadges(r.recogW)}<p>${r.ch?`${PK.CHAL[r.ch].icon} 챌린지 「${PK.CHAL[r.ch].name}」 성공!`:`${PK.BAG[r.bag].name} · 도전 ${r.stake}단계 — 관장들을 모두 이겼어요.${r.stake<8&&pkMaxStake()>r.stake?`<br><b>도전 ${r.stake+1}단계</b>가 열렸어요!`:''}`}</p>
     <div class="pkend-js">${r.jokers.map(J=>`<img src="${spr(PK.JOKER[J.id].dex)}" alt="">`).join('')}</div>
     <div class="pkend-st two"><span>최고 한 방<b>${pkFmt(r.stats.best)}</b></span><span>${r.stats.bestHand?PK.HAND[r.stats.bestHand].name:'-'}<b>${r.stats.hands}번 냄</b></span></div>
     ${pkFreshHTML()}<p class="hint">무한 모드로 계속하면 목표가 점점 더 커져요. 어디까지 갈 수 있을까요?</p>`,btnsStyle:'flex-direction:column',btns:`<button type="button" class="btn go" id="pkEnd">끝내고 보상 받기 (🪙 ${pre})</button><button type="button" class="btn" id="pkEndless">무한 모드 계속 ♾️</button>`});fixImgs();

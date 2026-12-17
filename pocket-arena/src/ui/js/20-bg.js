@@ -144,7 +144,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   // 묶기
   const redo=m=>bgRecruit(m),err=e=>{if(e){bgRecruit('⚠️ '+e);return true;}return false;};
   const act=(fn,kind)=>{const t0=P.triples,g0=P.gold,tier0=P.tier,rects=bgRects(),ids=new Set([...P.hand,...P.board].map(m=>m.id));const e=fn();if(err(e))return;save();
-    redo();bgFlip(rects,kind);bgCoinFx(P.gold-g0);if(P.tier>tier0){SND.sparkle&&SND.sparkle();bgPop(`⭐ 상점 ${P.tier}등급!`);}
+    redo();bgFlip(rects,kind);bgCoinFx(P.gold-g0);if(P.tier>tier0){SND.sparkle&&SND.sparkle();bgPop(`⭐ 상점 ${P.tier}등급!`);if(P.tier>=6)UI.celebrate(2,{num:'⭐6',color:'#ffd86b'});}
     if(P.triples>t0){const ev=P.hand.filter(x=>x.ev&&!x.rewarded).pop();if(ev)bgEvoShow(ev);}
     if(P.msg){bgPop(P.msg);P.msg=null;save();}
     if(P.pend)UI.later(bgDiscover,P.triples>t0?1500:250);};
@@ -187,10 +187,20 @@ function bgFlip(before,kind){if(REDUCED)return;let k=0;
 function bgCoinFx(d){if(!d)return;const g=document.querySelector('#rogue .bggold');if(!g)return;const r=g.getBoundingClientRect();g.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:300});
   floatText(r.left+r.width/2,r.top-8,(d>0?'+':'')+d,d>0?'heal':'dmg',0,15);}
 /* 진화 연출: 세 마리가 모여 반짝 → 진화한 모습 */
+/* (G2) 판 끝 되짚기: 라운드별 체력 선, 가장 크게 준(초록)·받은(빨강) 라운드, 그때의 보드. g.my(이미 남는 기록)만 씀 */
+function bgRecap(g){const my=(g.my||[]).filter(r=>r.res&&r.hpAfter!=null);if(my.length<2)return '';
+  const W=300,H=64,mx=Math.max(1,...my.map(r=>r.hp+(r.ar||0))),X=i=>8+i*(W-16)/(my.length-1),Y=v=>H-6-(v/mx)*(H-14);
+  const val=r=>r.hpAfter+(r.arAfter||0),pts=my.map((r,i)=>`${X(i).toFixed(1)},${Y(val(r)).toFixed(1)}`).join(' ');
+  const amt=r=>+r.res.slice(1)||0,dealt=my.reduce((b,r,i)=>r.res[0]==='W'&&amt(r)>(b?amt(my[b.i]):0)?{i}:b,null),took=my.reduce((b,r,i)=>r.res[0]==='L'&&amt(r)>(b?amt(my[b.i]):0)?{i}:b,null);
+  const dot=(o,c)=>o?`<circle cx="${X(o.i)}" cy="${Y(val(my[o.i]))}" r="4.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`:'';
+  const sig=r=>(r&&r.board||[]).join('|'),best=dealt&&my[dealt.i].board&&sig(my[dealt.i])!==sig(my[my.length-1])?my[dealt.i].board.map(x=>{const k=x.split(' ')[0];return {id:k.replace('*',''),ev:k.endsWith('*')?1:0};}).filter(m=>BG.CARD[m.id]):[];
+  return `<div class="bgrecap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="라운드별 체력"><polyline points="${pts}" fill="none" stroke="#e5483a" stroke-width="2.5" stroke-linejoin="round"/>${dot(took,'#e5483a')}${dot(dealt,'#2fb24a')}</svg>
+    <div class="bgrc-row">${dealt?`<span class="g">⚔️ ${amt(my[dealt.i])} <small>R${my[dealt.i].r}</small></span>`:''}${took?`<span class="r">💥 ${amt(my[took.i])} <small>R${my[took.i].r}</small></span>`:''}</div>
+    ${best.length?`<div class="bgrc-best">${best.slice(0,7).map(m=>`<img src="${spr(BG.dexOf(m))}" alt="">`).join('')}</div>`:''}</div>`;}
 function bgEvoShow(e){const c=BG.CARD[e.id],from=c.dex,to=BG.dexOf(e);SND.sparkle&&SND.sparkle();
   const d=document.createElement('div');d.className='bgevo';d.innerHTML=`<div class="bgevo-in"><div class="bgevo-three">${[0,1,2].map(i=>`<img class="e${i}" src="${spr(from)}" alt="">`).join('')}</div><img class="bgevo-new" src="${spr(to)}" alt=""><b>✨ 진화! ${c.name} → ${BG.nameOf(e)}</b><small>능력치·효과 2배 · 내면 🎁 진화 보상</small></div>`;
   document.body.appendChild(d);fixImgs();const r=d.querySelector('.bgevo-new').getBoundingClientRect();
-  UI.later(()=>{particles(r.left+r.width/2,r.top+r.height/2,'#ffd54f',26,120);typeof ring==='function'&&ring(r.left+r.width/2,r.top+r.height/2,'#ffd54f',180);},650);
+  UI.later(()=>UI.celebrate(2,{el:d.querySelector('.bgevo-new'),color:'#ffd54f'}),650); // (G1)
   const close=()=>d.remove();d.onclick=close;UI.later(close,1900);}
 function bgPop(text){const d=document.createElement('div');d.className='bgpop';d.textContent=text;document.body.appendChild(d);UI.later(()=>d.remove(),1600);}
 /* 진화 보상 · 초련 능력: 3마리 중 하나 고르기 */
@@ -312,7 +322,9 @@ async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
 
 /* ---------- 결과 · 보상 ---------- */
 function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.finishAi();const P=bgMe(),S=BGS();let prize=g.prize,newTr=[];
-  if(!g.recorded){g.recorded=1;const before=bgUnlocked();const st=S.stats;st.games++;if(P.place===1)st.first++;if(P.place<=4)st.top4++;st.best=st.best?Math.min(st.best,P.place):P.place;
+  if(!g.recorded){g.recorded=1;const before=bgUnlocked();const st=S.stats;const b0=st.best,n0=st.games; /* (G3) */
+    const fk=`${P.tr}:${g.chal||0}`,fw=S.firstWin||(S.firstWin={});g.recog=[n0>0&&(!b0||P.place<b0)?{k:'best',t:`${P.place}등`}:null,P.place===1&&!fw[fk]?{k:'first',t:`${g.chal?'🔥'+g.chal+' ':''}1등`}:null].filter(Boolean);if(P.place===1)fw[fk]=1;
+    st.games++;if(P.place===1)st.first++;if(P.place<=4)st.top4++;st.best=st.best?Math.min(st.best,P.place):P.place;
     (S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,LIMITS.bgHist);
     /* 분석용 자세한 기록: 마지막 3판만 */
     (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
@@ -332,12 +344,13 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
   const lastB=P.board.length?P.board.map(m=>({id:m.id,ev:m.ev})):((g.my||[]).filter(r=>r.board).slice(-1)[0]||{board:[]}).board.map(x=>{const k=x.split(' ')[0];return{id:k.replace('*',''),ev:k.endsWith('*')?1:0};});
   const mv=Object.entries(g.mvp||{}).sort((a,b)=>b[1]-a[1])[0],mvm=mv?{id:mv[0].replace('*',''),ev:mv[0].endsWith('*')?1:0}:null;
   const L=UI.resultSheet({cls:'bgosheet',big:`<span>${P.place===1?'🏆':P.place<=4?'🎖️':'🥲'}</span><b>${P.place}등</b>`,
-    body:`<div class="bgo-sb">${lastB.slice(0,7).map(m=>`<img src="${spr(BG.dexOf(m))}" alt="">`).join('')||'<small>진이 비었어요</small>'}</div>
+    body:`${UI.recBadges(g.recog)}${bgRecap(g)}<div class="bgo-sb">${lastB.slice(0,7).map(m=>`<img src="${spr(BG.dexOf(m))}" alt="">`).join('')||'<small>진이 비었어요</small>'}</div>
       ${mvm&&BG.CARD[mvm.id]?`<div class="bgo-mvp"><img src="${spr(BG.dexOf(mvm))}" alt=""><span><small>가장 활약</small><b>${esc(BG.CARD[mvm.id].name)}${mvm.ev?'★':''}</b><small>준 피해 ${mv[1]}</small></span></div>`:''}
       ${prize?`<div class="bgo-prize">${prize.coins?`<span>${UI.ic('coin',14)} +${prize.coins}</span>`:''}${prize.tickets?`<span>🎫 +${prize.tickets}</span>`:''}${P.triples?`<span>✨ 진화 ${P.triples}</span>`:''}</div>`:''}
       ${g.chal?`<div class="bgo-chal">🔥 도전 ${g.chal}단계</div>`:''}${g.chalUp?`<div class="bgo-chal up">🔓 도전 ${g.chalUp}단계 열림</div>`:''}
       ${newTr.map(id=>`<div class="bgo-unlock"><img src="${bgTrImg(id)}" alt=""><span><b>🔓 ${bgTrOf(id).name}</b></span></div>`).join('')}`,
     btns:`<button type="button" class="btn" data-close>순위 보기</button><button type="button" class="btn go" id="bgAgain2">한 판 더</button>`});
+  if(P.place===1)UI.later(()=>UI.celebrate(3,{num:'🏆 1등'}),350); // (G1)
   L.querySelector('#bgAgain2').onclick=()=>{closeLayer();bgNew();};
   S.game=null;save();if(P.place<=4)typeof confetti==='function'&&confetti(P.place===1?80:30);(P.place<=4?SND.win:SND.lose)();
   R.querySelector('#bgAgain').onclick=bgNew;R.querySelector('#bgX').onclick=bgHome;}

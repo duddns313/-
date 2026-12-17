@@ -104,3 +104,18 @@ UI.PX={
   warn:{c:{r:'#ff4d3d',w:'#fff',d:'#a3221a'},m:['....rr....','...rrrr...','...rwwr...','..rrwwrr..','..rrwwrr..','.rrrwwrrr.','.rrrrrrrr.','rrrrwwrrrr','dddddddddd','..........']}};
 UI.ic=(n,sz=18)=>{const I=UI.PX[n];if(!I)return '';let r='';I.m.forEach((row,y)=>{for(let x=0;x<row.length;x++){const k=row[x];if(k!=='.'&&I.c[k])r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${I.c[k]}"/>`;}});
   return `<svg class="pxi" viewBox="0 0 10 10" width="${sz}" height="${sz}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;};
+/* ---------- (G1) 축하 순간: UI.celebrate(세기 1~3, {el, num, color}) ----------
+   번쩍임 + 작은 입자 + 숫자/글 튀기 + 소리. 세기 1 = 0.3초, 2 = 0.55초, 3 = 0.8초(공통 속도를 따름). 누르면 바로 끝.
+   동작 줄이기면 숫자만. 끝나면 풀리는 Promise. 규칙에는 아무 영향 없음. */
+UI.CEL_MS=[300,550,800];
+UI.celebrate=(lv,o={})=>new Promise(res=>{lv=Math.max(1,Math.min(3,lv|0));const ms=UI.t(UI.CEL_MS[lv-1]);
+  let x=innerWidth/2,y=innerHeight/2;if(o.el&&o.el.getBoundingClientRect){const r=o.el.getBoundingClientRect();if(r.width){x=r.left+r.width/2;y=r.top+r.height/2;}}
+  const col=o.color||(lv>=3?'#ffd86b':lv===2?'#9ff0b0':'#ffffff');const d=document.createElement('div');d.className=`uicel l${lv}${UI.reduced()?' rd':''}`;
+  d.style.setProperty('--cx',x+'px');d.style.setProperty('--cy',y+'px');d.style.setProperty('--cc',col);d.style.setProperty('--cms',ms+'ms');
+  d.innerHTML=`${UI.reduced()?'':'<i class="uicel-f"></i>'}${o.num!=null?`<b class="uicel-n">${o.num}</b>`:''}`;
+  const host=document.getElementById('fx')||document.body;host.appendChild(d);let done=false;
+  const end=()=>{if(done)return;done=true;d.remove();res();};d.addEventListener('pointerdown',e=>{e.stopPropagation();end();});setTimeout(end,ms+40);
+  if(!UI.reduced()){if(typeof particles==='function')particles(x,y,col,[8,16,28][lv-1],[50,80,120][lv-1]);if(lv>=2&&typeof ring==='function')ring(x,y,col,[0,140,240][lv-1]);}
+  try{if(typeof SND!=='undefined'){if(lv>=3&&SND.reveal)SND.reveal(4);else if(SND.sparkle)SND.sparkle();}}catch(e){}});
+/* ---------- (G3) 알아봐 주기 배지: UI.recBadges([{k:'best'|'first', t}]) → 작은 배지 줄 ---------- */
+UI.recBadges=L=>{L=(L||[]).filter(Boolean);return L.length?`<div class="uirec">${L.map(x=>`<span class="${x.k}">${x.k==='best'?'🏅 최고':'🌟 첫'}<small>${x.t}</small></span>`).join('')}</div>`:'';};

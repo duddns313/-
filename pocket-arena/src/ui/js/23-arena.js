@@ -113,13 +113,14 @@ function arResult(){const S=AR(),r=S.run,win=G.over==='win',g=G.gymRef;
 /* ---------- 끝: 보상 ---------- */
 function arEnd(){const S=AR(),r=S.run;if(!r)return arHome();const w=r.wins,RW=ARA.REWARD;
   if(!r.paid){r.paid=1;SAVE.coins+=RW.coin[w];SAVE.tickets+=RW.pack[w];r.keepLeft=RW.keep[w];r.kept=[];r.got=[];
-    const st=S.stats;st.runs++;st.best=Math.max(st.best,w);st.wins+=w;if(w>=ARA.MAX_WIN)st.perfect++;
+    const st=S.stats;r.recog=[st.runs>0&&w>st.best?{k:'best',t:`${w}승`}:null,w>=ARA.MAX_WIN&&!st.perfect?{k:'first',t:`${w}승`}:null].filter(Boolean); /* (G3) */
+    st.runs++;st.best=Math.max(st.best,w);st.wins+=w;if(w>=ARA.MAX_WIN)st.perfect++;
     const rc={};(r.deck||[]).forEach(id=>{const k=CARDS[id].r;rc[k]=(rc[k]||0)+1;});
     statLog({m:'ar',w,l:r.losses,res:r.res.map(x=>x.g+(x.w?'+':'-')).join(','),picks:r.draft.picks,rar:Object.entries(rc).map(([k,v])=>k+v).join('')});save();}
   const deck=r.deck||[],ids=arByR(deck);
   const keep=r.keepLeft>0?`<h3 class="bgh-t">🃏 덱에서 ${r.keepLeft}장 가져가기</h3><div class="ar-deck ar-keep">${ids.map(id=>`<button type="button" data-keep="${id}" class="${r.kept.includes(id)?'got':''}">${cardFace(CARDS[id],{w:76,fin:null})}</button>`).join('')}</div>`:'';
   const got=(r.got||[]).map(x=>`<span>🃏 ${CARDS[x.id].name}${x.isNew?' NEW':''}${x.dust?` (이미 다 있어서 가루 +${x.dust})`:''}</span>`).join('');
-  const R=arShow(`<div class="bg ar">${arTop('🎟️ 결과')}
+  const R=arShow(`<div class="bg ar">${arTop('🎟️ 결과')}${UI.recBadges(r.recog)}
     <div class="ar-endh"><div class="big">${w}승 ${r.losses}패</div><div class="ar-dots">${Array.from({length:ARA.MAX_WIN},(_,i)=>`<i class="${i<w?'on':''}"></i>`).join('')}</div></div>
     <div class="reward ar-reward"><span>🪙 +${RW.coin[w]}</span>${RW.pack[w]?`<span>🎫 카드팩 ${RW.pack[w]}개</span>`:''}${got}</div>
     ${keep}

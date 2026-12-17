@@ -145,7 +145,7 @@ function viewBattle(){
       <div class="eb">다음 도전 · ${next.g.title}</div><h2>${next.g.name}</h2>
       <div class="meta">★${next.lv} ${PA.LEVELS[next.lv-1].n} · ${next.g.league?'🏆 5연전':`${nc.icon} ${nc.name}`}<br>${cl(next.g)<next.lv?(next.g.league?`처음 제패하면 🎫 팩 ${LEAGUE_TIX(next.lv)}개${next.lv>=3?' + 🌟전설 카드':''}`:`처음 깨면 🎫 팩 ${GYM_TIX(next.lv)}개 + 🪙${GYM_COIN(next.lv)}`):''}</div>
       <button type="button" class="go" id="hNext">도전하기 ›</button>
-      <img class="spr ace" src="${spr(CARDS[next.g.ace].dex)}" alt="">${leaderImg(next.g,'nlead')}
+      <img class="spr ace" src="${spr(CARDS[next.g.ace].dex)}" alt="">${leaderImg(next.g,'nlead')}${(SAVE.lossRow||{})[next.g.id]>=2?'<i class="lossmk" title="두 번 연속 졌어요">🔥 설욕</i>':''}
     </section>`:`<section class="next" style="--c:#c88a00"><div class="eb">관동 리그 정복</div><h2>모든 별 획득!</h2><div class="meta">관장 ${GYMS.length}명을 ★4로 모두 이겼어요. 덱을 바꿔 다시 도전해 보세요.</div></section>`}
     ${modesHTML(claimedN,D)}
     <div><div class="mapsec"><h2 class="sec">${SAVE.mapRegion==='johto'?'성도':'관동'} 지도</h2><div class="seg mini regseg"><button type="button" data-reg="kanto" class="${SAVE.mapRegion==='kanto'?'on':''}">🗾 관동</button><button type="button" data-reg="johto" class="${SAVE.mapRegion==='johto'?'on':''}">${johtoOpen?'🆕':'🔒'} 성도</button></div></div>

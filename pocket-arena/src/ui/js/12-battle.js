@@ -259,7 +259,7 @@ function showResult(){
   if(!G||!G.over||$('#layer .result'))return;
   const win=G.over==='win',gym=G.gymRef||G.gym,lv=G.level||1;
   if(!G.rewarded){SND.stopBgm();win?SND.win():SND.lose();
-    G.rewarded=true;const rw=[];
+    G.rewarded=true;const rw=[];{const lr=SAVE.lossRow||(SAVE.lossRow={}),gk=(G.gymRef||G.gym).id;if(win)delete lr[gk];else if(G.over==='lose')lr[gk]=(lr[gk]||0)+1;} /* (G3) 연속 패배 수 (새 필드) */
     statLog({m:'cb',g:gym&&gym.id,lv,w:win?1:0,lg:G.run?(G.run.league||'kanto')+(G.run.stage+1):null,sur:G.surrendered?1:0,turn:G.turnNo||null});
     if(G.run){
       const key=G.run.league||'kanto',L5=LG(key),node=LNODE[key],last=G.run.stage===L5.length-1;

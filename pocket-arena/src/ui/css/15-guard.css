@@ -96,3 +96,6 @@
 .gd-btns .btn.arm{box-shadow:0 0 0 2px #ff4d4d;background:#c0392b;color:#fff}
 .uiband.tap{cursor:pointer}.uiband.tap span::after{content:" ›";opacity:.7}
 @media (prefers-reduced-motion:reduce){.gdu.risk{animation:none;box-shadow:0 0 0 2px #ff4d4d}.gdc.gdblk{animation:none}}
+/* (G2) 되짚기 */
+.gdrecap{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:2px 0 6px;font-size:14px}.gdrecap b{font-size:17px}.gdrecap .b b{color:#2f7fd8}
+.gdrc-team img{width:32px;height:32px;image-rendering:pixelated}.gdrc-team img.lost{filter:grayscale(1);opacity:.55}

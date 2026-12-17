@@ -210,3 +210,16 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .pxslot{font-style:normal;display:inline-flex}
 .uit-chip i .pxi{vertical-align:-3px}
 .mtile .mc.new{background:#fff;padding:0 3px}
+/* (G1) 축하 순간 */
+.uicel{position:fixed;inset:0;z-index:60;pointer-events:auto}
+.uicel-f{position:absolute;inset:0;background:radial-gradient(circle at var(--cx) var(--cy),color-mix(in srgb,var(--cc) 55%,transparent),transparent 45%);animation:uicelF var(--cms) ease-out forwards}
+.uicel.l3 .uicel-f{background:radial-gradient(circle at var(--cx) var(--cy),color-mix(in srgb,var(--cc) 70%,transparent),transparent 65%)}
+.uicel-n{position:absolute;left:var(--cx);top:var(--cy);transform:translate(-50%,-50%);font-size:28px;font-weight:900;color:#fff;text-shadow:0 2px 0 #0008,0 0 10px var(--cc);white-space:nowrap;animation:uicelN var(--cms) cubic-bezier(.3,1.6,.5,1) forwards}
+.uicel.l2 .uicel-n{font-size:34px}.uicel.l3 .uicel-n{font-size:42px}.uicel.rd .uicel-n{animation:none}
+@keyframes uicelF{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes uicelN{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}30%{transform:translate(-50%,-60%) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-75%) scale(1);opacity:0}}
+/* (G3) 최고·첫 배지 */
+.uirec{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
+.uirec span{display:inline-flex;flex-direction:column;align-items:center;padding:4px 12px;border-radius:12px;font-weight:900;font-size:14px;color:#3a2a00;background:linear-gradient(#ffe48a,#ffc93c);box-shadow:0 2px 0 #b8860b}
+.uirec span.first{background:linear-gradient(#c9f5ff,#6fd3f0);color:#0b3a4a;box-shadow:0 2px 0 #2a8aa8}.uirec small{font-size:10.5px;font-weight:700;opacity:.85}
+.next .lossmk{position:absolute;right:10px;top:10px;font-style:normal;font-size:12px;font-weight:900;color:#fff;background:#e5483a;border-radius:999px;padding:2px 8px;box-shadow:0 2px 0 #0004}

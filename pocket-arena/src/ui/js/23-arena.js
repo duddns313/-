@@ -132,7 +132,7 @@ function arEnd(){const S=AR(),r=S.run;if(!r)return arHome();const w=r.wins,RW=AR
     if(r.keepLeft>0){const L=openLayer(`<div class="sheet"><p>카드를 가져가지 않고 끝낼까요?</p><div class="btns"><button type="button" class="btn" data-close>아니요</button><button type="button" class="btn go" id="arDy">끝내기</button></div></div>`);L.querySelector('#arDy').onclick=()=>{closeLayer();go();};}else go();};}
 function arFinish(){const S=AR(),r=S.run;if(!r)return;
   S.hist.unshift({w:r.wins,l:r.losses,deck:r.deck||[],res:r.res,kept:r.kept||[],t:Date.now(),logs:r.blogs||[]});
-  S.hist.length=Math.min(S.hist.length,20);S.hist.forEach((h,i)=>{if(i>=3)delete h.logs;});S.run=null;save();}
+  S.hist.length=Math.min(S.hist.length,LIMITS.hist);trimLogs(SAVE);S.run=null;save();}
 
 /* ---------- 📜 기록: 지금 판 최근 3전투, 없으면 지난 판 ---------- */
 function arLogSheet(){const S=AR(),src=S.run&&S.run.blogs&&S.run.blogs.length?S.run.blogs:(S.hist[0]&&S.hist[0].logs)||[];

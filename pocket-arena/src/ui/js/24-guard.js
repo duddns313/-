@@ -198,7 +198,7 @@ function gdEnd(){const S=GDS(),r=S.run;if(!r)return gdHome();const win=r.result=
     <div class="reward ar-reward"><span>🪙 +${r.coin}</span></div>
     <div class="bgh-btns"><button type="button" class="bgbig" id="gdFin">끝내기</button></div></div>`);
   gdBind(R);R.querySelector('#gdFin').onclick=()=>{S.hist.unshift({win:win?1:0,squad:r.squad,act:Math.min(r.act+1,3),battles:r.stats.battles,energy:r.energy,lost:r.stats.lost,mons:r.mons.filter(m=>!m.lost).map(m=>m.k),t:Date.now(),logs:r.logs||[]});
-    S.hist.length=Math.min(S.hist.length,20);S.hist.forEach((h,i)=>{if(i>=3)delete h.logs;});S.run=null;save();gdHome();};}
+    S.hist.length=Math.min(S.hist.length,LIMITS.hist);trimLogs(SAVE);S.run=null;save();gdHome();};}
 /* 📜 기록: 지금 전투 + 최근 3전투 (원정이 끝났으면 지난 원정) */
 function gdLogSheet(){const S=GDS(),r=S.run,tabs=[];if(r&&r.battle)tabs.push({t:'이번 전투',l:r.battle.log});((r&&r.logs)||(S.hist[0]&&S.hist[0].logs)||[]).slice().reverse().forEach(x=>tabs.push(x));
   let k=0;const draw=()=>{const L=$('#layer .arlog');if(!L)return;

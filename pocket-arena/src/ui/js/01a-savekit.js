@@ -26,9 +26,12 @@ const MIGRATIONS=[
   },
 ];
 /* 저장을 지금 버전으로. 더 높은 버전이면 건드리지 않고 {ro:true} */
+/* 새 필드 기본값 (없을 때만 넣음 — 지우거나 이름 바꾸지 않음) */
+const SAVE_DEFAULTS={lastMode:null};
 function upgradeSave(s,X){
   const v=s.sv|0;if(v>SAVE_VER)return{ro:true,from:v};
   for(let i=v;i<SAVE_VER;i++)MIGRATIONS[i](s,X);
+  for(const k in SAVE_DEFAULTS)if(!(k in s))s[k]=SAVE_DEFAULTS[k];
   s.sv=SAVE_VER;return{ro:false,from:v};
 }
 /* 이어하기 전 판 검사: 판 안의 번호가 지금 데이터에 없으면 깨진 판.

@@ -14,7 +14,6 @@ const SND=(()=>{
   const loadCry=dex=>buf['cry'+dex]||(buf['cry'+dex]=cryPack(dex%4).then(p=>{const s=p[dex];if(!s)return null;const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     return new Promise((ok,no)=>ctx().decodeAudioData(u.buffer,ok,no));}).catch(()=>null));
   function playCry(dex,{vol=.45,rate=1}={}){if(!dex||!on()||!ctx())return;loadCry(dex).then(b=>{if(!b||!on())return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(ac.destination);s.start();});}
-  function playBuf(src,{vol=.5,rate=1}={}){if(!on()||!ctx())return;load(src).then(b=>{if(!b||!on())return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(ac.destination);s.start();});}
   function tone(f,d,{type='square',vol=.08,at=0,to=null}={}){const c=ctx();if(!c||!on())return;const t0=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+d);
     g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+d+.02);}
   function noise(d,{vol=.15,at=0,hp=600}={}){const c=ctx();if(!c||!on())return;const n=c.createBuffer(1,Math.floor(c.sampleRate*d),c.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);
@@ -74,8 +73,8 @@ const SND=(()=>{
 const sndIcon=()=>SAVE.mute&&SAVE.music===false?'🔇':'🔊';
 /* 소리 설정: 🔊 하나를 누르면 배경음 · 효과음을 따로 켜고 끔 */
 function soundSheet(after){const row=(k,ic,name,on)=>`<button type="button" class="sndrow${on?' on':''}" data-k="${k}"><span>${ic} ${name}</span><i>${on?'켜짐':'꺼짐'}</i></button>`;
-  const draw=()=>{const L=openLayer(`<div class="sheet sndsheet"><h3>소리 · 화면</h3>${row('m','🎵','배경음',SND.musicOn())}${row('s','🔔','효과음 · 울음소리',!SAVE.mute)}${row('c','📳','화면 흔들림',!SAVE.calm)}<p class="savesz">저장 ${saveSizeKB()}KB</p><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-    L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k==='m')SND.toggleMusic();else if(b.dataset.k==='c'){SAVE.calm=!SAVE.calm;document.body.classList.toggle('calm',!!SAVE.calm);save();}else SND.toggle();draw();after&&after();});};draw();}
+  const draw=()=>{const L=openLayer(`<div class="sheet sndsheet"><h3>소리 · 화면</h3>${row('m','🎵','배경음',SND.musicOn())}${row('s','🔔','효과음 · 울음소리',!SAVE.mute)}${row('c','📳','화면 흔들림',!SAVE.calm)}${row('a','✋','로드 턴 끝 두 번 확인',!SAVE.rgNoArm)}<p class="savesz">저장 ${saveSizeKB()}KB</p><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+    L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k==='m')SND.toggleMusic();else if(b.dataset.k==='a'){SAVE.rgNoArm=!SAVE.rgNoArm;save();}else if(b.dataset.k==='c'){SAVE.calm=!SAVE.calm;document.body.classList.toggle('calm',!!SAVE.calm);save();}else SND.toggle();draw();after&&after();});};draw();}
 /* 필드 포켓몬의 도감 번호 (쓰러진 포켓몬 소리용, 그리기 전에 기억) */
 function boardDex(){const m={};if(G)for(const s of ['me','ai'])for(const u of G[s].board)m['u:'+u.uid]=CARDS[u.id].dex;return m;}
 function snapshotRects(){const m={};document.querySelectorAll('#game [data-t]').forEach(el=>{m[el.dataset.t]=el.getBoundingClientRect();});return m;}

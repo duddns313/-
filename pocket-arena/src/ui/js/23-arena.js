@@ -4,7 +4,7 @@
 const ARA=PA.ARENA;
 const AR=()=>{const S=SAVE.arena||(SAVE.arena={});S.stats=S.stats||{runs:0,best:0,perfect:0,wins:0};S.hist=S.hist||[];return S;};
 let arSel=null;
-function arShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.scrollTop=0;fixImgs();SND.music('route');return R;}
+function arShow(html){UI.openMode('ar');const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.scrollTop=0;fixImgs();SND.music('route');return R;}
 function arExit(){arSel=null;const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
 const arTop=(t,o={})=>UI.top({title:t,chips:o.chips,head:o.head,menu:[{ic:'📜',t:'전투 기록',fn:()=>arLogSheet()},UI.sndItem()]});
 const arGym=id=>PA.GYMS.find(g=>g.id===id)||PA.GYMS[0];

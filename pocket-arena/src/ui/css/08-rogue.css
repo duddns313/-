@@ -373,3 +373,25 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 .rggbi{min-height:26px;padding:2px 8px;border-radius:9px;background:#3a2a5a;color:#f3e6ff;border:1px solid #8a6ac8;font:700 11px/1.2 inherit;cursor:pointer;position:relative}
 .rggbi::after{content:'';position:absolute;inset:-9px -2px}
 .rggb i{font-style:normal;font-size:10.5px;color:#ffe08a;align-self:center}
+/* [C7] 상태 아이콘 */
+.rgsts[data-st]{cursor:pointer;position:relative}.rgsts[data-st]::after{content:'';position:absolute;inset:-8px -2px}
+.rgst.pos,.rgst.neg,.rgst.tr,.rgst.more{border:1.5px solid transparent;display:inline-flex;align-items:center;gap:1px;line-height:16px}
+.rgst.neg{border-color:#ff5a4a;color:#fff}.rgst.pos{border-color:#4cd964}.rgst.tr{border-color:#6aa8ff}.rgst.more{background:#ffffff22;font-weight:800}
+.rgst b{font-size:14px;font-weight:900;margin-left:1px}
+.rgstlist .rgstrow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;margin:4px 0;border-radius:10px;background:#00000010;border:2px solid transparent;font:inherit;color:inherit;text-align:left}
+.rgstlist .rgstrow.neg{border-color:#e5483a}.rgstlist .rgstrow.pos{border-color:#2fb24a}.rgstlist .rgstrow.tr{border-color:#4a88d8}
+.rgstlist .rgstrow i{font-style:normal;font-size:20px}.rgstlist .rgstrow span{flex:1;font-weight:700}.rgstlist .rgstrow b{font-size:18px}
+.rgcombat .rgdock{position:relative}
+.rgundo{position:absolute;left:10px;top:-52px;z-index:5;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid #fff;background:#3a6ad8;color:#fff;font:800 14px/1 inherit;box-shadow:0 3px 0 #0005}
+.rgend.arm{background:#c0392b!important;box-shadow:0 0 0 2px #ff4d4d!important}
+.rgcombat .rgend{min-height:44px}
+#rgSkip.arm,#rgLeave.arm,#rgSkipRel.arm{box-shadow:0 0 0 2px #ff4d4d;background:#c0392b;color:#fff}
+/* [C7] 덱 방향 색 띠 · 덱 보기 방향별 장수 · 보상 카드 위 장수 */
+.rgcard.hasax::before{content:'';position:absolute;left:0;top:0;width:30px;height:5px;background:var(--ax);border-radius:10px 0 6px 0;z-index:2;pointer-events:none}
+.rgaxsum{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 8px}
+.rgaxsum span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;border:2px solid var(--ax);color:#3a2a1a}.rgaxsum b{font-size:14px}
+.rgc-axn{display:block;font-size:10.5px;font-weight:800;color:#fff;background:var(--ax);padding:2px 6px;text-align:center}
+.rgzoom{display:grid;place-items:center;min-height:60vh}.rgzoom .rgcard{width:230px;min-height:300px;font-size:17px;transform-origin:center;animation:rgzin .2s ease-out}
+.rgzoom .rgc-name{font-size:20px}.rgzoom .rgc-text{font-size:17px}
+@keyframes rgzin{from{transform:scale(.7);opacity:.4}}@media (prefers-reduced-motion:reduce){.rgzoom .rgcard{animation:none}}
+.rghand .rgcard{-webkit-touch-callout:none;user-select:none}

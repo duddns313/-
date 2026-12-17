@@ -12,13 +12,7 @@ const stVer=(ch,s)=>{const v=(advSave()[ch.id]||{})[s.id];return !v?0:typeof v==
 const stNew=(ch,s)=>stDone(ch,s)&&stVer(ch,s)<(s.ver||1);
 const stOpen=(ch,i)=>ch.lab||i===0||stDone(ch,ch.stages[i-1]);
 const advRw=r=>[r.dust?`✨가루 ${r.dust} + 🪙 ${Math.round(r.dust/2)}`:'',r.tickets?`🎫 팩 ${r.tickets}개`:'',r.card?`🌟 ${CARDS[r.card].name}`:''].filter(Boolean).join(' + ');
-function advEntryHTML(){const ch=curCh(),n=ch.stages.filter(s=>stDone(ch,s)).length;
-  return `<section class="advent" data-adv="${ch.id}" role="button" tabindex="0" style="--advbg:url(bg/${ch.bg}.png)"><div class="ae-in"><div class="ae-eb">📖 모험 · ${ch.num}장</div><h2>${ch.icon} ${ch.name}</h2><p>${ch.blurb}</p>
-    <div class="ae-prog">${ch.stages.map(s=>`<i class="${stDone(ch,s)?'on':''}">${s.icon}</i>`).join('')}<span>${n}/${ch.stages.length}</span></div></div></section>`;}
 const LAB_KIND={lethal:['⚡','일격'],clear:['🧹','정리'],survive:['🛡️','생존']};
-function labEntryHTML(){if(!LAB.stages.length)return '';const ch=LAB,n=ch.stages.filter(s=>stDone(ch,s)&&!stNew(ch,s)).length;
-  return `<section class="advent lab" data-adv="lab" role="button" tabindex="0" style="--advbg:url(bg/${ch.bg}.png)"><div class="ae-in"><div class="ae-eb">🔬 배틀연구소 · 고난도 퍼즐</div><h2>${ch.icon} ${ch.name}</h2><p>${ch.blurb}</p>
-    <div class="ae-prog">${ch.stages.map(s=>`<i class="${stDone(ch,s)&&!stNew(ch,s)?'on':''}">${LAB_KIND[s.spec.goal.type][0]}</i>`).join('')}<span>${n}/${ch.stages.length}</span></div></div></section>`;}
 function labSheet(){const ch=LAB;
   const rows=ch.stages.map((s,i)=>{const done=stDone(ch,s)&&!stNew(ch,s),k=LAB_KIND[s.spec.goal.type],st=pStat(ch,s);
     return `<button type="button" class="advst${done?' done':''}" data-st="${i}"><span class="ai">${k[0]}</span><span class="at"><b>${/^L\d+$/.test(s.id)?s.id.slice(1)+'. ':''}${s.name}</b><small>${k[1]} · ${'★'.repeat(s.tier==='T5'?5:s.tier==='T3'?3:4)} · ${done?`✓ 클리어${st.fails?` (실패 ${st.fails})`:''}`:advRw(s.reward||{})}</small></span>${done?'<span class="ok">✓</span>':''}</button>`;}).join('');
@@ -58,7 +52,7 @@ function advChapters(from){const cur=curCh();
   L.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>advSheet(b.dataset.ch));
   L.querySelector('#advBack').onclick=()=>advSheet(from||cur.id);}
 /* 이야기 장면: 배경 · 인물 · 대사(타자 효과). 화면을 누르면 다음, 건너뛰기 가능 */
-function playScene(lines,ch,done){
+function playScene(lines,ch,done){UI.openMode('adv');
   if(!lines||!lines.length){done();return;}
   let i=0,typing=null,busy=false;
   const L=$('#layer');L.innerHTML=`<div class="scene" style="--advbg:url(bg/${ch.bg}.png)"><div class="sc-stage"></div><div class="sc-box"><b class="sc-who"></b><p class="sc-text"></p><span class="sc-next">▼</span></div><button type="button" class="sc-skip">건너뛰기 ›</button></div>`;
@@ -70,7 +64,7 @@ function playScene(lines,ch,done){
     else{stage.dataset.img='';stage.innerHTML='';}
     who.textContent=l.who||'';who.hidden=!l.who;S.classList.toggle('narr',!l.who);
     clearInterval(typing);let k=0;const full=l.text||'';txt.textContent='';
-    typing=setInterval(()=>{k+=2;txt.textContent=full.slice(0,k);if(k>=full.length){clearInterval(typing);typing=null;}},REDUCED?1:30);
+    typing=UI.every(()=>{k+=2;txt.textContent=full.slice(0,k);if(k>=full.length){clearInterval(typing);typing=null;}},REDUCED?1:30);
   };
   S.onclick=e=>{if(e.target.closest('.sc-skip'))return;if(busy)return;if(typing){clearInterval(typing);typing=null;txt.textContent=lines[i].text||'';return;}i++;show();};
   S.querySelector('.sc-skip').onclick=finish;
@@ -82,10 +76,10 @@ function evolveScene(stage,[a,b],cb){
   const A=stage.querySelector('.evo-a'),B=stage.querySelector('.evo-b');
   if(REDUCED){A.style.opacity=0;B.style.opacity=1;SND.cry(b);cb();return;}
   SND.cry(a);let t=900,on=false;
-  setTimeout(()=>{A.classList.add('glow');B.classList.add('glow');},500);
-  [520,460,400,340,280,230,180,140,110,90,70,60].forEach(d=>{t+=d;setTimeout(()=>{on=!on;A.style.opacity=on?0:1;B.style.opacity=on?1:0;},t);});
-  setTimeout(()=>{flash('white');A.style.opacity=0;B.style.opacity=1;B.classList.remove('glow');const r=B.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-    ring(x,y,'#ffe066',280);particles(x,y,'#fff6a8',44,170);confetti(36);SND.cry(b);setTimeout(cb,600);},t+450);
+  UI.later(()=>{A.classList.add('glow');B.classList.add('glow');},500);
+  [520,460,400,340,280,230,180,140,110,90,70,60].forEach(d=>{t+=d;UI.later(()=>{on=!on;A.style.opacity=on?0:1;B.style.opacity=on?1:0;},t);});
+  UI.later(()=>{flash('white');A.style.opacity=0;B.style.opacity=1;B.classList.remove('glow');const r=B.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    ring(x,y,'#ffe066',280);particles(x,y,'#fff6a8',44,170);confetti(36);SND.cry(b);UI.later(cb,600);},t+450);
 }
 /* 모험 도감: 모험에서 함께하게 된 동료 카드(일반 도감에는 나오지 않음). 아직 못 만난 동료는 실루엣 */
 function storyDex(back){const from=c=>{for(const ch of ADV)for(const s of ch.stages)if(s.reward&&s.reward.card===c.id)return `${ch.num}장 ${ch.name} · ${s.name}`;return '';};
@@ -93,7 +87,7 @@ function storyDex(back){const from=c=>{for(const ch of ADV)for(const s of ch.sta
     <div class="sdex">${STORY_CARDS.map(c=>owned(c.id)?`<button type="button" class="sdx on" data-sd="${c.id}">${cardFace(c)}<small>${from(c)}</small></button>`:`<div class="sdx"><div class="sdq">?</div><small>${from(c)||'???'}</small></div>`).join('')}</div>
     <div class="btns"><button type="button" class="btn" id="sdBack">돌아가기</button></div></div>`);
   L.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>collectionDetail(b.dataset.sd,()=>storyDex(back)));L.querySelector('#sdBack').onclick=back;}
-function startStage(ch,i){const s=ch.stages[i];if(s.kind==='puzzle')startPuzzle(ch,i);else startAdvBattle(ch,i);}
+function startStage(ch,i){UI.openMode('adv');const s=ch.stages[i];if(s.kind==='puzzle')startPuzzle(ch,i);else startAdvBattle(ch,i);}
 function advFoe(ch,s){return s.kind==='battle'?{...s.foe}:{id:'adv_'+s.id,name:s.foe,title:ch.name,img:s.foeImg,role:'adv',concept:'neutral',ace:'pidgey'};}
 function enterAdv(ch){closeLayer();$('#home').hidden=true;$('#editor').hidden=true;$('#game').hidden=false;setField({id:'adv_'+ch.id});SND.bgm('gym');}
 /* 퍼즐 기록: 시도·실패·힌트·걸린 시간·둔 수를 남겨 난이도를 실제 플레이로 맞춘다 (계정 저장소 puzzle-NNN) */
@@ -106,7 +100,7 @@ function recordPuzzle(result){if(!G||!G.adv||!G.puzzle)return;const ch=chOf(G.ad
 function startPuzzle(ch,i){const s=ch.stages[i];enterAdv(ch);pStat(ch,s).tries++;
   PA.setupPuzzle(JSON.parse(JSON.stringify(s.spec)));G=PA.G;G.gym=advFoe(ch,s);G.gymRef=G.gym;
   G.adv={ch:ch.id,i,lead:s.lead,hint:0,seed:s.spec.seed||1,t0:Date.now()};G.deckName=s.name;G.level=1;G.myList=[];
-  advHud(ch,s);render();banner(`${s.icon} ${s.name}`);if(puzzleRules(s.spec).length&&!RULES_SEEN.has(ch.id+s.id)){RULES_SEEN.add(ch.id+s.id);setTimeout(()=>showPuzzleRules(s.spec),700);}}
+  advHud(ch,s);render();banner(`${s.icon} ${s.name}`);if(puzzleRules(s.spec).length&&!RULES_SEEN.has(ch.id+s.id)){RULES_SEEN.add(ch.id+s.id);UI.later(()=>showPuzzleRules(s.spec),700);}}
 const RULES_SEEN=new Set();
 /* 이번 판 규칙: 판 전체 규칙(spec.rules) + 판 위 포켓몬의 특별한 성질(제멋대로 등) */
 const RULE_KW=['unruly','noball','cover'];
@@ -172,11 +166,11 @@ function advResult(){const ch=chOf(G.adv.ch),i=G.adv.i,s=ch.stages[i],win=G.over
   if(G.puzzle)recordPuzzle(win?'win':'fail');
   statLog({m:'adv',ch:G.adv.ch,st:i,w:win?1:0,pz:G.puzzle?1:0,turn:G.turnNo||null});
   if(!win){const why=G.puzzle?failReason():'사무라이 소년의 벌레 포켓몬이 한 수 위였어요.';
-    const L=openLayer(`<div class="sheet advres"><div class="big">${G.puzzle?'실패…':'패배…'}</div><p class="muted" style="text-align:center">${why}</p>
-      <div class="btns"><button type="button" class="btn" id="arQuit">나가기</button>${G.puzzle?'<button type="button" class="btn" id="arHint">💡 힌트</button>':''}<button type="button" class="btn go" id="arRetry">↺ 다시 하기</button></div></div>`);
+    const L=UI.resultSheet({cls:'advres',big:`${G.puzzle?'실패…':'패배…'}`,body:`<p class="muted" style="text-align:center">${why}</p>
+      `,btns:`<button type="button" class="btn" id="arQuit">나가기</button>${G.puzzle?'<button type="button" class="btn" id="arHint">💡 힌트</button>':''}<button type="button" class="btn go" id="arRetry">↺ 다시 하기</button>`});
     L.querySelector('#arRetry').onclick=()=>{closeLayer();startStage(ch,i);};
     L.querySelector('#arQuit').onclick=()=>advExit(ch.id);
-    const hb=L.querySelector('#arHint');if(hb)hb.onclick=()=>{closeLayer();startStage(ch,i);setTimeout(showHint,350);};return;}
+    const hb=L.querySelector('#arHint');if(hb)hb.onclick=()=>{closeLayer();startStage(ch,i);UI.later(showHint,350);};return;}
   const first=!stDone(ch,s)||stNew(ch,s),rw=[],r=s.reward||{};let card=null;
   if(first){(advSave()[ch.id]=advSave()[ch.id]||{})[s.id]={v:s.ver||1,t:Date.now()};
     if(r.dust){const co=Math.round(r.dust/2);SAVE.dust+=r.dust;SAVE.coins+=co;rw.push(`✨가루 +${r.dust}`,`🪙 +${co}`);}
@@ -187,12 +181,12 @@ function advResult(){const ch=chOf(G.adv.ch),i=G.adv.i,s=ch.stages[i],win=G.over
   const nextCh=ch.lab?null:ADV[ADV.indexOf(ch)+1]||null;
   const h=$('#advHud');if(h)h.hidden=true;
   banner(s.kind==='puzzle'?'성공!':'승리!');
-  setTimeout(()=>playScene(s.after,ch,()=>{showHome('battle');
-    const L=openLayer(`<div class="sheet advres"><div class="big">${last&&all&&!ch.lab?`${ch.icon} ${ch.num}장 완료!`:`${s.icon} ${first?'클리어!':'다시 클리어!'}`}</div><p class="muted" style="text-align:center">${s.name}</p>
+  UI.later(()=>playScene(s.after,ch,()=>{showHome('battle');
+    const L=UI.resultSheet({cls:'advres',big:`${last&&all&&!ch.lab?`${ch.icon} ${ch.num}장 완료!`:`${s.icon} ${first?'클리어!':'다시 클리어!'}`}`,body:`<p class="muted" style="text-align:center">${s.name}</p>
       ${card?`<div class="rcard">${cardFace(CARDS[card])}</div>`:''}${rw.length?`<div class="reward">${rw.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
       ${last&&all&&!ch.lab?`<p style="text-align:center;line-height:1.6">${nextCh?`다음 이야기: <b>${nextCh.icon} ${nextCh.num}장 · ${nextCh.name}</b>`:`${ch.name} 이야기는 여기까지! 다음 장은 곧 이어져요.`}</p>`:''}
-      <div class="btns"><button type="button" class="btn go" id="arNext">${ch.lab?'연구소로':last?(all&&nextCh?`${nextCh.num}장으로 ›`:'확인'):'다음 이야기 ›'}</button></div></div>`);
-    if(card)setTimeout(()=>{const el=L.querySelector('.rcard');if(el){const q=el.getBoundingClientRect();particles(q.left+q.width/2,q.top+q.height/2,'#ffd86b',30,140);}},300);
+      `,btns:`<button type="button" class="btn go" id="arNext">${ch.lab?'연구소로':last?(all&&nextCh?`${nextCh.num}장으로 ›`:'확인'):'다음 이야기 ›'}</button>`});
+    if(card)UI.later(()=>{const el=L.querySelector('.rcard');if(el){const q=el.getBoundingClientRect();particles(q.left+q.width/2,q.top+q.height/2,'#ffd86b',30,140);}},300);
     let svDone=false;const next=()=>{if(ch.lab){advSheet('lab');return;}if(!last){const n=i+1;playScene(ch.stages[n].before,ch,()=>startStage(ch,n));}else if(all&&nextCh){const seen=SAVE.advSeen||(SAVE.advSeen={});if(!seen[nextCh.id]){seen[nextCh.id]=1;save();playScene(nextCh.intro,nextCh,()=>advSheet(nextCh.id));}else advSheet(nextCh.id);}else advSheet(ch.id);};
     L.querySelector('#arNext').onclick=()=>{closeLayer();if(s.kind==='puzzle'&&!svDone){svDone=true;puzzleSurvey(ch,s,'win',next);return;}next();};
   }),900);

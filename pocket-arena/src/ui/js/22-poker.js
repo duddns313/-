@@ -9,9 +9,9 @@ function PKS(){const S=SAVE.pk||(SAVE.pk={run:null,stats:{runs:0,wins:0,bestAnte
     (S.hist||[]).forEach(h=>{Object.entries(h.plays||{}).forEach(([k,v])=>{S.life['p_'+k]=(S.life['p_'+k]||0)+v;});(h.jk||[]).forEach(id=>{S.seen=S.seen||[];if(!S.seen.includes(id))S.seen.push(id);});});}
   S.unl=S.unl||[];S.seen=S.seen||[];S.stk=S.stk||{};S.fresh=S.fresh||[];S.chw=S.chw||{};return S;}
 let PKsel=[],PKsort='rank',PKbusy=false,PKtip=null;
-const pkWait=ms=>new Promise(r=>setTimeout(r,UI.t(ms)));
+const pkWait=ms=>UI.wait(UI.t(ms)); // (C8) 나가면 멈춤
 const pkFmt=n=>Math.floor(n).toLocaleString('ko-KR');
-function pkShow(html){const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.querySelectorAll('.pkhand').forEach(pkFitHand);fixImgs();SND.music('route');return R;}
+function pkShow(html){UI.openMode('pk',()=>{PKbusy=false;});const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.querySelectorAll('.pkhand').forEach(pkFitHand);fixImgs();SND.music('route');return R;}
 // 손패가 몇 장이든 화면 너비 안에 들어가게 카드 겹침을 정한다 (8장 → 살짝, 10장 이상 → 더 많이)
 function pkFitHand(el){const n=el.querySelectorAll('.pkc').length;if(n<2)return;const cw=el.querySelector('.pkc').offsetWidth||58,w=el.clientWidth-16;
   const step=Math.min(cw+4,(w-cw)/(n-1));el.style.setProperty('--ov',Math.min(4,step-cw)+'px');}
@@ -344,7 +344,7 @@ function pkConsSheet(i){const r=pkRun(),id=r.cons[i];if(!id||PKbusy)return;const
     <div class="btns"><button type="button" class="btn" id="pkSellI">팔기 💰1</button><button type="button" class="btn primary" id="pkUse" ${can?'':'disabled'}>쓰기</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
   L.querySelector('#pkSellI').onclick=()=>{PK.sellCons(i);closeLayer();pkSave();pkRoute();};
   L.querySelector('#pkUse').onclick=()=>{const out=PK.useCons(i,PKsel.slice());if(!out)return;closeLayer();SND.sparkle&&SND.sparkle();
-    if(t.kind==='berry')pkToastLv(t.hand);else if(out.berries)out.berries.forEach((b,k)=>setTimeout(()=>pkToastLv(PK.ITEM[b].hand),k*500));
+    if(t.kind==='berry')pkToastLv(t.hand);else if(out.berries)out.berries.forEach((b,k)=>UI.later(()=>pkToastLv(PK.ITEM[b].hand),k*500));
     if(t.shine)pkNote(out.shine?'✨ 동료가 반짝이가 됐어요!':'아쉽게도 아무 일도 없었어요…');if(out.joker)pkNote(`${PK.JOKER[out.joker].name}이(가) 왔어요!`);if(out.money)pkNote(`💰+${out.money}`);if(t.blackhole)pkNote('☄ 모든 족보 레벨 +1!');
     if(needCards||needHand)PKsel=[];pkSave();pkRoute();};}
 
@@ -362,26 +362,22 @@ function pkFreshHTML(){const S=PKS();const f=S.fresh.map(id=>PK.UNLOCKS.find(u=>
   return `<div class="pkfresh"><b>🔓 이번 판에 새로 열렸어요!</b><div>${f.map(u=>`<span>${pkUIcon(u)}<small>${pkUName(u)}</small></span>`).join('')}</div></div>`;}
 function pkOver(){const r=pkRun();const coin=pkFinish(r)||0;r.ended=true;pkSave();
   const rd=r.rd;const b=PK.blindInfo(r.blind);
-  const R=pkShow(`<div class="pk"><div class="pkend lose"><img src="${pkTrImg(b.img)}" alt=""><h2>${b.name}에게 졌어요</h2>
-    <p>${rd?`${pkFmt(rd.score)} / ${pkFmt(rd.target)}점`:''}</p>
+  const R=UI.resultSheet({cls:'pkres lose',big:`<img src="${pkTrImg(b.img)}" alt=""><span>${b.name}에게 졌어요</span>`,body:`<p class="pkres-sc">${rd?`${pkFmt(rd.score)} / ${pkFmt(rd.target)}점`:''}</p>
     <div class="pkend-st"><span>모은 배지<b>${Math.min(8,r.ante-1)+(r.won?1:0)}</b></span><span>최고 한 방<b>${pkFmt(r.stats.best)}</b></span><span>${r.stats.bestHand?PK.HAND[r.stats.bestHand].name:'-'}<b>${r.stats.hands}번 냄</b></span></div>
     <div class="pkend-js">${r.jokers.map(J=>`<img src="${spr(PK.JOKER[J.id].dex)}" alt="">`).join('')}</div>
-    <p class="pkend-rw">🎁 보상 🪙 +${coin}</p>${pkFreshHTML()}
-    <div class="bgh-btns"><button type="button" class="bgbig" id="pkAgain">다시 하기</button><button type="button" class="bgbig sub" id="pkHomeB">처음으로</button></div></div></div>`);
-  R.querySelector('#pkAgain').onclick=pkSetup;R.querySelector('#pkHomeB').onclick=pkHome;}
+    <p class="pkend-rw">🎁 보상 🪙 +${coin}</p>${pkFreshHTML()}`,btns:`<button type="button" class="btn" id="pkHomeB">처음으로</button><button type="button" class="btn go" id="pkAgain">다시 하기</button>`});fixImgs();
+  R.querySelector('#pkAgain').onclick=()=>{closeLayer();pkSetup();};R.querySelector('#pkHomeB').onclick=()=>{closeLayer();pkHome();};}
 function pkWon(){const r=pkRun();const pre=80+100+((r.stake||1)-1)*20+(r.ch?50:0);
   const S=PKS();if(r.ch)S.chw[r.ch]=1;else S.stk[r.bag]=Math.max(S.stk[r.bag]||0,r.stake||1);pkSave();
-  const R=pkShow(`<div class="pk"><div class="pkend win"><div class="pkend-trophy">🏆</div><h2>배지 8개! 클리어!</h2><p>${r.ch?`${PK.CHAL[r.ch].icon} 챌린지 「${PK.CHAL[r.ch].name}」 성공!`:`${PK.BAG[r.bag].name} · 도전 ${r.stake}단계 — 관장들을 모두 이겼어요.${r.stake<8&&pkMaxStake()>r.stake?`<br><b>도전 ${r.stake+1}단계</b>가 열렸어요!`:''}`}</p>
+  const R=UI.resultSheet({cls:'pkres win',big:`<i class="pkend-trophy">🏆</i><span>배지 8개! 클리어!</span>`,body:`<p>${r.ch?`${PK.CHAL[r.ch].icon} 챌린지 「${PK.CHAL[r.ch].name}」 성공!`:`${PK.BAG[r.bag].name} · 도전 ${r.stake}단계 — 관장들을 모두 이겼어요.${r.stake<8&&pkMaxStake()>r.stake?`<br><b>도전 ${r.stake+1}단계</b>가 열렸어요!`:''}`}</p>
     <div class="pkend-js">${r.jokers.map(J=>`<img src="${spr(PK.JOKER[J.id].dex)}" alt="">`).join('')}</div>
-    <div class="pkend-st"><span>최고 한 방<b>${pkFmt(r.stats.best)}</b></span><span>${r.stats.bestHand?PK.HAND[r.stats.bestHand].name:'-'}<b>${r.stats.hands}번 냄</b></span></div>
-    ${pkFreshHTML()}<p class="hint">무한 모드로 계속하면 목표가 점점 더 커져요. 어디까지 갈 수 있을까요?</p>
-    <div class="bgh-btns"><button type="button" class="bgbig" id="pkEnd">끝내고 보상 받기 (🪙 ${pre})</button><button type="button" class="bgbig sub" id="pkEndless">무한 모드 계속 ♾️</button></div></div></div>`);
+    <div class="pkend-st two"><span>최고 한 방<b>${pkFmt(r.stats.best)}</b></span><span>${r.stats.bestHand?PK.HAND[r.stats.bestHand].name:'-'}<b>${r.stats.hands}번 냄</b></span></div>
+    ${pkFreshHTML()}<p class="hint">무한 모드로 계속하면 목표가 점점 더 커져요. 어디까지 갈 수 있을까요?</p>`,btnsStyle:'flex-direction:column',btns:`<button type="button" class="btn go" id="pkEnd">끝내고 보상 받기 (🪙 ${pre})</button><button type="button" class="btn" id="pkEndless">무한 모드 계속 ♾️</button>`});fixImgs();
   SND.win&&SND.win();
-  R.querySelector('#pkEnd').onclick=()=>{const coin=pkFinish(r);r.ended=true;pkSave();pkNote(`🏆 클리어 보상 🪙 +${coin}`);pkHome();};
-  R.querySelector('#pkEndless').onclick=()=>{PK.endless();pkSave();pkShop();};}
+  R.querySelector('#pkEnd').onclick=()=>{closeLayer();const coin=pkFinish(r);r.ended=true;pkSave();pkNote(`🏆 클리어 보상 🪙 +${coin}`);pkHome();};
+  R.querySelector('#pkEndless').onclick=()=>{closeLayer();PK.endless();pkSave();pkShop();};}
 /* 짧은 알림: 화면을 막지 않는 띠 (여러 개면 아래로 쌓임) */
-function pkNote(msg){let box=document.querySelector('.pknotes');if(!box){box=document.createElement('div');box.className='pknotes';document.body.appendChild(box);}
-  const el=document.createElement('div');el.className='pknote';el.innerHTML=msg;box.appendChild(el);setTimeout(()=>el.remove(),Math.min(4500,1800+msg.length*40));}
+function pkNote(msg){UI.band(msg,'info',{html:1});} // (C8) 공통 알림 띠로
 
 /* ---------- 챌린지 ---------- */
 function pkChalBtn(){const w=PKS().life.wins||0,first=PK.CHALLENGES[0].need;

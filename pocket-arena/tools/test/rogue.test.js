@@ -54,6 +54,15 @@ for(const s of RG.STARTERS){const pool=[...new Set([...s.learn,...s.deck])].filt
       if(C.over)break;const f=RG.forecast();const b0=C.foes.map(x=>RG.gimBadges(x).map(y=>y.t).join('|'));if(!f){miss++;continue;}
       if(f.badges.join()!==b0.join())bmiss++;const hp0=C.hero.hp;RG.endTurn();turns++;const loss=Math.max(0,hp0-Math.max(0,C.hero.hp));if(loss!==f.loss){miss++;if(miss<4)console.log('  예측',f.loss,'실제',loss,C.foes.map(x=>x.id).join());}}}
   console.log(`  예측 확인 ${turns}턴 · 틀림 ${miss} · 배지 틀림 ${bmiss}`);if(turns<500||miss||bmiss){bad++;console.log('✗ C6 forecast');}}
+// [C7] 방금 낸 카드 되돌리기: 되돌린 상태 = 내기 전 상태 (자동 100번 이상), 난수·뽑기를 썼으면 막힘
+{let ok=0,blocked=0,badU=0;const q=(()=>{let s=4242;return n=>{s=(s*1103515245+12345)&0x7fffffff;return s%n;};})();
+  for(let i=0;ok<150&&i<300;i++){const s=RG.STARTERS[i%RG.STARTERS.length];const run=RG.newRun(s.id,7000+i,0);const M=RG.MAPS[RG.ACTS[1][0]];let C=RG.startCombat(run,M.weak[q(M.weak.length)],'weak');
+    for(let t=0;t<6&&!C.over;t++){for(let k=0;k<5&&!C.over;k++){const L=C.hand.map((c,j)=>j).filter(j=>RG.canPlay(j));if(!L.length)break;const j=L[q(L.length)];
+        const before=JSON.stringify({...C,run:undefined}),rs=RG.rngGet(),runJ=JSON.stringify(run),us=RG.undoSnap();RG.playCard(j,0);
+        if(RG.undoOk(us)){const r=C.run;RG.C=Object.assign(JSON.parse(us.j),{run:r,fx:[]});C=RG.C;const after=JSON.stringify({...C,fx:undefined,run:undefined}),b2=JSON.stringify({...JSON.parse(before),fx:undefined});
+          if(after!==b2||RG.rngGet()!==rs||JSON.stringify(run)!==runJ)badU++;ok++;RG.playCard(j,0);}else blocked++;}
+      if(!C.over)RG.endTurn();}}
+  console.log(`  되돌리기 ${ok}번 · 막힘 ${blocked}번 · 틀림 ${badU}`);if(ok<100||badU){bad++;console.log('✗ C7 undo');}}
 // 지닌 물건마다 그림이 있어야 함 (없으면 화면에 ? 로 깨져 보임)
 {const items=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','items/all.json'),'utf8'));const miss=Object.keys(RG.RELICS).filter(k=>!items['relic-'+k]);assert(!miss.length,'relic image missing: '+miss.join(','));}
 console.log(`포켓몬 로드 무작위 전투 ${fights}번 · 오류 ${bad}`);if(bad)process.exitCode=1;else console.log('✅ rogue ok');

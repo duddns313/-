@@ -155,3 +155,7 @@ UI.recBoard=o=>{const S=UI.recFill(o.m,o.fill);
   L.querySelectorAll('.rbc').forEach(b=>b.onclick=()=>{const r=o.rows.find(x=>String(x.id)===b.dataset.r),c=o.cols.find(x=>String(x.id)===b.dataset.c),x=S[b.dataset.r+':'+b.dataset.c];
     UI.band(`${r.name} · ${c.t} — ${x?`${x.n}판${x.w?` · 깸 ${x.w}`:''}${x.t?` · 최고 ${x.t}`:''}`:'아직 안 해 봤어요'}`,'info');});
   return L;};
+/* ---------- (D3) 다음 해금 막대: UI.unlBar({ic, name, n, m, from}) ----------
+   조건 값(n/m)은 각 모드 규칙 쪽에서 계산해 넘김. from(0~100)을 주면 결과 시트에서 그 자리부터 차오름. 가득 차면 "열림!" */
+UI.unlBar=o=>{if(!o)return '';const n=Math.min(o.n,o.m),p=Math.round(n/o.m*100),done=n>=o.m;
+  return `<div class="uiunl${done?' done':''}"><div class="uiu-top"><span>🔓 ${done?'열림!':'다음 해금'} · ${o.ic||''}${o.name}</span><b>${n}/${o.m}</b></div><div class="uigauge"><i data-to="${p}"${o.from!=null?` data-from="${o.from}"`:''} style="width:${p}%"></i></div>${o.how&&!done?`<small>${o.how}</small>`:''}</div>`;};

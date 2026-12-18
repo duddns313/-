@@ -54,6 +54,9 @@ function bgRules(){openLayer(`<div class="sheet bgrules"><h3>🏟️ 포켓몬 �
   <li>🔥 <b>도전 단계</b>: 시작할 때 고르면 나에게만 제약이 붙고 보상이 늘어요. 2등 안에 들면 다음 단계가 열려요.</li></ul>
   <div class="btns"><button type="button" class="btn" data-close>알겠어요</button></div></div>`);}
 const bgUnlocked=()=>{const st=BGS().stats;return BG.TRAINERS.filter(t=>!t.unlock||(st.games>=(t.unlock.games||0)&&st.top4>=(t.unlock.top4||0))).map(t=>t.id);};
+/* (D3) 다음 해금: 잠긴 트레이너 중 가장 가까운 것. 조건 값은 데이터(t.unlock) 그대로 */
+const bgNextUnl=st=>{let best=null;for(const t of BG.TRAINERS){if(!t.unlock)continue;const k=t.unlock.games?'games':'top4',m=t.unlock[k],n=st[k]||0;if(n>=m)continue;const r=n/m;if(!best||r>best.r)best={r,t,k,m,n};}
+  return best&&{ic:'',name:best.t.name,n:best.n,m:best.m,k:best.k,how:bgLockText(best.t)};};
 const bgLockText=t=>t.unlock.games?`${t.unlock.games}판 하면 열려요`:`4등 안에 ${t.unlock.top4}번 들면 열려요`;
 const BG_PRIZE=[0,100,70,55,45,25,20,15,10];
 /* 도전 단계: 2등 안에 들면 다음 단계가 열린다 (이미 1등을 해 봤으면 1단계는 열려 있음) */
@@ -327,7 +330,7 @@ async function bgPlay(r,flip,opp,o){const g=BG.G,P=bgMe();const S=r.steps||[];
 
 /* ---------- 결과 · 보상 ---------- */
 function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.finishAi();const P=bgMe(),S=BGS();let prize=g.prize,newTr=[];
-  if(!g.recorded){g.recorded=1;const before=bgUnlocked();const st=S.stats;const b0=st.best,n0=st.games; /* (G3) */
+  if(!g.recorded){g.recorded=1;const before=bgUnlocked();const st=S.stats;{const u=bgNextUnl(st);g.unlPre=u?{name:u.name,k:u.k,m:u.m,n:u.n,how:u.how}:null;}const b0=st.best,n0=st.games; /* (G3) */
     const fk=`${P.tr}:${g.chal||0}`,fw=S.firstWin||(S.firstWin={});g.recog=[n0>0&&(!b0||P.place<b0)?{k:'best',t:`${P.place}등`}:null,P.place===1&&!fw[fk]?{k:'first',t:`${g.chal?'🔥'+g.chal+' ':''}1등`}:null].filter(Boolean);if(P.place===1)fw[fk]=1;
     st.games++;if(P.place===1)st.first++;if(P.place<=4)st.top4++;st.best=st.best?Math.min(st.best,P.place):P.place;
     UI.recAdd('bg',P.tr,g.chal||0,{win:P.place===1,v:-P.place,t:`${P.place}등`});(S.hist||(S.hist=[])).unshift({place:P.place,tr:P.tr,ch:g.chal||0,round:g.round,ts:Date.now(),board:P.board.map(m=>[m.id,BG.dexOf(m)])});S.hist.length=Math.min(S.hist.length,LIMITS.bgHist);
@@ -353,7 +356,7 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
       ${mvm&&BG.CARD[mvm.id]?`<div class="bgo-mvp"><img src="${spr(BG.dexOf(mvm))}" alt=""><span><small>가장 활약</small><b>${esc(BG.CARD[mvm.id].name)}${mvm.ev?'★':''}</b><small>준 피해 ${mv[1]}</small></span></div>`:''}
       ${prize?`<div class="bgo-prize">${prize.coins?`<span>${UI.ic('coin',14)} +${prize.coins}</span>`:''}${prize.tickets?`<span>🎫 +${prize.tickets}</span>`:''}${P.triples?`<span>✨ 진화 ${P.triples}</span>`:''}</div>`:''}
       ${g.chal?`<div class="bgo-chal">🔥 도전 ${g.chal}단계</div>`:''}${g.chalUp?`<div class="bgo-chal up">🔓 도전 ${g.chalUp}단계 열림</div>`:''}
-      ${newTr.map(id=>`<div class="bgo-unlock"><img src="${bgTrImg(id)}" alt=""><span><b>🔓 ${bgTrOf(id).name}</b></span></div>`).join('')}`,
+      ${g.unlPre?UI.unlBar({name:g.unlPre.name,n:S.stats[g.unlPre.k]||0,m:g.unlPre.m,from:Math.round(g.unlPre.n/g.unlPre.m*100),how:g.unlPre.how}):''}${newTr.map(id=>`<div class="bgo-unlock"><img src="${bgTrImg(id)}" alt=""><span><b>🔓 ${bgTrOf(id).name}</b></span></div>`).join('')}`,
     btns:`<button type="button" class="btn" data-close>순위 보기</button><button type="button" class="btn go" id="bgAgain2">한 판 더</button>`});
   if(P.place===1)UI.later(()=>UI.celebrate(3,{num:'🏆 1등'}),350); // (G1)
   L.querySelector('#bgAgain2').onclick=()=>{closeLayer();bgNew();};

@@ -215,7 +215,7 @@ function gdShop(){const r=GDS().run,c=GD.R.shop;
 function gdRecap(r,B){const bl=B.tiles.filter(t=>t.k==='house'||t.k==='center').length,ru=B.tiles.filter(t=>t.k==='ruin').length;
   return `<div class="gdrecap"><span class="b">🛡️ <b>${B.st.blocked||0}</b></span><span>🏠 <b>${bl}</b>/${bl+ru}</span><span class="gdrc-team">${r.mons.map(m=>`<img class="${m.lost?'lost':''}" src="${spr(GD.M[m.k].dex)}" alt="">`).join('')}</span></div>`;}
 function gdEnd(){const S=GDS(),r=S.run;if(!r)return gdHome();const win=r.result==='win',sq=GD.SQUADS.find(s=>s.id===r.squad);
-  if(!r.paid){r.paid=1;const coin=r.stats.battles*10+(win?100:0)+r.stars*5;r.coin=coin;SAVE.coins+=coin;
+  if(!r.paid){r.paid=1;const coin=r.stats.battles*10+(win?100:0)+r.stars*5;r.coin=coin;SAVE.coins+=coin;if(typeof missionEvent==='function'){missionEvent('gd',1);missionEvent('gdwin',r.stats.battles||0);missionEvent('gdkill',r.stats.kills||0);}
     const st=S.stats;const sw=S.sqWin||(S.sqWin={});r.recog=[st.runs>0&&r.stats.battles>st.best?{k:'best',t:`${r.stats.battles}전`}:null,win&&!sw[r.squad]?{k:'first',t:'이 편성 완주'}:null].filter(Boolean);if(win)sw[r.squad]=1; /* (G3) */
     st.runs++;if(win)st.wins++;st.best=Math.max(st.best,r.stats.battles);st.lost=(st.lost||0)+r.stats.lost;
     statLog({m:'gd',sq:r.squad,w:win?1:0,act:r.act+(win?0:1),bt:r.stats.battles,e:r.energy,lost:r.stats.lost,k:r.stats.kills,town:r.stats.town});save();}

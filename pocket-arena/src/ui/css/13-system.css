@@ -241,3 +241,7 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .uirb .rbkey{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted,#888)}
 .uirb .rbkey i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px dashed rgba(128,128,128,.35);vertical-align:-2px;margin-right:4px}
 .uirb .rbkey i.t{border:2px solid #8f7ad6;background:rgba(143,122,214,.10)}.uirb .rbkey i.w{border:2px solid #4b2fa8;background:#6f52dc}
+/* (D3) 다음 해금 막대 */
+.uiunl{width:100%;margin:6px 0;text-align:left}.uiunl .uiu-top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:3px}
+.uiunl .uiu-top b{font-variant-numeric:tabular-nums}.uiunl small{font-size:11px;opacity:.75}.uiunl.done .uigauge i{background:linear-gradient(90deg,#2fb24a,#7be08f)}
+.mt-unl{display:block;height:4px;border-radius:3px;background:rgba(0,0,0,.25);margin-top:3px;overflow:hidden}.mt-unl i{display:block;height:100%;background:#7be08f}

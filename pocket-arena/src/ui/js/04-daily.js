@@ -25,6 +25,17 @@ const MISSIONS={
   rgwin:{c:'rogue',text:()=>'로그라이크 모험에서 전투 4번 이기기',goal:4,reward:{coins:50},event:'rgwin'},
   rgelite:{c:'rogue',text:()=>'로그라이크 모험에서 강적 1번 이기기',goal:1,reward:{coins:60},event:'rgelite'},
   rgboss:{c:'rogue',text:()=>'로그라이크 모험에서 보스 1번 이기기',goal:1,reward:{tickets:1},event:'rgboss'},
+  /* (D2) 포커몬 · 지킴이 · 드래프트 — 판 끝에서 한 번에 셈 */
+  pk:{c:'pk',text:()=>'포커몬 1판 끝까지 하기',goal:1,reward:{coins:50},event:'pk'},
+  pkround:{c:'pk',text:()=>'포커몬에서 상대 3명 이기기',goal:3,reward:{coins:50},event:'pkround'},
+  pkbadge:{c:'pk',text:()=>'포커몬에서 배지 1개 따기',goal:1,reward:{tickets:1},event:'pkbadge'},
+  pkjoker:{c:'pk',text:()=>'포커몬에서 동료 4마리 모으기',goal:1,reward:{coins:40},event:'pkjoker'},
+  gd:{c:'gd',text:()=>'포켓몬 지킴이 원정 1번 끝까지 하기',goal:1,reward:{coins:50},event:'gd'},
+  gdwin:{c:'gd',text:()=>'포켓몬 지킴이에서 전투 3번 이기기',goal:3,reward:{coins:50},event:'gdwin'},
+  gdkill:{c:'gd',text:()=>'포켓몬 지킴이에서 적 10마리 쓰러뜨리기',goal:10,reward:{coins:50},event:'gdkill'},
+  ar:{c:'ar',text:()=>'드래프트 아레나 1판 끝까지 하기',goal:1,reward:{coins:50},event:'ar'},
+  arwin:{c:'ar',text:()=>'드래프트 아레나에서 3번 이기기',goal:3,reward:{coins:50},event:'arwin'},
+  ar5:{c:'ar',text:()=>'드래프트 아레나에서 5승 이상',goal:1,reward:{tickets:1},event:'ar5'},
   /* 모으기 · 퍼즐 */
   packs:{c:'misc',text:()=>'카드팩 2개 열기',goal:2,reward:{coins:40},event:'packs'},
   wonder:{c:'misc',text:()=>'골라 받기 1번 하기',goal:1,reward:{coins:30},event:'wonder'},

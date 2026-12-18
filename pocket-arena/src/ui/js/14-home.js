@@ -81,7 +81,7 @@ function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch
   const S=d=>`<img class="spr" src="${spr(d)}" alt="">`;
   // 칩 최대 2개: ▶ 진행 중 · • 오늘 미션 남음 · ★ 새로 열림
   const chips=o=>[o.live&&'<i class="mc live">▶</i>',o.mis&&'<i class="mc mis">•</i>',o.isNew&&`<i class="mc new">${UI.ic('new',16)}</i>`].filter(Boolean).slice(0,2).join('');
-  const tile=(attr,bg,art,title,sub,o={})=>`<button type="button" class="mtile${o.wide?' wide':''}${o.th?' th th-'+o.th:''}" ${attr}${o.th?'':` style="--bg:url(bg/${bg}.png)"`}><span class="mt-art">${art}</span><span class="mt-chips">${chips(o)}</span><span class="mt-txt"><b>${title}</b><small>${sub}</small></span></button>`;
+  const tile=(attr,bg,art,title,sub,o={})=>`<button type="button" class="mtile${o.wide?' wide':''}${o.th?' th th-'+o.th:''}" ${attr}${o.th?'':` style="--bg:url(bg/${bg}.png)"`}><span class="mt-art">${art}</span><span class="mt-chips">${chips(o)}</span><span class="mt-txt"><b>${title}</b><small>${sub}</small>${o.unl?`<span class="mt-unl" aria-label="다음 해금 ${o.unl.n}/${o.unl.m}"><i style="width:${Math.round(Math.min(1,o.unl.n/o.unl.m)*100)}%"></i></span>`:''}</span></button>`;
   const mis=c=>D.list.some(m=>MISSIONS[m.k]&&MISSIONS[m.k].c===c&&!m.claimed&&!mDone(m));
   const bs=(SAVE.bg||{}),bgl=bs.game&&!bs.game.over&&bs.game.phase!=='pick';
   const pks=SAVE.pk||{},pkl=pks.run&&!pks.run.over;
@@ -89,11 +89,11 @@ function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch
   const advNew=ch.stages.some(s=>stNew(ch,s));
   return `<section class="modes">
     ${tile(`data-adv="${ch.id}"`,ch.bg,S(25),`모험 ${ch.num}장 · ${ch.name}`,`이야기와 퍼즐 · ${an}/${ch.stages.length} 완료${advNew?' · 🆕 새 이야기':''}`,{isNew:advNew})}
-    ${tile('data-bgm','johto',S(68),'포켓몬 전장',bgl?`${bs.game.round}라운드 · ❤️${bs.game.players[0].hp}`:bs.stats&&bs.stats.games?`${bs.stats.games}판 · 최고 ${bs.stats.best}등`:'8명 중 마지막까지',{live:bgl,mis:mis('bg'),isNew:!(bs.stats&&bs.stats.games),th:'bg'})}
-    ${tile('data-pkm','city',S(52),'포커몬',pkl?`배지 ${Math.min(pks.run.ante,8)}/8 · 💰${pks.run.money}`:pks.stats&&pks.stats.runs?`${pks.stats.runs}판 · 클리어 ${pks.stats.wins}번`:'카드로 포커 족보',{live:pkl,isNew:!(pks.stats&&pks.stats.runs),th:'pk'})}
+    ${tile('data-bgm','johto',S(68),'포켓몬 전장',bgl?`${bs.game.round}라운드 · ❤️${bs.game.players[0].hp}`:bs.stats&&bs.stats.games?`${bs.stats.games}판 · 최고 ${bs.stats.best}등`:'8명 중 마지막까지',{live:bgl,mis:mis('bg'),unl:bs.stats&&typeof bgNextUnl==='function'?bgNextUnl(bs.stats):null,isNew:!(bs.stats&&bs.stats.games),th:'bg'})}
+    ${tile('data-pkm','city',S(52),'포커몬',pkl?`배지 ${Math.min(pks.run.ante,8)}/8 · 💰${pks.run.money}`:pks.stats&&pks.stats.runs?`${pks.stats.runs}판 · 클리어 ${pks.stats.wins}번`:'카드로 포커 족보',{live:pkl,mis:mis('pk'),unl:typeof pkNextUnl==='function'&&SAVE.pk?pkNextUnl(1):null,isNew:!(pks.stats&&pks.stats.runs),th:'pk'})}
     ${tile('data-rogue','forest',S(r.run?r.run.dex:1),'포켓몬 로드',r.run?`${r.run.name} · ${r.run.act||1}막 ${r.run.floor}층`:`최고 ${r.stats.best}층`,{live:!!r.run,mis:mis('rogue'),th:'rg'})}
-    ${tile('data-arena','route',S(65),'드래프트 아레나',arr?(arr.phase==='draft'?`덱 만들기 ${arr.draft.list.length}/30`:`${arr.wins}승 ${arr.losses}패`):ars.stats&&ars.stats.runs?`${ars.stats.runs}판 · 최고 ${ars.stats.best}승`:'뽑은 카드로 7승',{live:!!arr,isNew:!(ars.stats&&ars.stats.runs),th:'ar'})}
-    ${tile('data-gd','route',S(66),'포켓몬 지킴이',gdr?`${(gdr.act||0)+1}막 · 에너지 ${gdr.energy}`:gds.stats&&gds.stats.runs?`원정 ${gds.stats.runs}번 · 완주 ${gds.stats.wins}`:'마을을 지켜라',{live:!!gdr,isNew:!(gds.stats&&gds.stats.runs),th:'gd'})}
+    ${tile('data-arena','route',S(65),'드래프트 아레나',arr?(arr.phase==='draft'?`덱 만들기 ${arr.draft.list.length}/30`:`${arr.wins}승 ${arr.losses}패`):ars.stats&&ars.stats.runs?`${ars.stats.runs}판 · 최고 ${ars.stats.best}승`:'뽑은 카드로 7승',{live:!!arr,mis:mis('ar'),isNew:!(ars.stats&&ars.stats.runs),th:'ar'})}
+    ${tile('data-gd','route',S(66),'포켓몬 지킴이',gdr?`${(gdr.act||0)+1}막 · 에너지 ${gdr.energy}`:gds.stats&&gds.stats.runs?`원정 ${gds.stats.runs}번 · 완주 ${gds.stats.wins}`:'마을을 지켜라',{live:!!gdr,mis:mis('gd'),isNew:!(gds.stats&&gds.stats.runs),th:'gd'})}
     ${LAB.stages.length?tile('data-adv="lab"','city',S(137),'배틀연구소',`고난도 퍼즐 · ${ln}/${LAB.stages.length}`,{th:'lab'}):''}</section>
     <button type="button" class="mstrip${claimable?' can':''}" data-missions><b>📋 오늘의 미션</b><span class="ms-bar"><i style="width:${claimedN/3*100}%"></i></span><small>${claimedN}/3${D.bonus?' ✓':''}</small>${claimable?'<em>받기!</em>':'<span class="ms-go">›</span>'}</button>`;}
 function missionsSheet(){ensureDaily();const D=SAVE.daily;

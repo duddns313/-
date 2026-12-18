@@ -9,8 +9,8 @@
   --font-num:"Do Hyeon","Jua","Apple SD Gothic Neo",sans-serif;
   color-scheme:dark;
 }
-html,body{height:100%}
-body{margin:0;background:var(--felt-dk);color:var(--cream);font-family:var(--font-ui);overflow:hidden;
+html{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{height:100%;height:100dvh;min-height:100dvh;margin:0;background:var(--felt-dk);color:var(--cream);font-family:var(--font-ui);overflow:hidden;overscroll-behavior:none;
   padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 [hidden]{display:none!important}

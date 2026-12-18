@@ -21,10 +21,10 @@ const MISSIONS={
   bgtier:{c:'bg',text:()=>'포켓몬 전장에서 6등급까지 올리기',goal:1,reward:{coins:50},event:'bgtier6'},
   bgbuy:{c:'bg',text:()=>'포켓몬 전장에서 포켓몬 25마리 사기',goal:25,reward:{coins:40},event:'bgbuy'},
   bgtype:{c:'bg',text:()=>'포켓몬 전장에서 같은 타입 5마리로 끝내기',goal:1,reward:{coins:60},event:'bgtype'},
-  /* 로그라이크 모험 */
-  rgwin:{c:'rogue',text:()=>'로그라이크 모험에서 전투 4번 이기기',goal:4,reward:{coins:50},event:'rgwin'},
-  rgelite:{c:'rogue',text:()=>'로그라이크 모험에서 강적 1번 이기기',goal:1,reward:{coins:60},event:'rgelite'},
-  rgboss:{c:'rogue',text:()=>'로그라이크 모험에서 보스 1번 이기기',goal:1,reward:{tickets:1},event:'rgboss'},
+  /* 포켓몬 로드 */
+  rgwin:{c:'rogue',text:()=>'포켓몬 로드에서 전투 4번 이기기',goal:4,reward:{coins:50},event:'rgwin'},
+  rgelite:{c:'rogue',text:()=>'포켓몬 로드에서 강적 1번 이기기',goal:1,reward:{coins:60},event:'rgelite'},
+  rgboss:{c:'rogue',text:()=>'포켓몬 로드에서 보스 1번 이기기',goal:1,reward:{tickets:1},event:'rgboss'},
   /* (D2) 포커몬 · 지킴이 · 드래프트 — 판 끝에서 한 번에 셈 */
   pk:{c:'pk',text:()=>'포커몬 1판 끝까지 하기',goal:1,reward:{coins:50},event:'pk'},
   pkround:{c:'pk',text:()=>'포커몬에서 상대 3명 이기기',goal:3,reward:{coins:50},event:'pkround'},

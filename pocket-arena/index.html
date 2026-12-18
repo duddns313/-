@@ -1,7 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b3a31">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:viewport-fit-sides" content="cover">
 <title>포켓 아레나</title>
 <!-- ⚠ 이 파일(index.html)은 결과물입니다: src/ui/ 를 고치고 node tools/build/build.js -->
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&display=swap" rel="stylesheet">
@@ -17,8 +25,8 @@
   --font-num:"Do Hyeon","Jua","Apple SD Gothic Neo",sans-serif;
   color-scheme:dark;
 }
-html,body{height:100%}
-body{margin:0;background:var(--felt-dk);color:var(--cream);font-family:var(--font-ui);overflow:hidden;
+html{height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{height:100%;height:100dvh;min-height:100dvh;margin:0;background:var(--felt-dk);color:var(--cream);font-family:var(--font-ui);overflow:hidden;overscroll-behavior:none;
   padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 [hidden]{display:none!important}
@@ -64,7 +72,7 @@ input{font-family:inherit}
 .packsel.two{grid-template-columns:repeat(2,1fr)}
 .packsel button{position:relative}
 .packsel small{display:block;font-size:10.5px;color:var(--soft);margin-top:1px}
-.packsel .pnew{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:10px;background:var(--hp);color:#fff;border-radius:999px;padding:1px 7px}
+.packsel .pnew{position:absolute;top:6px;right:6px;z-index:2;font-style:normal;font-size:10px;background:var(--hp);color:#fff;border-radius:999px;padding:1px 7px}
 .packgroup{display:flex;flex-direction:column;gap:5px}
 .packgroup>span{font-size:12px;color:var(--gold);letter-spacing:.04em}
 .packsel button{font-size:12px!important;line-height:1.2}
@@ -83,7 +91,7 @@ input{font-family:inherit}
 .mbtn{flex:none;border-radius:8px;padding:6px 10px;font-size:13px;background:var(--sel);color:var(--ink)}
 .mbtn.ghostb{background:transparent;border:1px solid var(--felt-line);color:var(--soft);padding:5px 8px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--felt-dk2);border-radius:12px;padding:4px;gap:4px}
-.seg button{border-radius:9px;padding:9px;font-size:15px;color:var(--soft)}
+.seg button{border-radius:9px;padding:9px;min-height:44px;font-size:15px;color:var(--soft)}
 .seg button.on{background:var(--felt-hi);color:var(--cream);box-shadow:0 0 0 2px var(--sel) inset}
 .offer{background:var(--felt);border:2px solid var(--felt-line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .offer .oh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}
@@ -101,7 +109,7 @@ input{font-family:inherit}
 
 /* ---------- 홈 ---------- */
 #home{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;gap:8px;padding-block:10px 6px}
+.topbar{display:flex;align-items:center;gap:8px;padding-block:max(10px,env(safe-area-inset-top,0px)) 6px}
 .topbar .logo{font-family:var(--font-num);font-size:24px;flex:1;letter-spacing:.03em;display:flex;align-items:center;gap:8px}
 .topbar .logo::before{content:"";width:22px;height:22px;border-radius:50%;flex:none;
   background:radial-gradient(circle at 50% 50%,#fbf5e6 0 3px,#22261f 3px 5px,transparent 5px),linear-gradient(#dd4639 0 46%,#22261f 46% 54%,#fbf5e6 54%);box-shadow:0 0 0 2px #22261f}
@@ -241,7 +249,7 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 
 .packinfo summary{cursor:pointer;opacity:.8}
 /* ---------- 대전 ---------- */
-#game{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding-block:6px}
+#game{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top,0px)) 0 max(4px,env(safe-area-inset-bottom,0px))}
 .tbar{display:flex;align-items:center;gap:8px;background:var(--felt);border:2px solid var(--felt-line);border-radius:12px;padding:6px 8px;min-height:50px;position:relative}
 .face{display:flex;align-items:center;gap:6px;min-width:0;flex:1;border-radius:9px;padding:2px 4px}
 .face .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -407,12 +415,16 @@ h2.sec{font-size:15px;font-weight:normal;color:var(--gold);margin:0 0 8px;letter
 .board.foe{background:radial-gradient(ellipse at 50% -20%,#ffffff12,transparent 60%),linear-gradient(color-mix(in srgb,var(--tint,#2f5b4f) 10%,#2a5045),color-mix(in srgb,var(--tint,#2f5b4f) 24%,#26493f))}
 .slot{width:calc((100% - 32px)/5);max-width:84px;aspect-ratio:3/4;border-radius:11px;border:2px dashed #ffffff1c;background:#00000010}
 .unit{width:calc((100% - 32px)/5);border-color:color-mix(in srgb,var(--tc) 55%,#eadfc4);background:linear-gradient(170deg,#fffdf6 40%,color-mix(in srgb,var(--tc) 22%,#fbf5e6))}
-.mid{position:relative;gap:5px}
+.mid{position:relative;gap:4px;min-height:36px}
+.mid .smallbtn{min-height:36px;min-width:34px;padding:5px 8px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px}
+.mid .smallbtn.uispd.inl{min-width:42px;min-height:36px;padding:5px 8px;border-radius:999px;border:1px solid #ffffff38;background:#13222cd9}
+.mid .smallbtn.uispd.inl.fast{background:#1d5a33e6!important;border-color:#7dffa5}
 #status{text-align:center;position:relative;padding-left:22px}
 #status::before{content:"";position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#58d37a;box-shadow:0 0 6px #58d37a}
 #status.ai::before{background:#ff7a5c;box-shadow:0 0 6px #ff7a5c}
 #status.hot::before{background:var(--ink);box-shadow:none}
-.hand{height:138px;padding:12px 10px 4px}
+.hand{height:142px;padding:10px 10px 14px;align-items:flex-start}
+@media (max-height:700px){.hand{height:128px;padding:8px 8px 12px}.hand .cf{--w:76px}.tbar{min-height:50px;padding:4px 8px 4px 6px}}
 .dexhead .dexbig{font-family:var(--font-num);font-size:34px;line-height:1.1;margin-top:4px}
 .dexhead .dexbig small{font-size:16px;color:var(--soft);margin-left:4px}
 .cbtn{position:relative}
@@ -630,7 +642,7 @@ body[data-tab=decks]{background:repeating-linear-gradient(90deg,#0000 0 3px,#000
 body.battle{background:var(--gc)!important}
 #home .topbar{text-shadow:0 1px 3px #0009}
 /* 포켓기어 탭바 */
-.tabs{background:linear-gradient(#e0473f,#b8302a);border:none;border-radius:18px 18px 0 0;padding:8px 8px max(10px,env(safe-area-inset-bottom,0px));box-shadow:0 -3px 0 #8a221d inset,0 -6px 16px #0005;margin-inline:-4px;position:relative}
+.tabs{background:linear-gradient(#e0473f,#b8302a);border:none;border-radius:18px 18px 0 0;padding:8px 8px max(10px,env(safe-area-inset-bottom,0px));box-shadow:0 -3px 0 #8a221d inset,0 -6px 16px #0005;margin-inline:0;position:relative}
 .tabs::before{content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:44px;height:18px;border-radius:18px 18px 0 0;background:linear-gradient(#e0473f,#d0403a);box-shadow:inset 0 2px 0 #ff8a80}
 .tabs::after{content:'';position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#fff 0 3px,#333 3px 5px,#ddd 5px)}
 .tabs button{color:#ffe1dc;border-radius:10px;padding:6px 0 5px}
@@ -838,7 +850,7 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .savecode .wide{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:6px 0;box-sizing:border-box}
 .savecode details{margin:8px 0}.savecode summary{min-height:44px;display:flex;align-items:center;font-size:14px;opacity:.75}
 /* ===== 포켓몬 로드 (로그라이크) ===== */
-#rogue{position:fixed;inset:0;overflow-y:auto;background:linear-gradient(180deg,#123b2a,#0b2219);color:#f4f1e6;z-index:5;padding-bottom:20px}
+#rogue{position:fixed;inset:0;max-width:520px;width:100%;margin:0 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:linear-gradient(180deg,#123b2a,#0b2219);color:#f4f1e6;z-index:5;padding-bottom:0;box-shadow:0 0 40px #0008}
 .advent.rogue .ae-eb{color:#b9f5a8}.advent.rogue{box-shadow:0 0 0 3px #e4f7d8,0 0 0 6px #2f6b3a}
 .rgtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0b1f17ee;font-size:13px;border-bottom:1px solid #ffffff22}
 .rgtop img{width:34px;height:34px;image-rendering:pixelated}.rgtop b{font-size:14px}.rgtop span{white-space:nowrap}
@@ -1057,8 +1069,10 @@ img.shiny.s-charmander{filter:hue-rotate(28deg) saturate(1.5) brightness(1.08)}i
 .rgh-fights li span{color:#8a7a5a;text-align:right}.rgh-fights li i{font-style:normal;text-align:center}.rgh-fights li em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rgh-fights li small{color:#8a7a5a;text-align:right}
 
 /* 지닌 물건 줄: 위 막대 바로 아래, 모두 보이게 (누르면 설명) */
-.rgrelbar{position:sticky;top:51px;z-index:3;display:flex;align-items:center;gap:4px;overflow-x:auto;padding:4px 12px 5px;background:#0b1f17e6;border-bottom:1px solid #ffffff18;cursor:pointer;scrollbar-width:none}
-.rgrelbar::-webkit-scrollbar{display:none}
+.rgrelbar{position:sticky;top:calc(52px + env(safe-area-inset-top,0px));z-index:3;display:flex;align-items:center;gap:6px;overflow:hidden;padding:4px 8px;background:#0b1f17e6;border-bottom:1px solid #ffffff18;cursor:pointer}
+.rgrel-scroll{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.rgrel-scroll::-webkit-scrollbar{display:none}
+.rgrel-acts{display:flex;align-items:center;gap:4px;flex:none}
 .rgrelbar small{font-size:11px;opacity:.7;white-space:nowrap;margin-right:2px}
 .rgrelbar i{font-style:normal;font-size:19px;line-height:1;flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff22}
 .rgrelbar i.r-U{box-shadow:inset 0 0 0 1.5px #6fb7ff}.rgrelbar i.r-R{box-shadow:inset 0 0 0 1.5px #ffcf4a}
@@ -1133,7 +1147,8 @@ img.rlc{width:1.55em;height:1.55em;vertical-align:-.42em;image-rendering:pixelat
    상태가 아주 많아 그래도 넘치면 전투 칸 안에서만 굴러가고, 손패 칸 밑으로 숨지 않는다. */
 #rogue.fit{overflow:hidden;padding-bottom:0}
 #rogue.fit .rgcombat{height:100%;min-height:0}#rogue.fit .rgcombat>*{flex-shrink:0}
-#rogue.fit .rgdock{position:relative}
+#rogue.fit .rgrelbar{position:relative;top:auto}
+#rogue.fit .rgdock{position:relative;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
 #rogue.fit .rgfield{flex:1 1 0;min-height:0;container-type:size;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .rgcombat .rgfoe{--fs:clamp(60px,26cqh,128px)}.rgcombat .rgfoe.is-elite{--fs:clamp(64px,28cqh,136px)}.rgcombat .rgfoe.is-boss{--fs:clamp(80px,38cqh,184px)}
 .rgcombat .rgfoe .rgstand,.rgcombat .rgfoe.is-boss .rgstand{height:calc(var(--fs)*.875)}
@@ -1151,7 +1166,7 @@ img.rlc{width:1.55em;height:1.55em;vertical-align:-.42em;image-rendering:pixelat
 /* 전투 칸이 아주 낮을 때(작은 폰): 행동 이름은 숨기고 숫자만, 상자 여백 줄임 */
 @container (max-height:340px){.rgcombat .rgintent{padding:2px 8px;margin-bottom:4px}.rgcombat .rgintent small{display:none}.rgcombat .rgfi{padding:2px 5px 3px}}
 /* 화면이 낮은 폰: 손패 카드의 축 표시는 숨겨 카드 높이를 줄임 (도감·보상 화면에서는 그대로 보임) */
-@media (max-height:760px){.rgcombat .rghand .rgc-ax{display:none}.rgcombat .rghand .rgcard{min-height:0}.rgcombat .rgenergy{width:44px!important;height:44px!important}.rgcombat .rgdock{padding:3px 0 5px}}
+@media (max-height:760px){.rgcombat .rghand .rgc-ax{display:none}.rgcombat .rghand .rgcard{min-height:0}.rgcombat .rgenergy{width:44px!important;height:44px!important}.rgcombat .rgdock{padding:3px 0 max(6px,env(safe-area-inset-bottom,0px))}}
 /* 전투 칸 안의 적 줄·내 줄은 줄어들며 겹치지 않음(넘치면 칸 안에서 굴러감) */
 #rogue.fit .rgfield>*{flex-shrink:0}
 /* 낮은 전투 칸: 화분 합계 줄의 "다음에 심으면…"은 숨김(화분 위 🌸다음 표시와 같은 뜻) · 화분 더 낮게 */
@@ -1183,7 +1198,7 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 @media (prefers-reduced-motion:reduce){.rgfoe.asleep .rgstand img,.rgfoe.asleep .rgstand::after,#rogue .rghero .rgstand.me.rage img,#rogue .rghero .rgstand.me.rage::after{animation:none}}
 
 /* 전투 기록 */
-#rogue .rgfield .rglogbtn{position:absolute;left:8px;top:8px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:#0008;color:#fff;font-size:17px;box-shadow:0 0 0 1.5px #fff5}
+.rgrelbar .rglogbtn{position:static;width:auto;min-width:38px;min-height:36px;padding:0 8px;border-radius:999px;border:1px solid #ffffff38;background:#ffffff1c;color:#fff;font-size:16px;display:inline-flex;align-items:center;justify-content:center;box-shadow:none}
 .rglog .lg-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.rglog .lg-tabs .on{background:var(--accent,#ffcb05);color:#222}
 .rglog .lg-title{display:block;opacity:.75;margin-bottom:6px}
 .rglog .lg-body{max-height:58vh;overflow-y:auto;font-size:13.5px;line-height:1.45;background:#0000000d;border-radius:10px;padding:8px 10px}
@@ -1197,8 +1212,11 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 .rgutabs{gap:4px}.rgutabs button{min-width:0;padding:4px 1px;font-size:11px}.rgutabs img{width:34px;height:34px}.rgutabs button .rgu-globe{font-size:22px;line-height:34px;height:34px}
 
 .rgevent h2.rgbad{color:#ff8a7a}
-.rgrelbar>img{width:30px;height:30px;image-rendering:pixelated;flex:none}
-.rgrelbar .rgdeck{flex:none;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff1a;color:#fff;font:inherit;font-size:13px;margin-right:4px}
+.rgrel-scroll>img{width:30px;height:30px;image-rendering:pixelated;flex:none}
+.rgrelbar .rgdeck{flex:none;min-height:36px;padding:4px 10px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff1a;color:#fff;font:inherit;font-size:13px;margin-right:2px}
+.rgreward{padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+.rgmap{margin-bottom:max(18px,env(safe-area-inset-bottom,0px))}
+.rgcombat .rgpile{min-height:40px}
 #rogue .uitop{background:#0b1f17ee}
 /* [C6] 체력 막대 위 예측 · 기믹 배지 */
 .rgbar u{position:absolute;top:0;bottom:0;text-decoration:none;pointer-events:none}
@@ -1239,7 +1257,7 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 .rgrc-path{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.rgrc-path i{font-style:normal;font-size:15px;background:#ffffff22;border-radius:6px;padding:1px 4px}.rgrc-path i.act{font-size:11px;font-weight:800;background:#2fb24a55}
 .rgrc-ax{font-weight:800;padding:3px 12px;border-radius:999px;background:var(--ax);color:#fff;text-shadow:0 1px 0 #0006}.rgrc-ax b{font-size:16px}
 /* ===== 포켓몬 전장 ===== */
-.bg{min-height:100%;background:radial-gradient(120% 60% at 50% 0,#2b3f7a 0,#0000 70%),linear-gradient(180deg,#18214a,#0c1230);color:#f2f4ff;padding-bottom:12px}
+.bg{min-height:100%;background:radial-gradient(120% 60% at 50% 0,#2b3f7a 0,#0000 70%),linear-gradient(180deg,#18214a,#0c1230);color:#f2f4ff;padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
 .bg .bgtop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0c1230ee;border-bottom:1px solid #ffffff22;font-size:13px}
 .bgbtn{background:#ffffff1a;color:#fff;border:1px solid #ffffff33;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px}
 .bgtop .bgbtn:last-child{margin-left:auto}.bgtop .bgr{font-weight:bold;font-size:14px}
@@ -1322,7 +1340,7 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 .bgpeek-h{display:flex;gap:10px;align-items:center}.bgpeek-h img{width:56px;height:56px;object-fit:contain}.bgpeek-h small{display:block;font-size:12px;opacity:.7}.bgpeek-p{font-size:13px;margin:0}
 .bgpeek .bgrow,.bgrules ul{background:#18214a;border-radius:12px;padding:10px 4px}.bgrules ul{color:#f2f4ff;margin:0;padding:10px 12px 10px 26px;font-size:13px;line-height:1.55;display:flex;flex-direction:column;gap:5px}
 /* 전투 */
-.bgfight{display:flex;flex-direction:column;min-height:100vh}.bgfight .bgf-who:first-of-type{margin-top:18px}
+.bgfight{display:flex;flex-direction:column;min-height:100%}.bgfight .bgf-who:first-of-type{margin-top:18px}
 .bgf-who{display:flex;align-items:center;gap:8px;margin:8px 14px;font-size:13px}.bgf-who img{width:40px;height:40px;object-fit:contain}.bgf-who span{margin-left:auto;opacity:.85}
 .bgf-row{display:flex;justify-content:center;gap:5px;min-height:96px;align-items:center;padding:8px 4px;margin:0 6px;border-radius:16px;background:#ffffff0a}
 .bgf-row .bgt{width:50px;flex-basis:50px;height:72px}.bgf-row .bgt img{width:46px;height:46px;margin-top:6px}
@@ -1398,7 +1416,7 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 .bgrec .bgshop.frozen{background:linear-gradient(180deg,#3d7fb8cc,#1d4a7acc)}
 
 /* C1 효과 발동 */
-.bgskip{position:fixed;right:62px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:40;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:13px;font-weight:900;transition:transform .1s}
+.bgskip{position:fixed;right:max(62px,calc((100vw - 520px)/2 + 62px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:40;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:13px;font-weight:900;transition:transform .1s}
 .bgskip:active{transform:scale(.92)}
 .bgfx-ic{position:fixed;z-index:60;transform:translate(-50%,-70%);font-size:20px;pointer-events:none;filter:drop-shadow(0 1px 2px #000c);animation:bgfxIc .5s ease-out forwards}
 @keyframes bgfxIc{0%{opacity:0;transform:translate(-50%,-40%) scale(.6)}20%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%)}}
@@ -1410,10 +1428,15 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 @media (prefers-reduced-motion:reduce){.bgfx-ic{animation:none;opacity:1}}
 
 /* C2 상점: 상점 → 진(가장 크게) → 손 → 버튼 한 줄 */
-.bgrec .bgboard .bgt{flex:0 1 52px;width:52px;height:92px}.bgrec .bgboard .bgt img{width:62px;height:62px;margin:4px -5px 0}
+.bgrec .bgboard .bgt{flex:0 1 52px;width:52px;height:92px}.bgrec .bgboard .bgt img{width:60px;height:60px;margin:4px -4px 0}
 .bgrec .bgboard .bgrow{min-height:96px}
-.bgrec .bgshopcards{min-height:0}.bgrec .bgshopcards .bgt{height:84px;min-width:44px}.bgrec .bgshopcards .bgt img{width:54px;height:54px}
-.bgrec .bghand .bgt{height:64px;flex:0 0 48px;width:48px}.bgrec .bghand .bgt img{width:46px;height:46px;margin:0 -1px}
+.bgrec .bgshopcards{min-height:0}.bgrec .bgshopcards .bgt{height:88px;min-width:44px;padding-bottom:14px;justify-content:flex-start}.bgrec .bgshopcards .bgt img{width:44px;height:44px;margin-top:2px}
+.bgrec .bgt-nm{font-size:10.5px;line-height:1.15;max-width:96%}
+.bgrec .bgt-trig{font-size:9px;line-height:1.15;max-width:94%}
+.bgrec .bgt-a,.bgrec .bgt-h{width:19px;height:19px;font-size:11.5px;bottom:-4px}
+.bgrec .bgt-a{left:-2px}.bgrec .bgt-h{right:-2px}
+.bgrec .bgt-ti{bottom:14px;left:50%;transform:translateX(-50%);background:#0c1230b8;border-radius:5px;padding:0 3px;font-size:9px;line-height:1.2}
+.bgrec .bghand .bgt{height:64px;flex:0 0 48px;width:48px}.bgrec .bghand .bgt img{width:44px;height:44px;margin:0}
 .bgt-pair.dim{background:#ffffff33;color:#fff;opacity:.75}
 .bginfo[hidden]{display:none}
 .bgact{display:flex;gap:5px;margin-top:6px;align-items:stretch}
@@ -1431,10 +1454,13 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 .bgact #bgPow i{position:absolute;right:2px;bottom:1px}
 .bgact #bgGo{flex:1.4 1 auto;min-width:0;font-size:15px}
 .bgrec .bgshopcards{padding-top:7px}
-.bg.bgrec{display:flex;flex-direction:column;min-height:calc(100vh - 20px);min-height:calc(100dvh - 20px)}.bgrec .bgdock{margin-top:auto}
+.bg.bgrec{display:flex;flex-direction:column;min-height:100%;padding-bottom:0}.bgrec .bgdock{margin-top:auto}
+@media (max-height:700px){.bgrec .bgsec{margin-top:4px;padding:4px 6px 6px}.bgrec .bgboard .bgt{height:80px}.bgrec .bgboard .bgrow{min-height:84px}.bgrec .bgboard .bgt img{width:54px;height:54px;margin:2px -4px 0}.bgrec .bgshopcards .bgt{height:82px}}
 
 /* C3 상대 줄 · 결과 시트 */
-.bgl{min-height:58px;transition:transform .1s}.bgl:active{transform:scale(.94)}
+.bgl{min-height:58px;padding:2px 1px 4px;gap:1px;transition:transform .1s}.bgl:active{transform:scale(.94)}
+.bgl img{width:28px;height:28px;margin:3px 0 4px}
+.bgl s,.bgl i{background:#0c1230b8;border-radius:5px;padding:0 2px;line-height:1.1}
 .bgl u{display:flex;gap:1px;text-decoration:none;font-size:9px;line-height:1;min-height:10px;margin-top:1px}.bgl u em{font-style:normal}
 .bgl.w{box-shadow:inset 0 -3px 0 #4cd07a}.bgl.l{box-shadow:inset 0 -3px 0 #ff5a4a}.bgl.t{box-shadow:inset 0 -3px 0 #9aa3c0}
 .bgl.me.w{box-shadow:inset 0 0 0 2px #ffd54f,inset 0 -4px 0 #4cd07a}.bgl.me.l{box-shadow:inset 0 0 0 2px #ffd54f,inset 0 -4px 0 #ff5a4a}.bgl.me.t{box-shadow:inset 0 0 0 2px #ffd54f,inset 0 -4px 0 #9aa3c0}
@@ -1538,7 +1564,7 @@ body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08
 .cbk{position:relative;overflow:hidden}
 .cbk::before,.flip .bk::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 28% 12%,#ffffff55,transparent 60%),linear-gradient(160deg,transparent 60%,#0000001f)}
 /* ===== 포커몬 ===== */
-.pk{min-height:100%;background:radial-gradient(120% 50% at 50% 0,#2f6b4f 0,#0000 70%),linear-gradient(180deg,#1d4a36,#0f2a1f);color:#f4f1e6;padding-bottom:14px;display:flex;flex-direction:column}
+.pk{min-height:100%;background:radial-gradient(120% 50% at 50% 0,#2f6b4f 0,#0000 70%),linear-gradient(180deg,#1d4a36,#0f2a1f);color:#f4f1e6;padding-bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
 .pktop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0f2a1fee;border-bottom:1px solid #ffffff22;font-size:13px}
 .pktop .bgbtn:last-child{margin-left:auto}.pkbadge b,.pkmoney b{font-size:16px;margin-left:2px}.pkmoney{color:#ffe27a}
 .pk-t{margin:12px 14px 6px;font-size:15px}
@@ -1591,7 +1617,7 @@ body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08
 .pkhand .pkc+.pkc{margin-left:var(--ov,-11px)}
 .pkpack .pkhand{margin-top:6px}
 .pkinfo{display:flex;justify-content:space-between;align-items:center;margin:4px 12px;font-size:12px;opacity:.9}
-.pksort{background:#ffffff1c;color:#fff;border:1px solid #ffffff30;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px}
+.pksort{background:#ffffff1c;color:#fff;border:1px solid #ffffff30;border-radius:999px;min-height:36px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px}
 .pkctl{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin:4px 12px 0}
 .pkbtn{border:0;border-radius:14px;padding:10px 0;font:inherit;font-size:17px;font-weight:bold;color:#fff;display:flex;flex-direction:column;align-items:center;line-height:1.15}
 .pkbtn small{font-size:11px;font-weight:normal;opacity:.85}.pkbtn.disc{background:#c0392b;box-shadow:0 3px 0 #7a1f17}.pkbtn.play{background:#2f80d1;box-shadow:0 3px 0 #1b4f86}
@@ -1714,9 +1740,6 @@ body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08
 .pki.k-stone{border-color:#c8b8ff99}.pki.k-tm{border-color:#9fd0ff99}
 /* 덱 보기 */
 .pkdeck-g{display:flex;flex-wrap:wrap;gap:8px 4px;max-height:52vh;overflow-y:auto;padding:4px 2px 10px;justify-content:center}
-.pknotes{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;display:flex;flex-direction:column;gap:6px;width:min(360px,calc(100vw - 32px));pointer-events:none}
-.pknote{background:#14241cf2;color:#fff;border:1px solid #ffd54f88;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4;text-align:center;box-shadow:0 6px 16px #0008;animation:pknote .25s}
-@keyframes pknote{from{opacity:0;transform:translateY(10px)}}
 /* 칸이 늘어나도 잘리지 않게: 동료가 먼저, 아이템은 자리가 없으면 아랫줄로. 동료가 아주 많으면 조금씩 작아짐 */
 .pkrow{flex-wrap:wrap;row-gap:4px}.pkjs{flex:1 1 auto;min-width:0;gap:3px}.pkis{flex:0 0 auto;margin-left:auto}
 .pkj{flex:0 1 50px;min-width:0;width:auto;height:auto;aspect-ratio:1}.pkj img{width:92%;height:92%;object-fit:contain}
@@ -1735,7 +1758,8 @@ body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08
 .pkplay .pkcm span{min-width:104px;font-size:32px;padding:5px 12px;box-shadow:0 3px 0 #0005}.pkplay .pkcm b{font-size:24px}
 .pkplay .pkhn{font-size:17px}.pkplay .pkhn.dim{font-size:14px}
 .pkplay .pkplayed .pktip{align-self:center}
-.pkplay>.pkplayed .pkc{zoom:1.2}
+.pkplay>.pkplayed .pkc{transform:scale(1.16);margin:0 5px}
+.pkplay>.pkplayed .pkc.up{transform:translateY(-8px) scale(1.16)}
 /* (C8) 포커몬 결과 시트 */
 .sheet.pkres{background:#1f2b3d;color:#fff;text-align:center}.sheet.pkres .big{display:flex;flex-direction:column;align-items:center;gap:4px}
 .sheet.pkres .big img{width:72px;height:72px;image-rendering:pixelated}.sheet.pkres .pkend-trophy{font-style:normal;font-size:52px}
@@ -1867,8 +1891,17 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .rgs-head{grid-template-columns:64px 1fr auto}.rgs-head:has(.rgs-asc){grid-template-columns:64px 1fr auto auto}.rgs-head img{width:88px;height:88px;margin:-16px -12px -14px -14px}
 
 /* 홈 정리: 모드 칸이 첫 화면에 보이도록 위쪽(풍경·트레이너 카드·다음 도전)을 줄임. 배지는 지금 지방 한 줄만 */
-.hero{height:96px}
 .mtile,.mtile.wide{min-height:96px}.mtile.wide{min-height:96px}
+.modes>.mtile:last-child:nth-child(odd){grid-column:1/-1;min-height:76px}
+.mtile .mt-art{right:-2px;top:-4px}.mtile .mt-art img{width:78px;height:78px}
+.mtile.th::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 38%,#00000066 100%);border-radius:inherit}
+.mtile .mt-txt{z-index:2}
+.hero{height:112px;overflow:hidden}
+.hero .bubble{top:4px;z-index:2;max-width:78%;padding:6px 12px;font-size:13.5px}
+.hero .walker{bottom:2px;z-index:1}
+.hero .walker img{transform:scale(1.08);max-height:74px;width:auto}
+.hero .walker img.wtr{width:58px;height:58px;transform:none}
+.topbar .sndbtn{min-width:40px;min-height:36px;justify-content:center}
 .tcard{padding:10px 12px 10px}
 .tcard .tc-top{position:absolute;top:8px;right:10px;z-index:2}.tcard .tc-top>span{display:none}
 .tcard .tc-main{margin-top:0}.tcard .tc-ava{width:60px;height:60px}
@@ -1888,7 +1921,7 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 @media (prefers-reduced-motion:reduce){.uiband{animation:none;transition:none}}
 
 /* 공통 위쪽 바 (UI.top) */
-.uitop{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 8px;padding-top:max(4px,env(safe-area-inset-top,0px));background:#141a33e6;color:#fff;position:sticky;top:0;z-index:20}
+.uitop{display:flex;align-items:center;gap:8px;min-height:calc(52px + env(safe-area-inset-top,0px));padding:max(4px,env(safe-area-inset-top,0px)) 8px 4px;background:#141a33e6;color:#fff;position:sticky;top:0;z-index:20}
 .uitop>button{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff14;color:#fff;font-size:20px;font-weight:800;display:grid;place-items:center;transition:transform .1s}
 .uitop>button:active{transform:scale(.92)}
 .uitop .uit-sp{flex:0 0 44px}
@@ -1918,9 +1951,10 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .mtile .mc{font-style:normal;flex:none;width:auto;max-width:34px;display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;font-size:12px;font-weight:900;color:#fff;box-shadow:0 0 0 2px #fff}
 .mtile .mc.live{background:#2e9e4f}.mtile .mc.mis{background:#3a6fd8;font-size:20px;line-height:0}.mtile .mc.new{background:#f2b705;color:#3a2a00}
 /* (B5) 전투 속도 버튼 */
-.uispd{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + var(--spd-b,12px));z-index:40;min-width:44px;height:44px;padding:0 8px;border-radius:12px;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:13px;font-weight:900;letter-spacing:-2px;transition:transform .1s}
+.uispd{position:fixed;right:max(10px,calc((100vw - 520px)/2 + 10px));bottom:calc(env(safe-area-inset-bottom,0px) + var(--spd-b,12px));z-index:40;min-width:44px;height:44px;padding:0 8px;border-radius:12px;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:13px;font-weight:900;letter-spacing:-2px;transition:transform .1s}
 .uispd:active{transform:scale(.92)}.uispd.fast{background:#1d5a33e6;border-color:#7dffa5}
-.uispd.inl{position:static;min-width:44px;height:auto;padding:inherit;border-radius:inherit;letter-spacing:-2px}
+.uispd.inl{position:static;right:auto;bottom:auto;min-width:42px;min-height:36px;height:auto;padding:5px 10px;border-radius:999px;border:1px solid #ffffff38;background:#ffffff1c;color:#fff;font-size:13px;font-weight:900;letter-spacing:-2px;display:inline-flex;align-items:center;justify-content:center}
+.uispd.inl.fast{background:#1d5a33e6;border-color:#7dffa5}
 .rgfield .uispd.fld{position:absolute;left:8px;top:48px;right:auto;bottom:auto;z-index:5;min-width:44px;height:36px;font-size:12px}
 
 /* ===== (B6) 색 변수표 — 색의 뜻은 하나 =====
@@ -2063,7 +2097,10 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .gd-mini{display:grid;grid-template-columns:repeat(8,1fr);width:96px;height:96px;border-radius:6px;overflow:hidden}
 .gd-mini i{display:block}.gd-mini .m0{background:#7fb069}.gd-mini .m1{background:#2f6b3a}.gd-mini .m2{background:#e3cf8f}.gd-mini .m3{background:#8a8f99}.gd-mini .m4{background:#3d8bd9}.gd-mini .m5{background:#111}.gd-mini .m6{background:#e8602c}.gd-mini .m7{background:#f4e9d0;box-shadow:inset 0 0 0 2px #c0563c}.gd-mini .m8{background:#ff7aa2}
 /* 전투판 */
-.gdb{padding-bottom:8px}
+.gdb{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+.gd-subbar{display:flex;align-items:center;gap:6px;margin:6px 8px 0}
+.gd-subbar .gd-bonus{flex:1;margin:0;justify-content:flex-start}
+.gd-subbar .uispd.inl{flex:none}
 .gd-bonus{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 8px 0;font-size:11.5px}.gd-bonus span{background:#ffffff14;border-radius:99px;padding:2px 8px}
 .gdboard{--cs:calc((min(100vw,460px) - 16px)/8);display:grid;grid-template-columns:repeat(8,var(--cs));grid-auto-rows:var(--cs);margin:8px auto 0;width:calc(var(--cs)*8);border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #0008,0 6px 16px #0007;background:#2b3a2b}
 .gdboard.pv{box-shadow:0 0 0 3px #ffd54a,0 6px 16px #0007}
@@ -2111,7 +2148,8 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .gd-card.on{background:#4fc3f733;box-shadow:inset 0 0 0 2px #4fc3f7}.gd-card.done{opacity:.6}.gd-card.down{background:#ffb30022}.gd-card.lost{opacity:.3}
 .gd-info{margin:8px 10px 0;padding:8px 10px;border-radius:10px;background:#0004;font-size:13px;line-height:1.45;min-height:40px}
 .gd-btns{display:flex;gap:6px;justify-content:center;margin:8px 8px 0;flex-wrap:wrap}
-.gd-btns .btn{flex:1;min-width:0;padding:10px 6px;font-size:13.5px}.gd-btns .btn.on{box-shadow:inset 0 0 0 2px #ffb347}
+.gd-btns .btn{flex:1;min-width:0;min-height:44px;padding:10px 6px;font-size:13.5px}.gd-btns .btn.on{box-shadow:inset 0 0 0 2px #ffb347}
+@media (max-height:740px){.gdboard{--cs:calc((min(100vw,460px,50dvh) - 16px)/8)}.gd-info{margin-top:6px;padding:6px 10px;min-height:34px}.gd-cards{margin-top:6px}.gd-btns{margin-top:6px}}
 .gdfoe .gdfh{display:flex;gap:10px;align-items:center}.gdfoe .gdfh img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}.gdfoe h3{margin:0}
 .gdres .gd-bl{list-style:none;padding:0;margin:8px 0;text-align:left}.gdres .gd-bl li{padding:3px 0}.gdres .gd-bl li.no{opacity:.6}
 .gd-lv{text-align:center;margin:20px 0 10px}.gd-lv img{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}.gd-lv h2{margin:4px 0}
@@ -2140,6 +2178,8 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .gdrecap{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:2px 0 6px;font-size:14px}.gdrecap b{font-size:17px}.gdrecap .b b{color:#2f7fd8}
 .gdrc-team img{width:32px;height:32px;image-rendering:pixelated}.gdrc-team img.lost{filter:grayscale(1);opacity:.55}
 </style>
+</head>
+<body>
 
 <div id="home" hidden>
   <div class="topbar"><div class="logo">포켓 아레나</div>
@@ -2495,10 +2535,10 @@ const MISSIONS={
   bgtier:{c:'bg',text:()=>'포켓몬 전장에서 6등급까지 올리기',goal:1,reward:{coins:50},event:'bgtier6'},
   bgbuy:{c:'bg',text:()=>'포켓몬 전장에서 포켓몬 25마리 사기',goal:25,reward:{coins:40},event:'bgbuy'},
   bgtype:{c:'bg',text:()=>'포켓몬 전장에서 같은 타입 5마리로 끝내기',goal:1,reward:{coins:60},event:'bgtype'},
-  /* 로그라이크 모험 */
-  rgwin:{c:'rogue',text:()=>'로그라이크 모험에서 전투 4번 이기기',goal:4,reward:{coins:50},event:'rgwin'},
-  rgelite:{c:'rogue',text:()=>'로그라이크 모험에서 강적 1번 이기기',goal:1,reward:{coins:60},event:'rgelite'},
-  rgboss:{c:'rogue',text:()=>'로그라이크 모험에서 보스 1번 이기기',goal:1,reward:{tickets:1},event:'rgboss'},
+  /* 포켓몬 로드 */
+  rgwin:{c:'rogue',text:()=>'포켓몬 로드에서 전투 4번 이기기',goal:4,reward:{coins:50},event:'rgwin'},
+  rgelite:{c:'rogue',text:()=>'포켓몬 로드에서 강적 1번 이기기',goal:1,reward:{coins:60},event:'rgelite'},
+  rgboss:{c:'rogue',text:()=>'포켓몬 로드에서 보스 1번 이기기',goal:1,reward:{tickets:1},event:'rgboss'},
   /* (D2) 포커몬 · 지킴이 · 드래프트 — 판 끝에서 한 번에 셈 */
   pk:{c:'pk',text:()=>'포커몬 1판 끝까지 하기',goal:1,reward:{coins:50},event:'pk'},
   pkround:{c:'pk',text:()=>'포커몬에서 상대 3명 이기기',goal:3,reward:{coins:50},event:'pkround'},
@@ -2729,6 +2769,7 @@ UI.openMode=(name,onClose)=>{if(UI.M.name===name){if(onClose)UI.M.onClose=onClos
 UI.closeMode=()=>{const M=UI.M;M.gen++;M.timers.forEach(clearTimeout);M.ivs.forEach(clearInterval);M.rafs.forEach(cancelAnimationFrame);
   M.offs.forEach(f=>{try{f();}catch(e){console.warn('mode off',e);}});M.timers.clear();M.ivs.clear();M.rafs.clear();M.offs=[];
   const cb=M.onClose;M.onClose=null;M.name=null;UI.mode=null;M.waits.clear();
+  document.querySelectorAll('.showcase').forEach(e=>e.remove());
   if(cb)try{cb();}catch(e){console.warn('mode close',e);}};
 UI.later=(fn,ms)=>{const M=UI.M,g=M.gen;const id=setTimeout(()=>{M.timers.delete(id);if(g===M.gen)fn();},ms);M.timers.add(id);return id;};
 UI.every=(fn,ms)=>{const id=setInterval(fn,ms);UI.M.ivs.add(id);return id;};
@@ -3161,10 +3202,10 @@ function spawnFx(list,rects,dexOf={}){
   document.querySelectorAll('#game .unit').forEach(el=>{if(!rects[el.dataset.t]){el.classList.add('enter');SND.cry(boardDex()[el.dataset.t]);const r=el.getBoundingClientRect();setTimeout(()=>{ring(r.left+r.width/2,r.top+r.height*.8,'#fbf5e6',110);},REDUCED?0:260);}});
 }
 /* 상태를 바꾸는 모든 동작은 이 함수를 거친다: 바꾸기 → 다시 그리기 → 효과 */
-function act(fn){const rects=snapshotRects(),dexOf=boardDex();const r=fn();const list=G.fx;G.fx=[];render();spawnFx(list,rects,dexOf);
+function act(fn){const g=G,rects=snapshotRects(),dexOf=boardDex();const r=fn();const list=G.fx;G.fx=[];render();spawnFx(list,rects,dexOf);
   if(G.puzzle&&!G.over)puzzleJudge('act');
-  if(G.lastEvent){const e=G.lastEvent;G.lastEvent=null;setTimeout(()=>banner(e.text),700);}
-  if(G.over)setTimeout(showResult,900);return r;}
+  if(G.lastEvent){const e=G.lastEvent;G.lastEvent=null;setTimeout(()=>{if(G===g)banner(e.text);},700);}
+  if(G.over)setTimeout(()=>{if(G===g)showResult();},900);return r;}
 /* 돌진: 공격력이 클수록 뒤로 크게 젖혔다가 세게 부딪친다 */
 async function lunge(fromT,toT){
   const a=document.querySelector(`#game [data-t="${fromT}"]`),b=document.querySelector(`#game [data-t="${toT}"]`);
@@ -3409,22 +3450,31 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#layer').innerHTML)clo
 
 const PAUSE=REDUCED?150:700;
 async function aiTurn(){
+  const g=G,dead=()=>!G||G!==g||G.over;
+  if(dead())return;
   G.busy=true;
   banner(`${foeTitle()}의 턴`);
   act(()=>startTurn('ai'));
   await sleep(UI.t(PAUSE+200));
-  for(let k=0;k<40&&!G.over;k++){
+  if(dead())return;
+  for(let k=0;k<40&&!dead();k++){
     const a=aiNextAction('ai');if(!a)break;
     if(a.type==='play'){const h=G.ai.hand[a.i];if(h&&h.id!=='coin')await showcase(CARDS[h.id],`${foeTitle()}의 카드`,a.t);}
+    if(dead())return;
     if(a.type==='skill')await showSkill(PA.SKILLS[G.ai.skill]||PA.SKILLS.neutral,`${foeTitle()}의 트레이너 기술`,a.t);
+    if(dead())return;
     if(a.type==='attack')await lunge('u:'+a.uid,a.t);
+    if(dead())return;
     if(!act(()=>doAction('ai',a)))break;
     await sleep(UI.t(PAUSE));
+    if(dead())return;
   }
+  if(dead())return;
   if(!G.over)act(()=>PA.endTurn('ai'));
-  if(G.puzzle&&!G.over){puzzleJudge('foe');if(G.over||(G.myTurns||1)>=(G.puzzle.turns||1)){G.busy=false;render();if(G.over)setTimeout(showResult,500);return;}}
-  if(G.over)return;
+  if(G.puzzle&&!G.over){puzzleJudge('foe');if(G.over||(G.myTurns||1)>=(G.puzzle.turns||1)){G.busy=false;render();if(G.over)setTimeout(()=>{if(G===g)showResult();},500);return;}}
+  if(dead())return;
   await sleep(UI.t(250));
+  if(dead())return;
   banner(G.puzzle&&(G.puzzle.turns||1)>1?`내 턴! (${(G.myTurns||1)+1}/${G.puzzle.turns})`:'내 턴!');
   act(()=>startTurn('me'));if(G.puzzle&&typeof advTurnHud==='function')advTurnHud();
   G.busy=false;render();
@@ -3445,6 +3495,7 @@ function startBattle(gym,level=1,run=null){
   {const h=$('#advHud');if(h)h.hidden=true;}
   const d=SAVE.decks[SAVE.active];
   if(!d||!deckCheck(d.list).ok){showHome('decks');toast('대전에 쓸 덱이 완성되지 않았어요. 덱 탭에서 30장을 채워 주세요.','warn');return;}
+  UI.openMode('cb',()=>{G=null;});
   closeLayer();$('#home').hidden=true;$('#editor').hidden=true;$('#game').hidden=false;
   const L=PA.LEVELS[level-1];
   const first=newGame(d.list,{...gym,list:PA.gymDeck(gym,level),smart:L.smart},{meSmart:2,aiBonus:run?leagueBonus(gym,level):PA.gymBonus(gym,level)});
@@ -3464,7 +3515,7 @@ function setField(gym){
   const [img,gc,ratio]=styField()||FIELDS[gym.id]||['meadow','#9cb780',500/753],g=$('#game');
   g.style.setProperty('--bgimg',`url(bg/${img}.png)`);g.style.setProperty('--gc',gc);
   document.body.style.setProperty('--gc',gc);document.body.classList.add('battle');
-  const fit=()=>g.style.setProperty('--sh',Math.round(g.clientWidth*ratio)+'px');fit();
+  const fit=()=>{g.style.setProperty('--sh',Math.round(g.clientWidth*ratio)+'px');if(G&&!g.hidden)fitBattleHand();};fit();
   window.removeEventListener('resize',setField.fit||(()=>{}));setField.fit=fit;window.addEventListener('resize',fit);
 }
 /* ============================================================
@@ -3678,19 +3729,22 @@ function showMulligan(first,done){
     closeLayer();G.busy=false;render();done();};
 }
 async function showSkill(sk,who,target){
-  SND.card();const d=document.createElement('div');d.className='showcase';
+  const g=G;SND.card();const d=document.createElement('div');d.className='showcase';
   d.innerHTML=`<div class="sc-who">${esc(who)}</div><div class="skbig">${sk.icon}<b>${sk.n}</b></div><div class="sc-tx">${esc(sk.text)}</div>`;
   document.body.append(d);const tEl=target&&document.querySelector(`#game [data-t="${target}"]`);if(tEl)tEl.classList.add('aimed');
-  await sleep(REDUCED?500:1200);d.classList.add('out');setTimeout(()=>d.remove(),260);if(tEl)tEl.classList.remove('aimed');await sleep(120);
+  await sleep(REDUCED?500:1200);
+  if(tEl)tEl.classList.remove('aimed');if(G!==g){d.remove();return;}
+  d.classList.add('out');setTimeout(()=>d.remove(),260);await sleep(120);
 }
 /* 상대가 낸 카드를 화면 가운데 크게 보여 준다 (무슨 효과인지 읽을 수 있게) */
 async function showcase(c,who,target){
-  SND.card();const d=document.createElement('div');d.className='showcase';
+  const g=G;SND.card();const d=document.createElement('div');d.className='showcase';
   d.innerHTML=`<div class="sc-who">${esc(who)}</div>${cardFace(c,{w:120,fin:null})}<div class="sc-tx">${esc(cardText(c)||(c.kind==='pokemon'?`공격 ${c.atk} · 체력 ${c.hp}`:c.name))}</div>`;
   document.body.append(d);
   const tEl=target&&document.querySelector(`#game [data-t="${target}"]`);if(tEl)tEl.classList.add('aimed');
   await sleep(REDUCED?500:1400);
-  d.classList.add('out');setTimeout(()=>d.remove(),260);if(tEl)tEl.classList.remove('aimed');
+  if(tEl)tEl.classList.remove('aimed');if(G!==g){d.remove();return;}
+  d.classList.add('out');setTimeout(()=>d.remove(),260);
   await sleep(120);
 }
 
@@ -4653,10 +4707,10 @@ function rgBar(hp,max,block,key,o){const pct=v=>Math.max(0,Math.min(100,v/max*10
   const ov=o?`${o.blk>0?`<u class="ovb" style="left:${pct(hp)}%;width:${pct(hp+o.blk)-pct(hp)}%"></u>`:''}${o.loss>0?`<u class="ovr" style="left:${pct(hp-o.loss)}%;width:${pct(hp)-pct(hp-o.loss)}%"></u>`:''}${o.loss2!=null&&o.loss2!==o.loss?`<u class="ovg" style="left:${pct(hp-o.loss2)}%"></u>`:''}`:'';
   return `<div class="rgbar${block?' blk':''}">${prev>hp?`<b class="gh" style="width:${pct(prev)}%" data-to="${pct(hp)}%"></b>`:''}<i style="width:${pct(hp)}%"></i>${ov}<span>${Math.max(0,hp)}/${max}</span>${block?`<em class="rgblk">🛡️${block}</em>`:''}</div>`;}
 function rgGhosts(R){const g=R.querySelectorAll('.rgbar .gh');if(g.length)UI.later(()=>g.forEach(x=>x.style.width=x.dataset.to),420);}
-function rgTop(run){const head=`${run.name}${run.asc?` · 🔥${run.asc}`:''}${run.easyFights>0?` · 🛡️${run.easyFights}`:''}`;
+function rgTop(run,combat){const head=`${run.name}${run.asc?` · 🔥${run.asc}`:''}${run.easyFights>0?` · 🛡️${run.easyFights}`:''}`;
   return UI.top({chips:[{k:'rg-hp',ic:'hp',v:`${run.hp}/${run.maxHp}`,n:run.hp},{k:'rg-coin',ic:'coin',v:run.coins,n:run.coins},{k:'rg-fl',ic:'floor',v:`${run.act}막 ${run.floor}층`}],head,
     back:()=>{save();rgExit();},menu:[{ic:'📜',t:'전투 기록',fn:()=>rgLogSheet()},{ic:'🃏',t:`덱 ${run.deck.length}장`,fn:()=>rgDeckView(RGS().run)},{ic:'📖',t:'도감',fn:rgEncyclopedia},UI.sndItem()]})
-  +`<div class="rgrelbar" role="button" tabindex="0" aria-label="지닌 물건 보기">${rgMonImg(run)}<button type="button" class="rgdeck">🃏 ${run.deck.length}</button>${run.relics.length?`<small>지닌 물건</small>${run.relics.map(r=>`<i class="r-${RG.RELICS[r].r}">${rgIc(r)}</i>`).join('')}`:''}</div>`;}
+  +`<div class="rgrelbar" role="button" tabindex="0" aria-label="지닌 물건 보기"><div class="rgrel-scroll">${rgMonImg(run)}<button type="button" class="rgdeck">🃏 ${run.deck.length}</button>${run.relics.length?`<small>지닌 물건</small>${run.relics.map(r=>`<i class="r-${RG.RELICS[r].r}">${rgIc(r)}</i>`).join('')}`:''}</div>${combat?`<div class="rgrel-acts"><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button>${UI.speedBtn().replace('class="uispd"','class="uispd inl"')}</div>`:''}</div>`;}
 /* 지닌 물건 그림: 원작 도트 아이템 (이모지는 그림이 없을 때만). 저장되는 글줄에는 ⟦id⟧ 표시만 넣고 보여 줄 때 그림으로 바꿈 */
 const rgIc=id=>`<img class="rlc" src="${itm('relic-'+id)}" alt="${(RG.RELICS[id]||{}).name||''}">`;
 const rgIcTok=h=>String(h).replace(/⟦([a-z0-9]+)⟧/g,(m,id)=>RG.RELICS[id]?rgIc(id):'');
@@ -4809,12 +4863,12 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
     <div class="rgfi">${f.boss?'<i class="rgcrown">👑 보스</i>':''}<b>${f.name}</b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block,'f'+i)}</div>${f.gim&&f.hp>0?rgGimBadges(f,i,fc2&&fc2.badges[i]):''}<div class="rgsts" data-st="f${i}">${rgStIcons(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`;}).join('');
   const ls=fc?fc.loss:0,ls2=fc2?fc2.loss:null,blkNow=inc?inc.blk:h.block;
   const incTag=fc&&(ls>0||inc&&inc.atk>0)?`<span class="rginc${ls>0?'':' safe'}" title="이번 적 차례에 받을 피해">${ls>0?`⚔️ 받을 피해 <b>${ls}</b>`:'🛡️ 모두 막아요'}${ls2!=null&&ls2!==ls?`<s class="rgaft">→ ${ls2}</s>`:''}</span>`:(ls2>0?`<span class="rginc"><s class="rgaft">→ ${ls2}</s></span>`:'');
-  const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button>${UI.speedBtn().replace('class="uispd"','class="uispd fld"')}<div class="rgfoes">${foes}</div>
+  const R=rgShow(`<div class="rgcombat">${rgTop(run,true)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><div class="rgfoes">${foes}</div>
     <div class="rghero"><div class="rgstand me${h.tf&&h.gimmick==='fury'?' rage':''}">${rgMonImg({...run,dex:h.dex},'',true)}</div><div class="rgh-info"><div class="rgh-name"><b>${h.name}</b>${incTag}</div>${rgBar(h.hp,h.maxHp,h.block,'h',{loss:ls,blk:blkNow,loss2:ls2})}${rgGimmick(h)}<div class="rgsts" data-st="h">${rgStIcons(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
     <div class="rgdock">${RGU&&!RGbusy&&RG.undoOk(RGU.s)?'<button type="button" class="rgundo" aria-label="되돌리기">↶ 되돌리기</button>':''}<div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 뽑을 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ 버림 <b>${C.discard.length}</b></button><button type="button" class="btn go rgend${!RGbusy&&!C.hand.some((c,i)=>RG.canPlay(i))?' ready':''}" ${RGbusy?'disabled':''}>턴 끝</button></div>
     <p class="rghint">${rgSelHint()}</p>
     <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div></div></div>`);
-  rgBindTop(R);rgGhosts(R);R.querySelector('.rglogbtn').onclick=rgLogSheet;
+  rgBindTop(R);rgGhosts(R);const lb=R.querySelector('.rglogbtn');if(lb)lb.onclick=e=>{e.stopPropagation();rgLogSheet();};
   // [C7] 꾹 누르면 크게 (0.45초) — 그 뒤 손을 떼도 카드는 안 골라짐
   R.querySelectorAll('.rghand [data-ci]').forEach(b=>{let t=null;const stop=()=>{clearTimeout(t);t=null;};b.addEventListener('pointerdown',()=>{stop();t=setTimeout(()=>{t=null;b.dataset.lp='1';rgCardZoom(C.hand[+b.dataset.ci]);},450);});
     ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));b.addEventListener('contextmenu',e=>e.preventDefault());});
@@ -5559,7 +5613,7 @@ let PKsel=[],PKsort='rank',PKbusy=false,PKtip=null;
 let PKskip=false; // (G5) 점수 세는 동안 누르면 끝으로
 const pkWait=ms=>PKskip?Promise.resolve():UI.wait(UI.t(ms)); // (C8) 나가면 멈춤
 const pkFmt=n=>Math.floor(n).toLocaleString('ko-KR');
-function pkShow(html){UI.openMode('pk',()=>{PKbusy=false;});const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.querySelectorAll('.pkhand').forEach(pkFitHand);fixImgs();SND.music('route');return R;}
+function pkShow(html){UI.openMode('pk',()=>{PKbusy=false;});const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.querySelectorAll('.pkhand').forEach(pkFitHand);UI.on(window,'resize',()=>R.querySelectorAll('.pkhand').forEach(pkFitHand));fixImgs();SND.music('route');return R;}
 // 손패가 몇 장이든 화면 너비 안에 들어가게 카드 겹침을 정한다 (8장 → 살짝, 10장 이상 → 더 많이)
 function pkFitHand(el){const n=el.querySelectorAll('.pkc').length;if(n<2)return;const cw=el.querySelector('.pkc').offsetWidth||58,w=el.clientWidth-16;
   const step=Math.min(cw+4,(w-cw)/(n-1));el.style.setProperty('--ov',Math.min(4,step-cw)+'px');}
@@ -6221,10 +6275,10 @@ function gdBattle(){UI.openMode('gd');const r=GDS().run,B=r.battle;if(!B)return 
     btns=`${gdUndoOk(B)&&GDU.undo.id===sel.id&&!sel.acted?'<button type="button" class="btn gdundo" id="gdUndo" aria-label="이동 되돌리기">↶</button>':''}${!sel.acted&&!sel.down?`<button type="button" class="btn${GDU.mode==='tg'?' on':''}" id="gdMode">${GDU.mode==='tg'?'🦶 이동':'✨ '+sk.name}</button>`:''}<button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
   else{info=B.phase==='player'?'내 포켓몬을 눌러 움직이고 기술을 쓰세요. 적이나 칸을 누르면 설명이 나와요.':'';btns=`<button type="button" class="btn" id="gdReset" ${B.resetLeft?'':'disabled'}>↺ 처음부터 다시 (${B.resetLeft})</button><button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
   const R=gdShow(`<div class="bg gd gdb">${gdTop(`${g.name}${B.boss?' 👑':''}`,{chips:[{k:'gd-en',ic:'⚡',v:`${S.energy}/${GD.R.energyMax}`,n:S.energy},{k:'gd-turn',ic:'turn',v:tl},{k:'gd-st',ic:'star',v:r.stars,n:r.stars}]})}
-    <div class="gd-bonus">${B.bonus.map(b=>`<span>⭐ ${GD.BONUS[b.k].text(b.n)}</span>`).join('')}</div>
+    <div class="gd-subbar"><div class="gd-bonus">${B.bonus.map(b=>`<span>⭐ ${GD.BONUS[b.k].text(b.n)}</span>`).join('')}</div>${UI.speedBtn().replace('class="uispd"','class="uispd inl"')}</div>
     <div class="gdboard${GDU.prev?' pv':''}" style="--bgimg:url(bg/${g.bg}.png)">${gdCells(S,o)}</div>
     <div class="gd-cards">${cards}</div>
-    <div class="gd-info">${info}</div><div class="gd-btns">${btns}</div>${UI.speedBtn()}</div>`);
+    <div class="gd-info">${info}</div><div class="gd-btns">${btns}</div></div>`);
   gdBind(R);
   R.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const[x,y]=b.dataset.c.split(',').map(Number);gdTap(x,y);});
   R.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{const u=B.units.find(x=>x.id===+b.dataset.mc);if(!u||u.gone)return;if(B.phase==='deploy'){GDU.sel=u.id;gdBattle();return;}gdSelect(u);});
@@ -6365,3 +6419,5 @@ UI.bindSpeed($("#game"));document.querySelectorAll("[data-ic]").forEach(e=>{e.in
 window.__arena={saveCode,saveCodeShort,saveUncode,saveExport,saveImport,soundSheet,saveNow,rgDaySheet,bgDayItem,gdDayItem,pkNew,rgStartRun,rgEnd,RGS,bgNextUnl,pkNextUnl,PKS,missionEvent,ensureDaily,claimMission,rerollMission,MISSIONS,rgRunCoin,rgRecBoard,bgRecBoard,pkRecBoard,gdRecBoard,rgLogSheet,bgLogSheet,bgFightLines,bgDmgParts,pkLogSheet,arLogSheet,gdLogSheet,arResult,gdAfter,UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkOver,pkWon,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();
 </script>
+</body>
+</html>

@@ -209,19 +209,22 @@ function showMulligan(first,done){
     closeLayer();G.busy=false;render();done();};
 }
 async function showSkill(sk,who,target){
-  SND.card();const d=document.createElement('div');d.className='showcase';
+  const g=G;SND.card();const d=document.createElement('div');d.className='showcase';
   d.innerHTML=`<div class="sc-who">${esc(who)}</div><div class="skbig">${sk.icon}<b>${sk.n}</b></div><div class="sc-tx">${esc(sk.text)}</div>`;
   document.body.append(d);const tEl=target&&document.querySelector(`#game [data-t="${target}"]`);if(tEl)tEl.classList.add('aimed');
-  await sleep(REDUCED?500:1200);d.classList.add('out');setTimeout(()=>d.remove(),260);if(tEl)tEl.classList.remove('aimed');await sleep(120);
+  await sleep(REDUCED?500:1200);
+  if(tEl)tEl.classList.remove('aimed');if(G!==g){d.remove();return;}
+  d.classList.add('out');setTimeout(()=>d.remove(),260);await sleep(120);
 }
 /* 상대가 낸 카드를 화면 가운데 크게 보여 준다 (무슨 효과인지 읽을 수 있게) */
 async function showcase(c,who,target){
-  SND.card();const d=document.createElement('div');d.className='showcase';
+  const g=G;SND.card();const d=document.createElement('div');d.className='showcase';
   d.innerHTML=`<div class="sc-who">${esc(who)}</div>${cardFace(c,{w:120,fin:null})}<div class="sc-tx">${esc(cardText(c)||(c.kind==='pokemon'?`공격 ${c.atk} · 체력 ${c.hp}`:c.name))}</div>`;
   document.body.append(d);
   const tEl=target&&document.querySelector(`#game [data-t="${target}"]`);if(tEl)tEl.classList.add('aimed');
   await sleep(REDUCED?500:1400);
-  d.classList.add('out');setTimeout(()=>d.remove(),260);if(tEl)tEl.classList.remove('aimed');
+  if(tEl)tEl.classList.remove('aimed');if(G!==g){d.remove();return;}
+  d.classList.add('out');setTimeout(()=>d.remove(),260);
   await sleep(120);
 }
 

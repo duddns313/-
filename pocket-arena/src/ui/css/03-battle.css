@@ -1,5 +1,5 @@
 /* ---------- 대전 ---------- */
-#game{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding-block:6px}
+#game{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top,0px)) 0 max(4px,env(safe-area-inset-bottom,0px))}
 .tbar{display:flex;align-items:center;gap:8px;background:var(--felt);border:2px solid var(--felt-line);border-radius:12px;padding:6px 8px;min-height:50px;position:relative}
 .face{display:flex;align-items:center;gap:6px;min-width:0;flex:1;border-radius:9px;padding:2px 4px}
 .face .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

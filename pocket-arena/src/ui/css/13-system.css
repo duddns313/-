@@ -125,8 +125,17 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .rgs-head{grid-template-columns:64px 1fr auto}.rgs-head:has(.rgs-asc){grid-template-columns:64px 1fr auto auto}.rgs-head img{width:88px;height:88px;margin:-16px -12px -14px -14px}
 
 /* 홈 정리: 모드 칸이 첫 화면에 보이도록 위쪽(풍경·트레이너 카드·다음 도전)을 줄임. 배지는 지금 지방 한 줄만 */
-.hero{height:96px}
 .mtile,.mtile.wide{min-height:96px}.mtile.wide{min-height:96px}
+.modes>.mtile:last-child:nth-child(odd){grid-column:1/-1;min-height:76px}
+.mtile .mt-art{right:-2px;top:-4px}.mtile .mt-art img{width:78px;height:78px}
+.mtile.th::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 38%,#00000066 100%);border-radius:inherit}
+.mtile .mt-txt{z-index:2}
+.hero{height:112px;overflow:hidden}
+.hero .bubble{top:4px;z-index:2;max-width:78%;padding:6px 12px;font-size:13.5px}
+.hero .walker{bottom:2px;z-index:1}
+.hero .walker img{transform:scale(1.08);max-height:74px;width:auto}
+.hero .walker img.wtr{width:58px;height:58px;transform:none}
+.topbar .sndbtn{min-width:40px;min-height:36px;justify-content:center}
 .tcard{padding:10px 12px 10px}
 .tcard .tc-top{position:absolute;top:8px;right:10px;z-index:2}.tcard .tc-top>span{display:none}
 .tcard .tc-main{margin-top:0}.tcard .tc-ava{width:60px;height:60px}
@@ -146,7 +155,7 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 @media (prefers-reduced-motion:reduce){.uiband{animation:none;transition:none}}
 
 /* 공통 위쪽 바 (UI.top) */
-.uitop{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 8px;padding-top:max(4px,env(safe-area-inset-top,0px));background:#141a33e6;color:#fff;position:sticky;top:0;z-index:20}
+.uitop{display:flex;align-items:center;gap:8px;min-height:calc(52px + env(safe-area-inset-top,0px));padding:max(4px,env(safe-area-inset-top,0px)) 8px 4px;background:#141a33e6;color:#fff;position:sticky;top:0;z-index:20}
 .uitop>button{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff14;color:#fff;font-size:20px;font-weight:800;display:grid;place-items:center;transition:transform .1s}
 .uitop>button:active{transform:scale(.92)}
 .uitop .uit-sp{flex:0 0 44px}
@@ -176,9 +185,10 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .mtile .mc{font-style:normal;flex:none;width:auto;max-width:34px;display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;font-size:12px;font-weight:900;color:#fff;box-shadow:0 0 0 2px #fff}
 .mtile .mc.live{background:#2e9e4f}.mtile .mc.mis{background:#3a6fd8;font-size:20px;line-height:0}.mtile .mc.new{background:#f2b705;color:#3a2a00}
 /* (B5) 전투 속도 버튼 */
-.uispd{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + var(--spd-b,12px));z-index:40;min-width:44px;height:44px;padding:0 8px;border-radius:12px;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:13px;font-weight:900;letter-spacing:-2px;transition:transform .1s}
+.uispd{position:fixed;right:max(10px,calc((100vw - 520px)/2 + 10px));bottom:calc(env(safe-area-inset-bottom,0px) + var(--spd-b,12px));z-index:40;min-width:44px;height:44px;padding:0 8px;border-radius:12px;border:1px solid #ffffff55;background:#000a;color:#fff;font-size:13px;font-weight:900;letter-spacing:-2px;transition:transform .1s}
 .uispd:active{transform:scale(.92)}.uispd.fast{background:#1d5a33e6;border-color:#7dffa5}
-.uispd.inl{position:static;min-width:44px;height:auto;padding:inherit;border-radius:inherit;letter-spacing:-2px}
+.uispd.inl{position:static;right:auto;bottom:auto;min-width:42px;min-height:36px;height:auto;padding:5px 10px;border-radius:999px;border:1px solid #ffffff38;background:#ffffff1c;color:#fff;font-size:13px;font-weight:900;letter-spacing:-2px;display:inline-flex;align-items:center;justify-content:center}
+.uispd.inl.fast{background:#1d5a33e6;border-color:#7dffa5}
 .rgfield .uispd.fld{position:absolute;left:8px;top:48px;right:auto;bottom:auto;z-index:5;min-width:44px;height:36px;font-size:12px}
 
 /* ===== (B6) 색 변수표 — 색의 뜻은 하나 =====

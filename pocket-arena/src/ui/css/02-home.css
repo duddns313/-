@@ -1,6 +1,6 @@
 /* ---------- 홈 ---------- */
 #home{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;gap:8px;padding-block:10px 6px}
+.topbar{display:flex;align-items:center;gap:8px;padding-block:max(10px,env(safe-area-inset-top,0px)) 6px}
 .topbar .logo{font-family:var(--font-num);font-size:24px;flex:1;letter-spacing:.03em;display:flex;align-items:center;gap:8px}
 .topbar .logo::before{content:"";width:22px;height:22px;border-radius:50%;flex:none;
   background:radial-gradient(circle at 50% 50%,#fbf5e6 0 3px,#22261f 3px 5px,transparent 5px),linear-gradient(#dd4639 0 46%,#22261f 46% 54%,#fbf5e6 54%);box-shadow:0 0 0 2px #22261f}

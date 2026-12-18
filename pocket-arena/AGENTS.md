@@ -54,7 +54,7 @@ python3 -m http.server 8080     # → 브라우저에서 http://localhost:8080
 
 ## 휴대폰으로 하기
 지금까지는 Claude의 아티팩트 링크로 했다. 여기서 고친 내용은 그 링크에 자동으로 반영되지 않는다.
-폰으로 하려면 GitHub 저장소 설정 → Pages → 브랜치 `main` 을 켠다. 그러면 주소는
+폰으로 하려면 GitHub 저장소 설정 → Pages → 브랜치 `pocket-arena` 를 고른다. 그러면 주소는
 `https://duddns313.github.io/-/pocket-arena/` 가 된다.
 (클라우드 저장·기록 쌓기는 아티팩트에서만 되고, 여기서는 폰 안에 저장된다.)
 

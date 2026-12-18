@@ -260,9 +260,12 @@ function rgStarterPick(){rgSyncLocks();
       <div class="rgs-axes">${ax.map((a,i)=>`<span class="${i>=3?'new':''}">${a[0]} ${a[1]}</span>`).join('')}</div></button>`;};
   const L=openLayer(`<div class="sheet rgsheet"><h3>함께 오를 포켓몬</h3><p class="muted">3막 · 막마다 지역을 골라요 · 보스를 이기면 진화</p>
   <div class="rgstarters">${RG.STARTERS.map(card).join('')}</div>
-  <div class="btns"><button type="button" class="btn" data-close>닫기</button><button type="button" class="btn" id="rgUnl">🔓 해금 목록</button>${(RGS().history||[]).length?'<button type="button" class="btn" id="rgHist">📜 기록</button>':''}<button type="button" class="btn" id="rgRb" aria-label="기록판">📊</button></div></div>`);
-  L.querySelector('#rgUnl').onclick=()=>rgUnlockSheet();L.querySelector('#rgRb').onclick=()=>rgRecBoard();const hb=L.querySelector('#rgHist');if(hb)hb.onclick=()=>rgHistory();
+  <div class="btns"><button type="button" class="btn" data-close>닫기</button><button type="button" class="btn" id="rgUnl">🔓 해금 목록</button>${(RGS().history||[]).length?'<button type="button" class="btn" id="rgHist">📜 기록</button>':''}<button type="button" class="btn" id="rgRb" aria-label="기록판">📊</button><button type="button" class="btn" id="rgDay" aria-label="오늘의 씨앗">📅</button></div></div>`);
+  L.querySelector('#rgUnl').onclick=()=>rgUnlockSheet();L.querySelector('#rgRb').onclick=()=>rgRecBoard();L.querySelector('#rgDay').onclick=()=>rgDaySheet();const hb=L.querySelector('#rgHist');if(hb)hb.onclick=()=>rgHistory();
   L.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{closeLayer();const sid=b.dataset.s;if(rgAscMax(sid)>0)rgAscPick(sid);else rgStartRun(sid,0);});}
+/* (F9) 오늘의 씨앗: 날짜로 동료·지도가 정해진 한 판(도전 0단계) */
+function rgDaySheet(){const S=RG.STARTERS,st=S[UI.daySeed('rg')%S.length];
+  UI.daySheet({m:'rg',title:'포켓몬 로드',how:`오늘의 동료 <b>${st.name}</b> · 도전 0단계 · 오늘은 누구나 같은 지도예요.`,start:(seed,day)=>{closeLayer();rgStartRun(S[seed%S.length].id,0,seed,day);}});}
 /* (D1) 기록판: 시작 동료 × 도전 단계 */
 function rgRecBoard(){const r=RGS();UI.recBoard({m:'rg',title:'로드 기록판',sub:'시작 동료 × 도전 단계 · 칸을 누르면 최고 기록',
   rows:RG.STARTERS.map(s=>({id:s.id,name:s.name,img:spr(s.dex)})),cols:RG.ASC.map((_,i)=>({id:i,t:i?'🔥'+i:'기본'})),
@@ -289,7 +292,7 @@ function rgHistoryOne(h){const s=RG.STARTERS.find(x=>x.id===h.s)||RG.STARTERS[0]
   L.querySelector('#rgH1back').onclick=rgHistory;const lb=L.querySelector('#rgH1log');if(lb)lb.onclick=()=>rgLogSheet({name:s.name,logs:h.logs});}
 /* 도전 단계: 3막을 깰 때마다 그 포켓몬의 다음 단계가 열린다 */
 const rgAscMax=sid=>(RGS().ascMax||{})[sid]||0;
-function rgStartRun(sid,asc){const r=RGS();r.run=RG.newRun(sid,Date.now()%1e9,asc);r.run.shiny=rgShinyOn(sid);r.stats.runs++;r.ascLast=Object.assign(r.ascLast||{},{[sid]:asc});save();SND.cry(r.run.dex);rgBlessing();}
+function rgStartRun(sid,asc,seed,day){const r=RGS();r.run=RG.newRun(sid,seed||Date.now()%1e9,asc);if(day)r.run.day=day;r.run.shiny=rgShinyOn(sid);r.stats.runs++;r.ascLast=Object.assign(r.ascLast||{},{[sid]:asc});save();SND.cry(r.run.dex);rgBlessing();}
 function rgAscPick(sid){const st=RG.STARTERS.find(x=>x.id===sid),max=rgAscMax(sid);let cur=Math.min(max,(RGS().ascLast||{})[sid]??max);
   const draw=()=>{const L=openLayer(`<div class="sheet rgsheet"><h3>🔥 도전 단계 — ${st.name}</h3><p class="muted">단계가 높을수록 어렵고, 탐험 점수가 단계마다 +10% 늘어요.</p>
     <div class="rgasc-sel"><button type="button" class="btn" id="rgAm" ${cur<=0?'disabled':''}>−</button><b>${cur?`${cur}단계`:'기본'}</b><button type="button" class="btn" id="rgAp" ${cur>=max?'disabled':''}>+</button></div>
@@ -561,7 +564,7 @@ function rgRecap(run){const m=run.map,vis=(run.visited||[]).map(id=>m&&m.nodes[i
   const A=RG.AXES[run.starter]||{},cnt=Object.keys(A).map(k=>[k,rgAxCount(run,k)]).sort((a,b)=>b[1]-a[1])[0];
   const ax=cnt&&cnt[1]>0?`<div class="rgrc-ax" style="--ax:${RG_AXCOL[Object.keys(A).indexOf(cnt[0])]}">${A[cnt[0]][0]} ${A[cnt[0]][1]} <b>${cnt[1]}</b></div>`:'';
   return path||ax?`<div class="rgrecap">${path?`<div class="rgrc-path">${path}</div>`:''}${ax}</div>`:'';}
-function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(win)r.stats.clears++;r.run=null;
+function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(run.day)UI.dayRec('rg',run.day,rgFloors(run)+(win?100:0),`${run.name} · ${rgFloors(run)}층${win?' · 완주':''}`);if(win)r.stats.clears++;r.run=null;
   /* 판 기록(최근 15판): 밸런스 점검 때 실제 플레이와 시뮬레이터를 비교하려고 남긴다 */
   (r.history||(r.history=[])).push({t:Date.now(),s:run.starter,win:!!win,act:run.act||1,map:run.mapId,floor:run.floor,hp:run.hp,max:run.maxHp,deck:run.deck.map(c=>c.id+(c.up?'+':'')),relics:run.relics,bless:run.bless||null,coins:run.coins,asc:run.asc||0,score:RG.runScore(run,win).total,killer:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,fights:run.flog||[],logs:run.logs||[]});{const h=r.history[r.history.length-1];UI.recAdd('rg',h.s,h.asc,{win:h.win,v:h.score,t:`점수 ${h.score}`});}r.history.slice(0,-3).forEach(x=>delete x.logs);if(r.history.length>15)r.history.shift();
   statLog({m:'rg',s:run.starter,w:win?1:0,ab:silent?1:0,act:run.act||1,map:run.mapId,fl:run.floor,asc:run.asc||0,lv:RG.lvOf(RGXP()[run.starter]||0),hp:run.hp,dk:run.deck.length,up:run.deck.filter(c=>c.up).length,rl:run.relics.length,sc:RG.runScore(run,win).total,k:!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null,bl:run.bless||null});

@@ -33,7 +33,7 @@ function bgInfoHTML(m){if(m.id==='reward')return `<b>🎁 진화 보상</b><p>�
 /* ---------- 첫 화면 ---------- */
 function bgHome(){UI.openMode('bg',()=>{BGbusy=false;BGsel=null;BGplace=null;});const S=BGS(),g=S.game,st=S.stats,live=g&&!g.over;
   const hist=(S.hist||[]).slice(0,6).map(h=>`<div class="bgh-row"><img src="${bgTrImg(h.tr)}" alt=""><b class="pl${h.place<=4?' top':''}">${h.place}등</b><span>${bgTrOf(h.tr).name} · ${h.round}라운드</span><span class="bgh-mons">${(h.board||[]).slice(0,7).map(x=>`<img src="${spr(x[1])}" alt="">`).join('')}</span></div>`).join('');
-  const R=bgShow(`<div class="bg bghome">${UI.top({title:'🏟️ 포켓몬 전장',back:bgExit,menu:[{ic:'📊',t:'기록판',fn:()=>bgRecBoard()},{ic:'❓',t:'규칙',fn:()=>bgRules()},UI.sndItem()]})}
+  const R=bgShow(`<div class="bg bghome">${UI.top({title:'🏟️ 포켓몬 전장',back:bgExit,menu:[{ic:'📊',t:'기록판',fn:()=>bgRecBoard()},bgDayItem(),{ic:'❓',t:'규칙',fn:()=>bgRules()},UI.sndItem()]})}
     <div class="bgh-hero"><h2>8명 중 마지막까지!</h2><p>상점에서 포켓몬을 사서 진을 짜면 전투는 저절로 진행돼요.<br>같은 포켓몬 <b>3마리</b>를 모으면 <b>진화</b>해요.</p></div>
     <div class="bgh-btns">${live?`<button type="button" class="bgbig" id="bgCont">이어하기 · ${g.round}라운드</button>`:''}<button type="button" class="bgbig${live?' sub':''}" id="bgNew">${live?'새로 시작':'시작하기'}</button><button type="button" class="bgbig sub" id="bgRules">규칙 보기</button></div>
     <div class="bgh-stats"><span>판 <b>${st.games}</b></span><span>1등 <b>${st.first}</b></span><span>4등 안 <b>${st.top4}</b></span><span>최고 <b>${st.best?st.best+'등':'-'}</b></span></div>
@@ -70,7 +70,9 @@ function bgNew(){const mx=bgChalMax();if(!mx)return bgStart(0);let cur=Math.min(
       <div class="btns"><button type="button" class="btn" data-close>취소</button><button type="button" class="btn go" id="chGo">시작하기</button></div></div>`);
     L.querySelector('#chM').onclick=()=>{cur--;draw();};L.querySelector('#chP').onclick=()=>{cur++;draw();};
     L.querySelector('#chGo').onclick=()=>{closeLayer();BGS().chalLast=cur;bgStart(cur);};};draw();}
-function bgStart(chal){const g=BG.newGame({seed:(Date.now()^Math.floor(Math.random()*1e9))>>>0,ai:{samples:8},unlocked:bgUnlocked(),chal});BGS().game=g;save();bgTrainerPick();}
+function bgStart(chal,seed,day){const g=BG.newGame({seed:seed||(Date.now()^Math.floor(Math.random()*1e9))>>>0,ai:{samples:8},unlocked:bgUnlocked(),chal});if(day)g.day=day;BGS().game=g;save();bgTrainerPick();}
+/* (F9) 오늘의 씨앗: 날짜로 상점·상대가 정해진 한 판(도전 0단계) */
+const bgDayItem=()=>UI.dayItem({m:'bg',title:'포켓몬 전장',how:'도전 0단계 · 오늘은 누구나 같은 씨앗(트레이너 후보·상점)이에요.',start:(seed,day)=>{const go=()=>bgStart(0,seed,day);const g=BGS().game;g&&!g.over?bgAsk('지금 판을 그만두고 오늘의 판을 시작할까요?',go):go();}});
 function bgContinue(){const g=BG.use(BGS().game);if(g.over)return bgOver();if(g.phase==='pick')return bgTrainerPick();if(g.phase==='combat'){BG.startRound();save();}bgRecruit();}
 
 /* ---------- 트레이너 고르기 ---------- */
@@ -340,7 +342,7 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
     /* 분석용 자세한 기록: 마지막 3판만 */
     (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
     statLog({m:'bg',tr:P.tr,pl:P.place,rd:g.round,ch:g.chal||0,tri:P.triples,tier:P.tier,types:g.types});
-    prize=g.prize={coins:Math.round((BG_PRIZE[P.place]||BG.TUNING.prizeMin)*bgChalMul(g.chal||0)),tickets:0};giveReward(prize);
+    if(g.day)UI.dayRec('bg',g.day,9-P.place,`${P.place}등 · ${bgTrOf(P.tr).name}`);prize=g.prize={coins:Math.round((BG_PRIZE[P.place]||BG.TUNING.prizeMin)*bgChalMul(g.chal||0)),tickets:0};giveReward(prize);
     {const mx=bgChalMax();if(P.place<=2&&(g.chal||0)>=mx&&mx<BG.CHAL.length-1){S.chalMax=mx+1;g.chalUp=mx+1;}}
     if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);
       if(P.place===1)missionEvent('bgfirst',1);if(P.tier>=6||(g.my||[]).some(r=>r.tier>=6||r.acts.includes('u6')))missionEvent('bgtier6',1);

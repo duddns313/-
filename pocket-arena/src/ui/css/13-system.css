@@ -245,3 +245,6 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .uiunl{width:100%;margin:6px 0;text-align:left}.uiunl .uiu-top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:3px}
 .uiunl .uiu-top b{font-variant-numeric:tabular-nums}.uiunl small{font-size:11px;opacity:.75}.uiunl.done .uigauge i{background:linear-gradient(90deg,#2fb24a,#7be08f)}
 .mt-unl{display:block;height:4px;border-radius:3px;background:rgba(0,0,0,.25);margin-top:3px;overflow:hidden}.mt-unl i{display:block;height:100%;background:#7be08f}
+/* (F9) 오늘의 씨앗 */
+.uiday .dayrow{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:color-mix(in srgb,currentColor 7%,transparent);margin:6px 0}
+.uiday .dayrow b{min-width:52px}.uiday .dayrow.now{box-shadow:inset 0 0 0 2px #ffd54f}.uiday .dayrow.best span{color:#b8860b;font-weight:800}

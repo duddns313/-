@@ -159,3 +159,19 @@ UI.recBoard=o=>{const S=UI.recFill(o.m,o.fill);
    조건 값(n/m)은 각 모드 규칙 쪽에서 계산해 넘김. from(0~100)을 주면 결과 시트에서 그 자리부터 차오름. 가득 차면 "열림!" */
 UI.unlBar=o=>{if(!o)return '';const n=Math.min(o.n,o.m),p=Math.round(n/o.m*100),done=n>=o.m;
   return `<div class="uiunl${done?' done':''}"><div class="uiu-top"><span>🔓 ${done?'열림!':'다음 해금'} · ${o.ic||''}${o.name}</span><b>${n}/${o.m}</b></div><div class="uigauge"><i data-to="${p}"${o.from!=null?` data-from="${o.from}"`:''} style="width:${p}%"></i></div>${o.how&&!done?`<small>${o.how}</small>`:''}</div>`;};
+/* ---------- (F9) 오늘의 씨앗: 모드마다 날짜로 정해진 씨앗 한 판 + 내 지난 기록 비교 ----------
+   UI.daySheet({m,title,how,start}) → 시트. start(seed,day)를 부르면 모드가 그 씨앗으로 새 판을 열고 판에 day를 적어 둠.
+   판이 끝나면 UI.dayRec(m,day,v,t): 그날 첫 판만 기록(v 클수록 좋음, t 보여 줄 글). SAVE.day[모드][날짜]={v,t}, 최근 30일만 */
+UI.dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+UI.daySeed=(m,day)=>{let h=2166136261;for(const ch of (day||UI.dayKey())+':'+m){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)||1;};
+UI.dayRec=(m,day,v,t)=>{if(!day)return false;const D=SAVE.day||(SAVE.day={}),M=D[m]||(D[m]={});if(M[day])return false;M[day]={v,t};
+  const ks=Object.keys(M).sort();while(ks.length>30)delete M[ks.shift()];if(typeof save==='function')save();return true;};
+UI.daySheet=o=>{const M=(SAVE.day||{})[o.m]||{},day=UI.dayKey(),me=M[day],ks=Object.keys(M).filter(k=>k!==day).sort().reverse().slice(0,6);
+  const best=Object.values(M).reduce((b,x)=>!b||x.v>b.v?x:b,null);
+  const L=openLayer(`<div class="sheet uiday"><h3>📅 오늘의 씨앗 · ${o.title}</h3><p class="muted">${o.how}</p>
+    <div class="dayrow now"><b>오늘</b><span>${me?me.t:'아직'}</span></div>
+    ${ks.map(k=>`<div class="dayrow"><b>${k.slice(5).replace('-','/')}</b><span>${M[k].t}</span></div>`).join('')}
+    ${best?`<div class="dayrow best"><b>최고</b><span>${best.t}</span></div>`:''}
+    <div class="btns"><button type="button" class="btn" data-close>닫기</button><button type="button" class="btn go" id="dayGo">${me?'다시 해 보기 (기록은 첫 판만)':'오늘 판 시작'}</button></div></div>`);
+  L.querySelector('#dayGo').onclick=()=>{closeLayer();o.start(UI.daySeed(o.m,day),day);};return L;};
+UI.dayItem=o=>({ic:'📅',t:'오늘의 씨앗',fn:()=>UI.daySheet(o)});

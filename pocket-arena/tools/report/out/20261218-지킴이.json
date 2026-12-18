@@ -1,0 +1,59 @@
+{
+ "mode": "지킴이",
+ "runs": 30,
+ "seed": 1,
+ "summary": [
+  "편성 3개 × 10판",
+  "가장 잘한 편성 바람대 평균 7.9전 · 완주 30%",
+  "가장 못한 편성 돌격대 평균 6.9전 · 완주 30%",
+  "판당 잃은 포켓몬 바람대 0.1 · 얼음불대 0.1 · 돌격대 0",
+  "전투당 마을 피해 바람대 1.5 · 얼음불대 1.4 · 돌격대 1.3"
+ ],
+ "tables": {
+  "squad": [
+   {
+    "id": "wind",
+    "name": "바람대",
+    "runs": 10,
+    "winPct": 30,
+    "avgBattlesSurvived": 7.9,
+    "avgLostMons": 0.1,
+    "townDmgPerBattle": 1.5,
+    "reachedAct": [
+     0,
+     20,
+     80
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "얼음불대",
+    "runs": 10,
+    "winPct": 30,
+    "avgBattlesSurvived": 7.9,
+    "avgLostMons": 0.1,
+    "townDmgPerBattle": 1.4,
+    "reachedAct": [
+     0,
+     20,
+     80
+    ]
+   },
+   {
+    "id": "push",
+    "name": "돌격대",
+    "runs": 10,
+    "winPct": 30,
+    "avgBattlesSurvived": 6.9,
+    "avgLostMons": 0,
+    "townDmgPerBattle": 1.3,
+    "reachedAct": [
+     10,
+     30,
+     60
+    ]
+   }
+  ]
+ },
+ "note": "욕심쟁이 AI(시뮬과 같은 플레이어). \"생존\"은 버틴 전투 수(턴 수는 전투마다 고정이라 전투 수로 잼)."
+}

@@ -1,0 +1,1492 @@
+{
+ "mode": "로드",
+ "runs": 300,
+ "seed": 1,
+ "summary": [
+  "시작 동료 6마리 × 50판, 완주 2.7%, 평균 전투 11.4번",
+  "완주율 가장 높음 고오스 6% / 가장 낮음 꼬부기 0%",
+  "가장 많이 쓰러진 칸 1-17 (40%)",
+  "평균 받은 피해가 가장 큰 칸 3-17 (36.6)",
+  "20번 넘게 나왔는데 한 번도 안 고른 카드 8장"
+ ],
+ "tables": {
+  "starter": [
+   {
+    "id": "gastly",
+    "name": "고오스",
+    "runs": 50,
+    "winPct": 6,
+    "avgFights": 14
+   },
+   {
+    "id": "ditto",
+    "name": "메타몽",
+    "runs": 50,
+    "winPct": 4,
+    "avgFights": 10.6
+   },
+   {
+    "id": "charmander",
+    "name": "파이리",
+    "runs": 50,
+    "winPct": 2,
+    "avgFights": 12.6
+   },
+   {
+    "id": "bulbasaur",
+    "name": "이상해씨",
+    "runs": 50,
+    "winPct": 2,
+    "avgFights": 10.8
+   },
+   {
+    "id": "magikarp",
+    "name": "잉어킹",
+    "runs": 50,
+    "winPct": 2,
+    "avgFights": 10.4
+   },
+   {
+    "id": "squirtle",
+    "name": "꼬부기",
+    "runs": 50,
+    "winPct": 0,
+    "avgFights": 9.8
+   }
+  ],
+  "deathFloor": [
+   {
+    "floor": "1-08",
+    "pct": 0.3
+   },
+   {
+    "floor": "1-10",
+    "pct": 13.3
+   },
+   {
+    "floor": "1-12",
+    "pct": 13.7
+   },
+   {
+    "floor": "1-13",
+    "pct": 2.3
+   },
+   {
+    "floor": "1-14",
+    "pct": 12.7
+   },
+   {
+    "floor": "1-16",
+    "pct": 4
+   },
+   {
+    "floor": "1-17",
+    "pct": 40
+   },
+   {
+    "floor": "2-05",
+    "pct": 0.3
+   },
+   {
+    "floor": "2-10",
+    "pct": 2
+   },
+   {
+    "floor": "2-13",
+    "pct": 1
+   },
+   {
+    "floor": "2-14",
+    "pct": 1
+   },
+   {
+    "floor": "2-16",
+    "pct": 1
+   },
+   {
+    "floor": "2-17",
+    "pct": 2.3
+   },
+   {
+    "floor": "3-10",
+    "pct": 0.3
+   },
+   {
+    "floor": "3-12",
+    "pct": 0.3
+   },
+   {
+    "floor": "3-17",
+    "pct": 2.7
+   },
+   {
+    "floor": "완주",
+    "pct": 2.7
+   }
+  ],
+  "card": [
+   {
+    "id": "solarbeam",
+    "name": "솔라빔",
+    "offered": 14,
+    "pickPct": 100
+   },
+   {
+    "id": "stormsurge",
+    "name": "폭풍 해일",
+    "offered": 6,
+    "pickPct": 100
+   },
+   {
+    "id": "wavecrash",
+    "name": "웨이브태클",
+    "offered": 10,
+    "pickPct": 90
+   },
+   {
+    "id": "blastburn",
+    "name": "블러스트번",
+    "offered": 18,
+    "pickPct": 88.9
+   },
+   {
+    "id": "grassyterrain",
+    "name": "그래스필드",
+    "offered": 8,
+    "pickPct": 87.5
+   },
+   {
+    "id": "karpswarm",
+    "name": "잉어킹 떼",
+    "offered": 30,
+    "pickPct": 86.7
+   },
+   {
+    "id": "hurricane",
+    "name": "폭풍",
+    "offered": 22,
+    "pickPct": 81.8
+   },
+   {
+    "id": "razorshell",
+    "name": "셸블레이드",
+    "offered": 11,
+    "pickPct": 81.8
+   },
+   {
+    "id": "retaliate",
+    "name": "되갚기",
+    "offered": 27,
+    "pickPct": 81.5
+   },
+   {
+    "id": "bulletseed",
+    "name": "씨기관총",
+    "offered": 26,
+    "pickPct": 80.8
+   },
+   {
+    "id": "surfrider",
+    "name": "파도의 기세",
+    "offered": 15,
+    "pickPct": 80
+   },
+   {
+    "id": "surgepower",
+    "name": "용의 기세",
+    "offered": 15,
+    "pickPct": 80
+   },
+   {
+    "id": "furyblast",
+    "name": "분풀이",
+    "offered": 5,
+    "pickPct": 80
+   },
+   {
+    "id": "sunvine",
+    "name": "햇빛 덩굴",
+    "offered": 19,
+    "pickPct": 78.9
+   },
+   {
+    "id": "gluttony",
+    "name": "포식",
+    "offered": 13,
+    "pickPct": 76.9
+   },
+   {
+    "id": "petaldance",
+    "name": "꽃잎댄스",
+    "offered": 33,
+    "pickPct": 75.8
+   },
+   {
+    "id": "counterstrike",
+    "name": "되받아치기",
+    "offered": 12,
+    "pickPct": 75
+   },
+   {
+    "id": "seedbomb",
+    "name": "씨폭탄",
+    "offered": 8,
+    "pickPct": 75
+   },
+   {
+    "id": "crunch",
+    "name": "깨물어부수기",
+    "offered": 30,
+    "pickPct": 73.3
+   },
+   {
+    "id": "heatburst",
+    "name": "열기 대폭발",
+    "offered": 15,
+    "pickPct": 73.3
+   },
+   {
+    "id": "overheat",
+    "name": "오버히트",
+    "offered": 15,
+    "pickPct": 73.3
+   },
+   {
+    "id": "aquatail",
+    "name": "아쿠아테일",
+    "offered": 41,
+    "pickPct": 73.2
+   },
+   {
+    "id": "surf",
+    "name": "파도타기",
+    "offered": 40,
+    "pickPct": 72.5
+   },
+   {
+    "id": "gunkshot",
+    "name": "더스트슈트",
+    "offered": 18,
+    "pickPct": 72.2
+   },
+   {
+    "id": "reversal",
+    "name": "기사회생",
+    "offered": 39,
+    "pickPct": 71.8
+   },
+   {
+    "id": "bodyslam",
+    "name": "누르기",
+    "offered": 40,
+    "pickPct": 70
+   },
+   {
+    "id": "dracometeor",
+    "name": "용성군",
+    "offered": 13,
+    "pickPct": 69.2
+   },
+   {
+    "id": "solarblade",
+    "name": "솔라블레이드",
+    "offered": 28,
+    "pickPct": 67.9
+   },
+   {
+    "id": "nitrocharge",
+    "name": "니트로차지",
+    "offered": 51,
+    "pickPct": 66.7
+   },
+   {
+    "id": "ominouswind",
+    "name": "괴상한바람",
+    "offered": 35,
+    "pickPct": 65.7
+   },
+   {
+    "id": "pursuit",
+    "name": "추격",
+    "offered": 29,
+    "pickPct": 65.5
+   },
+   {
+    "id": "finalflame",
+    "name": "마지막 불꽃",
+    "offered": 46,
+    "pickPct": 65.2
+   },
+   {
+    "id": "phantomforce",
+    "name": "섀도다이브",
+    "offered": 20,
+    "pickPct": 65
+   },
+   {
+    "id": "hypnomist",
+    "name": "최면 안개",
+    "offered": 17,
+    "pickPct": 64.7
+   },
+   {
+    "id": "flipturn",
+    "name": "퀵턴",
+    "offered": 31,
+    "pickPct": 64.5
+   },
+   {
+    "id": "flurry",
+    "name": "화염 난무",
+    "offered": 42,
+    "pickPct": 64.3
+   },
+   {
+    "id": "shadowball",
+    "name": "섀도볼",
+    "offered": 42,
+    "pickPct": 64.3
+   },
+   {
+    "id": "endeavor",
+    "name": "죽기살기",
+    "offered": 11,
+    "pickPct": 63.6
+   },
+   {
+    "id": "eruption",
+    "name": "분화",
+    "offered": 45,
+    "pickPct": 60
+   },
+   {
+    "id": "leafstorm",
+    "name": "리프스톰",
+    "offered": 30,
+    "pickPct": 60
+   },
+   {
+    "id": "metalburst",
+    "name": "메탈버스트",
+    "offered": 30,
+    "pickPct": 60
+   },
+   {
+    "id": "mimicflow",
+    "name": "손에 익음",
+    "offered": 12,
+    "pickPct": 58.3
+   },
+   {
+    "id": "flamethrower",
+    "name": "화염방사",
+    "offered": 43,
+    "pickPct": 58.1
+   },
+   {
+    "id": "tidalwave",
+    "name": "해일",
+    "offered": 43,
+    "pickPct": 58.1
+   },
+   {
+    "id": "mimicpower",
+    "name": "흉내 강타",
+    "offered": 38,
+    "pickPct": 57.9
+   },
+   {
+    "id": "heatwave",
+    "name": "열풍",
+    "offered": 47,
+    "pickPct": 57.4
+   },
+   {
+    "id": "quicktf",
+    "name": "순간 변신",
+    "offered": 28,
+    "pickPct": 57.1
+   },
+   {
+    "id": "dreamfeast",
+    "name": "꿈 포식",
+    "offered": 21,
+    "pickPct": 57.1
+   },
+   {
+    "id": "masterpiece",
+    "name": "걸작",
+    "offered": 14,
+    "pickPct": 57.1
+   },
+   {
+    "id": "venoshock",
+    "name": "베놈쇼크",
+    "offered": 73,
+    "pickPct": 56.2
+   },
+   {
+    "id": "suckerpunch",
+    "name": "기습",
+    "offered": 40,
+    "pickPct": 55
+   },
+   {
+    "id": "perfecttf",
+    "name": "완벽한 변신",
+    "offered": 11,
+    "pickPct": 54.5
+   },
+   {
+    "id": "outrage",
+    "name": "역린",
+    "offered": 30,
+    "pickPct": 53.3
+   },
+   {
+    "id": "tfstrike",
+    "name": "탈바꿈 치기",
+    "offered": 34,
+    "pickPct": 52.9
+   },
+   {
+    "id": "fireblast",
+    "name": "불대문자",
+    "offered": 17,
+    "pickPct": 52.9
+   },
+   {
+    "id": "powerwhip",
+    "name": "파워휩",
+    "offered": 23,
+    "pickPct": 52.2
+   },
+   {
+    "id": "nmlord",
+    "name": "악몽의 주인",
+    "offered": 23,
+    "pickPct": 52.2
+   },
+   {
+    "id": "seedspray",
+    "name": "씨앗 난사",
+    "offered": 25,
+    "pickPct": 52
+   },
+   {
+    "id": "shellsmash",
+    "name": "껍질깨기",
+    "offered": 14,
+    "pickPct": 50
+   },
+   {
+    "id": "shelter",
+    "name": "셸터",
+    "offered": 10,
+    "pickPct": 50
+   },
+   {
+    "id": "tfburst",
+    "name": "천변만화",
+    "offered": 10,
+    "pickPct": 50
+   },
+   {
+    "id": "tyranny",
+    "name": "폭군의 꼬리",
+    "offered": 8,
+    "pickPct": 50
+   },
+   {
+    "id": "hyperbeam",
+    "name": "파괴광선",
+    "offered": 8,
+    "pickPct": 50
+   },
+   {
+    "id": "flareblitz",
+    "name": "플레어드라이브",
+    "offered": 47,
+    "pickPct": 48.9
+   },
+   {
+    "id": "gooey",
+    "name": "끈적끈적",
+    "offered": 29,
+    "pickPct": 48.3
+   },
+   {
+    "id": "weakspot",
+    "name": "약점 찌르기",
+    "offered": 27,
+    "pickPct": 48.1
+   },
+   {
+    "id": "dragonclaw",
+    "name": "드래곤클로",
+    "offered": 44,
+    "pickPct": 47.7
+   },
+   {
+    "id": "blazeup",
+    "name": "맹화 각성",
+    "offered": 11,
+    "pickPct": 45.5
+   },
+   {
+    "id": "frenzyplant",
+    "name": "하드플랜트",
+    "offered": 11,
+    "pickPct": 45.5
+   },
+   {
+    "id": "legendkarp",
+    "name": "전설의 잉어킹",
+    "offered": 11,
+    "pickPct": 45.5
+   },
+   {
+    "id": "growth",
+    "name": "성장",
+    "offered": 20,
+    "pickPct": 45
+   },
+   {
+    "id": "pot",
+    "name": "화분 늘리기",
+    "offered": 27,
+    "pickPct": 44.4
+   },
+   {
+    "id": "megarage",
+    "name": "대분노",
+    "offered": 9,
+    "pickPct": 44.4
+   },
+   {
+    "id": "copystats",
+    "name": "능력 복사",
+    "offered": 16,
+    "pickPct": 43.8
+   },
+   {
+    "id": "hydropump",
+    "name": "하이드로펌프",
+    "offered": 7,
+    "pickPct": 42.9
+   },
+   {
+    "id": "swordsdance",
+    "name": "칼춤",
+    "offered": 19,
+    "pickPct": 42.1
+   },
+   {
+    "id": "perishsong",
+    "name": "멸망의노래",
+    "offered": 19,
+    "pickPct": 42.1
+   },
+   {
+    "id": "pollenrush",
+    "name": "꽃가루 폭주",
+    "offered": 24,
+    "pickPct": 41.7
+   },
+   {
+    "id": "mimicplus",
+    "name": "곁눈질",
+    "offered": 69,
+    "pickPct": 40.6
+   },
+   {
+    "id": "cursedream",
+    "name": "흉몽",
+    "offered": 50,
+    "pickPct": 40
+   },
+   {
+    "id": "nightparade",
+    "name": "백귀야행",
+    "offered": 20,
+    "pickPct": 40
+   },
+   {
+    "id": "inferno",
+    "name": "연옥",
+    "offered": 15,
+    "pickPct": 40
+   },
+   {
+    "id": "fortress",
+    "name": "거북이 요새",
+    "offered": 10,
+    "pickPct": 40
+   },
+   {
+    "id": "memory",
+    "name": "기억의 힘",
+    "offered": 83,
+    "pickPct": 39.8
+   },
+   {
+    "id": "shadowpunch",
+    "name": "섀도펀치",
+    "offered": 121,
+    "pickPct": 39.7
+   },
+   {
+    "id": "vinebind",
+    "name": "휘감기",
+    "offered": 102,
+    "pickPct": 39.2
+   },
+   {
+    "id": "dittoparade",
+    "name": "메타몽 대행진",
+    "offered": 18,
+    "pickPct": 38.9
+   },
+   {
+    "id": "astonish",
+    "name": "놀래키기",
+    "offered": 116,
+    "pickPct": 38.8
+   },
+   {
+    "id": "twister",
+    "name": "회오리",
+    "offered": 85,
+    "pickPct": 38.8
+   },
+   {
+    "id": "razorleaf",
+    "name": "잎날가르기",
+    "offered": 109,
+    "pickPct": 37.6
+   },
+   {
+    "id": "dragondance",
+    "name": "용의춤",
+    "offered": 16,
+    "pickPct": 37.5
+   },
+   {
+    "id": "mirrorshield",
+    "name": "거울 반사",
+    "offered": 8,
+    "pickPct": 37.5
+   },
+   {
+    "id": "morningsun",
+    "name": "아침햇살",
+    "offered": 27,
+    "pickPct": 37
+   },
+   {
+    "id": "shadowsneak",
+    "name": "야습",
+    "offered": 98,
+    "pickPct": 36.7
+   },
+   {
+    "id": "karprest",
+    "name": "잠자기",
+    "offered": 22,
+    "pickPct": 36.4
+   },
+   {
+    "id": "dreamland",
+    "name": "꿈나라",
+    "offered": 11,
+    "pickPct": 36.4
+   },
+   {
+    "id": "flop",
+    "name": "파닥파닥",
+    "offered": 28,
+    "pickPct": 35.7
+   },
+   {
+    "id": "tfjoy",
+    "name": "변장 놀이",
+    "offered": 28,
+    "pickPct": 35.7
+   },
+   {
+    "id": "nightmarex",
+    "name": "끝없는 밤",
+    "offered": 66,
+    "pickPct": 34.8
+   },
+   {
+    "id": "bite",
+    "name": "물기",
+    "offered": 95,
+    "pickPct": 34.7
+   },
+   {
+    "id": "toxicdream",
+    "name": "독몽",
+    "offered": 53,
+    "pickPct": 34
+   },
+   {
+    "id": "shadowdance",
+    "name": "그림자 춤",
+    "offered": 59,
+    "pickPct": 33.9
+   },
+   {
+    "id": "sketch",
+    "name": "스케치",
+    "offered": 39,
+    "pickPct": 33.3
+   },
+   {
+    "id": "bide",
+    "name": "참기",
+    "offered": 36,
+    "pickPct": 33.3
+   },
+   {
+    "id": "synthesis",
+    "name": "광합성",
+    "offered": 24,
+    "pickPct": 33.3
+   },
+   {
+    "id": "elastic",
+    "name": "탄성",
+    "offered": 9,
+    "pickPct": 33.3
+   },
+   {
+    "id": "megadrain",
+    "name": "메가드레인",
+    "offered": 107,
+    "pickPct": 32.7
+   },
+   {
+    "id": "gigadrain",
+    "name": "기가드레인",
+    "offered": 86,
+    "pickPct": 32.6
+   },
+   {
+    "id": "mirrormove",
+    "name": "되풀이",
+    "offered": 34,
+    "pickPct": 32.4
+   },
+   {
+    "id": "taunt",
+    "name": "도발",
+    "offered": 28,
+    "pickPct": 32.1
+   },
+   {
+    "id": "bubble",
+    "name": "거품",
+    "offered": 76,
+    "pickPct": 31.6
+   },
+   {
+    "id": "mimicclone",
+    "name": "분열",
+    "offered": 48,
+    "pickPct": 31.3
+   },
+   {
+    "id": "sludge",
+    "name": "오물공격",
+    "offered": 90,
+    "pickPct": 31.1
+   },
+   {
+    "id": "toxicseed",
+    "name": "독포자",
+    "offered": 29,
+    "pickPct": 31
+   },
+   {
+    "id": "stretch",
+    "name": "늘어나기",
+    "offered": 29,
+    "pickPct": 31
+   },
+   {
+    "id": "meanlook",
+    "name": "검은눈빛",
+    "offered": 39,
+    "pickPct": 30.8
+   },
+   {
+    "id": "guardshot",
+    "name": "되받아 쏘기",
+    "offered": 82,
+    "pickPct": 30.5
+   },
+   {
+    "id": "toxic",
+    "name": "맹독",
+    "offered": 33,
+    "pickPct": 30.3
+   },
+   {
+    "id": "bloom",
+    "name": "개화",
+    "offered": 27,
+    "pickPct": 29.6
+   },
+   {
+    "id": "hex",
+    "name": "병상첨병",
+    "offered": 44,
+    "pickPct": 29.5
+   },
+   {
+    "id": "baddreams",
+    "name": "나쁜 꿈",
+    "offered": 58,
+    "pickPct": 29.3
+   },
+   {
+    "id": "thrash",
+    "name": "난동부리기",
+    "offered": 93,
+    "pickPct": 29
+   },
+   {
+    "id": "shellmaster",
+    "name": "껍질 달인",
+    "offered": 39,
+    "pickPct": 28.2
+   },
+   {
+    "id": "mimicmaster",
+    "name": "흉내 달인",
+    "offered": 36,
+    "pickPct": 27.8
+   },
+   {
+    "id": "aquajet",
+    "name": "아쿠아제트",
+    "offered": 69,
+    "pickPct": 27.5
+   },
+   {
+    "id": "riptide",
+    "name": "소용돌이",
+    "offered": 70,
+    "pickPct": 27.1
+   },
+   {
+    "id": "revenge",
+    "name": "리벤지",
+    "offered": 70,
+    "pickPct": 27.1
+   },
+   {
+    "id": "deepsleep",
+    "name": "깊은 잠",
+    "offered": 48,
+    "pickPct": 27.1
+   },
+   {
+    "id": "powerswap",
+    "name": "파워스웹",
+    "offered": 37,
+    "pickPct": 27
+   },
+   {
+    "id": "finisher",
+    "name": "마무리 깨물기",
+    "offered": 94,
+    "pickPct": 26.6
+   },
+   {
+    "id": "scalearmor",
+    "name": "단단한 비늘",
+    "offered": 38,
+    "pickPct": 26.3
+   },
+   {
+    "id": "flamewheel",
+    "name": "화염자동차",
+    "offered": 97,
+    "pickPct": 25.8
+   },
+   {
+    "id": "waterpulse",
+    "name": "물의파동",
+    "offered": 71,
+    "pickPct": 25.4
+   },
+   {
+    "id": "doubleedge",
+    "name": "이판사판태클",
+    "offered": 190,
+    "pickPct": 25.3
+   },
+   {
+    "id": "awaken",
+    "name": "각성",
+    "offered": 40,
+    "pickPct": 25
+   },
+   {
+    "id": "shelltraining",
+    "name": "역습 태세",
+    "offered": 36,
+    "pickPct": 25
+   },
+   {
+    "id": "perfectdark",
+    "name": "칠흑",
+    "offered": 16,
+    "pickPct": 25
+   },
+   {
+    "id": "downpour",
+    "name": "폭우",
+    "offered": 12,
+    "pickPct": 25
+   },
+   {
+    "id": "nightveil",
+    "name": "밤의 장막",
+    "offered": 45,
+    "pickPct": 24.4
+   },
+   {
+    "id": "raindance",
+    "name": "비바라기",
+    "offered": 37,
+    "pickPct": 24.3
+   },
+   {
+    "id": "mirrorbody",
+    "name": "거울 몸",
+    "offered": 33,
+    "pickPct": 24.2
+   },
+   {
+    "id": "rapidspin",
+    "name": "고속스핀",
+    "offered": 58,
+    "pickPct": 24.1
+   },
+   {
+    "id": "disable",
+    "name": "사슬묶기",
+    "offered": 51,
+    "pickPct": 23.5
+   },
+   {
+    "id": "reform",
+    "name": "원래대로",
+    "offered": 34,
+    "pickPct": 23.5
+   },
+   {
+    "id": "irondefense",
+    "name": "철벽",
+    "offered": 35,
+    "pickPct": 22.9
+   },
+   {
+    "id": "firefang",
+    "name": "불꽃엄니",
+    "offered": 79,
+    "pickPct": 22.8
+   },
+   {
+    "id": "brink",
+    "name": "벼랑 끝",
+    "offered": 31,
+    "pickPct": 22.6
+   },
+   {
+    "id": "incinerate",
+    "name": "불태우기",
+    "offered": 91,
+    "pickPct": 22
+   },
+   {
+    "id": "chlorophyll",
+    "name": "엽록소",
+    "offered": 23,
+    "pickPct": 21.7
+   },
+   {
+    "id": "protect",
+    "name": "방어",
+    "offered": 67,
+    "pickPct": 20.9
+   },
+   {
+    "id": "spark",
+    "name": "불티",
+    "offered": 105,
+    "pickPct": 20
+   },
+   {
+    "id": "dragonrage",
+    "name": "용의분노",
+    "offered": 95,
+    "pickPct": 20
+   },
+   {
+    "id": "watershuriken",
+    "name": "물수리검",
+    "offered": 55,
+    "pickPct": 20
+   },
+   {
+    "id": "heatkeep",
+    "name": "화롯불",
+    "offered": 40,
+    "pickPct": 20
+   },
+   {
+    "id": "ingrain",
+    "name": "뿌리박기",
+    "offered": 35,
+    "pickPct": 20
+   },
+   {
+    "id": "sleeppowder",
+    "name": "수면가루",
+    "offered": 26,
+    "pickPct": 19.2
+   },
+   {
+    "id": "heatguard",
+    "name": "아지랑이",
+    "offered": 38,
+    "pickPct": 18.4
+   },
+   {
+    "id": "leafarmor",
+    "name": "낙엽 갑옷",
+    "offered": 23,
+    "pickPct": 17.4
+   },
+   {
+    "id": "rage",
+    "name": "분노",
+    "offered": 47,
+    "pickPct": 17
+   },
+   {
+    "id": "dragonbreath",
+    "name": "용의숨결",
+    "offered": 90,
+    "pickPct": 16.7
+   },
+   {
+    "id": "sunnyday",
+    "name": "쾌청",
+    "offered": 41,
+    "pickPct": 14.6
+   },
+   {
+    "id": "aquaring",
+    "name": "아쿠아링",
+    "offered": 44,
+    "pickPct": 13.6
+   },
+   {
+    "id": "roar",
+    "name": "울부짖기",
+    "offered": 30,
+    "pickPct": 13.3
+   },
+   {
+    "id": "tfguard",
+    "name": "가면 막기",
+    "offered": 61,
+    "pickPct": 13.1
+   },
+   {
+    "id": "psychup",
+    "name": "자기암시",
+    "offered": 76,
+    "pickPct": 11.8
+   },
+   {
+    "id": "stickybody",
+    "name": "끈적 몸",
+    "offered": 68,
+    "pickPct": 10.3
+   },
+   {
+    "id": "copycat",
+    "name": "선수 치기",
+    "offered": 72,
+    "pickPct": 8.3
+   },
+   {
+    "id": "longfury",
+    "name": "끓어오르는 분노",
+    "offered": 27,
+    "pickPct": 7.4
+   },
+   {
+    "id": "recall",
+    "name": "떠올리기",
+    "offered": 73,
+    "pickPct": 6.8
+   },
+   {
+    "id": "spite",
+    "name": "원한",
+    "offered": 104,
+    "pickPct": 5.8
+   },
+   {
+    "id": "mimicfetch",
+    "name": "눈여겨보기",
+    "offered": 71,
+    "pickPct": 5.6
+   },
+   {
+    "id": "shadowhide",
+    "name": "그림자 숨기",
+    "offered": 109,
+    "pickPct": 4.6
+   },
+   {
+    "id": "retransform",
+    "name": "모습 바꾸기",
+    "offered": 87,
+    "pickPct": 4.6
+   },
+   {
+    "id": "acidarmor",
+    "name": "녹기",
+    "offered": 72,
+    "pickPct": 4.2
+   },
+   {
+    "id": "bounce",
+    "name": "말랑 튕기기",
+    "offered": 77,
+    "pickPct": 3.9
+   },
+   {
+    "id": "confuseray",
+    "name": "이상한빛",
+    "offered": 101,
+    "pickPct": 3
+   },
+   {
+    "id": "sunbask",
+    "name": "햇살 받기",
+    "offered": 99,
+    "pickPct": 3
+   },
+   {
+    "id": "yawn",
+    "name": "하품",
+    "offered": 99,
+    "pickPct": 3
+   },
+   {
+    "id": "splashguard",
+    "name": "물막",
+    "offered": 67,
+    "pickPct": 3
+   },
+   {
+    "id": "counter",
+    "name": "카운터",
+    "offered": 66,
+    "pickPct": 3
+   },
+   {
+    "id": "brace",
+    "name": "비늘 세우기",
+    "offered": 83,
+    "pickPct": 2.4
+   },
+   {
+    "id": "willowisp",
+    "name": "도깨비불",
+    "offered": 94,
+    "pickPct": 2.1
+   },
+   {
+    "id": "gcurse",
+    "name": "저주 걸기",
+    "offered": 111,
+    "pickPct": 1.8
+   },
+   {
+    "id": "grit",
+    "name": "이를 악물기",
+    "offered": 86,
+    "pickPct": 1.2
+   },
+   {
+    "id": "smokescreen",
+    "name": "연막",
+    "offered": 84,
+    "pickPct": 1.2
+   },
+   {
+    "id": "stunspore",
+    "name": "저리가루",
+    "offered": 84,
+    "pickPct": 1.2
+   },
+   {
+    "id": "plantlife",
+    "name": "생명씨앗 심기",
+    "offered": 84,
+    "pickPct": 1.2
+   },
+   {
+    "id": "leechseed",
+    "name": "씨뿌리기",
+    "offered": 95,
+    "pickPct": 1.1
+   },
+   {
+    "id": "nightmare",
+    "name": "악몽",
+    "offered": 92,
+    "pickPct": 1.1
+   },
+   {
+    "id": "poisonpowder",
+    "name": "독가루",
+    "offered": 105,
+    "pickPct": 1
+   },
+   {
+    "id": "firespin",
+    "name": "회오리불꽃",
+    "offered": 100,
+    "pickPct": 1
+   },
+   {
+    "id": "stoke",
+    "name": "부채질",
+    "offered": 96,
+    "pickPct": 0
+   },
+   {
+    "id": "dreameater",
+    "name": "꿈먹기",
+    "offered": 96,
+    "pickPct": 0
+   },
+   {
+    "id": "highsplash",
+    "name": "높이 튀어오르기",
+    "offered": 88,
+    "pickPct": 0
+   },
+   {
+    "id": "scaryface",
+    "name": "겁나는얼굴",
+    "offered": 86,
+    "pickPct": 0
+   },
+   {
+    "id": "sturdyshell",
+    "name": "단단한 껍질",
+    "offered": 69,
+    "pickPct": 0
+   },
+   {
+    "id": "tidecall",
+    "name": "흐름 읽기",
+    "offered": 68,
+    "pickPct": 0
+   },
+   {
+    "id": "raindrop",
+    "name": "빗방울",
+    "offered": 63,
+    "pickPct": 0
+   },
+   {
+    "id": "counterstance",
+    "name": "카운터 자세",
+    "offered": 59,
+    "pickPct": 0
+   }
+  ],
+  "dmgByFloor": [
+   {
+    "floor": "1-01",
+    "fights": 300,
+    "avgTaken": 4.7
+   },
+   {
+    "floor": "1-02",
+    "fights": 300,
+    "avgTaken": 4.7
+   },
+   {
+    "floor": "1-04",
+    "fights": 300,
+    "avgTaken": 4.7
+   },
+   {
+    "floor": "1-05",
+    "fights": 300,
+    "avgTaken": 13.9
+   },
+   {
+    "floor": "1-08",
+    "fights": 300,
+    "avgTaken": 12.5
+   },
+   {
+    "floor": "1-10",
+    "fights": 299,
+    "avgTaken": 23.3
+   },
+   {
+    "floor": "1-12",
+    "fights": 259,
+    "avgTaken": 6.3
+   },
+   {
+    "floor": "1-13",
+    "fights": 218,
+    "avgTaken": 2.3
+   },
+   {
+    "floor": "1-14",
+    "fights": 211,
+    "avgTaken": 5.9
+   },
+   {
+    "floor": "1-16",
+    "fights": 173,
+    "avgTaken": 15.7
+   },
+   {
+    "floor": "1-17",
+    "fights": 161,
+    "avgTaken": 27.8
+   },
+   {
+    "floor": "2-01",
+    "fights": 41,
+    "avgTaken": 4.7
+   },
+   {
+    "floor": "2-02",
+    "fights": 41,
+    "avgTaken": 8
+   },
+   {
+    "floor": "2-04",
+    "fights": 41,
+    "avgTaken": 7
+   },
+   {
+    "floor": "2-05",
+    "fights": 41,
+    "avgTaken": 7.7
+   },
+   {
+    "floor": "2-08",
+    "fights": 40,
+    "avgTaken": 9.6
+   },
+   {
+    "floor": "2-10",
+    "fights": 40,
+    "avgTaken": 23.9
+   },
+   {
+    "floor": "2-12",
+    "fights": 34,
+    "avgTaken": 4.2
+   },
+   {
+    "floor": "2-13",
+    "fights": 34,
+    "avgTaken": 3.2
+   },
+   {
+    "floor": "2-14",
+    "fights": 31,
+    "avgTaken": 3.3
+   },
+   {
+    "floor": "2-16",
+    "fights": 28,
+    "avgTaken": 20.8
+   },
+   {
+    "floor": "2-17",
+    "fights": 25,
+    "avgTaken": 29.2
+   },
+   {
+    "floor": "3-01",
+    "fights": 18,
+    "avgTaken": 5.1
+   },
+   {
+    "floor": "3-02",
+    "fights": 18,
+    "avgTaken": 7.4
+   },
+   {
+    "floor": "3-04",
+    "fights": 18,
+    "avgTaken": 2.4
+   },
+   {
+    "floor": "3-05",
+    "fights": 18,
+    "avgTaken": 7.7
+   },
+   {
+    "floor": "3-08",
+    "fights": 18,
+    "avgTaken": 7.2
+   },
+   {
+    "floor": "3-10",
+    "fights": 18,
+    "avgTaken": 24.1
+   },
+   {
+    "floor": "3-12",
+    "fights": 17,
+    "avgTaken": 3.8
+   },
+   {
+    "floor": "3-13",
+    "fights": 16,
+    "avgTaken": 1.2
+   },
+   {
+    "floor": "3-14",
+    "fights": 16,
+    "avgTaken": 3.3
+   },
+   {
+    "floor": "3-16",
+    "fights": 16,
+    "avgTaken": 17.3
+   },
+   {
+    "floor": "3-17",
+    "fights": 16,
+    "avgTaken": 36.6
+   }
+  ]
+ },
+ "note": "시뮬의 똑똑한 플레이어(SMART: 한 턴 앞을 내다보고 둠), 해금 다 열린 상태, 지도는 시뮬과 같은 평균 구성(이벤트는 회복·강화·제거만, 상점 칸은 건너뜀). 층 이름은 \"막-칸\"."
+}

@@ -1,0 +1,612 @@
+{
+ "mode": "전장",
+ "runs": 2000,
+ "seed": 1,
+ "summary": [
+  "AI 8명 2000판, 평균 14.3라운드",
+  "가장 센 트레이너 이향 평균 4.1등 · 1등 12.3%",
+  "가장 약한 트레이너 강연 평균 4.8등 · 1등 9.1%",
+  "마지막 보드에 가장 자주 잠만보(26%)",
+  "있을 때 평균 순위 가장 좋은 카드 스이쿤 2.2등 / 가장 나쁜 꼬렛 7.3등"
+ ],
+ "tables": {
+  "trainer": [
+   {
+    "id": "clair",
+    "name": "이향",
+    "games": 1355,
+    "avgPlace": 4.1,
+    "firstPct": 12.3
+   },
+   {
+    "id": "koga",
+    "name": "독수",
+    "games": 1348,
+    "avgPlace": 4.1,
+    "firstPct": 16.2
+   },
+   {
+    "id": "karen",
+    "name": "카렌",
+    "games": 1307,
+    "avgPlace": 4.3,
+    "firstPct": 11.1
+   },
+   {
+    "id": "surge",
+    "name": "마티스",
+    "games": 1316,
+    "avgPlace": 4.4,
+    "firstPct": 8.9
+   },
+   {
+    "id": "erika",
+    "name": "민화",
+    "games": 1347,
+    "avgPlace": 4.5,
+    "firstPct": 10.4
+   },
+   {
+    "id": "misty",
+    "name": "이슬",
+    "games": 1377,
+    "avgPlace": 4.5,
+    "firstPct": 22.5
+   },
+   {
+    "id": "brock",
+    "name": "웅",
+    "games": 1322,
+    "avgPlace": 4.6,
+    "firstPct": 15.4
+   },
+   {
+    "id": "sabrina",
+    "name": "초련",
+    "games": 1330,
+    "avgPlace": 4.6,
+    "firstPct": 9.2
+   },
+   {
+    "id": "pryce",
+    "name": "류옹",
+    "games": 1319,
+    "avgPlace": 4.7,
+    "firstPct": 8.5
+   },
+   {
+    "id": "bugsy",
+    "name": "호일",
+    "games": 1324,
+    "avgPlace": 4.7,
+    "firstPct": 18
+   },
+   {
+    "id": "giovanni",
+    "name": "비주기",
+    "games": 1332,
+    "avgPlace": 4.7,
+    "firstPct": 7.6
+   },
+   {
+    "id": "blaine",
+    "name": "강연",
+    "games": 1323,
+    "avgPlace": 4.8,
+    "firstPct": 9.1
+   }
+  ],
+  "card": [
+   {
+    "id": "snorlax",
+    "name": "잠만보",
+    "tier": 5,
+    "onFinalBoardPct": 26,
+    "avgPlaceWith": 4.5
+   },
+   {
+    "id": "jolteon",
+    "name": "쥬피썬더",
+    "tier": 4,
+    "onFinalBoardPct": 21.3,
+    "avgPlaceWith": 4.9
+   },
+   {
+    "id": "onix",
+    "name": "롱스톤",
+    "tier": 3,
+    "onFinalBoardPct": 19.7,
+    "avgPlaceWith": 4.7
+   },
+   {
+    "id": "donphan",
+    "name": "코리갑",
+    "tier": 5,
+    "onFinalBoardPct": 18,
+    "avgPlaceWith": 4
+   },
+   {
+    "id": "gyarados",
+    "name": "갸라도스",
+    "tier": 4,
+    "onFinalBoardPct": 16.1,
+    "avgPlaceWith": 5
+   },
+   {
+    "id": "lapras",
+    "name": "라프라스",
+    "tier": 5,
+    "onFinalBoardPct": 15,
+    "avgPlaceWith": 3.8
+   },
+   {
+    "id": "golem",
+    "name": "딱구리",
+    "tier": 4,
+    "onFinalBoardPct": 14.3,
+    "avgPlaceWith": 4.6
+   },
+   {
+    "id": "dragonite",
+    "name": "망나뇽",
+    "tier": 6,
+    "onFinalBoardPct": 14.1,
+    "avgPlaceWith": 2.8
+   },
+   {
+    "id": "krabby",
+    "name": "크랩",
+    "tier": 4,
+    "onFinalBoardPct": 13.8,
+    "avgPlaceWith": 4.6
+   },
+   {
+    "id": "aerodactyl",
+    "name": "프테라",
+    "tier": 3,
+    "onFinalBoardPct": 13.1,
+    "avgPlaceWith": 5.6
+   },
+   {
+    "id": "magmar",
+    "name": "마그마",
+    "tier": 4,
+    "onFinalBoardPct": 12.3,
+    "avgPlaceWith": 4.6
+   },
+   {
+    "id": "pinsir",
+    "name": "쁘사이저",
+    "tier": 4,
+    "onFinalBoardPct": 12.3,
+    "avgPlaceWith": 5
+   },
+   {
+    "id": "staryu",
+    "name": "별가사리",
+    "tier": 3,
+    "onFinalBoardPct": 11.6,
+    "avgPlaceWith": 4.4
+   },
+   {
+    "id": "typhlosion",
+    "name": "블레이범",
+    "tier": 5,
+    "onFinalBoardPct": 11.6,
+    "avgPlaceWith": 3.3
+   },
+   {
+    "id": "hooh",
+    "name": "칠색조",
+    "tier": 6,
+    "onFinalBoardPct": 11.1,
+    "avgPlaceWith": 2.7
+   },
+   {
+    "id": "elekid",
+    "name": "에레키드",
+    "tier": 3,
+    "onFinalBoardPct": 10.6,
+    "avgPlaceWith": 5.3
+   },
+   {
+    "id": "suicune",
+    "name": "스이쿤",
+    "tier": 6,
+    "onFinalBoardPct": 10.6,
+    "avgPlaceWith": 2.2
+   },
+   {
+    "id": "kingdra",
+    "name": "킹드라",
+    "tier": 5,
+    "onFinalBoardPct": 10.5,
+    "avgPlaceWith": 4.5
+   },
+   {
+    "id": "ponyta",
+    "name": "포니타",
+    "tier": 2,
+    "onFinalBoardPct": 10.3,
+    "avgPlaceWith": 4.5
+   },
+   {
+    "id": "misdreavus",
+    "name": "무우마",
+    "tier": 3,
+    "onFinalBoardPct": 10.1,
+    "avgPlaceWith": 5.3
+   },
+   {
+    "id": "espeon",
+    "name": "에브이",
+    "tier": 5,
+    "onFinalBoardPct": 9.8,
+    "avgPlaceWith": 4.1
+   },
+   {
+    "id": "forretress",
+    "name": "쏘콘",
+    "tier": 5,
+    "onFinalBoardPct": 9.8,
+    "avgPlaceWith": 3.5
+   },
+   {
+    "id": "mewtwo",
+    "name": "뮤츠",
+    "tier": 6,
+    "onFinalBoardPct": 9.3,
+    "avgPlaceWith": 2.6
+   },
+   {
+    "id": "rhyhorn",
+    "name": "뿔카노",
+    "tier": 2,
+    "onFinalBoardPct": 9,
+    "avgPlaceWith": 5.5
+   },
+   {
+    "id": "growlithe",
+    "name": "가디",
+    "tier": 3,
+    "onFinalBoardPct": 8.8,
+    "avgPlaceWith": 4.6
+   },
+   {
+    "id": "haunter2",
+    "name": "팬텀",
+    "tier": 4,
+    "onFinalBoardPct": 8.6,
+    "avgPlaceWith": 5
+   },
+   {
+    "id": "seel",
+    "name": "쥬쥬",
+    "tier": 2,
+    "onFinalBoardPct": 8.5,
+    "avgPlaceWith": 5.3
+   },
+   {
+    "id": "raikou",
+    "name": "라이코",
+    "tier": 5,
+    "onFinalBoardPct": 8.3,
+    "avgPlaceWith": 4.2
+   },
+   {
+    "id": "meganium",
+    "name": "메가니움",
+    "tier": 5,
+    "onFinalBoardPct": 7.6,
+    "avgPlaceWith": 3.6
+   },
+   {
+    "id": "tyranitar",
+    "name": "마기라스",
+    "tier": 6,
+    "onFinalBoardPct": 7.5,
+    "avgPlaceWith": 2.6
+   },
+   {
+    "id": "vileplume",
+    "name": "라플레시아",
+    "tier": 4,
+    "onFinalBoardPct": 7.5,
+    "avgPlaceWith": 4
+   },
+   {
+    "id": "cubone",
+    "name": "탕구리",
+    "tier": 3,
+    "onFinalBoardPct": 7.3,
+    "avgPlaceWith": 5.1
+   },
+   {
+    "id": "moltres",
+    "name": "파이어",
+    "tier": 6,
+    "onFinalBoardPct": 7.3,
+    "avgPlaceWith": 2.6
+   },
+   {
+    "id": "cyndaquil",
+    "name": "브케인",
+    "tier": 2,
+    "onFinalBoardPct": 6.8,
+    "avgPlaceWith": 5
+   },
+   {
+    "id": "mareep",
+    "name": "메리프",
+    "tier": 2,
+    "onFinalBoardPct": 6.8,
+    "avgPlaceWith": 5.5
+   },
+   {
+    "id": "scyther",
+    "name": "스라크",
+    "tier": 3,
+    "onFinalBoardPct": 6.5,
+    "avgPlaceWith": 5.1
+   },
+   {
+    "id": "horsea",
+    "name": "쏘드라",
+    "tier": 2,
+    "onFinalBoardPct": 6.4,
+    "avgPlaceWith": 6.1
+   },
+   {
+    "id": "venonat",
+    "name": "콘팡",
+    "tier": 3,
+    "onFinalBoardPct": 6.3,
+    "avgPlaceWith": 4.8
+   },
+   {
+    "id": "eevee",
+    "name": "이브이",
+    "tier": 1,
+    "onFinalBoardPct": 6.2,
+    "avgPlaceWith": 5.8
+   },
+   {
+    "id": "voltorb",
+    "name": "찌리리공",
+    "tier": 2,
+    "onFinalBoardPct": 6.1,
+    "avgPlaceWith": 5
+   },
+   {
+    "id": "drowzee",
+    "name": "슬리프",
+    "tier": 2,
+    "onFinalBoardPct": 5.8,
+    "avgPlaceWith": 5.7
+   },
+   {
+    "id": "heracross",
+    "name": "헤라크로스",
+    "tier": 6,
+    "onFinalBoardPct": 5.7,
+    "avgPlaceWith": 2.6
+   },
+   {
+    "id": "dratini",
+    "name": "미뇽",
+    "tier": 1,
+    "onFinalBoardPct": 4.8,
+    "avgPlaceWith": 4.8
+   },
+   {
+    "id": "diglett",
+    "name": "디그다",
+    "tier": 2,
+    "onFinalBoardPct": 4.8,
+    "avgPlaceWith": 5.9
+   },
+   {
+    "id": "psyduck",
+    "name": "고라파덕",
+    "tier": 1,
+    "onFinalBoardPct": 4.8,
+    "avgPlaceWith": 5.4
+   },
+   {
+    "id": "celebi",
+    "name": "세레비",
+    "tier": 6,
+    "onFinalBoardPct": 4.4,
+    "avgPlaceWith": 2.3
+   },
+   {
+    "id": "oddish",
+    "name": "뚜벅쵸",
+    "tier": 3,
+    "onFinalBoardPct": 4.3,
+    "avgPlaceWith": 5.6
+   },
+   {
+    "id": "sandshrew",
+    "name": "모래두지",
+    "tier": 1,
+    "onFinalBoardPct": 4.2,
+    "avgPlaceWith": 4.9
+   },
+   {
+    "id": "geodude",
+    "name": "꼬마돌",
+    "tier": 1,
+    "onFinalBoardPct": 3.7,
+    "avgPlaceWith": 4.5
+   },
+   {
+    "id": "charmander",
+    "name": "파이리",
+    "tier": 1,
+    "onFinalBoardPct": 3.6,
+    "avgPlaceWith": 3.7
+   },
+   {
+    "id": "shellder",
+    "name": "셀러",
+    "tier": 2,
+    "onFinalBoardPct": 3.3,
+    "avgPlaceWith": 4.4
+   },
+   {
+    "id": "vulpix",
+    "name": "식스테일",
+    "tier": 1,
+    "onFinalBoardPct": 3.1,
+    "avgPlaceWith": 4.1
+   },
+   {
+    "id": "pikachu",
+    "name": "피카츄",
+    "tier": 1,
+    "onFinalBoardPct": 3,
+    "avgPlaceWith": 6
+   },
+   {
+    "id": "caterpie",
+    "name": "캐터피",
+    "tier": 1,
+    "onFinalBoardPct": 2.7,
+    "avgPlaceWith": 4.5
+   },
+   {
+    "id": "magikarp",
+    "name": "잉어킹",
+    "tier": 1,
+    "onFinalBoardPct": 2.5,
+    "avgPlaceWith": 5.8
+   },
+   {
+    "id": "spinarak",
+    "name": "페이검",
+    "tier": 2,
+    "onFinalBoardPct": 2.5,
+    "avgPlaceWith": 4.8
+   },
+   {
+    "id": "squirtle",
+    "name": "꼬부기",
+    "tier": 1,
+    "onFinalBoardPct": 2.1,
+    "avgPlaceWith": 4.8
+   },
+   {
+    "id": "paras",
+    "name": "파라스",
+    "tier": 2,
+    "onFinalBoardPct": 2.1,
+    "avgPlaceWith": 4.6
+   },
+   {
+    "id": "exeggcute",
+    "name": "아라리",
+    "tier": 3,
+    "onFinalBoardPct": 2,
+    "avgPlaceWith": 5.7
+   },
+   {
+    "id": "abra",
+    "name": "캐이시",
+    "tier": 1,
+    "onFinalBoardPct": 1.3,
+    "avgPlaceWith": 6.7
+   },
+   {
+    "id": "ditto",
+    "name": "메타몽",
+    "tier": 2,
+    "onFinalBoardPct": 1.1,
+    "avgPlaceWith": 7.1
+   },
+   {
+    "id": "rattata",
+    "name": "꼬렛",
+    "tier": 1,
+    "onFinalBoardPct": 1,
+    "avgPlaceWith": 7.3
+   },
+   {
+    "id": "bulbasaur",
+    "name": "이상해씨",
+    "tier": 1,
+    "onFinalBoardPct": 1,
+    "avgPlaceWith": 5.9
+   },
+   {
+    "id": "ledyba",
+    "name": "레디바",
+    "tier": 1,
+    "onFinalBoardPct": 0.8,
+    "avgPlaceWith": 6.9
+   },
+   {
+    "id": "chansey",
+    "name": "럭키",
+    "tier": 3,
+    "onFinalBoardPct": 0.8,
+    "avgPlaceWith": 6.4
+   },
+   {
+    "id": "weedle",
+    "name": "뿔충이",
+    "tier": 2,
+    "onFinalBoardPct": 0.7,
+    "avgPlaceWith": 6.2
+   },
+   {
+    "id": "pidgey",
+    "name": "구구",
+    "tier": 2,
+    "onFinalBoardPct": 0.6,
+    "avgPlaceWith": 7.1
+   },
+   {
+    "id": "chikorita",
+    "name": "치코리타",
+    "tier": 1,
+    "onFinalBoardPct": 0.5,
+    "avgPlaceWith": 6.3
+   },
+   {
+    "id": "gastly",
+    "name": "고오스",
+    "tier": 1,
+    "onFinalBoardPct": 0.5,
+    "avgPlaceWith": 6.6
+   },
+   {
+    "id": "zapdos",
+    "name": "썬더",
+    "tier": 6,
+    "onFinalBoardPct": 0.2,
+    "avgPlaceWith": 2.2
+   },
+   {
+    "id": "magnemite",
+    "name": "코일",
+    "tier": 1,
+    "onFinalBoardPct": 0.2,
+    "avgPlaceWith": 6.7
+   },
+   {
+    "id": "tauros",
+    "name": "켄타로스",
+    "tier": 4,
+    "onFinalBoardPct": 0.2,
+    "avgPlaceWith": 4.9
+   }
+  ],
+  "rounds": {
+   "avg": 14.3,
+   "min": 11,
+   "max": 61
+  }
+ },
+ "note": "AI 8명끼리. \"고른 비율\"은 AI가 산 기록이 남지 않아 떨어지기 직전(또는 끝) 보드에 있던 비율로 잼."
+}

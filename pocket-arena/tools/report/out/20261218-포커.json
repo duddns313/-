@@ -1,0 +1,232 @@
+{
+ "mode": "포커",
+ "runs": 300,
+ "seed": 1,
+ "summary": [
+  "AI 300판, 클리어 24%",
+  "가장 어려운 상대 8번째 관장 통과 66.1%",
+  "관장(보스) 평균 통과 87.7%",
+  "가장 많이 낸 족보 원페어 28.4%",
+  "가장 적게 낸 족보 스트레이트 플러시 0.3%"
+ ],
+ "tables": {
+  "blind": [
+   {
+    "blind": 1,
+    "ante": 1,
+    "kind": "작은",
+    "tried": 300,
+    "passPct": 99.7
+   },
+   {
+    "blind": 2,
+    "ante": 1,
+    "kind": "큰",
+    "tried": 299,
+    "passPct": 96.7
+   },
+   {
+    "blind": 3,
+    "ante": 1,
+    "kind": "관장",
+    "tried": 289,
+    "passPct": 94.8
+   },
+   {
+    "blind": 4,
+    "ante": 2,
+    "kind": "작은",
+    "tried": 274,
+    "passPct": 94.9
+   },
+   {
+    "blind": 5,
+    "ante": 2,
+    "kind": "큰",
+    "tried": 260,
+    "passPct": 96.5
+   },
+   {
+    "blind": 6,
+    "ante": 2,
+    "kind": "관장",
+    "tried": 251,
+    "passPct": 93.6
+   },
+   {
+    "blind": 7,
+    "ante": 3,
+    "kind": "작은",
+    "tried": 235,
+    "passPct": 99.6
+   },
+   {
+    "blind": 8,
+    "ante": 3,
+    "kind": "큰",
+    "tried": 234,
+    "passPct": 98.3
+   },
+   {
+    "blind": 9,
+    "ante": 3,
+    "kind": "관장",
+    "tried": 230,
+    "passPct": 97.8
+   },
+   {
+    "blind": 10,
+    "ante": 4,
+    "kind": "작은",
+    "tried": 225,
+    "passPct": 99.1
+   },
+   {
+    "blind": 11,
+    "ante": 4,
+    "kind": "큰",
+    "tried": 223,
+    "passPct": 98.7
+   },
+   {
+    "blind": 12,
+    "ante": 4,
+    "kind": "관장",
+    "tried": 220,
+    "passPct": 94.5
+   },
+   {
+    "blind": 13,
+    "ante": 5,
+    "kind": "작은",
+    "tried": 208,
+    "passPct": 100
+   },
+   {
+    "blind": 14,
+    "ante": 5,
+    "kind": "큰",
+    "tried": 208,
+    "passPct": 98.6
+   },
+   {
+    "blind": 15,
+    "ante": 5,
+    "kind": "관장",
+    "tried": 205,
+    "passPct": 88.8
+   },
+   {
+    "blind": 16,
+    "ante": 6,
+    "kind": "작은",
+    "tried": 182,
+    "passPct": 99.5
+   },
+   {
+    "blind": 17,
+    "ante": 6,
+    "kind": "큰",
+    "tried": 181,
+    "passPct": 96.1
+   },
+   {
+    "blind": 18,
+    "ante": 6,
+    "kind": "관장",
+    "tried": 174,
+    "passPct": 82.8
+   },
+   {
+    "blind": 19,
+    "ante": 7,
+    "kind": "작은",
+    "tried": 144,
+    "passPct": 99.3
+   },
+   {
+    "blind": 20,
+    "ante": 7,
+    "kind": "큰",
+    "tried": 143,
+    "passPct": 98.6
+   },
+   {
+    "blind": 21,
+    "ante": 7,
+    "kind": "관장",
+    "tried": 141,
+    "passPct": 83
+   },
+   {
+    "blind": 22,
+    "ante": 8,
+    "kind": "작은",
+    "tried": 117,
+    "passPct": 98.3
+   },
+   {
+    "blind": 23,
+    "ante": 8,
+    "kind": "큰",
+    "tried": 115,
+    "passPct": 94.8
+   },
+   {
+    "blind": 24,
+    "ante": 8,
+    "kind": "관장",
+    "tried": 109,
+    "passPct": 66.1
+   }
+  ],
+  "hand": [
+   {
+    "id": "pair",
+    "name": "원페어",
+    "usePct": 28.4
+   },
+   {
+    "id": "two",
+    "name": "투페어",
+    "usePct": 28.3
+   },
+   {
+    "id": "hc",
+    "name": "하이카드",
+    "usePct": 13.6
+   },
+   {
+    "id": "straight",
+    "name": "스트레이트",
+    "usePct": 12.1
+   },
+   {
+    "id": "flush",
+    "name": "플러시",
+    "usePct": 7.6
+   },
+   {
+    "id": "full",
+    "name": "풀하우스",
+    "usePct": 5.4
+   },
+   {
+    "id": "three",
+    "name": "트리플",
+    "usePct": 3.9
+   },
+   {
+    "id": "four",
+    "name": "포카드",
+    "usePct": 0.3
+   },
+   {
+    "id": "sflush",
+    "name": "스트레이트 플러시",
+    "usePct": 0.3
+   }
+  ]
+ },
+ "note": "AI 플레이어, 기본 가방·도전 1단계, 8번째 관장까지."
+}

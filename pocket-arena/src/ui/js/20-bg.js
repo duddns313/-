@@ -95,11 +95,14 @@ function bgOneLine(m){if(m.id==='reward')return'🎁 진화 보상: 한 등급 �
 /* (C3) 상대 줄: 얼굴 · 체력 · 등급 · 주력 타입 · AI 성격 · 지난 라운드 승패 색 · 다음 상대 후보(진한 동그라미) */
 const BG_STYLE_IC={standard:'📈',tempo:'⚔️',greedy:'💰',triple:'✨'};
 function bgMainType(Q){const c={};Q.board.forEach(m=>{if(m.t)c[m.t]=(c[m.t]||0)+1;});const b=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return b&&b[1]>=2?b[0]:null;}
+/* (F2) 연승·연패(▲초록 연승 · ▼빨강 연패, 2번부터): 기록(g.log)을 뒤에서부터 세요. 비기면 끊겨요 */
+function bgStreak(g,i){let n=0;for(let k=(g.log||[]).length-1;k>=0;k--){const r=g.log[k].find(x=>x[0]===i||x[1]===i);if(!r)continue;if(r[2]<0)break;const w=(r[0]===i)===(r[2]===0)?1:-1;if(n&&Math.sign(n)!==w)break;n+=w;}return n;}
+const bgStreakHTML=n=>Math.abs(n)<2?'':`<em class="bgsk ${n>0?'w':'l'}">${n>0?'▲':'▼'}${Math.abs(n)}</em>`;
 function bgLobbyHTML(g,P){const nx=g.over?[]:BG.nextOpps(P.i),ghostI=nx.includes(-1)&&g.ghost?(g.players.find(Q=>Q.dead&&Q.name===g.ghost.name)||{}).i:null;
   return g.players.slice().sort((a,b)=>(a.dead-b.dead)||(a.dead?a.place-b.place:(b.hp+b.armor)-(a.hp+a.armor))).map(Q=>{const mt=Q.dead?null:bgMainType(Q),res=g.round>1&&!Q.dead?(Q.lastDmg>0?' w':Q.lastDmg<0?' l':' t'):'';
     const nxt=Q.i!==P.i&&(nx.includes(Q.i)||Q.i===ghostI)&&nx.length<BG.alive().length;
     return `<button type="button" class="bgl${Q.i===P.i?' me':''}${Q.dead?' dead':''}${Q.i===P.lastOpp?' last':''}${res}${nxt?' next':''}${Q.i===ghostI?' ghost':''}" data-pl="${Q.i}" aria-label="${esc(Q.name)}"><img src="${bgTrImg(Q.tr)}" alt=""><b>${Q.dead?Q.place+'등':Q.hp}</b>${Q.armor&&!Q.dead?`<i>+${Q.armor}</i>`:''}${Q.dead?'':`<s>${Q.tier}</s>`}
-      <u>${Q.ai&&!Q.dead?`<em>${BG_STYLE_IC[Q.style]||''}</em>`:''}${mt?`<em>${BG.TYPES[mt].icon}</em>`:''}</u></button>`;}).join('');}
+      <u>${Q.dead?'':bgStreakHTML(bgStreak(g,Q.i))}${Q.ai&&!Q.dead?`<em>${BG_STYLE_IC[Q.style]||''}</em>`:''}${mt?`<em>${BG.TYPES[mt].icon}</em>`:''}</u></button>`;}).join('');}
 /* 라운드 피해 = 이긴 쪽 상점 등급 + 남은 포켓몬 등급 합 (상한이 있으면 상한) — 기록된 마지막 장면에서 다시 셈 */
 function bgDmgParts(g,res){if(res.win<0||!res.steps||!res.steps.length)return null;const last=res.steps[res.steps.length-1].B[res.win];
   const W=res.win===0?g.players[res.a]:res.b>=0?g.players[res.b]:null,tier=W?W.tier:(g.ghost?g.ghost.tier:1);

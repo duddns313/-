@@ -792,6 +792,20 @@ const RG_TUNING={actMul:RG_ACT_MUL,scale:RG_SCALE,unlockXp:RG_UNLOCK_XP,
   ascHpLoss:8,                                     /* 도전 6단계: 최대 체력 -8 */
   mapW:{start:[['weak',100]],early:[['weak',38],['strong',22],['event',28],['rest',6],['shop',6]],
     late:[['weak',16],['strong',26],['elite',26],['rest',12],['event',22],['shop',8]],eliteLow:16}}; /* 지도 칸 비율: 0~1층 · 2~4층 · 5층부터(도전 0단계는 강적 16) */
+/* (F3) 나쁜 사건의 잃기만 하는 선택 하나를 '내주고 얻는' 맞바꾸기로. RG_TUNING.on.trade가 켜져 있을 때만. i = 바꿀 선택 순서 */
+RG_TUNING.on={trade:true};
+const RG_TRADE={
+  b_swarm:{i:1,label:'덤불로 뛰어든다',desc:'체력 -12 · 덤불 속 기술서: 기술 1장 배우기',fx:{hp:-12,card:'C'}},
+  b_swamp:{i:2,label:'우파에게 도와 달라고 한다',desc:'코인 -40 · 우파가 건져 준 기술 1장(무작위) 강화',cond:{coins:40},fx:{coins:-40,upgrade:1}},
+  b_spearow:{i:1,label:'코인을 던져 준다',desc:'코인 -35 · 깨비참이 기술 1장을 물고 감(고르기)',fx:{coins:-35,remove:1}},
+  b_spores:{i:1,label:'그대로 맞는다',desc:'저주 「헤롱헤롱」 · 최대 체력 +4',fx:{curse:'curse_dizzy',maxHp:4}},
+  b_lost:{i:2,label:'지나가던 사람에게 지도를 산다',desc:'코인 -30 · 지도에 적힌 샘터: 체력 8 회복',fx:{coins:-30,hp:8}},
+  b_ambush:{i:2,label:'물건을 내놓는다',desc:'지닌 물건 1개(무작위)를 잃고 · 로켓단이 버린 상자에서 물건 1개',cond:{relics:1},fx:{swapRelic:'U'}},
+  b_haunt:{i:1,label:'그냥 데리고 다닌다',desc:'저주 「가위눌림」 · 고우스트가 주워 온 지닌 물건',fx:{curse:'curse_nightmare',relic:1}},
+  b_rockslide:{i:0,label:'몸을 웅크린다',desc:'체력 -15 · 갈라진 바위 틈: 기술 1장을 골라 강화',fx:{hp:-15,upgradePick:1}},
+  b_hypno:{i:0,label:'눈을 감고 버틴다',desc:'최대 체력 -5 · 버티며 깨달음: 기술 1장을 골라 강화',fx:{maxHp:-5,upgradePick:1}},
+  b_flood:{i:0,label:'헤엄쳐 건넌다',desc:'체력 -14 · 떠내려온 지갑: 코인 +30',fx:{hp:-14,coins:30}},
+  b_collector:{i:2,label:'서명해 준다',desc:'저주 「빚 문서」 · 일단 코인 +30을 더 빌림',fx:{curse:'curse_debt',coins:30}}};
 const RG_UNLOCKS={
   // v2 (빌드 3개로 재정비): 해금은 새 빌드가 아니라 기존 빌드 3개를 강화한다 (docs/ROGUELIKE.md §20)
   // 파이리: 🔥화상 · 💥열기 · 🔆맹화(공격↑·용)

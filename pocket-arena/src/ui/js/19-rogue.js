@@ -459,10 +459,10 @@ function rgArm(b,fn){if(!b.classList.contains('arm')){b.dataset.t=b.textContent;
 function rgEvImg(s){return s.startsWith('item:')?itm(s.slice(5)):advImg(s);}
 function rgCondOk(run,c){if(!c)return true;if(c.coins&&run.coins<c.coins)return false;if(c.gimmick&&(RG.STARTERS.find(x=>x.id===run.starter)||{}).gimmick!==c.gimmick)return false;if(c.relics&&run.relics.length<c.relics)return false;if(c.hp&&run.hp<=c.hp)return false;if(c.curse&&!run.deck.some(d=>RG.CARD[d.id].kind==='curse'))return false;if(c.upgraded&&!run.deck.some(d=>d.up))return false;return true;}
 function rgEvent(ev){const run=RGS().run;if(ev)run.ev={node:run.pos,id:ev.id,stage:'start',st:{}};
-  if(!run.ev||run.ev.node!==run.pos)return rgMap();ev=RG.EVENTS.find(e=>e.id===run.ev.id);const stg=ev.stages[run.ev.stage||'start'],est=run.ev.st||(run.ev.st={});save();
+  if(!run.ev||run.ev.node!==run.pos)return rgMap();ev=RG.EVENTS.find(e=>e.id===run.ev.id);const stg=RG.evStage(ev,run.ev.stage),est=run.ev.st||(run.ev.st={});save();
   const desc=ch=>{if(ch.esc){const k=est.tries||0,p=Math.min(0.95,ch.esc.base+ch.esc.step*k),hp=ch.esc.hp+ch.esc.hpStep*k;return `체력 -${hp} · ${Math.round(p*100)}%로 지닌 물건`;}
     if(ch.search){const k=est.found||0;if(k>=ch.search.rewards.length)return '더 뒤질 것이 없다';return `${Math.round(ch.search.chance[k]*100)}%로 강적이 깨어남`;}return ch.desc||'';};
-  const label=ch=>ch.search&&est.found?'더 뒤진다':ch.esc&&est.tries?'다시 손을 넣는다':ch.label;
+  const label=ch=>ch.search&&est.found?'더 뒤진다':ch.esc&&est.tries?'다시 손을 넣는다':(ch.trade?'🔁 ':'')+ch.label;
   const R=rgShow(`${rgTop(run)}<div class="rgreward rgevent"><h2${ev.bad?' class="rgbad"':''}>${ev.bad?'⚠️':'❓'} ${ev.title}</h2><img class="rgevimg" src="${rgEvImg(ev.img)}" alt=""><p class="rgevtext">${est.msg?`<b>${est.msg}</b><br>`:''}${stg.text}</p>
     <div class="rgchoices">${stg.choices.filter(ch=>!ch.cond||!ch.cond.gimmick||rgCondOk(run,{gimmick:ch.cond.gimmick})).map((ch,i)=>{const dis=!rgCondOk(run,ch.cond)||(ch.search&&(est.found||0)>=ch.search.rewards.length);
       return `<button type="button" class="rgchoice" data-ch="${stg.choices.indexOf(ch)}" ${dis?'disabled':''}>${label(ch)}<small>${rgTags(rgLink(desc(ch)))}</small></button>`;}).join('')}</div></div>`);rgBindTop(R);

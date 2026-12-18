@@ -55,8 +55,8 @@
 - [완료] D3 로드 보상과 해금 막대 (고른 안: 적게, 층당 3)
 
 ## 6단계. 측정과 정리
-- [멈춤] E1 측정 보고서 (⏸ 쏠림 3개 — 고칠지 정하기)
-- [대기] E2 숫자 한곳에
+- [완료] E1 측정 보고서 (쏠림 3개는 사용자 결정으로 그대로 둠 → 7단계 후보 자료)
+- [완료] E2 숫자 한곳에
 
 ## 7단계. 재미 규칙 후보 (⏸, 고른 것만)
 - [대기] F1~F10
@@ -305,6 +305,43 @@
   1. 로드: 1막 보스 칸(1-17)에서 40%가 쓰러짐 — 다른 어느 칸보다 3배. 완주는 고오스 6% ~ 꼬부기 0%.
   2. 전장: 트레이너 1등 비율 차이가 큼 — 이슬 22.5%·호일 18% vs 비주기 7.6%·류옹 8.5% (평균 순위는 4.1~4.8로 좁음). 카드는 잠만보가 보드 26%.
   3. 포커: 8번째 관장 통과 66% (다른 관장 83~98%). 포카드·스트레이트 플러시는 낸 족보의 0.3%씩.
+
+### E2 숫자 한곳에
+- 모드마다 `TUNING` 묶음 하나: `BG.TUNING`·`RG.TUNING`·`PK.TUNING`·`GD.TUNING` (데이터 파일 끝). 원래 이름 붙은 묶음(BG_RULES 등)은 그 자리에 두고 TUNING이 같은 것을 가리킴. 흩어져 있던 맨숫자는 TUNING으로 옮기고 그 자리는 이름으로 읽음. 카드·몬스터 목록은 안 옮김.
+- 로드의 FURY·DREAM·MIM·PRICE는 rogue.sim.js가 글자째 바꿔 보는 값이라 엔진에 두고 `RG.TUNING.fury` 등으로 같은 것을 가리킴.
+- 확인: 한 모드씩 옮길 때마다 회귀 비교 "같음" + E1 결과 파일(씨앗 1, 같은 판 수)이 4모드 모두 바이트까지 같음.
+
+| 모드 | 파일:줄 | 지금 값 | 뜻 | 이제 |
+|---|---|---|---|---|
+| 전장 | bg/data.js:114 | players 8 · hp 30 · boardMax 7 · handMax 10 · buy 3 · sell 1 · roll 1 · goldStart 3 · goldMax 10 · upBase · shopSize · copies · earlyCap 15 · noRematch 3 | 하스스톤 전장 규칙 숫자 | BG.TUNING.rules (원래 자리) |
+| 전장 | bg/engine.js:158 | 5 | 도전 1단계 시작 체력 −5 | chalHp |
+| 전장 | bg/engine.js:181 | +1 | 도전 4단계 새로고침 값 +1 | chalRoll |
+| 전장 | bg/engine.js:158,184 | +1 | 도전 6단계 등급 올리는 값 +1 | chalUp |
+| 전장 | bg/engine.js:172,223 | 1 | 턴마다 등급 올리는 값 −1 | upDecay |
+| 전장 | bg/engine.js:235 | 99 | 누가 탈락한 뒤 피해 상한 | lateCap |
+| 전장 | bg/engine.js:232 | 40 | 상대 짝 찾기 시도 | pairTries |
+| 전장 | ui/20-bg.js:61 | [0,100,70,55,45,25,20,15,10] · 없으면 10 | 등수별 코인 | prize · prizeMin |
+| 전장 | ui/20-bg.js:64 | 0.25 | 도전 단계마다 보상 +25% | chalMul |
+| 로드 | rogue/data.js:776 | 1막 hp1.05·dmg1.03 / 2막 1.45·1.28 / 3막 1.47·1.35 | 막별 적 세기 | RG.TUNING.actMul (원래 자리) |
+| 로드 | rogue/data.js:781 | 약한 1.85·1.62 / 강한 1.47·1.49 / 강적 1.29·1.37 / 보스 1.28·1.32 | 만남별 적 세기 | scale (원래 자리) |
+| 로드 | rogue/data.js:785 | 120 … 6000 | 해금 단계 경험치 | unlockXp (원래 자리) |
+| 로드 | rogue/engine.js:81 | 30% · 도전 5부터 20% · 모모우유 +10 | 포켓몬센터 회복 | restPct · restPctAsc · restAsc · milk |
+| 로드 | rogue/engine.js:80 | 층×5 · 강적×15 · 보스 50 · 도전 단계마다 +10% | 탐험 점수 | score |
+| 로드 | rogue/engine.js:32 | 8 | 도전 6단계 최대 체력 −8 | ascHpLoss |
+| 로드 | rogue/engine.js:427 | 0~1층 약한100 / 2~4층 38·22·28·6·6 / 5층~ 16·26·26(도전0은 16)·12·22·8 | 지도 칸 비율 | mapW |
+| 로드 | rogue/engine.js:169,178,188,442 | FURY · DREAM · MIM · PRICE(C 45~55 · U 70~82 · R 140~160) | 분노 · 꿈 피해 · 변신 · 상점 값 | fury · dream · mim · price (원래 자리) |
+| 로드 | ui/01-save.js:10 | 3 | 오른 층마다 코인 (D3) | 그대로 RG_FLOOR_COIN (UI 경제 묶음 옆) |
+| 포커 | poker/data.js:41 | hands 4 · discards 3 · handSize 8 · 이자 5당 1(최대 5) · 보상 3/4/5 · reroll 5 · 목표 300…36000 · 배수 1/1.5/2 | 발라트로식 규칙 숫자 | PK.TUNING.rules (원래 자리) |
+| 포커 | poker/content.js:253 | 팩 4/6/8코인 | 팩 크기·값 | psize (원래 자리) |
+| 포커 | poker/content.js:301 | 3단계부터 배지마다 +6%, 5단계부터 +15% | 도전 단계 목표 증가 | stake.growAt·grow·growHiAt·growHi |
+| 포커 | poker/engine.js:53 | ×1.25 | 8단계 관장 목표 | stake.boss8 |
+| 포커 | poker/engine.js:290 | 6단계부터 1/3 | '영원' 동료 확률 | stake.eternalAt·eternalP |
+| 포커 | ui/22-poker.js:357 | 배지×10 · 클리어 100 · 9관문부터 ×20 · (단계−1)×20 · 도전 첫 클리어 50 | 끝 보상 코인 | coin |
+| 지킴이 | guard/data.js:103 | turns 4 · energy 7 · resist 15 · maxFoes 7 · 막별 적 수·강한 적 0/25/40% · 상점 | 규칙 숫자 | GD.TUNING.rules (원래 자리) |
+| 지킴이 | guard/data.js:101 | 5 · 14 · 28 | 레벨 경험치 | lv (원래 자리) |
+| 지킴이 | ui/24-guard.js:218 | 전투×10 · 완주 100 · 별×5 | 끝 보상 코인 | coin |
+| 공통 | ui/01-save.js:8,11 | 관장 티켓 0/1/1/2/2 · 코인 30×단계 · 승리 10+5×단계 · 리그 · ECON(팩 100, 시작 300, 무료 6시간 최대 2, 천장 40) | 카드 대전·뽑기 경제 | 그대로 (이미 한 묶음, 카드 대전은 손대지 않음) |
+| 아레나 | ui/23-arena.js | RW.coin · RW.pack · RW.keep | 아레나 승수별 보상 | 그대로 (이미 한 묶음) |
 
 ## 다음 후보
 (작업 중 보인 다른 개선거리 — 이번엔 고치지 않음)

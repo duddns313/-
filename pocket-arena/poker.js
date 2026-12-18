@@ -445,7 +445,13 @@ const PK_STAKES=[
   {n:7,name:'7단계',text:'상점 가격 +💰1 · 이자 최대 −💰2'},
   {n:8,name:'8단계',text:'관장 목표 점수 +25%'}];
 // 도전 단계에 따른 목표 배수 (배지 1은 그대로)
-const pkStakeMul=(st,ante)=>ante<2||st<3?1:1+(st>=5?0.15:0.06)*(ante-1);
+/* 조정값 한곳(E2): 규칙 숫자는 PK_RULES, 팩은 PK_PSIZE, 도전 단계 숫자는 stake. 값은 옮기기 전과 같아요 */
+const PK_TUNING={rules:PK_RULES,psize:PK_PSIZE,
+  stake:{growAt:3,grow:0.06,growHiAt:5,growHi:0.15, /* 3단계부터 배지마다 목표 +6%, 5단계부터 +15% */
+    boss8:1.25,                                       /* 8단계: 관장 목표 ×1.25 */
+    eternalAt:6,eternalP:1/3},                        /* 6단계부터 동료 1/3이 '영원' */
+  coin:{badge:10,win:100,endless:20,stake:20,chal:50}}; /* 끝 보상: 배지×10 + 클리어 100 + 9관문부터 ×20 + 클리어 시 (단계-1)×20 · 도전 첫 클리어 50 */
+const pkStakeMul=(st,ante)=>{const S=PK_TUNING.stake;return ante<2||st<S.growAt?1:1+(st>=S.growHiAt?S.growHi:S.grow)*(ante-1);};
 
 /* ---------- 챌린지 (정해진 규칙으로 하는 특별 판) ----------
    클리어 횟수(wins)가 need 이상이면 열린다. 가방은 빨간 가방, 도전 1단계. */
@@ -600,7 +606,7 @@ const noBoss=()=>run.jokers.some(J=>JK[J.id].flag==='noboss');
 // 지금 실제로 작동하는 관장 능력 (루기아가 있으면 없음)
 function bossFx(){const b=curBoss();if(!b||noBoss())return null;return b;}
 const baseOf=a=>a<=8?R.base[a-1]:R.endless(a);
-function targetOf(blind){const b=baseOf(run.ante),t=mods().tmul*(blind===2&&run.stake>=8?1.25:1);if(blind<2)return Math.round(b*R.blindMult[blind]*t);
+function targetOf(blind){const b=baseOf(run.ante),t=mods().tmul*(blind===2&&run.stake>=8?PK_TUNING.stake.boss8:1);if(blind<2)return Math.round(b*R.blindMult[blind]*t);
   const d=bossDef(run.boss);return Math.round(b*(!noBoss()&&d&&d.mult||2)*t);}
 const rewardOf=i=>run.stake>=2&&i===0?0:R.reward[i];
 const blindInfo=i=>{const boss=i===2?bossDef(run.boss):null;return{i,name:boss?boss.name:i?PK_BIG.name:PK_SMALL.name,img:boss?boss.img:i?PK_BIG.img:PK_SMALL.img,
@@ -837,7 +843,7 @@ const randStone=()=>rnd()<0.03&&!(chOf()&&chOf().noJk)?'sp_wing':pick(PK_STONES.
 function randVoucher(excl){const own=new Set(run.vouchers||[]),lk=new Set(run.locked||[]),ex=new Set(excl||[]);
   const pool=PK_VOUCHERS.filter(v=>!own.has(v.id)&&!lk.has(v.id)&&!ex.has(v.id)&&(!v.up||own.has(v.up)));return pool.length?pick(pool).id:null;}
 function rollEd(){const r=rnd(),k=mods().edRate;if(r<0.003*k)return 'gold';if(r<0.006*k)return 'rainbow';if(r<0.02*k)return 'anim';if(r<0.04*k)return 'holo';return null;}
-const rollEternal=()=>run.stake>=6&&rnd()<1/3?1:0;
+const rollEternal=()=>run.stake>=PK_TUNING.stake.eternalAt&&rnd()<PK_TUNING.stake.eternalP?1:0;
 function jokerItem(rar,ed){const id=randJoker(rar);meet(id);const e=ed===undefined?rollEd():ed;const it={kind:'joker',id,ed:e||null,base:JK[id].cost+(e?PK_ED[e].cost:0)};if(rollEternal())it.eternal=1;return it;}
 function shopCard(){const m=mods();const k=wpick([['joker',chOf()&&chOf().noJk?0:20],['berry',m.berryW],['tm',m.tmW],['stone',m.stoneW]]);
   if(k==='joker')return jokerItem(randRarity());if(k==='berry')return{kind:'berry',id:randBerry(),base:3};if(k==='tm')return{kind:'tm',id:randTM(),base:3};return{kind:'stone',id:randStone(),base:4};}
@@ -1001,7 +1007,7 @@ function aiRun(maxAnte){maxAnte=maxAnte||8;let guard=0;while(!run.over&&guard++<
     else if(run.phase==='shop'){if(run.won&&run.ante>maxAnte)break;aiShop();nextBlind();}else if(run.phase==='pack')skipPack();}
   return score();}
 
-root.PK={RULES:R,HANDS:PK_HANDS,HAND,JOKERS:PK_JOKERS,JOKER:JK,BERRIES:PK_BERRIES,TMS:PK_TMS,STONES:PK_STONES,ITEM,SUITS:PK_SUITS,SUIT_KEYS:PK_SUIT_KEYS,ART:PK_ART,BOSSES:PK_BOSSES,FINALS:PK_FINALS,SMALL:PK_SMALL,BIG:PK_BIG,
+root.PK={RULES:R,TUNING:PK_TUNING,HANDS:PK_HANDS,HAND,JOKERS:PK_JOKERS,JOKER:JK,BERRIES:PK_BERRIES,TMS:PK_TMS,STONES:PK_STONES,ITEM,SUITS:PK_SUITS,SUIT_KEYS:PK_SUIT_KEYS,ART:PK_ART,BOSSES:PK_BOSSES,FINALS:PK_FINALS,SMALL:PK_SMALL,BIG:PK_BIG,
   ENH:PK_ENH,ED:PK_ED,RIB:PK_RIB,VOUCHERS:PK_VOUCHERS,VOUCHER:VC,TAGS:PK_TAGS,TAG:TG,PACKS:PK_PACKS,PSIZE:PK_PSIZE,BAGS:PK_BAGS,BAG,STAKES:PK_STAKES,UNLOCKS:PK_UNLOCKS,CHALLENGES:PK_CHALLENGES,CHAL:PK_CHAL,chOf,stakeMul:pkStakeMul,
   rankLabel:pkRankLabel,rankChips:pkRankChips,get run(){return run;},use(r){run=r?migrate(r):r;return run;},newRun,blindInfo,bossDef,curBoss,bossFx,targetOf,mods,price,canPay,card,cardsOf,debuffed,evalHand,handChips,flags,
   preview,scorePlay,startBlind,canPlay,play,discard,cashOut,reroll,buy,buyVoucher,buyPack,pickPack,skipPack,skipBlind,rerollBoss,sellJoker,sellCons,sellOf,moveJoker,nextBlind,canUse,useCons,endless,score,

@@ -784,6 +784,14 @@ const RG_SCALE={weak:{hp:1.85,dmg:1.62},strong:{hp:1.47,dmg:1.49},elite:{hp:1.29
    9단계는 축을 잇는 희귀, 10단계는 이로치(색다른 모습)와 시작 축복 하나 추가 */
 const RG_UNLOCK_XP=[120,360,690,1110,1620,2220,2940,3780,4740,6000]; // v138: 약 3배 (Lv10 ≈ 포켓몬마다 완주 12번 · 보통 판 30번쯤)
 const RG_UNLOCK_XP_V1=[30,80,150,240,350,480,630,800,1000,1250];
+/* 조정값 한곳(E2): 흩어졌던 숫자를 모음. 값은 옮기기 전과 같아요.
+   FURY·DREAM·MIM·PRICE는 rogue.sim.js가 글자로 바꿔 보므로 엔진에 두고 RG.TUNING에서 같은 것을 가리켜요 */
+const RG_TUNING={actMul:RG_ACT_MUL,scale:RG_SCALE,unlockXp:RG_UNLOCK_XP,
+  restPct:0.3,restPctAsc:0.2,restAsc:5,milk:10,   /* 포켓몬센터 회복(최대 체력 비율), 도전 5단계부터 낮음, 모모우유 +10 */
+  score:{floor:5,elite:15,boss:50,ascPct:0.1},    /* 탐험 점수: 층×5 · 강적×15 · 보스50 · 도전 단계마다 +10% */
+  ascHpLoss:8,                                     /* 도전 6단계: 최대 체력 -8 */
+  mapW:{start:[['weak',100]],early:[['weak',38],['strong',22],['event',28],['rest',6],['shop',6]],
+    late:[['weak',16],['strong',26],['elite',26],['rest',12],['event',22],['shop',8]],eliteLow:16}}; /* 지도 칸 비율: 0~1층 · 2~4층 · 5층부터(도전 0단계는 강적 16) */
 const RG_UNLOCKS={
   // v2 (빌드 3개로 재정비): 해금은 새 빌드가 아니라 기존 빌드 3개를 강화한다 (docs/ROGUELIKE.md §20)
   // 파이리: 🔥화상 · 💥열기 · 🔆맹화(공격↑·용)
@@ -1126,7 +1134,7 @@ function mapChoices(run){const L=RG_ACTS[run.act||1].slice();return shuffle(L).s
 function nextAct(run){run.act=(run.act||1)+1;run.mapId=null;run.map=genMap(run.asc);run.pos=null;run.visited=[];run.floor=0;run.hp=(run.asc||0)>=8?Math.min(run.maxHp,run.hp+Math.ceil((run.maxHp-run.hp)/2)):run.maxHp;run.q=null;run.events=[];return run;}
 function newRun(starterId,seed,asc){asc=Math.max(0,Math.min(10,asc|0));seedRG(seed||Date.now());const s=RG_STARTERS.find(x=>x.id===starterId);
   const run={v:1,seed:seed||0,starter:s.id,dex:s.dex,name:s.name,type:s.type,hp:s.hp,maxHp:s.hp,evo:0,deck:s.deck.map(id=>({id,up:false})),relics:[],coins:99,act:1,mapId:null,bosses:0,floor:0,log:[],pos:null,visited:[],asc};
-  if(asc>=6){run.maxHp-=8;run.hp-=8;}if(asc>=9)run.deck.push({id:'curse_nightmare',up:false});
+  if(asc>=6){run.maxHp-=RG_TUNING.ascHpLoss;run.hp-=RG_TUNING.ascHpLoss;}if(asc>=9)run.deck.push({id:'curse_nightmare',up:false});
   run.map=genMap(asc);return run;}
 
 /* ---------- 전투 ---------- */
@@ -1174,8 +1182,8 @@ let SHARED_LV=60;const sharedLvOf=xpMap=>Object.keys(RG_UNLOCKS).reduce((t,sid)=
 function normalChoices(run){const s=RG_STARTERS.find(x=>x.id===run.starter);return shuffle(RG_NORMAL.filter(id=>!lockedFor(s.id).has(id))).slice(0,3);}
 const learnOf=s=>s.learn.filter(id=>!lockedFor(s.id).has(id));
 /* 탐험 점수: 오른 층×5 · 강적 ×15 · 보스 50 */
-function runScore(run,win){const fl=((run.act||1)-1)*16+(run.floor||0);const parts=[['오른 층',fl*5],['강적',(run.elites||0)*15],['보스',(run.bosses||0)*50]];const base=parts.reduce((t,[,n])=>t+n,0);if(run.asc)parts.push([`🔥 도전 ${run.asc}단계 (+${run.asc*10}%)`,Math.round(base*run.asc*0.1)]);return {parts,total:parts.reduce((t,[,n])=>t+n,0)};}
-const restHeal=run=>Math.round(run.maxHp*((run.asc||0)>=5?0.2:0.3))+(run.relics.includes('moomoomilk')?10:0);
+function runScore(run,win){const fl=((run.act||1)-1)*16+(run.floor||0);const S=RG_TUNING.score;const parts=[['오른 층',fl*S.floor],['강적',(run.elites||0)*S.elite],['보스',(run.bosses||0)*S.boss]];const base=parts.reduce((t,[,n])=>t+n,0);if(run.asc)parts.push([`🔥 도전 ${run.asc}단계 (+${run.asc*10}%)`,Math.round(base*run.asc*S.ascPct)]);return {parts,total:parts.reduce((t,[,n])=>t+n,0)};}
+const restHeal=run=>{const T=RG_TUNING;return Math.round(run.maxHp*((run.asc||0)>=T.restAsc?T.restPctAsc:T.restPct))+(run.relics.includes('moomoomilk')?T.milk:0);};
 const has2=(run,r)=>run.relics.includes(r);
 const alive=()=>C.foes.filter(f=>f.hp>0&&!f.fled);
 const log=t=>{C.log.push(t);if(C.log.length>400)C.log.shift();};
@@ -1521,7 +1529,7 @@ function genMap(asc=0){const F=15,W=5,nodes={},edges=new Set();const key=(f,c)=>
       const cross=nc!==c&&edges.has(key(f,nc)+'>'+key(f+1,c));const n2=cross?c:nc;edges.add(key(f,c)+'>'+key(f+1,n2));c=n2;}}}
   const list=Object.values(nodes).sort((a,b)=>a.f-b.f||a.c-b.c);list.forEach((n,i)=>{n.id=i;});const idOf={};list.forEach(n=>idOf[key(n.f,n.c)]=n.id);
   const E=[...edges].map(e=>e.split('>').map(k=>idOf[k]));
-  const weights=f=>f<2?[['weak',100]]:f<5?[['weak',38],['strong',22],['event',28],['rest',6],['shop',6]]:[['weak',16],['strong',26],['elite',asc>=1?26:16],['rest',12],['event',22],['shop',8]];
+  const MW=RG_TUNING.mapW,weights=f=>f<2?MW.start.map(x=>x.slice()):f<5?MW.early.map(x=>x.slice()):MW.late.map(x=>x[0]==='elite'&&!(asc>=1)?['elite',MW.eliteLow]:x.slice());
   for(const n of list){if(n.f===0){n.type='weak';continue;}if(n.f===F-1){n.type='rest';continue;}if(n.f===7){n.type='treasure';continue;}
     let w=weights(n.f).filter(([t,x])=>x>0&&!(t==='rest'&&n.f===F-2));
     // 같은 줄기에서 강적·쉼터가 연달아 나오지 않게
@@ -1567,6 +1575,6 @@ function relicChoice(run,minR){const own=new Set(run.relics);const g=(RG_STARTER
   const any=Object.keys(RG_RELICS).filter(k=>ok(k)&&RG_RELICS[k].r!=='X');return any.length?pick(any):null;}
 function endCombat(){const run=C.run;run.hp=Math.max(0,C.hero.hp);run.logs=[...(run.logs||[]),{t:`${run.act||1}막 ${run.floor}층 · ${C.foes.map(f=>f.name).join('·')} · ${C.over==='win'?'승리':'패배'}`,l:C.log.slice(-300)}].slice(-3);if(C.over==='win'){if(run.relics.includes('leftovers'))run.hp=Math.min(run.maxHp,run.hp+6);if(run.relics.includes('luckyegg'))run.hp=Math.min(run.maxHp,run.hp+4);if(run.relics.includes('expshare'))run.coins+=8;if(run.relics.includes('amuletcoin'))run.coins+=12;}return C.over;}
 
-root.RG={undoSnap,undoOk,forecast,gimBadges,FURY,DREAM,MIM,FAM:RG_FAM,dozeMax:f=>dozeMax(f),mimMoves,seedVal,incoming,ASC:RG_ASC,restHeal,GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,SHARED_UNLOCKS:RG_SHARED_UNLOCKS,sharedLvOf,normalChoices,NORMAL:RG_NORMAL,UNLOCK_XP:RG_UNLOCK_XP,UNLOCK_XP_V1:RG_UNLOCK_XP_V1,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
+root.RG={TUNING:Object.assign(RG_TUNING,{fury:FURY,dream:DREAM,mim:MIM,price:PRICE}),undoSnap,undoOk,forecast,gimBadges,FURY,DREAM,MIM,FAM:RG_FAM,dozeMax:f=>dozeMax(f),mimMoves,seedVal,incoming,ASC:RG_ASC,restHeal,GIM:RG_GIM,MAPS:RG_MAPS,ACTS:RG_ACTS,ACT_MUL:RG_ACT_MUL,mapChoices,nextAct,mapOf:run=>RG_MAPS[run.mapId]||RG_MAPS.forest,rngGet:()=>RS,rngSet:v=>{RS=v;},GLOSSARY:RG_GLOSSARY,BLESS:RG_BLESS,UNLOCKS:RG_UNLOCKS,SHARED_UNLOCKS:RG_SHARED_UNLOCKS,sharedLvOf,normalChoices,NORMAL:RG_NORMAL,UNLOCK_XP:RG_UNLOCK_XP,UNLOCK_XP_V1:RG_UNLOCK_XP_V1,lvOf,setProgress,runScore,isLocked:(id,sid)=>lockedFor(sid).has(id),AXES:RG_AXES,axOf:(id,sid)=>(RG_CARD_AX[sid]||{})[id]||null,SEED,shopOffers,pickEvent,resolveUnknown,transformCard,blessings,EVENTS:RG_EVENTS,seedRG,genMap,reachable,encounterFor,evolve,rnd:()=>rnd(),newRun,startCombat,playCard,canPlay,needsTarget,endTurn,endCombat,cardOf,intentText,cardChoices,relicChoice,dmgToFoe:(c,b,f,k)=>{HIT_K=k||0;const v=dmgToFoe(c,b,f);HIT_K=0;return v;},dmgToHero,
   get C(){return C;},set C(v){C=v;},get SCALE(){return RG_SCALE;},CARDS:RG_CARDS,CARD:RG_CARD,STARTERS:RG_STARTERS,FOES:RG_FOES,ACT1:RG_ACT1,RELICS:RG_RELICS,NORMAL:RG_NORMAL};
 })(typeof window!=='undefined'?window:globalThis);

@@ -105,3 +105,6 @@ const GD_RULES={turns:4,energy:7,energyMax:7,resist:15,maxFoes:7,spirit:2,
   act:[{start:3,spawn:[1,2,1],alpha:0},{start:3,spawn:[2,2,1],alpha:.25},{start:4,spawn:[2,2,1],alpha:.4}],
   boss:{start:2,spawn:[1,1,1]},
   shop:{energy:1,upgrade:2}};
+/* 조정값 한곳(E2): 규칙 숫자는 GD_RULES, 레벨은 GD_LV, 끝 보상 코인은 coin. 값은 옮기기 전과 같아요 */
+const GD_TUNING={rules:GD_RULES,lv:GD_LV,
+  coin:{battle:10,win:100,star:5}}; /* 끝 보상: 이긴 전투×10 + 완주 100 + 별×5 */

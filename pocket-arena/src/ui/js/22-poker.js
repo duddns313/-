@@ -354,8 +354,8 @@ function pkConsSheet(i){const r=pkRun(),id=r.cons[i];if(!id||PKbusy)return;const
 
 /* ---------- 끝 ---------- */
 function pkFinish(run,quit){const S=PKS();if(run.rewarded)return null;run.rewarded=true;pkSync();
-  const badges=Math.min(8,run.ante-1)+(run.won&&run.ante<=8?1:0);let coin=badges*10+(run.won?100:0)+Math.max(0,run.ante-9)*20+(run.won?((run.stake||1)-1)*20:0);
-  if(!quit||run.won)SAVE.coins+=coin;else coin=0;run.recog=[(S.stats.bestAnte||0)>0&&run.ante>S.stats.bestAnte&&!run.won?{k:'best',t:`배지 ${Math.min(8,run.ante-1)}`}:null].filter(Boolean); /* (G3) */S.stats.bestAnte=Math.max(S.stats.bestAnte,run.ante);if(run.won){S.stats.wins++;if(run.ch){S.chw[run.ch]=1;coin+=50;if(!quit||run.won)SAVE.coins+=50;}else S.stk[run.bag]=Math.max(S.stk[run.bag]||0,run.stake||1);}
+  const badges=Math.min(8,run.ante-1)+(run.won&&run.ante<=8?1:0);const PC=PK.TUNING.coin;let coin=badges*PC.badge+(run.won?PC.win:0)+Math.max(0,run.ante-9)*PC.endless+(run.won?((run.stake||1)-1)*PC.stake:0);
+  if(!quit||run.won)SAVE.coins+=coin;else coin=0;run.recog=[(S.stats.bestAnte||0)>0&&run.ante>S.stats.bestAnte&&!run.won?{k:'best',t:`배지 ${Math.min(8,run.ante-1)}`}:null].filter(Boolean); /* (G3) */S.stats.bestAnte=Math.max(S.stats.bestAnte,run.ante);if(run.won){S.stats.wins++;if(run.ch){S.chw[run.ch]=1;coin+=PC.chal;if(!quit||run.won)SAVE.coins+=PC.chal;}else S.stk[run.bag]=Math.max(S.stk[run.bag]||0,run.stake||1);}
   if(!run.won&&!quit)S.life.losses=(S.life.losses||0)+1;pkSync();
   statLog({m:'pk',w:run.won?1:0,ante:run.ante,bag:run.bag,stk:run.stake||1,ch:run.ch||null,q:quit?1:0,jk:run.jokers.map(J=>J.id),bh:run.stats.bestHand||null,dk:run.deck.length});
   if(typeof missionEvent==='function'){if(!quit||run.won)missionEvent('pk',1);missionEvent('pkround',run.stats.rounds||0);if(badges>0)missionEvent('pkbadge',1);if(run.jokers.length>=4)missionEvent('pkjoker',1);}

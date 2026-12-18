@@ -105,6 +105,9 @@ const GD_RULES={turns:4,energy:7,energyMax:7,resist:15,maxFoes:7,spirit:2,
   act:[{start:3,spawn:[1,2,1],alpha:0},{start:3,spawn:[2,2,1],alpha:.25},{start:4,spawn:[2,2,1],alpha:.4}],
   boss:{start:2,spawn:[1,1,1]},
   shop:{energy:1,upgrade:2}};
+/* 조정값 한곳(E2): 규칙 숫자는 GD_RULES, 레벨은 GD_LV, 끝 보상 코인은 coin. 값은 옮기기 전과 같아요 */
+const GD_TUNING={rules:GD_RULES,lv:GD_LV,
+  coin:{battle:10,win:100,star:5}}; /* 끝 보상: 이긴 전투×10 + 완주 100 + 별×5 */
 /* ============================================================
    포켓몬 지킴이 엔진 — window.GD (화면 없음 · Node 시뮬레이터에서도 씀)
    전투(B)와 원정(run)은 JSON으로 저장할 수 있는 순수 데이터. 난수는 B.rs / run.rs 씨앗으로만.
@@ -416,7 +419,7 @@ function shopBuy(run,what,mi){const c=R.shop;
   return false;}
 function leaveShop(run){if(run.phase==='shop'){run.phase='region';run.region=null;}}
 
-root.GD={W,H,DIRS,DIRN,S,M,F,R,SQUADS:GD_SQUADS,REGIONS:GD_REGIONS,ACTS:GD_ACTS,BONUS:GD_BONUS,LV:GD_LV,PERKS:GD_PERKS,AURA:GD_AURA_TEXT,
+root.GD={TUNING:GD_TUNING,W,H,DIRS,DIRN,S,M,F,R,SQUADS:GD_SQUADS,REGIONS:GD_REGIONS,ACTS:GD_ACTS,BONUS:GD_BONUS,LV:GD_LV,PERKS:GD_PERKS,AURA:GD_AURA_TEXT,
   tile,unitAt,foes,mine,alive,defOf,nameOf,skillOf,reach,targets,tilesOf,threats,canUse,isBld,blocks,liquid,flying,
   newRun,regionChoices,pickRegion,battleOffers,newBattle,deployTiles,deploy,autoDeploy,startBattle,move,undoMove,act,preview,resetTurn,endTurn,lite,
   forecast,sideLoss,finishBattle,bonusOk,lvChoices,applyPerk,shopBuy,leaveShop,rng};

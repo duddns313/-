@@ -123,6 +123,14 @@ const BG_CHAL=[null,
   {icon:'🎁',text:'진화 보상이 한 등급 위가 아니라 지금 상점 등급에서 나와요'},
   {icon:'⬆️',text:'상점 등급 올리는 값 +1'},
 ];
+/* 조정값 한곳(E2): 규칙 숫자는 BG_RULES, 나머지 흩어졌던 숫자는 여기. 값은 옮기기 전과 같아요 */
+const BG_TUNING={rules:BG_RULES,
+  chalHp:5,chalRoll:1,chalUp:1,       /* 도전 1·4·6단계: 체력 -5, 새로고침 +1, 등급 값 +1 */
+  upDecay:1,                          /* 턴마다 등급 올리는 값 -1 */
+  lateCap:99,                         /* 누가 탈락한 뒤 피해 상한(사실상 없음) */
+  pairTries:40,                       /* 상대 짝 찾기 시도 횟수 */
+  prize:[0,100,70,55,45,25,20,15,10], /* 등수별 코인(0은 안 씀) */
+  prizeMin:10,chalMul:0.25};          /* 도전 1단계마다 보상 +25% */
 /* 트레이너(영웅): 능력 + 방어도(센 능력일수록 적게) — 방어도는 tools/test/bg.sim.js 로 맞춘다 */
 const BG_TRAINERS=[
   {id:'brock',name:'웅',img:'tr:brock',armor:6,power:{cost:1,kind:'target',fx:[{k:'fossil'}]},text:'(1코인) 화석 복원: 내 포켓몬 하나를 보내고, 그보다 한 등급 위 포켓몬 3마리 중 하나를 골라 받아요'},

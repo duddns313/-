@@ -50,7 +50,7 @@ const noBoss=()=>run.jokers.some(J=>JK[J.id].flag==='noboss');
 // 지금 실제로 작동하는 관장 능력 (루기아가 있으면 없음)
 function bossFx(){const b=curBoss();if(!b||noBoss())return null;return b;}
 const baseOf=a=>a<=8?R.base[a-1]:R.endless(a);
-function targetOf(blind){const b=baseOf(run.ante),t=mods().tmul*(blind===2&&run.stake>=8?1.25:1);if(blind<2)return Math.round(b*R.blindMult[blind]*t);
+function targetOf(blind){const b=baseOf(run.ante),t=mods().tmul*(blind===2&&run.stake>=8?PK_TUNING.stake.boss8:1);if(blind<2)return Math.round(b*R.blindMult[blind]*t);
   const d=bossDef(run.boss);return Math.round(b*(!noBoss()&&d&&d.mult||2)*t);}
 const rewardOf=i=>run.stake>=2&&i===0?0:R.reward[i];
 const blindInfo=i=>{const boss=i===2?bossDef(run.boss):null;return{i,name:boss?boss.name:i?PK_BIG.name:PK_SMALL.name,img:boss?boss.img:i?PK_BIG.img:PK_SMALL.img,
@@ -287,7 +287,7 @@ const randStone=()=>rnd()<0.03&&!(chOf()&&chOf().noJk)?'sp_wing':pick(PK_STONES.
 function randVoucher(excl){const own=new Set(run.vouchers||[]),lk=new Set(run.locked||[]),ex=new Set(excl||[]);
   const pool=PK_VOUCHERS.filter(v=>!own.has(v.id)&&!lk.has(v.id)&&!ex.has(v.id)&&(!v.up||own.has(v.up)));return pool.length?pick(pool).id:null;}
 function rollEd(){const r=rnd(),k=mods().edRate;if(r<0.003*k)return 'gold';if(r<0.006*k)return 'rainbow';if(r<0.02*k)return 'anim';if(r<0.04*k)return 'holo';return null;}
-const rollEternal=()=>run.stake>=6&&rnd()<1/3?1:0;
+const rollEternal=()=>run.stake>=PK_TUNING.stake.eternalAt&&rnd()<PK_TUNING.stake.eternalP?1:0;
 function jokerItem(rar,ed){const id=randJoker(rar);meet(id);const e=ed===undefined?rollEd():ed;const it={kind:'joker',id,ed:e||null,base:JK[id].cost+(e?PK_ED[e].cost:0)};if(rollEternal())it.eternal=1;return it;}
 function shopCard(){const m=mods();const k=wpick([['joker',chOf()&&chOf().noJk?0:20],['berry',m.berryW],['tm',m.tmW],['stone',m.stoneW]]);
   if(k==='joker')return jokerItem(randRarity());if(k==='berry')return{kind:'berry',id:randBerry(),base:3};if(k==='tm')return{kind:'tm',id:randTM(),base:3};return{kind:'stone',id:randStone(),base:4};}
@@ -451,7 +451,7 @@ function aiRun(maxAnte){maxAnte=maxAnte||8;let guard=0;while(!run.over&&guard++<
     else if(run.phase==='shop'){if(run.won&&run.ante>maxAnte)break;aiShop();nextBlind();}else if(run.phase==='pack')skipPack();}
   return score();}
 
-root.PK={RULES:R,HANDS:PK_HANDS,HAND,JOKERS:PK_JOKERS,JOKER:JK,BERRIES:PK_BERRIES,TMS:PK_TMS,STONES:PK_STONES,ITEM,SUITS:PK_SUITS,SUIT_KEYS:PK_SUIT_KEYS,ART:PK_ART,BOSSES:PK_BOSSES,FINALS:PK_FINALS,SMALL:PK_SMALL,BIG:PK_BIG,
+root.PK={RULES:R,TUNING:PK_TUNING,HANDS:PK_HANDS,HAND,JOKERS:PK_JOKERS,JOKER:JK,BERRIES:PK_BERRIES,TMS:PK_TMS,STONES:PK_STONES,ITEM,SUITS:PK_SUITS,SUIT_KEYS:PK_SUIT_KEYS,ART:PK_ART,BOSSES:PK_BOSSES,FINALS:PK_FINALS,SMALL:PK_SMALL,BIG:PK_BIG,
   ENH:PK_ENH,ED:PK_ED,RIB:PK_RIB,VOUCHERS:PK_VOUCHERS,VOUCHER:VC,TAGS:PK_TAGS,TAG:TG,PACKS:PK_PACKS,PSIZE:PK_PSIZE,BAGS:PK_BAGS,BAG,STAKES:PK_STAKES,UNLOCKS:PK_UNLOCKS,CHALLENGES:PK_CHALLENGES,CHAL:PK_CHAL,chOf,stakeMul:pkStakeMul,
   rankLabel:pkRankLabel,rankChips:pkRankChips,get run(){return run;},use(r){run=r?migrate(r):r;return run;},newRun,blindInfo,bossDef,curBoss,bossFx,targetOf,mods,price,canPay,card,cardsOf,debuffed,evalHand,handChips,flags,
   preview,scorePlay,startBlind,canPlay,play,discard,cashOut,reroll,buy,buyVoucher,buyPack,pickPack,skipPack,skipBlind,rerollBoss,sellJoker,sellCons,sellOf,moveJoker,nextBlind,canUse,useCons,endless,score,

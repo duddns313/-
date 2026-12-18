@@ -309,7 +309,7 @@ function shopBuy(run,what,mi){const c=R.shop;
   return false;}
 function leaveShop(run){if(run.phase==='shop'){run.phase='region';run.region=null;}}
 
-root.GD={W,H,DIRS,DIRN,S,M,F,R,SQUADS:GD_SQUADS,REGIONS:GD_REGIONS,ACTS:GD_ACTS,BONUS:GD_BONUS,LV:GD_LV,PERKS:GD_PERKS,AURA:GD_AURA_TEXT,
+root.GD={TUNING:GD_TUNING,W,H,DIRS,DIRN,S,M,F,R,SQUADS:GD_SQUADS,REGIONS:GD_REGIONS,ACTS:GD_ACTS,BONUS:GD_BONUS,LV:GD_LV,PERKS:GD_PERKS,AURA:GD_AURA_TEXT,
   tile,unitAt,foes,mine,alive,defOf,nameOf,skillOf,reach,targets,tilesOf,threats,canUse,isBld,blocks,liquid,flying,
   newRun,regionChoices,pickRegion,battleOffers,newBattle,deployTiles,deploy,autoDeploy,startBattle,move,undoMove,act,preview,resetTurn,endTurn,lite,
   forecast,sideLoss,finishBattle,bonusOk,lvChoices,applyPerk,shopBuy,leaveShop,rng};

@@ -298,7 +298,13 @@ const PK_STAKES=[
   {n:7,name:'7단계',text:'상점 가격 +💰1 · 이자 최대 −💰2'},
   {n:8,name:'8단계',text:'관장 목표 점수 +25%'}];
 // 도전 단계에 따른 목표 배수 (배지 1은 그대로)
-const pkStakeMul=(st,ante)=>ante<2||st<3?1:1+(st>=5?0.15:0.06)*(ante-1);
+/* 조정값 한곳(E2): 규칙 숫자는 PK_RULES, 팩은 PK_PSIZE, 도전 단계 숫자는 stake. 값은 옮기기 전과 같아요 */
+const PK_TUNING={rules:PK_RULES,psize:PK_PSIZE,
+  stake:{growAt:3,grow:0.06,growHiAt:5,growHi:0.15, /* 3단계부터 배지마다 목표 +6%, 5단계부터 +15% */
+    boss8:1.25,                                       /* 8단계: 관장 목표 ×1.25 */
+    eternalAt:6,eternalP:1/3},                        /* 6단계부터 동료 1/3이 '영원' */
+  coin:{badge:10,win:100,endless:20,stake:20,chal:50}}; /* 끝 보상: 배지×10 + 클리어 100 + 9관문부터 ×20 + 클리어 시 (단계-1)×20 · 도전 첫 클리어 50 */
+const pkStakeMul=(st,ante)=>{const S=PK_TUNING.stake;return ante<2||st<S.growAt?1:1+(st>=S.growHiAt?S.growHi:S.grow)*(ante-1);};
 
 /* ---------- 챌린지 (정해진 규칙으로 하는 특별 판) ----------
    클리어 횟수(wins)가 need 이상이면 열린다. 가방은 빨간 가방, 도전 1단계. */

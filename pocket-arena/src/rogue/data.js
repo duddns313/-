@@ -784,6 +784,14 @@ const RG_SCALE={weak:{hp:1.85,dmg:1.62},strong:{hp:1.47,dmg:1.49},elite:{hp:1.29
    9단계는 축을 잇는 희귀, 10단계는 이로치(색다른 모습)와 시작 축복 하나 추가 */
 const RG_UNLOCK_XP=[120,360,690,1110,1620,2220,2940,3780,4740,6000]; // v138: 약 3배 (Lv10 ≈ 포켓몬마다 완주 12번 · 보통 판 30번쯤)
 const RG_UNLOCK_XP_V1=[30,80,150,240,350,480,630,800,1000,1250];
+/* 조정값 한곳(E2): 흩어졌던 숫자를 모음. 값은 옮기기 전과 같아요.
+   FURY·DREAM·MIM·PRICE는 rogue.sim.js가 글자로 바꿔 보므로 엔진에 두고 RG.TUNING에서 같은 것을 가리켜요 */
+const RG_TUNING={actMul:RG_ACT_MUL,scale:RG_SCALE,unlockXp:RG_UNLOCK_XP,
+  restPct:0.3,restPctAsc:0.2,restAsc:5,milk:10,   /* 포켓몬센터 회복(최대 체력 비율), 도전 5단계부터 낮음, 모모우유 +10 */
+  score:{floor:5,elite:15,boss:50,ascPct:0.1},    /* 탐험 점수: 층×5 · 강적×15 · 보스50 · 도전 단계마다 +10% */
+  ascHpLoss:8,                                     /* 도전 6단계: 최대 체력 -8 */
+  mapW:{start:[['weak',100]],early:[['weak',38],['strong',22],['event',28],['rest',6],['shop',6]],
+    late:[['weak',16],['strong',26],['elite',26],['rest',12],['event',22],['shop',8]],eliteLow:16}}; /* 지도 칸 비율: 0~1층 · 2~4층 · 5층부터(도전 0단계는 강적 16) */
 const RG_UNLOCKS={
   // v2 (빌드 3개로 재정비): 해금은 새 빌드가 아니라 기존 빌드 3개를 강화한다 (docs/ROGUELIKE.md §20)
   // 파이리: 🔥화상 · 💥열기 · 🔆맹화(공격↑·용)

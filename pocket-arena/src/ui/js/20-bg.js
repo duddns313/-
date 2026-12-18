@@ -58,10 +58,10 @@ const bgUnlocked=()=>{const st=BGS().stats;return BG.TRAINERS.filter(t=>!t.unloc
 const bgNextUnl=st=>{let best=null;for(const t of BG.TRAINERS){if(!t.unlock)continue;const k=t.unlock.games?'games':'top4',m=t.unlock[k],n=st[k]||0;if(n>=m)continue;const r=n/m;if(!best||r>best.r)best={r,t,k,m,n};}
   return best&&{ic:'',name:best.t.name,n:best.n,m:best.m,k:best.k,how:bgLockText(best.t)};};
 const bgLockText=t=>t.unlock.games?`${t.unlock.games}판 하면 열려요`:`4등 안에 ${t.unlock.top4}번 들면 열려요`;
-const BG_PRIZE=[0,100,70,55,45,25,20,15,10];
+const BG_PRIZE=BG.TUNING.prize;
 /* 도전 단계: 2등 안에 들면 다음 단계가 열린다 (이미 1등을 해 봤으면 1단계는 열려 있음) */
 const bgChalMax=()=>{const S=BGS();if(S.chalMax==null)S.chalMax=S.stats.first>0?1:0;return S.chalMax;};
-const bgChalMul=c=>1+0.25*c;
+const bgChalMul=c=>1+BG.TUNING.chalMul*c;
 function bgNew(){const mx=bgChalMax();if(!mx)return bgStart(0);let cur=Math.min(mx,BGS().chalLast??mx);
   const draw=()=>{const rows=BG.CHAL.slice(1).map((x,i)=>`<li class="${i+1<=cur?'on':''}${i+1>mx?' lock':''}">${x.icon} ${x.text}</li>`).join('');
     const L=openLayer(`<div class="sheet bgchal"><h3>🔥 도전 단계</h3><p class="muted">단계를 올리면 <b>나에게만</b> 제약이 붙어요. AI는 그대로예요. 보상은 단계마다 25%씩 늘어요.</p>
@@ -337,7 +337,7 @@ function bgOver(){const g=BG.use(BGS().game);if(!g.players.every(P=>P.place))BG.
     /* 분석용 자세한 기록: 마지막 3판만 */
     (S.logs||(S.logs=[])).unshift({ts:Date.now(),place:P.place,tr:P.tr,round:g.round,triples:P.triples,types:g.types,players:g.players.map(Q=>[Q.tr,Q.place,Q.style||'']),final:P.board.map(m=>m.id+(m.ev?'*':'')+' '+m.a+'/'+m.h),rounds:g.my||[]});S.logs.length=Math.min(S.logs.length,3);
     statLog({m:'bg',tr:P.tr,pl:P.place,rd:g.round,ch:g.chal||0,tri:P.triples,tier:P.tier,types:g.types});
-    prize=g.prize={coins:Math.round((BG_PRIZE[P.place]||10)*bgChalMul(g.chal||0)),tickets:0};giveReward(prize);
+    prize=g.prize={coins:Math.round((BG_PRIZE[P.place]||BG.TUNING.prizeMin)*bgChalMul(g.chal||0)),tickets:0};giveReward(prize);
     {const mx=bgChalMax();if(P.place<=2&&(g.chal||0)>=mx&&mx<BG.CHAL.length-1){S.chalMax=mx+1;g.chalUp=mx+1;}}
     if(typeof missionEvent==='function'){missionEvent('bg',1);if(P.place<=4)missionEvent('bgtop4',1);if(P.triples)missionEvent('bgevo',P.triples);
       if(P.place===1)missionEvent('bgfirst',1);if(P.tier>=6||(g.my||[]).some(r=>r.tier>=6||r.acts.includes('u6')))missionEvent('bgtier6',1);

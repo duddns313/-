@@ -212,3 +212,5 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .advcc.soon{background:#e9e2d2;color:#8a8070;border-style:dashed;justify-content:center}.advcc.soon small{color:#a89c80}
 
 .sndsheet .savesz{margin:8px 2px 0;text-align:right;font-size:12px;opacity:.55}
+.savecode textarea{width:100%;box-sizing:border-box;font:12px/1.3 monospace;padding:8px;border-radius:10px;border:2px solid #0002;word-break:break-all;resize:none}
+.savecode .savemsg{min-height:1.2em;margin:6px 2px;font-size:13px;font-weight:700}

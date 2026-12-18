@@ -73,8 +73,27 @@ const SND=(()=>{
 const sndIcon=()=>SAVE.mute&&SAVE.music===false?'🔇':'🔊';
 /* 소리 설정: 🔊 하나를 누르면 배경음 · 효과음을 따로 켜고 끔 */
 function soundSheet(after){const row=(k,ic,name,on)=>`<button type="button" class="sndrow${on?' on':''}" data-k="${k}"><span>${ic} ${name}</span><i>${on?'켜짐':'꺼짐'}</i></button>`;
-  const draw=()=>{const L=openLayer(`<div class="sheet sndsheet"><h3>소리 · 화면</h3>${row('m','🎵','배경음',SND.musicOn())}${row('s','🔔','효과음 · 울음소리',!SAVE.mute)}${row('c','📳','화면 흔들림',!SAVE.calm)}${row('a','✋','로드 턴 끝 두 번 확인',!SAVE.rgNoArm)}<p class="savesz">저장 ${saveSizeKB()}KB</p><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
-    L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k==='m')SND.toggleMusic();else if(b.dataset.k==='a'){SAVE.rgNoArm=!SAVE.rgNoArm;save();}else if(b.dataset.k==='c'){SAVE.calm=!SAVE.calm;document.body.classList.toggle('calm',!!SAVE.calm);save();}else SND.toggle();draw();after&&after();});};draw();}
+  const draw=()=>{const L=openLayer(`<div class="sheet sndsheet"><h3>소리 · 화면</h3>${row('m','🎵','배경음',SND.musicOn())}${row('s','🔔','효과음 · 울음소리',!SAVE.mute)}${row('c','📳','화면 흔들림',!SAVE.calm)}${row('a','✋','로드 턴 끝 두 번 확인',!SAVE.rgNoArm)}<button type="button" class="sndrow" data-k="x"><span>📤 저장 내보내기</span></button><button type="button" class="sndrow" data-k="i"><span>📥 저장 가져오기</span></button><p class="savesz">저장 ${saveSizeKB()}KB</p><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+    L.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k==='x')return saveExport();if(b.dataset.k==='i')return saveImport();if(b.dataset.k==='m')SND.toggleMusic();else if(b.dataset.k==='a'){SAVE.rgNoArm=!SAVE.rgNoArm;save();}else if(b.dataset.k==='c'){SAVE.calm=!SAVE.calm;document.body.classList.toggle('calm',!!SAVE.calm);save();}else SND.toggle();draw();after&&after();});};draw();}
 /* 필드 포켓몬의 도감 번호 (쓰러진 포켓몬 소리용, 그리기 전에 기억) */
 function boardDex(){const m={};if(G)for(const s of ['me','ai'])for(const u of G[s].board)m['u:'+u.uid]=CARDS[u.id].dex;return m;}
 function snapshotRects(){const m={};document.querySelectorAll('#game [data-t]').forEach(el=>{m[el.dataset.t]=el.getBoundingClientRect();});return m;}
+
+/* 저장 내보내기·가져오기: 다른 주소(기기)로 진행을 옮길 때. 글자 코드로 복사 → 붙여넣기 */
+const SAVE_CODE='PA1:';
+function saveCode(){const t=JSON.stringify(SAVE),b=new TextEncoder().encode(t);let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return SAVE_CODE+btoa(bin);}
+function saveUncode(code){code=(code||'').replace(/\s+/g,'');if(!code.startsWith(SAVE_CODE))return null;
+  try{const bin=atob(code.slice(SAVE_CODE.length)),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+    const s=JSON.parse(new TextDecoder().decode(b));return s&&typeof s==='object'&&s.collection?s:null;}catch(e){return null;}}
+function saveExport(){saveNow();const code=saveCode();
+  const L=openLayer(`<div class="sheet sndsheet savecode"><h3>📤 저장 내보내기</h3><p>아래 코드를 복사해서 새 곳의 <b>📥 저장 가져오기</b>에 붙여넣어요.</p><textarea readonly rows="5">${code}</textarea><p class="savemsg" aria-live="polite"></p><div class="btns"><button type="button" class="btn primary" data-copy>복사하기</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  const ta=L.querySelector('textarea'),msg=L.querySelector('.savemsg');
+  L.querySelector('[data-copy]').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(code);ok=true;}catch(e){}
+    if(!ok){ta.focus();ta.select();ta.setSelectionRange(0,code.length);try{ok=document.execCommand('copy');}catch(e){}}
+    msg.textContent=ok?'복사했어요!':'글자를 길게 눌러 전체 선택 후 복사해 주세요.';};}
+function saveImport(){
+  const L=openLayer(`<div class="sheet sndsheet savecode"><h3>📥 저장 가져오기</h3><p>내보낸 코드를 붙여넣어요. <b>지금 이 기기의 진행은 덮어써져요.</b></p><textarea rows="5" placeholder="PA1:..."></textarea><p class="savemsg" aria-live="polite"></p><div class="btns"><button type="button" class="btn primary" data-go>가져오기</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  const ta=L.querySelector('textarea'),msg=L.querySelector('.savemsg');
+  L.querySelector('[data-go]').onclick=()=>{const s=saveUncode(ta.value);if(!s){msg.textContent='코드가 맞지 않아요. 처음부터 끝까지 다 붙여넣었는지 확인해 주세요.';return;}
+    SAVE=s;delete SAVE.fresh;document.body.classList.toggle('calm',!!SAVE.calm);migrate();saveNow();closeLayer();$('#tabs').hidden=false;showHome('battle');
+    const cards=Object.values(SAVE.collection).reduce((a,b)=>a+b,0);toastBox(`저장을 가져왔어요! (카드 ${cards}장)`);};}

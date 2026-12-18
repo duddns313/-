@@ -108,6 +108,8 @@ const GD_RULES={turns:4,energy:7,energyMax:7,resist:15,maxFoes:7,spirit:2,
 /* 조정값 한곳(E2): 규칙 숫자는 GD_RULES, 레벨은 GD_LV, 끝 보상 코인은 coin. 값은 옮기기 전과 같아요 */
 const GD_TUNING={rules:GD_RULES,lv:GD_LV,
   coin:{battle:10,win:100,star:5}}; /* 끝 보상: 이긴 전투×10 + 완주 100 + 별×5 */
+/* (F8) 보너스 목표를 이루면 ⭐ 별 1 대신 📈 모두 경험치 +bonusXp를 고를 수 있음(원정이 끝나는 전투는 그대로 별). GD_TUNING.on.bonusPick */
+GD_TUNING.on={bonusPick:true};GD_TUNING.bonusXp=3;
 /* ============================================================
    포켓몬 지킴이 엔진 — window.GD (화면 없음 · Node 시뮬레이터에서도 씀)
    전투(B)와 원정(run)은 JSON으로 저장할 수 있는 순수 데이터. 난수는 B.rs / run.rs 씨앗으로만.
@@ -410,7 +412,11 @@ function finishBattle(run,B){const res={win:B.over==='win',stars:0,bonus:[],lv:[
   const left=run.mons.filter(m=>!m.lost).length;
   if(!res.win||run.energy<=0||!left){run.phase='over';run.result='lose';}
   else{run.bi++;if(run.bi>=3){run.act++;if(run.act>=GD_ACTS.length){run.phase='over';run.result='win';}else run.phase='shop';}else{run.phase='pick';run.offers=battleOffers(run);}}
+  if(GD_TUNING.on.bonusPick&&run.phase!=='over'){const n=res.bonus.filter(b=>b.ok&&b.k!=='center').length;if(n){run.stars-=n;res.stars-=n;run.pendBonus=(run.pendBonus||0)+n;res.pick=n;}}
   run.battle=null;return res;}
+/* (F8) 보너스 보상 고르기: 'star' 별 1 · 'xp' 남은 포켓몬 모두 경험치 */
+function bonusPick(run,k){if(!run.pendBonus)return false;run.pendBonus--;
+  if(k==='xp'){run.mons.forEach((m,mi)=>{if(m.lost)return;m.xp+=GD_TUNING.bonusXp;while(m.lv<GD_LV.length&&m.xp>=GD_LV[m.lv]){m.lv++;run.pendingLv.push(mi);}});}else run.stars++;return true;}
 function lvChoices(run,mi){const m=run.mons[mi],all=['hp','move','power','shield'].filter(k=>k!=='shield'||!m.perks.shield);const o=[];const r={rs:run.rs+mi*977+m.lv*31};while(o.length<3&&o.length<all.length){const k=pick(r,all);if(!o.includes(k))o.push(k);}return o;}
 function applyPerk(run,mi,k){const m=run.mons[mi];m.perks[k]=(m.perks[k]||0)+1;if(k==='hp'){m.max+=2;m.hp=m.max;}run.pendingLv=run.pendingLv.filter((x,i)=>i!==run.pendingLv.indexOf(mi));}
 function shopBuy(run,what,mi){const c=R.shop;
@@ -422,5 +428,5 @@ function leaveShop(run){if(run.phase==='shop'){run.phase='region';run.region=nul
 root.GD={TUNING:GD_TUNING,W,H,DIRS,DIRN,S,M,F,R,SQUADS:GD_SQUADS,REGIONS:GD_REGIONS,ACTS:GD_ACTS,BONUS:GD_BONUS,LV:GD_LV,PERKS:GD_PERKS,AURA:GD_AURA_TEXT,
   tile,unitAt,foes,mine,alive,defOf,nameOf,skillOf,reach,targets,tilesOf,threats,canUse,isBld,blocks,liquid,flying,
   newRun,regionChoices,pickRegion,battleOffers,newBattle,deployTiles,deploy,autoDeploy,startBattle,move,undoMove,act,preview,resetTurn,endTurn,lite,
-  forecast,sideLoss,finishBattle,bonusOk,lvChoices,applyPerk,shopBuy,leaveShop,rng};
+  forecast,sideLoss,finishBattle,bonusPick,bonusOk,lvChoices,applyPerk,shopBuy,leaveShop,rng};
 })(typeof window!=='undefined'?window:globalThis);

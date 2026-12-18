@@ -108,3 +108,5 @@ const GD_RULES={turns:4,energy:7,energyMax:7,resist:15,maxFoes:7,spirit:2,
 /* 조정값 한곳(E2): 규칙 숫자는 GD_RULES, 레벨은 GD_LV, 끝 보상 코인은 coin. 값은 옮기기 전과 같아요 */
 const GD_TUNING={rules:GD_RULES,lv:GD_LV,
   coin:{battle:10,win:100,star:5}}; /* 끝 보상: 이긴 전투×10 + 완주 100 + 별×5 */
+/* (F8) 보너스 목표를 이루면 ⭐ 별 1 대신 📈 모두 경험치 +bonusXp를 고를 수 있음(원정이 끝나는 전투는 그대로 별). GD_TUNING.on.bonusPick */
+GD_TUNING.on={bonusPick:true};GD_TUNING.bonusXp=3;

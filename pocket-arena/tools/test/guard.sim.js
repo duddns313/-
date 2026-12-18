@@ -32,7 +32,7 @@ function playRun(seed){const run=G.newRun(SQ,seed);const per=[];
     if(run.phase==='region'){const ch=G.regionChoices(run);G.pickRegion(run,ch[seed%ch.length]);continue;}
     if(run.phase==='shop'){while(G.shopBuy(run,'energy'));for(let i=0;i<3;i++)G.shopBuy(run,'upgrade',i);G.leaveShop(run);continue;}
     if(run.phase==='pick'){const off=run.offers[0];const B=G.newBattle(run,off);G.startBattle(B);let g=0;while(B.phase!=='over'&&g++<12)playTurn(B);
-      const e0=run.energy;const res=G.finishBattle(run,B);per.push({act:B.act,boss:B.boss,town:B.st.town,kills:B.st.kills,stars:res.stars,lost:res.lost.length,e:run.energy});
+      const e0=run.energy;const res=G.finishBattle(run,B);per.push({act:B.act,boss:B.boss,town:B.st.town,kills:B.st.kills,stars:res.stars+(res.pick||0),lost:res.lost.length,e:run.energy});while(run.pendBonus)G.bonusPick(run,'star');/* (F8) AI는 늘 별 */;
       while(run.pendingLv.length){const mi=run.pendingLv[0];G.applyPerk(run,mi,G.lvChoices(run,mi)[0]);}
       if(V)console.log(`  막${B.act+1}${B.boss?' 대장':''} 마을피해 ${B.st.town} 쫓음 ${B.st.kills} 별 ${res.stars} 잃음 ${res.lost.length} → 에너지 ${run.energy}`);}
   }

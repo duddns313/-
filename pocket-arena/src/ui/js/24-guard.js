@@ -45,7 +45,7 @@ function gdRules(){openLayer(`<div class="sheet bgrules"><h3>🛡️ 포켓몬 �
   <li>체력이 0이 되면 쓰러져요. 쓰러진 채로 2번 더 맞으면 <b>야생으로 돌아가요</b>(원정에서 빠져요). 전투가 끝나면 쓰러진 포켓몬은 일어나요.</li>
   <li>보너스 목표를 해내면 ⭐. 막이 끝나면 ⭐으로 에너지나 기술 강화를 사요.</li></ul><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);}
 function gdRoute(){const r=GDS().run;if(!r)return gdHome();
-  if(r.battle){gdBattle();if(r.battle.over)gdAfter();return;}if(r.pendingLv&&r.pendingLv.length)return gdLevel();
+  if(r.battle){gdBattle();if(r.battle.over)gdAfter();return;}if(r.pendBonus)return gdBonus();if(r.pendingLv&&r.pendingLv.length)return gdLevel();
   if(r.phase==='region')return gdRegion();if(r.phase==='pick')return gdPick();if(r.phase==='shop')return gdShop();return gdEnd();}
 
 /* ---------- 대 고르기 ---------- */
@@ -192,10 +192,16 @@ function gdAfter(){const S=GDS(),r=S.run,B=r.battle;if(!B||!B.over)return;
   if(res.win)SND.win();else SND.lose();
   const L=UI.resultSheet({cls:'gdres',big:res.win?(r.result==='lose'?'원정 실패…':'마을을 지켰다!'):'원정 실패…',
     body:`${gdRecap(r,B)}<p>쫓아낸 적 ${B.st.kills} · 마을 피해 ${B.st.town} · 남은 에너지 ${r.energy}</p>${rows?`<ul class="gd-bl">${rows}</ul>`:''}
-    <div class="reward">${res.stars?`<span>⭐ +${res.stars}</span>`:''}${res.energy?`<span>⚡ 에너지 +${res.energy}</span>`:''}${res.lv.map(mi=>`<span>⬆️ ${GD.M[r.mons[mi].k].name} 레벨 업</span>`).join('')}${lost}</div>`,
+    <div class="reward">${res.stars?`<span>⭐ +${res.stars}</span>`:''}${res.pick?`<span>🎁 보상 고르기 ${res.pick}</span>`:''}${res.energy?`<span>⚡ 에너지 +${res.energy}</span>`:''}${res.lv.map(mi=>`<span>⬆️ ${GD.M[r.mons[mi].k].name} 레벨 업</span>`).join('')}${lost}</div>`,
     btns:`<button type="button" class="btn" id="gdRl">📜 기록</button><button type="button" class="btn go" id="gdRn">계속 ›</button>`});
   if(res.win)UI.later(()=>B.st.town===0?UI.celebrate(3,{num:'🏠 마을 무사!'}):res.stars?UI.celebrate(2,{num:`⭐ +${res.stars}`,color:'#ffd86b'}):0,300); // (G1)
   L.querySelector('#gdRl').onclick=gdLogSheet;L.querySelector('#gdRn').onclick=()=>{closeLayer();if(r.phase==='over')return gdEnd();gdRoute();};}
+/* (F8) 보너스 보상: 2개 중 하나 */
+function gdBonus(){const r=GDS().run,live=r.mons.filter(m=>!m.lost);
+  const R=gdShow(`<div class="bg gd">${gdTop('보너스 보상')}<div class="gd-lv"><h2>🎁 보너스 목표 달성!</h2><p>하나를 고르세요${r.pendBonus>1?` · 남은 ${r.pendBonus}`:''}</p></div>
+    <div class="bgh-btns"><button type="button" class="bgbig sub" data-bp="star"><b>⭐ 별 +1</b><small> 지금 ⭐ ${r.stars}</small></button>
+    <button type="button" class="bgbig sub" data-bp="xp"><b>📈 경험치 +${GD.TUNING.bonusXp}</b><small> ${live.map(m=>GD.M[m.k].name).join(' · ')}</small></button></div></div>`);
+  gdBind(R);R.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{GD.bonusPick(r,b.dataset.bp);save();gdRoute();});}
 /* 레벨 업: 3개 중 하나 */
 function gdLevel(){const r=GDS().run,mi=r.pendingLv[0],m=r.mons[mi],ch=GD.lvChoices(r,mi);
   const R=gdShow(`<div class="bg gd">${gdTop('레벨 업!')}<div class="gd-lv"><img src="${spr(GD.M[m.k].dex)}" alt=""><h2>${GD.M[m.k].name} Lv${m.lv}</h2><p>하나를 고르세요</p></div>

@@ -300,7 +300,11 @@ function finishBattle(run,B){const res={win:B.over==='win',stars:0,bonus:[],lv:[
   const left=run.mons.filter(m=>!m.lost).length;
   if(!res.win||run.energy<=0||!left){run.phase='over';run.result='lose';}
   else{run.bi++;if(run.bi>=3){run.act++;if(run.act>=GD_ACTS.length){run.phase='over';run.result='win';}else run.phase='shop';}else{run.phase='pick';run.offers=battleOffers(run);}}
+  if(GD_TUNING.on.bonusPick&&run.phase!=='over'){const n=res.bonus.filter(b=>b.ok&&b.k!=='center').length;if(n){run.stars-=n;res.stars-=n;run.pendBonus=(run.pendBonus||0)+n;res.pick=n;}}
   run.battle=null;return res;}
+/* (F8) 보너스 보상 고르기: 'star' 별 1 · 'xp' 남은 포켓몬 모두 경험치 */
+function bonusPick(run,k){if(!run.pendBonus)return false;run.pendBonus--;
+  if(k==='xp'){run.mons.forEach((m,mi)=>{if(m.lost)return;m.xp+=GD_TUNING.bonusXp;while(m.lv<GD_LV.length&&m.xp>=GD_LV[m.lv]){m.lv++;run.pendingLv.push(mi);}});}else run.stars++;return true;}
 function lvChoices(run,mi){const m=run.mons[mi],all=['hp','move','power','shield'].filter(k=>k!=='shield'||!m.perks.shield);const o=[];const r={rs:run.rs+mi*977+m.lv*31};while(o.length<3&&o.length<all.length){const k=pick(r,all);if(!o.includes(k))o.push(k);}return o;}
 function applyPerk(run,mi,k){const m=run.mons[mi];m.perks[k]=(m.perks[k]||0)+1;if(k==='hp'){m.max+=2;m.hp=m.max;}run.pendingLv=run.pendingLv.filter((x,i)=>i!==run.pendingLv.indexOf(mi));}
 function shopBuy(run,what,mi){const c=R.shop;
@@ -312,5 +316,5 @@ function leaveShop(run){if(run.phase==='shop'){run.phase='region';run.region=nul
 root.GD={TUNING:GD_TUNING,W,H,DIRS,DIRN,S,M,F,R,SQUADS:GD_SQUADS,REGIONS:GD_REGIONS,ACTS:GD_ACTS,BONUS:GD_BONUS,LV:GD_LV,PERKS:GD_PERKS,AURA:GD_AURA_TEXT,
   tile,unitAt,foes,mine,alive,defOf,nameOf,skillOf,reach,targets,tilesOf,threats,canUse,isBld,blocks,liquid,flying,
   newRun,regionChoices,pickRegion,battleOffers,newBattle,deployTiles,deploy,autoDeploy,startBattle,move,undoMove,act,preview,resetTurn,endTurn,lite,
-  forecast,sideLoss,finishBattle,bonusOk,lvChoices,applyPerk,shopBuy,leaveShop,rng};
+  forecast,sideLoss,finishBattle,bonusPick,bonusOk,lvChoices,applyPerk,shopBuy,leaveShop,rng};
 })(typeof window!=='undefined'?window:globalThis);

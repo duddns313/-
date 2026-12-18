@@ -58,11 +58,11 @@ python3 -m http.server 8080     # → 브라우저에서 http://localhost:8080
 `https://duddns313.github.io/-/pocket-arena/` 가 된다.
 (클라우드 저장·기록 쌓기는 아티팩트에서만 되고, 여기서는 폰 안에 저장된다.)
 
-진행 옮기기: 🔊(소리·화면) → 📤 저장 내보내기로 코드를 복사하고, 새 주소에서 📥 저장 가져오기에 붙여넣는다
-(`src/ui/js/11-sound.js` saveExport/saveImport, 코드 앞머리 `PA1:`). 시험: `tools/test/savecode.test.js`.
+진행 옮기기: 🔊(소리·화면) → 📤 저장 내보내기 → 📁 파일로 받기, 새 주소에서 📥 저장 가져오기 → 📁 파일 열기.
+(파일이 안 되면 줄인 코드 `PA2:` 복사·붙여넣기. `src/ui/js/11-sound.js` saveExport/saveImport, 아티팩트에서는 downloads 기능). 시험: `tools/test/savecode.test.js`.
 
-## 마지막 상태 (2026-12-18, v148)
+## 마지막 상태 (2026-12-18, v149)
 - 개선 계획 1~7단계 마침. 7단계 중 F1·F2·F3·F8·F9 완료, 나머지는 보류(이유는 IMPROVEMENT_PLAN.md).
 - 마지막 작업: 전장 "지닌 물건"(6·10라운드 3개 중 1개, `BG_TUNING.on.items`).
-- v148: 저장 내보내기·가져오기 추가.
+- v149: 저장 내보내기·가져오기 (파일 + 줄인 코드).
 - 전체 시험 통과 상태.

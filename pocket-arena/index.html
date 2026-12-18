@@ -835,6 +835,8 @@ body[data-tab=battle]:not(.battle) .panel{background:color-mix(in srgb,var(--fel
 .sndsheet .savesz{margin:8px 2px 0;text-align:right;font-size:12px;opacity:.55}
 .savecode textarea{width:100%;box-sizing:border-box;font:12px/1.3 monospace;padding:8px;border-radius:10px;border:2px solid #0002;word-break:break-all;resize:none}
 .savecode .savemsg{min-height:1.2em;margin:6px 2px;font-size:13px;font-weight:700}
+.savecode .wide{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:6px 0;box-sizing:border-box}
+.savecode details{margin:8px 0}.savecode summary{min-height:44px;display:flex;align-items:center;font-size:14px;opacity:.75}
 /* ===== 포켓몬 로드 (로그라이크) ===== */
 #rogue{position:fixed;inset:0;overflow-y:auto;background:linear-gradient(180deg,#123b2a,#0b2219);color:#f4f1e6;z-index:5;padding-bottom:20px}
 .advent.rogue .ae-eb{color:#b9f5a8}.advent.rogue{box-shadow:0 0 0 3px #e4f7d8,0 0 0 6px #2f6b3a}
@@ -3026,24 +3028,41 @@ function soundSheet(after){const row=(k,ic,name,on)=>`<button type="button" clas
 function boardDex(){const m={};if(G)for(const s of ['me','ai'])for(const u of G[s].board)m['u:'+u.uid]=CARDS[u.id].dex;return m;}
 function snapshotRects(){const m={};document.querySelectorAll('#game [data-t]').forEach(el=>{m[el.dataset.t]=el.getBoundingClientRect();});return m;}
 
-/* 저장 내보내기·가져오기: 다른 주소(기기)로 진행을 옮길 때. 글자 코드로 복사 → 붙여넣기 */
-const SAVE_CODE='PA1:';
-function saveCode(){const t=JSON.stringify(SAVE),b=new TextEncoder().encode(t);let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return SAVE_CODE+btoa(bin);}
-function saveUncode(code){code=(code||'').replace(/\s+/g,'');if(!code.startsWith(SAVE_CODE))return null;
-  try{const bin=atob(code.slice(SAVE_CODE.length)),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
-    const s=JSON.parse(new TextDecoder().decode(b));return s&&typeof s==='object'&&s.collection?s:null;}catch(e){return null;}}
-function saveExport(){saveNow();const code=saveCode();
-  const L=openLayer(`<div class="sheet sndsheet savecode"><h3>📤 저장 내보내기</h3><p>아래 코드를 복사해서 새 곳의 <b>📥 저장 가져오기</b>에 붙여넣어요.</p><textarea readonly rows="5">${code}</textarea><p class="savemsg" aria-live="polite"></p><div class="btns"><button type="button" class="btn primary" data-copy>복사하기</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  const ta=L.querySelector('textarea'),msg=L.querySelector('.savemsg');
-  L.querySelector('[data-copy]').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(code);ok=true;}catch(e){}
+/* 저장 내보내기·가져오기: 다른 주소(기기)로 진행을 옮길 때.
+   📁 파일(.json)로 받기/열기가 기본, 코드 복사·붙여넣기는 예비. 코드는 줄여서(gzip) PA2:, 옛 PA1:(그대로)도 읽는다 */
+const SAVE_CODE='PA1:',SAVE_CODE2='PA2:';
+const b64e=b=>{let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(bin);};
+const b64d=t=>{const bin=atob(t),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;};
+async function zipBytes(b,on){const S=on?window.CompressionStream:window.DecompressionStream;if(!S)return null;
+  try{return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S('gzip'))).arrayBuffer());}catch(e){return null;}}
+function saveCode(){return SAVE_CODE+b64e(new TextEncoder().encode(JSON.stringify(SAVE)));}
+async function saveCodeShort(){const z=await zipBytes(new TextEncoder().encode(JSON.stringify(SAVE)),true);return z?SAVE_CODE2+b64e(z):saveCode();}
+async function saveUncode(code){code=(code||'').trim();let t=null;
+  try{if(code.startsWith('{'))t=code;
+    else{code=code.replace(/\s+/g,'');
+      if(code.startsWith(SAVE_CODE))t=new TextDecoder().decode(b64d(code.slice(SAVE_CODE.length)));
+      else if(code.startsWith(SAVE_CODE2)){const u=await zipBytes(b64d(code.slice(SAVE_CODE2.length)),false);if(u)t=new TextDecoder().decode(u);}}
+    if(!t)return null;const s=JSON.parse(t);return s&&typeof s==='object'&&s.collection?s:null;}catch(e){return null;}}
+const saveFileName=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `pocket-arena-save-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}.json`;};
+async function saveToFile(){const data=JSON.stringify(SAVE),name=saveFileName();
+  const dl=window.claude&&window.claude.use?await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]):null;
+  if(dl){try{await dl.save({filename:name,data});return 'ok';}catch(e){return e&&e.code==='declined'?'no':'fail';}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);return 'ok';}catch(e){return 'fail';}}
+function saveExport(){saveNow();
+  const L=openLayer(`<div class="sheet sndsheet savecode"><h3>📤 저장 내보내기</h3><p>파일로 받아서 새 곳의 <b>📥 저장 가져오기 → 파일 열기</b>로 열어요.</p><button type="button" class="btn primary wide" data-file>📁 파일로 받기</button><p class="savemsg" aria-live="polite"></p><details><summary>파일이 안 되면: 코드 복사</summary><textarea readonly rows="4">만드는 중…</textarea><button type="button" class="btn wide" data-copy>코드 복사하기</button></details><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  const ta=L.querySelector('textarea'),msg=L.querySelector('.savemsg');let code='';
+  saveCodeShort().then(c=>{code=c;ta.value=c;});
+  L.querySelector('[data-file]').onclick=async()=>{msg.textContent='';const r=await saveToFile();msg.textContent=r==='ok'?'파일을 받았어요! (파일 앱 → 다운로드)':r==='no'?'받기를 취소했어요.':'파일 받기가 안 돼요. 아래 코드 복사를 써 주세요.';};
+  L.querySelector('[data-copy]').onclick=async()=>{if(!code)return;let ok=false;try{await navigator.clipboard.writeText(code);ok=true;}catch(e){}
     if(!ok){ta.focus();ta.select();ta.setSelectionRange(0,code.length);try{ok=document.execCommand('copy');}catch(e){}}
-    msg.textContent=ok?'복사했어요!':'글자를 길게 눌러 전체 선택 후 복사해 주세요.';};}
+    msg.textContent=ok?`복사했어요! (${Math.round(code.length/1024)}KB)`:'글자를 길게 눌러 전체 선택 후 복사해 주세요.';};}
+function saveAdopt(s){SAVE=s;delete SAVE.fresh;document.body.classList.toggle('calm',!!SAVE.calm);migrate();saveNow();closeLayer();$('#tabs').hidden=false;showHome('battle');
+  const cards=Object.values(SAVE.collection).reduce((a,b)=>a+b,0);toastBox(`저장을 가져왔어요! (카드 ${cards}장)`);}
 function saveImport(){
-  const L=openLayer(`<div class="sheet sndsheet savecode"><h3>📥 저장 가져오기</h3><p>내보낸 코드를 붙여넣어요. <b>지금 이 기기의 진행은 덮어써져요.</b></p><textarea rows="5" placeholder="PA1:..."></textarea><p class="savemsg" aria-live="polite"></p><div class="btns"><button type="button" class="btn primary" data-go>가져오기</button><button type="button" class="btn" data-close>닫기</button></div></div>`);
-  const ta=L.querySelector('textarea'),msg=L.querySelector('.savemsg');
-  L.querySelector('[data-go]').onclick=()=>{const s=saveUncode(ta.value);if(!s){msg.textContent='코드가 맞지 않아요. 처음부터 끝까지 다 붙여넣었는지 확인해 주세요.';return;}
-    SAVE=s;delete SAVE.fresh;document.body.classList.toggle('calm',!!SAVE.calm);migrate();saveNow();closeLayer();$('#tabs').hidden=false;showHome('battle');
-    const cards=Object.values(SAVE.collection).reduce((a,b)=>a+b,0);toastBox(`저장을 가져왔어요! (카드 ${cards}장)`);};}
+  const L=openLayer(`<div class="sheet sndsheet savecode"><h3>📥 저장 가져오기</h3><p><b>지금 이 기기의 진행은 덮어써져요.</b></p><label class="btn primary wide">📁 파일 열기<input type="file" accept=".json,application/json,text/plain" hidden></label><p class="savemsg" aria-live="polite"></p><details><summary>코드로 가져오기</summary><textarea rows="4" placeholder="PA2:..."></textarea><button type="button" class="btn wide" data-go>코드로 가져오기</button></details><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  const ta=L.querySelector('textarea'),msg=L.querySelector('.savemsg'),bad='맞는 저장이 아니에요. 내보낸 파일(코드)인지 확인해 주세요.';
+  L.querySelector('input[type=file]').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const s=await saveUncode(await f.text());if(!s){msg.textContent=bad;return;}saveAdopt(s);};
+  L.querySelector('[data-go]').onclick=async()=>{const s=await saveUncode(ta.value);if(!s){msg.textContent=bad;return;}saveAdopt(s);};}
 /* ---------- 타격감: 숫자 · 파편 · 충격파 · 화면 흔들림 · 번쩍임 · 쓰러짐 · 등장 ---------- */
 const BIG_HIT=5,HUGE_HIT=7;
 function particles(x,y,color,n,spread=70){
@@ -6343,6 +6362,6 @@ function firstRun(){
 Promise.race([SPR_READY,new Promise(r=>setTimeout(r,1500))]).then(()=>{if(SAVE.fresh)firstRun();else{showHome('battle');if(SAVE.notice){toastBox(SAVE.notice);delete SAVE.notice;save();}}});
 cloudInit();
 UI.bindSpeed($("#game"));document.querySelectorAll("[data-ic]").forEach(e=>{e.innerHTML=UI.ic(e.dataset.ic);});
-window.__arena={saveCode,saveExport,saveImport,soundSheet,saveNow,rgDaySheet,bgDayItem,gdDayItem,pkNew,rgStartRun,rgEnd,RGS,bgNextUnl,pkNextUnl,PKS,missionEvent,ensureDaily,claimMission,rerollMission,MISSIONS,rgRunCoin,rgRecBoard,bgRecBoard,pkRecBoard,gdRecBoard,rgLogSheet,bgLogSheet,bgFightLines,bgDmgParts,pkLogSheet,arLogSheet,gdLogSheet,arResult,gdAfter,UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkOver,pkWon,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
+window.__arena={saveCode,saveCodeShort,saveUncode,saveExport,saveImport,soundSheet,saveNow,rgDaySheet,bgDayItem,gdDayItem,pkNew,rgStartRun,rgEnd,RGS,bgNextUnl,pkNextUnl,PKS,missionEvent,ensureDaily,claimMission,rerollMission,MISSIONS,rgRunCoin,rgRecBoard,bgRecBoard,pkRecBoard,gdRecBoard,rgLogSheet,bgLogSheet,bgFightLines,bgDmgParts,pkLogSheet,arLogSheet,gdLogSheet,arResult,gdAfter,UI,devCrash:UI.devCrash,SND,migrate,saveNow,saveWarn,SAVEQ,get SAVE_RO(){return SAVE_RO;},saveSizeKB,checkRuns,gdHome,gdRoute,GDS,gdBattle,gdTap,gdEndTurn,arHome,arRoute,AR,arResult,MISSIONS,statLog,ensureDaily,pkHome,pkOver,pkWon,pkShop,pkSetup,pkDex,pkPlay,pkRoute,PKS,get SAVE(){return SAVE;},gainCard,bgHome,bgRecruit,bgOver,BGS,get BG(){return window.BG;},get rgBusy(){return RGbusy;},typeBurst,rogueHome,rgEnd,rgBossWin,rgShop,rgRest,rgDeckView,rgEncyclopedia,rgRegionPick,rgUnlockSheet,rgStarterPick,rgEventFn:()=>rgEvent(),rgBlessing,rgMap,rgCombat,rgEnter,RGS,get RG(){return window.RG;},anm,spr,fixImgs,startStage,chOf,get G(){return G;},get SAVE(){return SAVE;},PA,act,aiTurn,openPack,deckCheck,startBattle,showHome,levelSheet,revealPack};
 })();
 </script>

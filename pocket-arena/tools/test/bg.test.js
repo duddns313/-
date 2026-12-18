@@ -74,4 +74,16 @@ const TG=(tr,o)=>{const G=BG.newGame({seed:11,ai:{samples:0}});BG.chooseTrainer(
 {const[G,P]=TG('bugsy');P.board=[];P.hand=[U('pikachu'),U('pikachu')];P.shop=[U('pikachu')];BG.buy(P,0);const e=P.hand.findIndex(x=>x.ev);BG.play(P,e,0);T('호일: 진화 보상 두 장',P.hand.filter(x=>x.id==='reward').length===2);}
 {let k=0;for(let s=1;s<=20;s++){const A={board:[U('snorlax',{a:1,h:1,kw:{}})],tier:1,P:{tr:'koga'}};const r=BG.fight(A,{board:[U('snorlax',{a:5,h:50,kw:{}})],tier:1},{seed:s});if(r.win===-1)k++;}T('독수: 처음 쓰러지면 쓰러뜨린 포켓몬도',k===20);}
 {const r=BG.fight({board:[U('rattata',{a:0,h:5})],tier:3,P:{tr:'surge'}},{board:[U('shellder',{a:0,h:5,kw:{shield:1}})],tier:1},{seed:3,rec:true});const u=r.steps.find(x=>x.k==='soc').B[1][0];T('마티스: 전투 시작 1 피해 × (등급+1) (방어막 깸)',!u.kw.includes('shield')&&u.h===2);}
+// (F1) 지닌 물건
+if(BG.TUNING.on.items){
+  {const G=G0();BG.chooseTrainer(G.trOrder[0]);for(let r=1;r<6;r++){BG.endRecruit();if(!G.over)BG.startRound();}
+   T('6라운드: AI 모두 작은 물건 1개',BG.alive().every(P=>(P.items||[]).length===1&&BG.ITEM[P.items[0]].g===1));
+   for(let r=6;r<10&&!G.over;r++){BG.endRecruit();if(!G.over)BG.startRound();}
+   T('10라운드: 큰 물건까지 2개(같은 것 없음)',G.over||BG.alive().every(P=>P.items.length===2&&BG.ITEM[P.items[1]].g===2&&P.items[0]!==P.items[1]));}
+  {const r=BG.fight({board:[U('rattata',{a:1,h:5})],tier:1,P:{items:['lifeorb']}},{board:[U('rattata',{a:0,h:50})],tier:1},{seed:2,rec:true});const u=r.steps.find(x=>x.k==='soc').B[0][0];T('생명의구슬: 전투 시작 공격 +3',u.a===4);}
+  {const board=[U('rattata',{a:1,h:5})];BG.fight({board,tier:1,P:{items:['lifeorb']}},{board:[U('rattata',{a:0,h:50})],tier:1},{seed:2,perm:true});T('생명의구슬: 진에는 안 남음',board[0].a===1);}
+  {const r=BG.fight({board:[U('rattata',{a:0,h:5})],tier:1,P:{items:['kingsrock']}},{board:[U('rattata',{a:0,h:5}),U('pidgey',{a:0,h:9})],tier:1},{seed:2,rec:true});const B1=r.steps.find(x=>x.k==='soc').B[1];T('왕의징표석: 상대 모두 3 피해',B1.every(u=>u.h===2||u.h===6));}
+  {const G=G0();BG.chooseTrainer(G.trOrder[0]);const P=G.players[0];P.ai=false;P.items=['luckyegg','expshare'];const f0=P.freeRolls;BG.endRecruit();if(!G.over){BG.startRound();T('행복의알·학습장치: 턴 시작 코인 +3 · 무료 새로고침 +1',P.gold===Math.min(10,3+G.round-1)+3&&P.freeRolls>=1);}}
+  {const G=G0();BG.chooseTrainer(G.trOrder[0]);const P=G.players[0];P.ai=false;P.itemOff=['leftovers','amuletcoin','quickclaw'];BG.endRecruit();T('안 고르고 전투하면 첫 번째를 지님',(P.items||[]).includes('leftovers')&&!P.itemOff);}
+}
 console.log(bad?`전장 테스트 ${ok}개 통과 · ${bad}개 실패`:`✅ 전장 테스트 ${ok}개 모두 통과`);process.exitCode=bad?1:0;

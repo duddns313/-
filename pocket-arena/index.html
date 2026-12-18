@@ -1448,6 +1448,14 @@ img.shiny.s-gastly{filter:hue-rotate(-40deg) saturate(1.3)}img.shiny.s-ditto{fil
 
 /* (F2) 연승·연패 */
 .bgl u em.bgsk{font-weight:800}.bgl u em.bgsk.w{color:#4cd07a}.bgl u em.bgsk.l{color:#ff8a7a}
+/* (F1) 지닌 물건 */
+.bgitem{border:0;background:#ffffff14;border-radius:8px;width:30px;height:30px;padding:2px;margin-left:4px;vertical-align:middle;position:relative}
+.bgitem::before{content:"";position:absolute;inset:-7px}
+.bgitem img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.bgitem-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.bgitem-opt{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 12px;border-radius:14px;border:2px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:inherit;text-align:left}
+.bgitem-opt img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;flex:none}
+.bgitem-opt span{display:flex;flex-direction:column;gap:2px}.bgitem-opt small{opacity:.8;font-size:13px;line-height:1.35}
 /* 포켓몬 전장 · 드래그 (21-bg-drag.js 와 짝) — 규칙은 .bgrec.bgd(드래그 켜짐)일 때만 적용 */
 .bgrec.bgd .bghand .bgt{touch-action:pan-x}
 .bgrec.bgd .bgshopcards .bgt,.bgrec.bgd .bgboard .bgt{touch-action:none}
@@ -5044,6 +5052,7 @@ function bgHome(){UI.openMode('bg',()=>{BGbusy=false;BGsel=null;BGplace=null;});
 function bgRules(){openLayer(`<div class="sheet bgrules"><h3>🏟️ 포켓몬 전장 규칙</h3><ul>
   <li>나와 AI 트레이너 7명, 모두 8명이 겨뤄요. 체력이 0이 되면 탈락, <b>4등 안</b>이면 잘한 판이에요.</li>
   <li>라운드마다 코인을 받아요(3개부터 하나씩 늘어 최대 10개). 남은 코인은 사라져요.</li>
+  ${BG.TUNING.on.items?`<li>🎒 ${BG.TUNING.itemRounds.join('·')}라운드가 시작되면 지닌 물건 ${BG.TUNING.itemOffer}개 중 하나를 골라요. 판이 끝날 때까지 지녀요. AI 트레이너도 똑같이 골라요.</li>`:''}
   <li>🛒 사기 3코인 · 팔기 +1코인 · 🔄 새로고침 1코인 · ❄️ 얼리기는 공짜(다음 라운드에 상점 유지).</li>
   <li>⬆️ 상점 등급을 올리면 더 센 포켓몬이 나와요. 올리는 값은 라운드마다 1씩 싸져요.</li>
   <li>✨ 같은 포켓몬 3마리 → <b>진화</b>(능력치·효과 2배) + 🎁 진화 보상(한 등급 위 포켓몬 하나 고르기).</li>
@@ -5133,7 +5142,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
     <section class="bgsec bgshop${P.frozen?' frozen':''}"><div class="bgsec-h"><b>상점 ${'⭐'.repeat(P.tier)}</b><span class="bgtypes mini">${g.types.map(t=>BG.TYPES[t].icon).join('')}</span></div>
       <div class="bgshopcards">${P.shop.map((m,j)=>{const c=bgCopies(P,m.id);return bgTok(m,'s',j,{name:1,sel:sel&&sel.w==='s'&&sel.i===j,pair:c>=2?2:c===1?1:0});}).join('')||'<p class="bgempty">비었어요 — 새로고침!</p>'}</div>
 </section>
-    <section class="bgsec bgboard${placing?' placing':''}"><div class="bgsec-h"><b>내 진 ${P.board.length}/7</b><span>${placing?'놓을 자리(＋)를 눌러요':''}</span></div><div class="bgrow">${boardHTML}</div></section>
+    <section class="bgsec bgboard${placing?' placing':''}"><div class="bgsec-h"><b>내 진 ${P.board.length}/7</b><span>${placing?'놓을 자리(＋)를 눌러요':bgItemsHTML(P)}</span></div><div class="bgrow">${boardHTML}</div></section>
     <section class="bgsec bghand"><div class="bgsec-h"><b>손 ${P.hand.length}/10</b></div><div class="bgrow scroll${P.hand.length?'':' none'}">${P.hand.map((m,j)=>bgTok(m,'h',j,{sel:(sel&&sel.w==='h'&&sel.i===j)||BGplace===j})).join('')||'<p class="bgempty">산 포켓몬은 여기로 와요</p>'}</div></section>
     <div class="bgdock"><div class="bginfo" id="bgInfo"></div>
       <div class="bgact"><span class="bgcoin bggold">${UI.ic('coin',16)}<b>${P.gold}</b></span>
@@ -5156,7 +5165,8 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
     if(P.triples>t0){const ev=P.hand.filter(x=>x.ev&&!x.rewarded).pop();if(ev)bgEvoShow(ev);}
     if(P.msg){bgPop(P.msg);P.msg=null;save();}
     if(P.pend)UI.later(bgDiscover,P.triples>t0?1500:250);};
-  UI.bindTop(R);
+  UI.bindTop(R);R.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{const it=BG.ITEM[b.dataset.item];redo(`🎒 <b>${it.name}</b>: ${it.text}`);});
+  if(P.itemOff&&!P.pend)UI.later(bgItemPick,300);
   {const now={};R.querySelectorAll('.bgl[data-pl]').forEach(b=>{now[b.dataset.pl]=b.getBoundingClientRect().left;const o=bgLobbyX[b.dataset.pl];if(o!=null&&Math.abs(o-now[b.dataset.pl])>2&&!REDUCED)b.animate([{transform:`translateX(${o-now[b.dataset.pl]}px)`},{transform:'none'}],{duration:UI.t(380),easing:'ease-out'});});bgLobbyX=now;}
   R.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>bgPeek(+b.dataset.pl));
   /* 누르기: 상점 = 사기 · 손 = 내기 · 진 = 팔기·자세히 · 꾹 = 한 줄 설명 */
@@ -5217,22 +5227,29 @@ function bgEvoShow(e){const c=BG.CARD[e.id],from=c.dex,to=BG.dexOf(e);SND.sparkl
   const close=()=>d.remove();d.onclick=close;UI.later(close,1900);}
 function bgPop(text){const d=document.createElement('div');d.className='bgpop';d.textContent=text;document.body.appendChild(d);UI.later(()=>d.remove(),1600);}
 /* 진화 보상 · 초련 능력: 3마리 중 하나 고르기 */
+/* (F1) 지닌 물건: 진 제목 옆 작은 그림 · 정해진 라운드에 3개 중 1개 고르기 */
+const bgItemImg=it=>itm(it.img);
+function bgItemsHTML(P){return (P.items||[]).map(id=>{const it=BG.ITEM[id];return `<button type="button" class="bgitem" data-item="${id}" aria-label="${it.name}"><img src="${bgItemImg(it)}" alt=""></button>`;}).join('');}
+function bgItemPick(){const P=bgMe();if(!P||!P.itemOff)return;if(document.querySelector('.bgitemsheet'))return;const big=P.itemOff.some(id=>BG.ITEM[id].g===2);
+  const L=openLayer(`<div class="sheet bgitemsheet"><h3>🎒 지닌 물건 ${big?'· 큰 물건':''}</h3><p class="muted">하나를 골라 이번 판 끝까지 지녀요.</p><div class="bgitem-list">${P.itemOff.map((id,j)=>{const it=BG.ITEM[id];
+    return `<button type="button" class="bgitem-opt" data-io="${j}"><img src="${bgItemImg(it)}" alt=""><span><b>${it.name}</b><small>${it.text}</small></span></button>`;}).join('')}</div></div>`,'lock');
+  fixImgs();L.querySelectorAll('[data-io]').forEach(b=>b.onclick=()=>{const id=P.itemOff[+b.dataset.io];BG.pickItem(P,+b.dataset.io);closeLayer();save();SND.sparkle&&SND.sparkle();bgRecruit(`🎒 <b>${BG.ITEM[id].name}</b>을(를) 지녔어요!`);});}
 function bgDiscover(){const P=bgMe();if(!P.pend)return bgRecruit();const pd=P.pend;
   const L=openLayer(`<div class="sheet bgdisc"><h3>${pd.why==='evo'?'🎁 진화 보상':'🔮 하나 골라요'} · ${pd.tier}등급</h3><div class="bgdisc-list">${pd.opts.map((id,j)=>{const m=BG.mk(id);return `<button type="button" class="bgdc" data-d="${j}">${bgTok(m,'d',j,{name:1,div:1})}<div class="bgdc-t">${bgInfoHTML(m)}</div></button>`;}).join('')}</div></div>`,'lock');
   fixImgs();L.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const t0=P.triples;BG.pickDiscover(P,+b.dataset.d);closeLayer();save();SND.card&&SND.card();bgRecruit('골랐어요! 손에서 낼 수 있어요.');if(P.triples>t0){const ev=P.hand.filter(x=>x.ev&&!x.rewarded).pop();if(ev)bgEvoShow(ev);}});}
 /* 다른 트레이너 진 보기 */
 function bgPeek(i){const g=BG.G,Q=g.players[i],t=bgTrOf(Q.tr);
   openLayer(`<div class="sheet bgpeek"><div class="bgpeek-h"><img src="${bgTrImg(Q.tr)}" alt=""><div><b>${Q.name}${i===0?' (나)':''}</b><small>❤️ ${Q.hp}${Q.armor?` 🛡️${Q.armor}`:''} · 상점 ${'⭐'.repeat(Q.tier)}${Q.dead?` · ${Q.place}등 탈락`:''}</small></div></div>
-    <p class="bgpeek-p">${t.text}</p><div class="bgrow">${Q.board.map((m,j)=>bgTok(m,'p',j)).join('')||'<p class="bgempty">진이 비었어요</p>'}</div>
+    <p class="bgpeek-p">${t.text}</p>${(Q.items||[]).length?`<p class="bgpeek-p">🎒 ${Q.items.map(id=>BG.ITEM[id].name).join(' · ')}</p>`:''}<div class="bgrow">${Q.board.map((m,j)=>bgTok(m,'p',j)).join('')||'<p class="bgempty">진이 비었어요</p>'}</div>
     ${i!==0&&g.players[0].opp.length?`<p class="bghint">지난 상대: ${g.players[0].lastOpp>=0?g.players[g.players[0].lastOpp].name:'유령'}</p>`:''}
     <div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);fixImgs();}
 
 /* ---------- 효과 발동 (C1): 시점 아이콘 12종 · 기록 줄 "칸 · 시점 · 대상 · +2/+0" ---------- */
-const BGFX_IC={soc:'📣',atk:'⚔️',hurt:'💢',kill:'🎯',dr:'👻',reborn:'♻️',avenge:'🔥',surge:'⚡',poison:'☠️',koga:'🗡️',erika:'🌸',hero:'⭐'};
+const BGFX_IC={item:'🎒',soc:'📣',atk:'⚔️',hurt:'💢',kill:'🎯',dr:'👻',reborn:'♻️',avenge:'🔥',surge:'⚡',poison:'☠️',koga:'🗡️',erika:'🌸',hero:'⭐'};
 const bgFxKey=e=>e.key==='hero'?(e.tr||'hero'):(e.hero||e.key);
 function bgFxLine(e,flip){const me=s=>(s===0)!==!!flip,who=s=>me(s)?'내':'상대',nm=id=>BG.CARD[id]?BG.CARD[id].name:id,sg=n=>(n>=0?'+':'')+n;
   const tr=e.key==='hero'||e.hero?BG.TRAINERS.find(t=>t.id===(e.tr==='poison'?'':e.tr||e.hero)):null;
-  const src=e.slot>=0?`${e.slot+1}번 ${who(e.side)} ${nm(e.id)}`:`${who(e.side)} 트레이너${tr?' '+tr.name:''}`;
+  const src=e.slot>=0?`${e.slot+1}번 ${who(e.side)} ${nm(e.id)}`:e.tr==='item'&&BG.ITEM[e.item]?`${who(e.side)} 지닌 물건 ${BG.ITEM[e.item].name}`:`${who(e.side)} 트레이너${tr?' '+tr.name:''}`;
   const kwN=k=>BG.KW[k]?BG.KW[k][0]:k;
   const tg=(e.tg||[]).map(t=>{const p=[];if(t.da||t.dh)p.push(`${sg(t.da)}/${sg(t.dh)}`);
       if(t.kw!=null){const o=(t.kw0||'').split(',').filter(Boolean),n=(t.kw||'').split(',').filter(Boolean);
@@ -5256,7 +5273,7 @@ function bgLogSheet(){const g=BG.G,tabs=(g&&g.flogs||[]).slice().reverse();
   return UI.logSheet({h:'📜 전투 기록',cls:'rgsheet rglog',tabs,line,empty:'아직 전투가 없어요',toEnd:false,label:(x,i)=>i===0?'방금':`${i}번 전`,title:x=>x.t});}
 /* ---------- 전투 보기 ---------- */
 function bgAsk(text,yes){const L=openLayer(`<div class="sheet"><p>${text}</p><div class="btns"><button type="button" class="btn" data-close>아니요</button><button type="button" class="btn go" id="bgYes">네</button></div></div>`);L.querySelector('#bgYes').onclick=()=>{closeLayer();yes();};}
-function bgFight(){if(BGbusy)return;const P=bgMe();if(P.pend)return bgDiscover();
+function bgFight(){if(BGbusy)return;const P=bgMe();if(P.pend)return bgDiscover();if(P.itemOff)return bgItemPick();
   if(P.hand.some(m=>m.id!=='reward')&&P.board.length<BG.RULES.boardMax)return bgAsk('손에 낼 수 있는 포켓몬이 있어요. 그래도 전투할까요?',bgFightGo);bgFightGo();}
 async function bgFightGo(){if(BGbusy)return;const P=bgMe();BGbusy=true;BGsel=null;BGplace=null;const g=BG.G;
   const pre=g.players.map(Q=>Q.hp+Q.armor);

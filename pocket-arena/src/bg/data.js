@@ -131,6 +131,24 @@ const BG_TUNING={rules:BG_RULES,
   pairTries:40,                       /* 상대 짝 찾기 시도 횟수 */
   prize:[0,100,70,55,45,25,20,15,10], /* 등수별 코인(0은 안 씀) */
   prizeMin:10,chalMul:0.25};          /* 도전 1단계마다 보상 +25% */
+/* (F1) 지닌 물건 — 하스스톤 전장 '장신구'처럼 판 중간에 고르는 물건. 모두(AI도) rounds 라운드 시작에 offer개 중 1개.
+   on.items가 꺼져 있으면 전혀 안 나옴. 시점: turn(턴 시작: gold 코인, roll 무료 새로고침) · end(턴 끝 효과) · soc(전투 시작 효과, perm:0이면 그 전투만)
+   ai: AI가 고를 때 점수(무작위로 고른 시뮬에서 잰 평균 등수 순) + 난수 0~1.5 */
+BG_TUNING.on={items:true};BG_TUNING.itemRounds=[6,10];BG_TUNING.itemOffer=3;
+const BG_ITEMS=[
+  {id:'leftovers',g:1,name:'먹다남은음식',img:'relic-leftovers',end:[{k:'buff',to:'randN',n:3,h:1}],text:'턴이 끝날 때 무작위 내 포켓몬 3마리 체력 +1',ai:4.6},
+  {id:'amuletcoin',g:1,name:'부적금화',img:'relic-amuletcoin',gold:1,text:'턴이 시작될 때 코인 +1',ai:4.4},
+  {id:'quickclaw',g:1,name:'선제공격손톱',img:'relic-quickclaw',soc:[{k:'buff',to:'randN',n:1,a:4,perm:0}],text:'전투 시작에 무작위 내 포켓몬 1마리 이번 전투 공격 +4',ai:4.4},
+  {id:'focussash',g:1,name:'기합의띠',img:'focus-sash',soc:[{k:'kw',to:'randN',n:1,kw:'shield'}],text:'전투 시작에 무작위 내 포켓몬 1마리 방어막',ai:4.5},
+  {id:'expshare',g:1,name:'학습장치',img:'relic-expshare',roll:1,text:'턴이 시작될 때 무료 새로고침 1번',ai:4.4},
+  {id:'shellbell',g:1,name:'조개껍질방울',img:'relic-shellbell',end:[{k:'buff',to:'randN',n:1,a:1,h:2}],text:'턴이 끝날 때 무작위 내 포켓몬 1마리 공격 +1 체력 +2',ai:4.6},
+  {id:'lifeorb',g:2,name:'생명의구슬',img:'relic-lifeorb',soc:[{k:'buff',to:'all',a:3,perm:0}],text:'전투 시작에 내 포켓몬 모두 이번 전투 공격 +3',ai:7.6},
+  {id:'assaultvest',g:2,name:'돌격조끼',img:'relic-assaultvest',soc:[{k:'buff',to:'all',h:4,perm:0}],text:'전투 시작에 내 포켓몬 모두 이번 전투 체력 +4',ai:7.5},
+  {id:'choiceband',g:2,name:'구애머리띠',img:'relic-choiceband',end:[{k:'buff',to:'all',a:1}],text:'턴이 끝날 때 내 포켓몬 모두 공격 +1',ai:7.3},
+  {id:'kingsrock',g:2,name:'왕의징표석',img:'relic-kingsrock',soc:[{k:'dmgAll',n:3}],text:'전투 시작에 상대 포켓몬 모두에게 3 피해',ai:7.3},
+  {id:'rockyhelmet',g:2,name:'울퉁불퉁멧',img:'relic-rockyhelmet',soc:[{k:'kw',to:'randN',n:2,kw:'shield'}],text:'전투 시작에 무작위 내 포켓몬 2마리 방어막',ai:7.3},
+  {id:'luckyegg',g:2,name:'행복의알',img:'relic-luckyegg',gold:3,text:'턴이 시작될 때 코인 +3',ai:7.1}];
+const BG_ITEM=Object.fromEntries(BG_ITEMS.map(x=>[x.id,x]));
 /* 트레이너(영웅): 능력 + 방어도(센 능력일수록 적게) — 방어도는 tools/test/bg.sim.js 로 맞춘다 */
 const BG_TRAINERS=[
   {id:'brock',name:'웅',img:'tr:brock',armor:6,power:{cost:1,kind:'target',fx:[{k:'fossil'}]},text:'(1코인) 화석 복원: 내 포켓몬 하나를 보내고, 그보다 한 등급 위 포켓몬 3마리 중 하나를 골라 받아요'},

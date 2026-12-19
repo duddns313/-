@@ -96,10 +96,10 @@ function spawnFx(list,rects,dexOf={}){
   document.querySelectorAll('#game .unit').forEach(el=>{if(!rects[el.dataset.t]){el.classList.add('enter');SND.cry(boardDex()[el.dataset.t]);const r=el.getBoundingClientRect();setTimeout(()=>{ring(r.left+r.width/2,r.top+r.height*.8,'#fbf5e6',110);},REDUCED?0:260);}});
 }
 /* 상태를 바꾸는 모든 동작은 이 함수를 거친다: 바꾸기 → 다시 그리기 → 효과 */
-function act(fn){const rects=snapshotRects(),dexOf=boardDex();const r=fn();const list=G.fx;G.fx=[];render();spawnFx(list,rects,dexOf);
+function act(fn){const g=G,rects=snapshotRects(),dexOf=boardDex();const r=fn();const list=G.fx;G.fx=[];render();spawnFx(list,rects,dexOf);
   if(G.puzzle&&!G.over)puzzleJudge('act');
-  if(G.lastEvent){const e=G.lastEvent;G.lastEvent=null;setTimeout(()=>banner(e.text),700);}
-  if(G.over)setTimeout(showResult,900);return r;}
+  if(G.lastEvent){const e=G.lastEvent;G.lastEvent=null;setTimeout(()=>{if(G===g)banner(e.text);},700);}
+  if(G.over)setTimeout(()=>{if(G===g)showResult();},900);return r;}
 /* 돌진: 공격력이 클수록 뒤로 크게 젖혔다가 세게 부딪친다 */
 async function lunge(fromT,toT){
   const a=document.querySelector(`#game [data-t="${fromT}"]`),b=document.querySelector(`#game [data-t="${toT}"]`);
@@ -344,22 +344,31 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#layer').innerHTML)clo
 
 const PAUSE=REDUCED?150:700;
 async function aiTurn(){
+  const g=G,dead=()=>!G||G!==g||G.over;
+  if(dead())return;
   G.busy=true;
   banner(`${foeTitle()}의 턴`);
   act(()=>startTurn('ai'));
   await sleep(UI.t(PAUSE+200));
-  for(let k=0;k<40&&!G.over;k++){
+  if(dead())return;
+  for(let k=0;k<40&&!dead();k++){
     const a=aiNextAction('ai');if(!a)break;
     if(a.type==='play'){const h=G.ai.hand[a.i];if(h&&h.id!=='coin')await showcase(CARDS[h.id],`${foeTitle()}의 카드`,a.t);}
+    if(dead())return;
     if(a.type==='skill')await showSkill(PA.SKILLS[G.ai.skill]||PA.SKILLS.neutral,`${foeTitle()}의 트레이너 기술`,a.t);
+    if(dead())return;
     if(a.type==='attack')await lunge('u:'+a.uid,a.t);
+    if(dead())return;
     if(!act(()=>doAction('ai',a)))break;
     await sleep(UI.t(PAUSE));
+    if(dead())return;
   }
+  if(dead())return;
   if(!G.over)act(()=>PA.endTurn('ai'));
-  if(G.puzzle&&!G.over){puzzleJudge('foe');if(G.over||(G.myTurns||1)>=(G.puzzle.turns||1)){G.busy=false;render();if(G.over)setTimeout(showResult,500);return;}}
-  if(G.over)return;
+  if(G.puzzle&&!G.over){puzzleJudge('foe');if(G.over||(G.myTurns||1)>=(G.puzzle.turns||1)){G.busy=false;render();if(G.over)setTimeout(()=>{if(G===g)showResult();},500);return;}}
+  if(dead())return;
   await sleep(UI.t(250));
+  if(dead())return;
   banner(G.puzzle&&(G.puzzle.turns||1)>1?`내 턴! (${(G.myTurns||1)+1}/${G.puzzle.turns})`:'내 턴!');
   act(()=>startTurn('me'));if(G.puzzle&&typeof advTurnHud==='function')advTurnHud();
   G.busy=false;render();
@@ -380,6 +389,7 @@ function startBattle(gym,level=1,run=null){
   {const h=$('#advHud');if(h)h.hidden=true;}
   const d=SAVE.decks[SAVE.active];
   if(!d||!deckCheck(d.list).ok){showHome('decks');toast('대전에 쓸 덱이 완성되지 않았어요. 덱 탭에서 30장을 채워 주세요.','warn');return;}
+  UI.openMode('cb',()=>{G=null;});
   closeLayer();$('#home').hidden=true;$('#editor').hidden=true;$('#game').hidden=false;
   const L=PA.LEVELS[level-1];
   const first=newGame(d.list,{...gym,list:PA.gymDeck(gym,level),smart:L.smart},{meSmart:2,aiBonus:run?leagueBonus(gym,level):PA.gymBonus(gym,level)});
@@ -399,6 +409,6 @@ function setField(gym){
   const [img,gc,ratio]=styField()||FIELDS[gym.id]||['meadow','#9cb780',500/753],g=$('#game');
   g.style.setProperty('--bgimg',`url(bg/${img}.png)`);g.style.setProperty('--gc',gc);
   document.body.style.setProperty('--gc',gc);document.body.classList.add('battle');
-  const fit=()=>g.style.setProperty('--sh',Math.round(g.clientWidth*ratio)+'px');fit();
+  const fit=()=>{g.style.setProperty('--sh',Math.round(g.clientWidth*ratio)+'px');if(G&&!g.hidden)fitBattleHand();};fit();
   window.removeEventListener('resize',setField.fit||(()=>{}));setField.fit=fit;window.addEventListener('resize',fit);
 }

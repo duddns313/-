@@ -124,10 +124,10 @@ function gdBattle(){UI.openMode('gd');const r=GDS().run,B=r.battle;if(!B)return 
     btns=`${gdUndoOk(B)&&GDU.undo.id===sel.id&&!sel.acted?'<button type="button" class="btn gdundo" id="gdUndo" aria-label="이동 되돌리기">↶</button>':''}${!sel.acted&&!sel.down?`<button type="button" class="btn${GDU.mode==='tg'?' on':''}" id="gdMode">${GDU.mode==='tg'?'🦶 이동':'✨ '+sk.name}</button>`:''}<button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
   else{info=B.phase==='player'?'내 포켓몬을 눌러 움직이고 기술을 쓰세요. 적이나 칸을 누르면 설명이 나와요.':'';btns=`<button type="button" class="btn" id="gdReset" ${B.resetLeft?'':'disabled'}>↺ 처음부터 다시 (${B.resetLeft})</button><button type="button" class="btn go" id="gdEnd">턴 끝</button>`;}
   const R=gdShow(`<div class="bg gd gdb">${gdTop(`${g.name}${B.boss?' 👑':''}`,{chips:[{k:'gd-en',ic:'⚡',v:`${S.energy}/${GD.R.energyMax}`,n:S.energy},{k:'gd-turn',ic:'turn',v:tl},{k:'gd-st',ic:'star',v:r.stars,n:r.stars}]})}
-    <div class="gd-bonus">${B.bonus.map(b=>`<span>⭐ ${GD.BONUS[b.k].text(b.n)}</span>`).join('')}</div>
+    <div class="gd-subbar"><div class="gd-bonus">${B.bonus.map(b=>`<span>⭐ ${GD.BONUS[b.k].text(b.n)}</span>`).join('')}</div>${UI.speedBtn().replace('class="uispd"','class="uispd inl"')}</div>
     <div class="gdboard${GDU.prev?' pv':''}" style="--bgimg:url(bg/${g.bg}.png)">${gdCells(S,o)}</div>
     <div class="gd-cards">${cards}</div>
-    <div class="gd-info">${info}</div><div class="gd-btns">${btns}</div>${UI.speedBtn()}</div>`);
+    <div class="gd-info">${info}</div><div class="gd-btns">${btns}</div></div>`);
   gdBind(R);
   R.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const[x,y]=b.dataset.c.split(',').map(Number);gdTap(x,y);});
   R.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{const u=B.units.find(x=>x.id===+b.dataset.mc);if(!u||u.gone)return;if(B.phase==='deploy'){GDU.sel=u.id;gdBattle();return;}gdSelect(u);});

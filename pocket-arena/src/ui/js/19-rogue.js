@@ -190,10 +190,10 @@ function rgBar(hp,max,block,key,o){const pct=v=>Math.max(0,Math.min(100,v/max*10
   const ov=o?`${o.blk>0?`<u class="ovb" style="left:${pct(hp)}%;width:${pct(hp+o.blk)-pct(hp)}%"></u>`:''}${o.loss>0?`<u class="ovr" style="left:${pct(hp-o.loss)}%;width:${pct(hp)-pct(hp-o.loss)}%"></u>`:''}${o.loss2!=null&&o.loss2!==o.loss?`<u class="ovg" style="left:${pct(hp-o.loss2)}%"></u>`:''}`:'';
   return `<div class="rgbar${block?' blk':''}">${prev>hp?`<b class="gh" style="width:${pct(prev)}%" data-to="${pct(hp)}%"></b>`:''}<i style="width:${pct(hp)}%"></i>${ov}<span>${Math.max(0,hp)}/${max}</span>${block?`<em class="rgblk">🛡️${block}</em>`:''}</div>`;}
 function rgGhosts(R){const g=R.querySelectorAll('.rgbar .gh');if(g.length)UI.later(()=>g.forEach(x=>x.style.width=x.dataset.to),420);}
-function rgTop(run){const head=`${run.name}${run.asc?` · 🔥${run.asc}`:''}${run.easyFights>0?` · 🛡️${run.easyFights}`:''}`;
+function rgTop(run,combat){const head=`${run.name}${run.asc?` · 🔥${run.asc}`:''}${run.easyFights>0?` · 🛡️${run.easyFights}`:''}`;
   return UI.top({chips:[{k:'rg-hp',ic:'hp',v:`${run.hp}/${run.maxHp}`,n:run.hp},{k:'rg-coin',ic:'coin',v:run.coins,n:run.coins},{k:'rg-fl',ic:'floor',v:`${run.act}막 ${run.floor}층`}],head,
     back:()=>{save();rgExit();},menu:[{ic:'📜',t:'전투 기록',fn:()=>rgLogSheet()},{ic:'🃏',t:`덱 ${run.deck.length}장`,fn:()=>rgDeckView(RGS().run)},{ic:'📖',t:'도감',fn:rgEncyclopedia},UI.sndItem()]})
-  +`<div class="rgrelbar" role="button" tabindex="0" aria-label="지닌 물건 보기">${rgMonImg(run)}<button type="button" class="rgdeck">🃏 ${run.deck.length}</button>${run.relics.length?`<small>지닌 물건</small>${run.relics.map(r=>`<i class="r-${RG.RELICS[r].r}">${rgIc(r)}</i>`).join('')}`:''}</div>`;}
+  +`<div class="rgrelbar" role="button" tabindex="0" aria-label="지닌 물건 보기"><div class="rgrel-scroll">${rgMonImg(run)}<button type="button" class="rgdeck">🃏 ${run.deck.length}</button>${run.relics.length?`<small>지닌 물건</small>${run.relics.map(r=>`<i class="r-${RG.RELICS[r].r}">${rgIc(r)}</i>`).join('')}`:''}</div>${combat?`<div class="rgrel-acts"><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button>${UI.speedBtn().replace('class="uispd"','class="uispd inl"')}</div>`:''}</div>`;}
 /* 지닌 물건 그림: 원작 도트 아이템 (이모지는 그림이 없을 때만). 저장되는 글줄에는 ⟦id⟧ 표시만 넣고 보여 줄 때 그림으로 바꿈 */
 const rgIc=id=>`<img class="rlc" src="${itm('relic-'+id)}" alt="${(RG.RELICS[id]||{}).name||''}">`;
 const rgIcTok=h=>String(h).replace(/⟦([a-z0-9]+)⟧/g,(m,id)=>RG.RELICS[id]?rgIc(id):'');
@@ -346,12 +346,12 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
     <div class="rgfi">${f.boss?'<i class="rgcrown">👑 보스</i>':''}<b>${f.name}</b>${f.fled?'<p class="muted">도망쳤다</p>':rgBar(f.hp,f.maxHp,f.block,'f'+i)}</div>${f.gim&&f.hp>0?rgGimBadges(f,i,fc2&&fc2.badges[i]):''}<div class="rgsts" data-st="f${i}">${rgStIcons(f)}</div>${rgPreview(f)}<span class="rgpop" data-pop="f${i}"></span></div>`;}).join('');
   const ls=fc?fc.loss:0,ls2=fc2?fc2.loss:null,blkNow=inc?inc.blk:h.block;
   const incTag=fc&&(ls>0||inc&&inc.atk>0)?`<span class="rginc${ls>0?'':' safe'}" title="이번 적 차례에 받을 피해">${ls>0?`⚔️ 받을 피해 <b>${ls}</b>`:'🛡️ 모두 막아요'}${ls2!=null&&ls2!==ls?`<s class="rgaft">→ ${ls2}</s>`:''}</span>`:(ls2>0?`<span class="rginc"><s class="rgaft">→ ${ls2}</s></span>`:'');
-  const R=rgShow(`<div class="rgcombat">${rgTop(run)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button>${UI.speedBtn().replace('class="uispd"','class="uispd fld"')}<div class="rgfoes">${foes}</div>
+  const R=rgShow(`<div class="rgcombat">${rgTop(run,true)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><div class="rgfoes">${foes}</div>
     <div class="rghero"><div class="rgstand me${h.tf&&h.gimmick==='fury'?' rage':''}">${rgMonImg({...run,dex:h.dex},'',true)}</div><div class="rgh-info"><div class="rgh-name"><b>${h.name}</b>${incTag}</div>${rgBar(h.hp,h.maxHp,h.block,'h',{loss:ls,blk:blkNow,loss2:ls2})}${rgGimmick(h)}<div class="rgsts" data-st="h">${rgStIcons(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
     <div class="rgdock">${RGU&&!RGbusy&&RG.undoOk(RGU.s)?'<button type="button" class="rgundo" aria-label="되돌리기">↶ 되돌리기</button>':''}<div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 뽑을 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ 버림 <b>${C.discard.length}</b></button><button type="button" class="btn go rgend${!RGbusy&&!C.hand.some((c,i)=>RG.canPlay(i))?' ready':''}" ${RGbusy?'disabled':''}>턴 끝</button></div>
     <p class="rghint">${rgSelHint()}</p>
     <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div></div></div>`);
-  rgBindTop(R);rgGhosts(R);R.querySelector('.rglogbtn').onclick=rgLogSheet;
+  rgBindTop(R);rgGhosts(R);const lb=R.querySelector('.rglogbtn');if(lb)lb.onclick=e=>{e.stopPropagation();rgLogSheet();};
   // [C7] 꾹 누르면 크게 (0.45초) — 그 뒤 손을 떼도 카드는 안 골라짐
   R.querySelectorAll('.rghand [data-ci]').forEach(b=>{let t=null;const stop=()=>{clearTimeout(t);t=null;};b.addEventListener('pointerdown',()=>{stop();t=setTimeout(()=>{t=null;b.dataset.lp='1';rgCardZoom(C.hand[+b.dataset.ci]);},450);});
     ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));b.addEventListener('contextmenu',e=>e.preventDefault());});

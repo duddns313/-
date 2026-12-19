@@ -1,5 +1,5 @@
 /* ===== 포커몬 ===== */
-.pk{min-height:100%;background:radial-gradient(120% 50% at 50% 0,#2f6b4f 0,#0000 70%),linear-gradient(180deg,#1d4a36,#0f2a1f);color:#f4f1e6;padding-bottom:14px;display:flex;flex-direction:column}
+.pk{min-height:100%;background:radial-gradient(120% 50% at 50% 0,#2f6b4f 0,#0000 70%),linear-gradient(180deg,#1d4a36,#0f2a1f);color:#f4f1e6;padding-bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
 .pktop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0f2a1fee;border-bottom:1px solid #ffffff22;font-size:13px}
 .pktop .bgbtn:last-child{margin-left:auto}.pkbadge b,.pkmoney b{font-size:16px;margin-left:2px}.pkmoney{color:#ffe27a}
 .pk-t{margin:12px 14px 6px;font-size:15px}
@@ -52,7 +52,7 @@
 .pkhand .pkc+.pkc{margin-left:var(--ov,-11px)}
 .pkpack .pkhand{margin-top:6px}
 .pkinfo{display:flex;justify-content:space-between;align-items:center;margin:4px 12px;font-size:12px;opacity:.9}
-.pksort{background:#ffffff1c;color:#fff;border:1px solid #ffffff30;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px}
+.pksort{background:#ffffff1c;color:#fff;border:1px solid #ffffff30;border-radius:999px;min-height:36px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:12.5px}
 .pkctl{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin:4px 12px 0}
 .pkbtn{border:0;border-radius:14px;padding:10px 0;font:inherit;font-size:17px;font-weight:bold;color:#fff;display:flex;flex-direction:column;align-items:center;line-height:1.15}
 .pkbtn small{font-size:11px;font-weight:normal;opacity:.85}.pkbtn.disc{background:#c0392b;box-shadow:0 3px 0 #7a1f17}.pkbtn.play{background:#2f80d1;box-shadow:0 3px 0 #1b4f86}
@@ -175,9 +175,6 @@
 .pki.k-stone{border-color:#c8b8ff99}.pki.k-tm{border-color:#9fd0ff99}
 /* 덱 보기 */
 .pkdeck-g{display:flex;flex-wrap:wrap;gap:8px 4px;max-height:52vh;overflow-y:auto;padding:4px 2px 10px;justify-content:center}
-.pknotes{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;display:flex;flex-direction:column;gap:6px;width:min(360px,calc(100vw - 32px));pointer-events:none}
-.pknote{background:#14241cf2;color:#fff;border:1px solid #ffd54f88;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4;text-align:center;box-shadow:0 6px 16px #0008;animation:pknote .25s}
-@keyframes pknote{from{opacity:0;transform:translateY(10px)}}
 /* 칸이 늘어나도 잘리지 않게: 동료가 먼저, 아이템은 자리가 없으면 아랫줄로. 동료가 아주 많으면 조금씩 작아짐 */
 .pkrow{flex-wrap:wrap;row-gap:4px}.pkjs{flex:1 1 auto;min-width:0;gap:3px}.pkis{flex:0 0 auto;margin-left:auto}
 .pkj{flex:0 1 50px;min-width:0;width:auto;height:auto;aspect-ratio:1}.pkj img{width:92%;height:92%;object-fit:contain}
@@ -196,7 +193,8 @@
 .pkplay .pkcm span{min-width:104px;font-size:32px;padding:5px 12px;box-shadow:0 3px 0 #0005}.pkplay .pkcm b{font-size:24px}
 .pkplay .pkhn{font-size:17px}.pkplay .pkhn.dim{font-size:14px}
 .pkplay .pkplayed .pktip{align-self:center}
-.pkplay>.pkplayed .pkc{zoom:1.2}
+.pkplay>.pkplayed .pkc{transform:scale(1.16);margin:0 5px}
+.pkplay>.pkplayed .pkc.up{transform:translateY(-8px) scale(1.16)}
 /* (C8) 포커몬 결과 시트 */
 .sheet.pkres{background:#1f2b3d;color:#fff;text-align:center}.sheet.pkres .big{display:flex;flex-direction:column;align-items:center;gap:4px}
 .sheet.pkres .big img{width:72px;height:72px;image-rendering:pixelated}.sheet.pkres .pkend-trophy{font-style:normal;font-size:52px}

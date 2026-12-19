@@ -34,7 +34,7 @@
 .packsel.two{grid-template-columns:repeat(2,1fr)}
 .packsel button{position:relative}
 .packsel small{display:block;font-size:10.5px;color:var(--soft);margin-top:1px}
-.packsel .pnew{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:10px;background:var(--hp);color:#fff;border-radius:999px;padding:1px 7px}
+.packsel .pnew{position:absolute;top:6px;right:6px;z-index:2;font-style:normal;font-size:10px;background:var(--hp);color:#fff;border-radius:999px;padding:1px 7px}
 .packgroup{display:flex;flex-direction:column;gap:5px}
 .packgroup>span{font-size:12px;color:var(--gold);letter-spacing:.04em}
 .packsel button{font-size:12px!important;line-height:1.2}
@@ -53,7 +53,7 @@
 .mbtn{flex:none;border-radius:8px;padding:6px 10px;font-size:13px;background:var(--sel);color:var(--ink)}
 .mbtn.ghostb{background:transparent;border:1px solid var(--felt-line);color:var(--soft);padding:5px 8px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--felt-dk2);border-radius:12px;padding:4px;gap:4px}
-.seg button{border-radius:9px;padding:9px;font-size:15px;color:var(--soft)}
+.seg button{border-radius:9px;padding:9px;min-height:44px;font-size:15px;color:var(--soft)}
 .seg button.on{background:var(--felt-hi);color:var(--cream);box-shadow:0 0 0 2px var(--sel) inset}
 .offer{background:var(--felt);border:2px solid var(--felt-line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .offer .oh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}

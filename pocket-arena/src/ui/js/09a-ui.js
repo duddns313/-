@@ -40,6 +40,7 @@ UI.openMode=(name,onClose)=>{if(UI.M.name===name){if(onClose)UI.M.onClose=onClos
 UI.closeMode=()=>{const M=UI.M;M.gen++;M.timers.forEach(clearTimeout);M.ivs.forEach(clearInterval);M.rafs.forEach(cancelAnimationFrame);
   M.offs.forEach(f=>{try{f();}catch(e){console.warn('mode off',e);}});M.timers.clear();M.ivs.clear();M.rafs.clear();M.offs=[];
   const cb=M.onClose;M.onClose=null;M.name=null;UI.mode=null;M.waits.clear();
+  document.querySelectorAll('.showcase').forEach(e=>e.remove());
   if(cb)try{cb();}catch(e){console.warn('mode close',e);}};
 UI.later=(fn,ms)=>{const M=UI.M,g=M.gen;const id=setTimeout(()=>{M.timers.delete(id);if(g===M.gen)fn();},ms);M.timers.add(id);return id;};
 UI.every=(fn,ms)=>{const id=setInterval(fn,ms);UI.M.ivs.add(id);return id;};

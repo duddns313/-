@@ -193,7 +193,7 @@ function rgGhosts(R){const g=R.querySelectorAll('.rgbar .gh');if(g.length)UI.lat
 function rgTop(run,combat){const head=`${run.name}${run.asc?` · 🔥${run.asc}`:''}${run.easyFights>0?` · 🛡️${run.easyFights}`:''}`;
   return UI.top({chips:[{k:'rg-hp',ic:'hp',v:`${run.hp}/${run.maxHp}`,n:run.hp},{k:'rg-coin',ic:'coin',v:run.coins,n:run.coins},{k:'rg-fl',ic:'floor',v:`${run.act}막 ${run.floor}층`}],head,
     back:()=>{save();rgExit();},menu:[{ic:'📜',t:'전투 기록',fn:()=>rgLogSheet()},{ic:'🃏',t:`덱 ${run.deck.length}장`,fn:()=>rgDeckView(RGS().run)},{ic:'📖',t:'도감',fn:rgEncyclopedia},UI.sndItem()]})
-  +`<div class="rgrelbar" role="button" tabindex="0" aria-label="지닌 물건 보기"><div class="rgrel-scroll">${rgMonImg(run)}<button type="button" class="rgdeck">🃏 ${run.deck.length}</button>${run.relics.length?`<small>지닌 물건</small>${run.relics.map(r=>`<i class="r-${RG.RELICS[r].r}">${rgIc(r)}</i>`).join('')}`:''}</div>${combat?`<div class="rgrel-acts"><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button>${UI.speedBtn().replace('class="uispd"','class="uispd inl"')}</div>`:''}</div>`;}
+  +`<div class="rgrelbar" role="button" tabindex="0" aria-label="지닌 물건 보기"><div class="rgrel-scroll">${rgMonImg(run)}<button type="button" class="rgdeck">🃏 ${run.deck.length}</button>${run.relics.length?`<small>지닌 물건</small>${run.relics.map(r=>`<i class="r-${RG.RELICS[r].r}">${rgIc(r)}</i>`).join('')}`:''}</div></div>`;}
 /* 지닌 물건 그림: 원작 도트 아이템 (이모지는 그림이 없을 때만). 저장되는 글줄에는 ⟦id⟧ 표시만 넣고 보여 줄 때 그림으로 바꿈 */
 const rgIc=id=>`<img class="rlc" src="${itm('relic-'+id)}" alt="${(RG.RELICS[id]||{}).name||''}">`;
 const rgIcTok=h=>String(h).replace(/⟦([a-z0-9]+)⟧/g,(m,id)=>RG.RELICS[id]?rgIc(id):'');
@@ -348,13 +348,30 @@ function rgCombat(first){const C=RG.C,run=C.run,h=C.hero;
   const incTag=fc&&(ls>0||inc&&inc.atk>0)?`<span class="rginc${ls>0?'':' safe'}" title="이번 적 차례에 받을 피해">${ls>0?`⚔️ 받을 피해 <b>${ls}</b>`:'🛡️ 모두 막아요'}${ls2!=null&&ls2!==ls?`<s class="rgaft">→ ${ls2}</s>`:''}</span>`:(ls2>0?`<span class="rginc"><s class="rgaft">→ ${ls2}</s></span>`:'');
   const R=rgShow(`<div class="rgcombat">${rgTop(run,true)}<div class="rgfield" style="--fieldbg:url(bg/${bg}.png)"><div class="rgfoes">${foes}</div>
     <div class="rghero"><div class="rgstand me${h.tf&&h.gimmick==='fury'?' rage':''}">${rgMonImg({...run,dex:h.dex},'',true)}</div><div class="rgh-info"><div class="rgh-name"><b>${h.name}</b>${incTag}</div>${rgBar(h.hp,h.maxHp,h.block,'h',{loss:ls,blk:blkNow,loss2:ls2})}${rgGimmick(h)}<div class="rgsts" data-st="h">${rgStIcons(h)}</div></div><span class="rgpop" data-pop="hero"></span></div></div>
-    <div class="rgdock">${RGU&&!RGbusy&&RG.undoOk(RGU.s)?'<button type="button" class="rgundo" aria-label="되돌리기">↶ 되돌리기</button>':''}<div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 뽑을 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ 버림 <b>${C.discard.length}</b></button><button type="button" class="btn go rgend${!RGbusy&&!C.hand.some((c,i)=>RG.canPlay(i))?' ready':''}" ${RGbusy?'disabled':''}>턴 끝</button></div>
+    <div class="rgdock">${RGU&&!RGbusy&&RG.undoOk(RGU.s)?'<button type="button" class="rgundo" aria-label="되돌리기">↶ 되돌리기</button>':''}<div class="rgctl"><div class="rgenergy">⚡<b>${C.energy}</b><small>/${C.maxEnergy}</small></div><button type="button" class="rgpile" data-pile="draw">🂠 <b>${C.draw.length}</b></button><button type="button" class="rgpile" data-pile="discard">🗑️ <b>${C.discard.length}</b></button><button type="button" class="rglogbtn" aria-label="전투 기록">📜</button>${UI.speedBtn().replace('class="uispd"','class="uispd inl"')}<button type="button" class="btn go rgend${!RGbusy&&!C.hand.some((c,i)=>RG.canPlay(i))?' ready':''}" ${RGbusy?'disabled':''}>턴 끝</button></div>
     <p class="rghint">${rgSelHint()}</p>
     <div class="rghand">${C.hand.map((c,i)=>rgCardHTML(c,i,{hand:true,dim:!RG.canPlay(i)})).join('')||'<p class="muted">손패가 비었어요</p>'}</div></div></div>`);
-  rgBindTop(R);rgGhosts(R);const lb=R.querySelector('.rglogbtn');if(lb)lb.onclick=e=>{e.stopPropagation();rgLogSheet();};
-  // [C7] 꾹 누르면 크게 (0.45초) — 그 뒤 손을 떼도 카드는 안 골라짐
-  R.querySelectorAll('.rghand [data-ci]').forEach(b=>{let t=null;const stop=()=>{clearTimeout(t);t=null;};b.addEventListener('pointerdown',()=>{stop();t=setTimeout(()=>{t=null;b.dataset.lp='1';rgCardZoom(C.hand[+b.dataset.ci]);},450);});
-    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));b.addEventListener('contextmenu',e=>e.preventDefault());});
+  rgBindTop(R);UI.bindSpeed(R);rgGhosts(R);const lb=R.querySelector('.rglogbtn');if(lb)lb.onclick=e=>{e.stopPropagation();rgLogSheet();};
+  // [C7] 꾹 누르면 크게 (0.45초) + 위로 드래그해서 바로 사용
+  R.querySelectorAll('.rghand [data-ci]').forEach(b=>{let t=null,st=null;const stop=()=>{clearTimeout(t);t=null;};
+    const endDrag=()=>{if(!st)return;if(st.ghost)st.ghost.remove();b.classList.remove('dragging');R.querySelectorAll('.drop-hi').forEach(x=>x.classList.remove('drop-hi'));st=null;};
+    b.addEventListener('pointerdown',e=>{stop();const i=+b.dataset.ci;
+      t=setTimeout(()=>{t=null;b.dataset.lp='1';rgCardZoom(C.hand[i]);},450);
+      if(!RGbusy&&RG.canPlay(i)){st={i,x0:e.clientX,y0:e.clientY,on:false,ghost:null,pid:e.pointerId};b.setPointerCapture&&b.setPointerCapture(e.pointerId);}});
+    b.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.pid)return;const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
+      if(Math.hypot(dx,dy)>10)stop();
+      if(!st.on&&dy<-12&&Math.abs(dy)>Math.abs(dx)){st.on=true;const g=b.cloneNode(true);g.classList.add('drag-ghost');g.style.width=(b.offsetWidth||90)+'px';document.body.appendChild(g);st.ghost=g;b.classList.add('dragging');
+        if(RG.needsTarget(st.i))R.querySelectorAll('.rgfoe:not(.dead)').forEach(f=>f.classList.add('drop-hi'));
+        else{const fld=R.querySelector('.rgfield');if(fld)fld.classList.add('drop-hi');}}
+      if(st.on&&st.ghost){st.ghost.style.left=e.clientX+'px';st.ghost.style.top=e.clientY+'px';}});
+    b.addEventListener('pointerup',e=>{stop();if(!st||e.pointerId!==st.pid)return;const cur=st;endDrag();
+      if(!cur.on)return;b.dataset.lp='1';const hand=R.querySelector('.rghand'),hr=hand?hand.getBoundingClientRect():{top:innerHeight-120};
+      const el=document.elementFromPoint(e.clientX,e.clientY),foeEl=el&&el.closest('.rgfoe:not(.dead)');
+      if(RG.needsTarget(cur.i)){if(foeEl){RGsel=null;rgPlay(cur.i,+foeEl.dataset.fi);return;}
+        if(e.clientY<hr.top-16){const alive=C.foes.map((f,fi)=>f.hp>0&&!f.fled?fi:-1).filter(x=>x>=0);
+          if(alive.length===1){RGsel=null;rgPlay(cur.i,alive[0]);return;}RGsel=cur.i;rgCombat();return;}}
+      else if(e.clientY<hr.top-16){RGsel=null;rgPlay(cur.i,0);return;}});
+    ['pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{stop();endDrag();}));b.addEventListener('contextmenu',e=>e.preventDefault());});
   R.querySelectorAll('.rghand [data-ci]').forEach(b=>b.onclick=()=>{if(b.dataset.lp){delete b.dataset.lp;return;}if(RGbusy)return;const i=+b.dataset.ci;if(!RG.canPlay(i)){rgHint(RG.cardOf(C.hand[i]).noRep?'아직 쓴 흉내 기술이 없어요':'기력이 모자라요');return;}
     // 한 번 누르면 선택(숫자·대상 미리 보기), 한 번 더 누르면 사용. 대상이 필요한 카드는 상대를 눌러 사용
     if(RGsel===i){if(RG.needsTarget(i)){RGsel=null;rgCombat();return;}RGsel=null;rgPlay(i,0);return;}RGsel=i;rgCombat();});
@@ -572,7 +589,9 @@ function rgEnd(win,silent){const r=RGS(),run=r.run;if(!run)return;if(run.day)UI.
   const sc0=RG.runScore(run,win),pb=r.bestScore||0;if(sc0.total>pb)r.bestScore=sc0.total; /* (G3) 새 필드 */
   const sc=sc0,X=RGXP(),before=X[run.starter]||0,tot0=RG.sharedLvOf(X),after=before+sc.total;X[run.starter]=after;const coin=rgRunCoin(run);SAVE.coins+=coin;const tot1=RG.sharedLvOf(X),snews=RG.SHARED_UNLOCKS.filter(u=>tot0<u.at&&tot1>=u.at);save();rgSyncLocks();if(silent)return;
   const lv0=RG.lvOf(before),lv1=RG.lvOf(after),news=RG.UNLOCKS[run.starter].slice(lv0,lv1),g0=rgGauge(run.starter,before);
-  const R=rgShow(`<div class="rgreward rgend"><h2>${win?'🏆 챔피언!':'쓰러졌다…'}</h2>${rgMonImg(run,'rgbig')}${UI.recBadges([pb&&sc.total>pb?{k:'best',t:`점수 ${sc.total}`}:null,ascNew?{k:'first',t:ascNew>1?`🔥${ascNew-1} 클리어`:'챔피언'}:null])}${rgRecap(run)}<p>${run.name} · ${run.act||1}막 ${RG.mapOf(run).name} ${run.floor}층 · 기술 ${run.deck.length}장 · 지닌 물건 ${run.relics.length}개</p><div class="reward rgcoin"><span>🪙 +${coin}</span><small>${rgFloors(run)}층 × ${RG_FLOOR_COIN}</small></div>
+  const killerIds=!win&&(run.flog||[]).length?run.flog[run.flog.length-1].foes:null;
+  const upCnt=run.deck.filter(c=>c.up).length;
+  const R=rgShow(`<div class="rgreward rgend"><h2>${win?'🏆 챔피언!':'쓰러졌다…'}</h2>${rgMonImg(run,'rgbig')}${UI.recBadges([pb&&sc.total>pb?{k:'best',t:`점수 ${sc.total}`}:null,ascNew?{k:'first',t:ascNew>1?`🔥${ascNew-1} 클리어`:'챔피언'}:null])}${rgRecap(run)}<p>${run.name} · ${run.act||1}막 ${RG.mapOf(run).name} ${run.floor}층 · 기술 ${run.deck.length}장 (강화 ${upCnt}장) · 지닌 물건 ${run.relics.length}개</p>${killerIds&&killerIds.length?`<p class="rgkiller">💥 쓰러진 상대: <b>${esc(rgFoeNames(killerIds))}</b></p>`:''}<div class="reward rgcoin"><span>🪙 +${coin}</span><small>${rgFloors(run)}층 × ${RG_FLOOR_COIN}</small></div>
     <div class="rgscore"><h3>탐험 점수 <b>+${sc.total}</b></h3>${sc.parts.filter(([,n])=>n).map(([k,n])=>`<p><span>${k}</span><b>+${n}</b></p>`).join('')}<div class="rggwrap">${rgGaugeHTML(run.starter,before,g0.pct)}</div></div>
     ${ascNew?`<div class="rgrel r-R"><b>🔥 도전 ${ascNew}단계가 열렸어요!</b><small>${RG.ASC[ascNew].icon} ${RG.ASC[ascNew].t} — 포켓몬을 고를 때 단계를 정해요</small></div>`:''}
     <div class="rgunlocked" hidden>${news.map(u=>`<h3>🔓 새로 열렸어요!</h3><p class="muted">${rgUnlockLabel(u)} — 이제 보상과 상점에 나와요</p>${rgUnlockItems(u,false,run.starter)}`).join('')}${snews.map(u=>`<h3>🌐 공용 해금 (합 ${u.at})</h3><p class="muted">${rgUnlockLabel(u)} — 이제 모든 포켓몬의 보상·상점에 나와요</p>${rgUnlockItems(u,false,run.starter)}`).join('')}</div>

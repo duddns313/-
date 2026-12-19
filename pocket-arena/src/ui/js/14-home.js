@@ -93,15 +93,20 @@ function modesHTML(claimedN,D){const ch=curCh(),an=ch.stages.filter(s=>stDone(ch
     ${tile('data-pkm','city',S(52),'포커몬',pkl?`배지 ${Math.min(pks.run.ante,8)}/8 · 💰${pks.run.money}`:pks.stats&&pks.stats.runs?`${pks.stats.runs}판 · 클리어 ${pks.stats.wins}번`:'카드로 포커 족보',{live:pkl,mis:mis('pk'),unl:typeof pkNextUnl==='function'&&SAVE.pk?pkNextUnl(1):null,isNew:!(pks.stats&&pks.stats.runs),th:'pk'})}
     ${tile('data-rogue','forest',S(r.run?r.run.dex:1),'포켓몬 로드',r.run?`${r.run.name} · ${r.run.act||1}막 ${r.run.floor}층`:`최고 ${r.stats.best}층`,{live:!!r.run,mis:mis('rogue'),th:'rg'})}
     ${tile('data-arena','route',S(65),'드래프트 아레나',arr?(arr.phase==='draft'?`덱 만들기 ${arr.draft.list.length}/30`:`${arr.wins}승 ${arr.losses}패`):ars.stats&&ars.stats.runs?`${ars.stats.runs}판 · 최고 ${ars.stats.best}승`:'뽑은 카드로 7승',{live:!!arr,mis:mis('ar'),isNew:!(ars.stats&&ars.stats.runs),th:'ar'})}
-    ${tile('data-gd','route',S(66),'포켓몬 지킴이',gdr?`${(gdr.act||0)+1}막 · 에너지 ${gdr.energy}`:gds.stats&&gds.stats.runs?`원정 ${gds.stats.runs}번 · 완주 ${gds.stats.wins}`:'마을을 지켜라',{live:!!gdr,mis:mis('gd'),isNew:!(gds.stats&&gds.stats.runs),th:'gd'})}
+    ${tile('data-gd','route',S(66),'포켓몬 지킴이',gdr?`${(gdr.act||0)+1}막 · 에너지 ${gdr.energy}`:gds.stats&&gds.stats.runs?`원정 ${gds.stats.runs}번 · 완주 ${gds.stats.wins}`:'마을을 지켜라',{live:!!gdr,mis:mis('gd'),unl:typeof gdNextUnl==='function'&&gds.stats?gdNextUnl(gds.stats):null,isNew:!(gds.stats&&gds.stats.runs),th:'gd'})}
     ${LAB.stages.length?tile('data-adv="lab"','city',S(137),'배틀연구소',`고난도 퍼즐 · ${ln}/${LAB.stages.length}`,{th:'lab'}):''}</section>
     <button type="button" class="mstrip${claimable?' can':''}" data-missions><b>📋 오늘의 미션</b><span class="ms-bar"><i style="width:${claimedN/3*100}%"></i></span><small>${claimedN}/3${D.bonus?' ✓':''}</small>${claimable?'<em>받기!</em>':'<span class="ms-go">›</span>'}</button>`;}
+function goMissionCat(c){closeLayer();if(c==='battle'){const nb=$('#hNext');if(nb)nb.click();else showHome('battle');}
+  else if(c==='bg'){SAVE.lastMode='bg';bgHome();}else if(c==='rogue'){SAVE.lastMode='rg';rogueHome();}
+  else if(c==='pk'){SAVE.lastMode='pk';pkHome();}else if(c==='gd'){SAVE.lastMode='gd';gdHome();}
+  else if(c==='ar'){SAVE.lastMode='ar';arHome();}else showHome('packs');}
 function missionsSheet(){ensureDaily();const D=SAVE.daily;
   const rows=D.list.map((m,i)=>{const d=MISSIONS[m.k],done=mDone(m);
     return `<div class="mrow mis${done?' done':''}${m.claimed?' claimed':''}"><div class="mi">${d.text(m)}<small>${m.claimed?'받았어요':`보상 ${rewardText(d.reward)}`} · ${m.prog}/${d.goal}</small><div class="mbar"><i style="width:${m.prog/d.goal*100}%"></i></div></div>
-      ${done&&!m.claimed?`<button type="button" class="mbtn" data-claim="${i}">받기</button>`:!m.claimed&&!D.rerolled?`<button type="button" class="mbtn ghostb" data-reroll="${i}">↻</button>`:''}</div>`;}).join('');
+      ${done&&!m.claimed?`<button type="button" class="mbtn" data-claim="${i}">받기</button>`:!m.claimed?`<button type="button" class="mbtn go" data-go="${d.c||'battle'}">이동 ›</button>${!D.rerolled?`<button type="button" class="mbtn ghostb" data-reroll="${i}">↻</button>`:''}`:''}</div>`;}).join('');
   const L=openLayer(`<div class="sheet"><h3>📋 오늘의 미션 ${D.list.filter(m=>m.claimed).length}/3</h3><div style="display:flex;flex-direction:column;gap:6px">${rows}</div>
     <p class="hint" style="margin:8px 0 0">${D.bonus?'✓ 보너스 받음':`3개 모두: ${rewardText(DAILY_BONUS)}`}</p><div class="btns"><button type="button" class="btn" data-close>닫기</button></div></div>`);
+  L.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goMissionCat(b.dataset.go));
   L.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const r=claimMission(+b.dataset.claim);if(!r)return;showHome();missionsSheet();toast(`미션 보상: ${rewardText(r.r)}${r.bonus?`<br>보너스 ${rewardText(DAILY_BONUS)}`:''}`,'gain');});
   L.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>{rerollMission(+b.dataset.reroll);showHome();missionsSheet();});}
 function viewBattle(){
@@ -120,6 +125,7 @@ function viewBattle(){
   if(SAVE.mapRegion==='johto'&&!johtoOpen)SAVE.mapRegion='kanto';
   ensureDaily();
   const D=SAVE.daily,claimedN=D.list.filter(m=>m.claimed).length;
+  const hasBattleMis=D.list.some(m=>MISSIONS[m.k]&&MISSIONS[m.k].c==='battle'&&!m.claimed&&!mDone(m));
   const mrows=D.list.map((m,i)=>{const d=MISSIONS[m.k],done=mDone(m);
     return `<div class="mrow mis${done?' done':''}${m.claimed?' claimed':''}"><div class="mi">${d.text(m)}<small>${m.claimed?'받았어요':`보상 ${rewardText(d.reward)}`} · ${m.prog}/${d.goal}</small><div class="mbar"><i style="width:${m.prog/d.goal*100}%"></i></div></div>
       ${done&&!m.claimed?`<button type="button" class="mbtn" data-claim="${i}">받기</button>`:!m.claimed&&!D.rerolled?`<button type="button" class="mbtn ghostb" data-reroll="${i}" aria-label="다른 미션으로 바꾸기">↻ 바꾸기</button>`:''}</div>`;}).join('');
@@ -134,7 +140,7 @@ function viewBattle(){
       <div class="tc-top"><span>TRAINER CARD</span><button type="button" class="tc-style" id="hStyle">🎨 꾸미기</button></div>
       <div class="tc-main">
         <button type="button" class="tc-ava" id="hPartner" aria-label="파트너 포켓몬 바꾸기" style="--c:${conceptColor(partner?PA.cardConcept(partner):deckConcept(deck))}">${partner?partnerImg(partner):''}<span class="tc-pt">파트너</span></button>
-        <div class="tc-info"><span class="nm">트레이너</span>
+        <div class="tc-info"><span class="nm">${esc(typeof styTitleName==='function'?styTitleName():'트레이너')}</span>
           <button type="button" class="tc-deck" id="hDeck">🗂 ${esc(deck?deck.name:'덱 없음')}${deckOk?'':' (미완성)'} ▾</button>
           <div class="tc-stats"><span><i>배지</i>${badges}/${KANTO.length+JOHTO.length}</span><span><i>별</i>${total}/${ROUTE.length*4}</span><span><i>카드</i>${have}/${COLLECTIBLE.length}</span></div></div>
       </div>
@@ -142,7 +148,7 @@ function viewBattle(){
       ${johtoOpen&&next&&next.g.region==='johto'?`<div class="badgecase johto">${JOHTO.map(g=>`<span class="bslot${cl(g)?' on':''}" style="--c:${conceptColor(g.concept)}" title="${LEADER[g.id][1]}">${CONCEPTS.find(c=>c.id===g.concept).icon}</span>`).join('')}<span class="bslot champ${cl(LEAGUE_NODE_J)?' on':''}" title="성도 챔피언">🏆</span></div>`:''}
     </section>
     ${next?`<section class="next" style="--c:${conceptColor(next.g.concept)}">
-      <div class="eb">다음 도전 · ${next.g.title}</div><h2>${next.g.name}</h2>
+      <div class="eb">다음 도전 · ${next.g.title}${hasBattleMis?' <em class="nx-mis">📋 미션</em>':''}</div><h2>${next.g.name}</h2>
       <div class="meta">★${next.lv} ${PA.LEVELS[next.lv-1].n} · ${next.g.league?'🏆 5연전':`${nc.icon} ${nc.name}`}<br>${cl(next.g)<next.lv?(next.g.league?`처음 제패하면 🎫 팩 ${LEAGUE_TIX(next.lv)}개${next.lv>=3?' + 🌟전설 카드':''}`:`처음 깨면 🎫 팩 ${GYM_TIX(next.lv)}개 + 🪙${GYM_COIN(next.lv)}`):''}</div>
       <button type="button" class="go" id="hNext">도전하기 ›</button>
       <img class="spr ace" src="${spr(CARDS[next.g.ace].dex)}" alt="">${leaderImg(next.g,'nlead')}${(SAVE.lossRow||{})[next.g.id]>=2?'<i class="lossmk" title="두 번 연속 졌어요">🔥 설욕</i>':''}

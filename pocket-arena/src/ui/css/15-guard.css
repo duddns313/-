@@ -103,3 +103,16 @@
 /* (G2) 되짚기 */
 .gdrecap{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:2px 0 6px;font-size:14px}.gdrecap b{font-size:17px}.gdrecap .b b{color:#2f7fd8}
 .gdrc-team img{width:32px;height:32px;image-rendering:pixelated}.gdrc-team img.lost{filter:grayscale(1);opacity:.55}
+/* 대 해금 · 도전 단계 · 키우미집 명예 파트너 */
+.gd-squads{grid-template-columns:repeat(auto-fit,minmax(102px,1fr))}
+.gd-sq.lock{opacity:.58;filter:grayscale(.5)}.gd-sq.lock img{filter:brightness(.55)}
+.gd-chal,.gd-hall,.gd-retire{margin:8px 14px;padding:10px 12px;border-radius:14px;background:#ffffff0e;box-shadow:inset 0 0 0 1px #ffffff20;font-size:12.5px}
+.gd-chal>b,.gd-hall>b,.gd-retire>b{display:block;margin-bottom:6px;font-size:13px}.gd-hall small{font-weight:normal;opacity:.75}
+.gd-chrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:4px}
+.gd-chb{min-height:40px;border:1.5px solid #ffffff33;border-radius:10px;background:#ffffff12;color:inherit;font:800 15px var(--font-num)}
+.gd-chb.on{background:#ffb46b;border-color:#ffb46b;color:#3a2200}.gd-chb:disabled{opacity:.38}
+.gd-hlist{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.gd-hb{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px;border:1.5px solid #ffffff2a;border-radius:12px;background:#ffffff10;color:inherit;font:inherit;font-size:12px}
+.gd-hb.on{border-color:#7dff9a;background:#7dff9a28}.gd-hb img{width:30px;height:30px;image-rendering:pixelated}
+.gd-hb span{display:flex;flex-direction:column;text-align:left;line-height:1.15}.gd-hb small{font-size:10px;opacity:.8}
+

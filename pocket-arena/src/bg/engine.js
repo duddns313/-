@@ -183,7 +183,7 @@ function itemTurn(P){(P.items||[]).forEach(id=>{const it=BG_ITEM[id];if(it.gold)
 function pickItem(P,j){if(!P.itemOff)return'';const id=P.itemOff[j]||P.itemOff[0];P.itemOff=null;(P.items||(P.items=[])).push(id);L(P,'i:'+id);return'';}
 const aiItemOf=(P,opts)=>{let b=0,bv=-1;opts.forEach((id,j)=>{const v=BG_ITEM[id].ai+rnd()*1.5;if(v>bv){bv=v;b=j;}});return b;};
 function itemFx(P,key){(P.items||[]).forEach(id=>{const f=BG_ITEM[id][key];if(f)doFx(f,1,{self:null,ally:P.board,P,rng:rnd});});}
-function startRound(){G.round++;G.phase='recruit';alive().forEach(startTurn);alive().filter(P=>P.ai).forEach(aiTurn);}
+function startRound(){G.round++;G.phase='recruit';alive().forEach(startTurn);alive().filter(P=>P.ai).forEach(aiTurn);G.nextPairs=pairUp();}
 const buyCost=P=>P.tr==='giovanni'?2:R.buy;
 function buy(P,i){const m=P.shop[i];if(!m||P.pend)return'없어요';if(P.gold<buyCost(P))return'코인이 모자라요';if(P.hand.length>=R.handMax)return'손이 가득 찼어요';
   P.gold-=buyCost(P);P.buys++;P.shop.splice(i,1);P.hand.push(m);L(P,'b:'+m.id);checkTriple(P);return'';}
@@ -221,7 +221,8 @@ function pickDiscover(P,j){if(!P.pend)return;const id=P.pend.opts[j]||P.pend.opt
 /* 트레이너 능력 */
 /* 다음 상대 후보 (화면 표시용 순수 함수 — 난수 안 씀). pairUp은 무작위 순서 40번 중 "다시 만나기 없는" 짝을 고르므로:
    그런 순서가 나올 확률 p를 세어, 40번 다 실패할 수 있으면(>1e-6) 살아 있는 모두, 아니면 그 짝들 안에서 i의 상대 모두. -1 = 유령(홀수) */
-function nextOpps(i){const L=alive().map(P=>P.i);if(!L.includes(i))return[];const bad=(x,y)=>G.players[x].opp.slice(-R.noRematch).includes(y);
+function nextOpps(i){if(G.nextPairs&&G.phase==='recruit'){const p=G.nextPairs.find(x=>x[0]===i||x[1]===i);if(p)return[p[0]===i?p[1]:p[0]];}
+  const L=alive().map(P=>P.i);if(!L.includes(i))return[];const bad=(x,y)=>G.players[x].opp.slice(-R.noRematch).includes(y);
   const out=new Set();let good=0,all=0;
   const rec=(rest,pairs,w)=>{if(!rest.length){all++;if(w>0){good+=w;const me=pairs.find(p=>p[0]===i||p[1]===i);out.add(me[0]===i?me[1]:me[0]);}return;}
     const [a,...r]=rest;for(let k=0;k<r.length;k++){const o=(bad(a,r[k])?0:1)+(bad(r[k],a)?0:1);rec(r.filter((_,j)=>j!==k),pairs.concat([[a,r[k]]]),w*o/2);}};
@@ -242,7 +243,7 @@ function pairUp(){const L=shuffleR(alive().map(P=>P.i),rnd);let best=null,bestBa
   for(let t=0;t<T.pairTries;t++){const o=t?shuffleR(L.slice(),rnd):L;let bad=0;for(let j=0;j+1<o.length;j+=2){const A=G.players[o[j]];if(A.opp.slice(-R.noRematch).includes(o[j+1]))bad++;}
     if(bad<bestBad){best=o.slice();bestBad=bad;if(!bad)break;}}
   const pairs=[];for(let j=0;j+1<best.length;j+=2)pairs.push([best[j],best[j+1]]);if(best.length%2)pairs.push([best[best.length-1],-1]);return pairs;}
-function endRecruit(){alive().forEach(endTurn);G.phase='combat';const pairs=pairUp();const res=[];const cap=G.deadN===0?R.earlyCap:T.lateCap;
+function endRecruit(){alive().forEach(endTurn);G.phase='combat';const pairs=(G.nextPairs&&G.nextPairs.length)?G.nextPairs:pairUp();G.nextPairs=null;const res=[];const cap=G.deadN===0?R.earlyCap:T.lateCap;
   for(const [a,b] of pairs){const A=G.players[a],B=b>=0?G.players[b]:null;
     const SA={board:A.board,tier:A.tier,P:A},SB=B?{board:B.board,tier:B.tier,P:B}:{board:(G.ghost?G.ghost.board:[]),tier:G.ghost?G.ghost.tier:1,P:null};
     const rec=!A.ai||(B&&!B.ai);const me=!A.ai?A:B&&!B.ai?B:null,ml=me&&G.my&&G.my[G.my.length-1];

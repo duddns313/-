@@ -17,6 +17,12 @@ const GD_SKILLS={
   ember:{name:'불꽃세례',kind:'melee',dmg:1,push:'away',fire:1,type:'불꽃',up:{name:'+1 피해',dmg:1}},
   icebeam:{name:'냉동빔',kind:'proj',dmg:0,freeze:1,type:'얼음',up:{name:'내 옆 칸도 얼림',freeze2:1}},
   sandat:{name:'모래뿌리기',kind:'lob',dmg:1,smoke:1,push:'away',type:'땅',up:{name:'둘레도 밀기',out:1}},
+  tbolt:{name:'10만볼트',kind:'proj',dmg:2,type:'전기',up:{name:'+1 피해',dmg:1}},
+  tpunch:{name:'번개펀치',kind:'melee',dmg:2,push:'away',type:'전기',up:{name:'+1 피해',dmg:1}},
+  magpull:{name:'자력당기기',kind:'pull',dmg:1,type:'전기',up:{name:'+1 피해',dmg:1}},
+  psywave:{name:'사이코웨이브',kind:'lob',dmg:1,push:'out',type:'에스퍼',up:{name:'가운데 +1 피해',dmg:1}},
+  hypno:{name:'최면술',kind:'proj',dmg:0,freeze:1,type:'에스퍼',up:{name:'내 뒤 칸도 멈춤',freeze2:1}},
+  bodyslam:{name:'누르기',kind:'melee',dmg:3,push:'away',type:'노말',up:{name:'+1 피해',dmg:1}},
   /* 적 기술 */
   horn:{name:'돌진',kind:'charge',dmg:1,push:'away',type:'바위'},
   sting:{name:'독침',kind:'proj',dmg:1,type:'독'},
@@ -38,11 +44,26 @@ const GD_MONS={
   charmander:{name:'파이리',dex:4,type:'불꽃',hp:3,move:3,sk:'ember',role:'근접'},
   jynx:{name:'루주라',dex:124,type:'얼음',hp:2,move:3,sk:'icebeam',role:'직선'},
   sandshrew:{name:'모래두지',dex:27,type:'땅',hp:3,move:3,sk:'sandat',role:'곡사'},
+  pikachu:{name:'피카츄',dex:25,type:'전기',hp:2,move:4,sk:'tbolt',role:'직선'},
+  electabuzz:{name:'에레브',dex:125,type:'전기',hp:3,move:3,sk:'tpunch',role:'근접'},
+  magneton:{name:'레어코일',dex:82,type:'전기',hp:3,move:3,sk:'magpull',flying:1,role:'보조'},
+  alakazam:{name:'후딘',dex:65,type:'에스퍼',hp:2,move:4,sk:'psywave',role:'곡사'},
+  gengar:{name:'팬텀',dex:94,type:'고스트',hp:3,move:3,sk:'hypno',flying:1,role:'보조'},
+  snorlax:{name:'잠만보',dex:143,type:'노말',hp:4,move:2,sk:'bodyslam',role:'근접'},
 };
 const GD_SQUADS=[
   {id:'push',name:'돌격대',mons:['machop','squirtle','geodude'],text:'밀어내기 기본. 적을 밀어 서로 맞게 하거나 물에 빠뜨려요.'},
   {id:'wind',name:'바람대',mons:['mankey','butterfree','graveler'],text:'던지고 당기기. 적을 원하는 칸으로 옮겨요.'},
   {id:'frost',name:'얼음불대',mons:['charmander','jynx','sandshrew'],text:'불·얼음·모래바람으로 공격 자체를 막아요.'},
+  {id:'volt',name:'번개대',mons:['pikachu','electabuzz','magneton'],text:'강한 직선·근접 전기와 자력 당기기로 진형을 무너뜨려요.',unlock:{runs:2}},
+  {id:'psychic',name:'초능력대',mons:['alakazam','gengar','snorlax'],text:'넓은 곡사 밀기·최면 정지·묵직한 근접 공격으로 지켜요.',unlock:{wins:1}},
+];
+const GD_CHAL=[
+  {n:0,t:'기본 난이도'},
+  {n:1,t:'시작 마을 에너지 −1'},
+  {n:2,t:'강한 적 등장 확률 +15%'},
+  {n:3,t:'2·3막 일반 전투 시작 적 +1'},
+  {n:4,t:'기술 강화 비용 ⭐ +1'},
 ];
 /* 폭주한 야생 포켓몬 */
 const GD_FOES={

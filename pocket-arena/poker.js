@@ -847,7 +847,7 @@ const rollEternal=()=>run.stake>=PK_TUNING.stake.eternalAt&&rnd()<PK_TUNING.stak
 function jokerItem(rar,ed){const id=randJoker(rar);meet(id);const e=ed===undefined?rollEd():ed;const it={kind:'joker',id,ed:e||null,base:JK[id].cost+(e?PK_ED[e].cost:0)};if(rollEternal())it.eternal=1;return it;}
 function shopCard(){const m=mods();const k=wpick([['joker',chOf()&&chOf().noJk?0:20],['berry',m.berryW],['tm',m.tmW],['stone',m.stoneW]]);
   if(k==='joker')return jokerItem(randRarity());if(k==='berry')return{kind:'berry',id:randBerry(),base:3};if(k==='tm')return{kind:'tm',id:randTM(),base:3};return{kind:'stone',id:randStone(),base:4};}
-function packItem(){const pk=wpick([['berry',4],['tm',4],['joker',chOf()&&chOf().noJk?0:1.2],['card',4],['stone',0.6]]),sz=wpick([['n',6],['j',3],['m',1]]);return{kind:'pack',pk,sz,base:PK_PSIZE[sz].cost};}
+function packItem(){const pk=wpick([['berry',4],['tm',5],['joker',chOf()&&chOf().noJk?0:1.2],['card',4],['stone',1.1]]),sz=wpick([['n',6],['j',3],['m',1]]);return{kind:'pack',pk,sz,base:PK_PSIZE[sz].cost};}
 function refreshCosts(){const S=run.shop;if(!S)return;S.cards.forEach(c=>{if(c)c.cost=price(c.base);});S.packs.forEach(p=>{if(p)p.cost=price(p.base);});S.vcost=price(10);}
 function openShop(){const m=mods();const S=run.shop={cards:[],packs:[packItem(),packItem()],reroll:m.reroll,vch:run.vch?[run.vch]:[],free:run.jokers.filter(J=>J.id==='aipom').length};
   for(let i=0;i<m.shop;i++)S.cards.push(shopCard());

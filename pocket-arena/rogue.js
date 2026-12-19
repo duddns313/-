@@ -112,7 +112,7 @@ const RG_CARDS=[
   {id:'sparkt',name:'불티',type:'불꽃',cost:0,kind:'atk',r:'X',target:'foe',exhaust:true,ethereal:true,fx:[{k:'dmg',n:3},{k:'foe',burn:1}],up:{fx:[{k:'dmg',n:4},{k:'foe',burn:2}]}},
   // 파이리 🌋화산: 열기를 식히지 않고 모아 두고, 열기만큼 막거나 터뜨림
   {id:'heatguard',name:'아지랑이',type:'불꽃',cost:1,kind:'def',r:'U',target:'self',fx:[{k:'blockPerHeat',n:2}],up:{fx:[{k:'blockPerHeat',n:3}]}},
-  {id:'stoke',name:'부채질',type:'불꽃',cost:1,kind:'skill',r:'C',target:'self',fx:[{k:'heat',n:3},{k:'block',n:5}],up:{fx:[{k:'heat',n:4},{k:'block',n:7}]}},
+  {id:'stoke',name:'부채질',type:'불꽃',cost:1,kind:'skill',r:'C',target:'self',fx:[{k:'heat',n:3},{k:'block',n:7}],up:{fx:[{k:'heat',n:4},{k:'block',n:9}]}},
   {id:'heatkeep',name:'화롯불',type:'불꽃',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',heatKeep:1}],up:{cost:0}},
   {id:'eruption',name:'분화',type:'불꽃',cost:2,kind:'atk',r:'U',target:'all',fx:[{k:'dmgHeat',n:5,per:1}],up:{fx:[{k:'dmgHeat',n:8,per:1}]}},
   {id:'magmaarmor',name:'마그마 갑옷',type:'불꽃',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',magmaArmor:3}],up:{fx:[{k:'self',magmaArmor:4}]}},
@@ -127,13 +127,13 @@ const RG_CARDS=[
   {id:'incinerate',name:'불태우기',type:'불꽃',cost:1,kind:'atk',r:'C',target:'all',fx:[{k:'dmgBurn',n:4,bonus:3}],up:{fx:[{k:'dmgBurn',n:7,bonus:3}]}},
   {id:'fireblast',name:'불대문자',type:'불꽃',cost:2,kind:'atk',r:'R',target:'foe',fx:[{k:'dmg',n:17},{k:'foe',burn:3},{k:'heat',n:2}],up:{fx:[{k:'dmg',n:22},{k:'foe',burn:4},{k:'heat',n:2}]}},
   // 꼬부기 🛡️껍질 반격: 쌓은 막기를 피해로 · 맞으면 되받아침
-  {id:'sturdyshell',name:'단단한 껍질',type:'물',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:6},{k:'blockIfShell',n:3}],up:{fx:[{k:'block',n:9},{k:'blockIfShell',n:4}]}},
-  {id:'counterstance',name:'카운터 자세',type:'물',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:5},{k:'self',counter:5}],up:{fx:[{k:'block',n:7},{k:'self',counter:7}]}},
+  {id:'sturdyshell',name:'단단한 껍질',type:'물',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:7},{k:'blockIfShell',n:4}],up:{fx:[{k:'block',n:10},{k:'blockIfShell',n:5}]}},
+  {id:'counterstance',name:'카운터 자세',type:'물',cost:1,kind:'def',r:'C',target:'self',fx:[{k:'block',n:7},{k:'self',counter:6}],up:{fx:[{k:'block',n:9},{k:'self',counter:8}]}},
   {id:'aquabreak',name:'아쿠아브레이크',type:'물',cost:2,kind:'atk',r:'U',target:'all',fx:[{k:'blockToDmgAll'}],up:{cost:1}},
   {id:'retaliate',name:'되갚기',type:'물',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgBlocked',n:7}],up:{fx:[{k:'dmgBlocked',n:10}]}},
   {id:'fortress',name:'거북이 요새',type:'물',cost:3,kind:'power',r:'R',target:'self',fx:[{k:'self',keepBlock:1}],up:{cost:2}},
   // 꼬부기 🌧️비: 비를 쌓으면 물 기술이 세지고(젖은접시로 회복·막기)
-  {id:'raindrop',name:'빗방울',type:'물',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'self',rain:2},{k:'draw',n:1}],up:{fx:[{k:'self',rain:3},{k:'draw',n:1}]}},
+  {id:'raindrop',name:'빗방울',type:'물',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'self',rain:3},{k:'draw',n:1}],up:{fx:[{k:'self',rain:4},{k:'draw',n:1}]}},
   {id:'raindance',name:'비바라기',type:'물',cost:1,kind:'skill',r:'U',target:'self',fx:[{k:'self',rain:4}],up:{cost:0}},
   {id:'raindish',name:'젖은접시',type:'물',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',rainDish:1}],up:{cost:0}},
   {id:'stormshell',name:'비막이',type:'물',cost:1,kind:'def',r:'U',target:'self',fx:[{k:'block',n:5},{k:'blockRain',per:1},{k:'stance',s:'shell'}],up:{fx:[{k:'block',n:8},{k:'blockRain',per:1},{k:'stance',s:'shell'}]}},
@@ -141,7 +141,7 @@ const RG_CARDS=[
   {id:'downpour',name:'폭우',type:'물',cost:1,kind:'skill',r:'R',target:'self',exhaust:true,fx:[{k:'self',rain:6},{k:'draw',n:1}],up:{cost:0}},
   // 꼬부기 🏄파도타기: 뽑고 버리며 덱을 빨리 돌림 → 버린 카드 수만큼
   {id:'flipturn',name:'퀵턴',type:'물',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmg',n:5},{k:'stanceSwap'},{k:'draw',n:1}],up:{fx:[{k:'dmg',n:9},{k:'stanceSwap'},{k:'draw',n:1}]}},
-  {id:'tidecall',name:'흐름 읽기',type:'물',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'stanceSwap'},{k:'draw',n:1}],up:{fx:[{k:'stanceSwap'},{k:'draw',n:2}]}},
+  {id:'tidecall',name:'흐름 읽기',type:'물',cost:0,kind:'skill',r:'C',target:'self',fx:[{k:'stanceSwap'},{k:'block',n:3},{k:'draw',n:1}],up:{fx:[{k:'stanceSwap'},{k:'block',n:4},{k:'draw',n:2}]}},
   {id:'ripple',name:'물결',type:'물',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',ripple:3}],up:{fx:[{k:'self',ripple:4}]}},
   {id:'brine',name:'소금물',type:'물',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgLow',n:8}],up:{fx:[{k:'dmgLow',n:11}]}},
   {id:'undertow',name:'역류',type:'물',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgPerDiscard',n:6,per:3}],up:{fx:[{k:'dmgPerDiscard',n:9,per:4}]}},
@@ -197,7 +197,7 @@ const RG_CARDS=[
   {id:'furyblast',name:'분풀이',type:'악',cost:1,kind:'atk',r:'R',target:'foe',fx:[{k:'furyBlast',per:3}],up:{fx:[{k:'furyBlast',per:4}]}},
   {id:'surgepower',name:'용의 기세',type:'드래곤',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',surgePower:1}],up:{cost:1}},
   // 해금 🐟튀어오르기: 튀어오르기를 많이 쓸수록
-  {id:'highsplash',name:'높이 튀어오르기',type:'노말',cost:0,kind:'def',r:'C',target:'self',splash:true,fx:[{k:'block',n:3},{k:'fury',n:1}],tf:{kind:'atk',target:'foe',fx:[{k:'dmg',n:6}]},up:{fx:[{k:'block',n:5},{k:'fury',n:1}],tf:{kind:'atk',target:'foe',fx:[{k:'dmg',n:8}]}}},
+  {id:'highsplash',name:'높이 튀어오르기',type:'노말',cost:0,kind:'def',r:'C',target:'self',splash:true,fx:[{k:'block',n:4},{k:'fury',n:2}],tf:{kind:'atk',target:'foe',fx:[{k:'dmg',n:8}]},up:{fx:[{k:'block',n:6},{k:'fury',n:2}],tf:{kind:'atk',target:'foe',fx:[{k:'dmg',n:11}]}}},
   {id:'splashstorm',name:'물보라',type:'물',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgSplash',n:4,per:2}],up:{fx:[{k:'dmgSplash',n:6,per:3}]}},
   {id:'karppride',name:'잉어킹의 자존심',type:'노말',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',karpPride:3}],up:{fx:[{k:'self',karpPride:4}]}},
   {id:'flop',name:'파닥파닥',type:'노말',cost:0,kind:'skill',r:'U',target:'self',fx:[{k:'draw',n:1},{k:'fetchSplash'}],up:{fx:[{k:'draw',n:2},{k:'fetchSplash'}]}},
@@ -211,7 +211,7 @@ const RG_CARDS=[
   {id:'pursuit',name:'추격',type:'악',cost:1,kind:'atk',r:'U',target:'foe',fx:[{k:'dmgLow',n:6}],up:{fx:[{k:'dmgLow',n:9}]}},
   {id:'gluttony',name:'포식',type:'악',cost:2,kind:'atk',r:'R',target:'foe',exhaust:true,fx:[{k:'dmg',n:14},{k:'killMaxHp',n:3}],up:{fx:[{k:'dmg',n:18},{k:'killMaxHp',n:4}]}},
   // 해금 😱위협: 적을 약화시키고, 약화 걸린 적을 노림
-  {id:'scaryface',name:'겁나는얼굴',type:'노말',cost:1,kind:'skill',r:'C',target:'all',fx:[{k:'foe',weak:1},{k:'fury',n:2}],up:{fx:[{k:'foe',weak:2},{k:'fury',n:2}]}},
+  {id:'scaryface',name:'겁나는얼굴',type:'노말',cost:1,kind:'skill',r:'C',target:'all',fx:[{k:'foe',weak:2},{k:'fury',n:3}],up:{fx:[{k:'foe',weak:3},{k:'fury',n:4}]}},
   {id:'icefang',name:'얼음엄니',type:'얼음',cost:1,kind:'atk',r:'C',target:'foe',fx:[{k:'dmgIfWeak',n:6}],up:{fx:[{k:'dmgIfWeak',n:8}]}},
   {id:'intimidate',name:'위협',type:'악',cost:2,kind:'power',r:'R',target:'self',fx:[{k:'self',intimidate:1}],up:{cost:1}},
   {id:'roar',name:'울부짖기',type:'노말',cost:1,kind:'skill',r:'U',target:'all',fx:[{k:'foe',weak:1},{k:'furyPerWeak',n:2}],up:{cost:0}},
@@ -233,7 +233,7 @@ const RG_CARDS=[
   {id:'hypnomist',name:'최면 안개',type:'에스퍼',cost:1,kind:'skill',r:'R',target:'all',exhaust:true,fx:[{k:'foe',doze:5}],up:{fx:[{k:'foe',doze:7}]}},
   // 🌙악몽: 잠든 적에게 깨우지 않는 피해
   {id:'nightmare',name:'악몽',type:'고스트',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'foe',nightmare:4}],up:{fx:[{k:'foe',nightmare:6}]}},
-  {id:'dreameater',name:'꿈먹기',type:'에스퍼',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'dmgSleep',n:6},{k:'lifesteal'}],up:{fx:[{k:'dmgSleep',n:9},{k:'lifesteal'}]}},
+  {id:'dreameater',name:'꿈먹기',type:'에스퍼',cost:1,kind:'skill',r:'C',target:'foe',fx:[{k:'dmgSleep',n:8},{k:'lifesteal'}],up:{fx:[{k:'dmgSleep',n:11},{k:'lifesteal'}]}},
   {id:'hex',name:'병상첨병',type:'고스트',cost:1,kind:'skill',r:'U',target:'foe',fx:[{k:'dmgPerStatus',n:4,per:4}],up:{fx:[{k:'dmgPerStatus',n:6,per:5}]}},
   {id:'baddreams',name:'나쁜 꿈',type:'악',cost:1,kind:'power',r:'U',target:'self',fx:[{k:'self',badDreams:3}],up:{fx:[{k:'self',badDreams:4}]}},
   {id:'nightmarex',name:'끝없는 밤',type:'고스트',cost:1,kind:'skill',r:'U',target:'foe',exhaust:true,fx:[{k:'nightmareX',n:2}],up:{cost:0}},
@@ -327,7 +327,7 @@ const RG_STARTERS=[
    gimText:'🔥 열기: 불꽃 기술을 쓸 때마다 +1(최대 10), 5 이상이면 불꽃 피해 +3, 턴이 끝나면 1 식어요. 꼬리불 특성 맹화: 체력이 ⅓ 이하면 불꽃 기술 ×1.5.',
    paths:['화상 퍼뜨리기 — 도깨비불·회오리불꽃·불꽃엄니·연옥','열기 폭발 — 불씨 모으기·쾌청·오버히트','맹화 — 플레어드라이브·맹화 각성(체력을 내주고 강해짐)'],
    evo:[{dex:5,name:'리자드',hp:12},{dex:6,name:'리자몽',hp:15}],learn:['flamewheel','willowisp','firespin','firefang','flamethrower','heatwave','sunnyday','overheat','inferno','blazeup','flareblitz','smokescreen','nitrocharge','blastburn','incinerate','doubleedge','swordsdance','finalflame','rage']},
-  {id:'squirtle',gimShort:'🐢 [[껍질 자세]] ↔ 🌊 [[물살 자세]] — 막을 땐 껍질, 칠 땐 물살',dex:7,name:'꼬부기',type:'물',hp:72,gimmick:'stance',deck:['tackle','tackle','tackle','tackle','curl','curl','curl','withdraw','watergun','surgestance'],
+  {id:'squirtle',gimShort:'🐢 [[껍질 자세]] ↔ 🌊 [[물살 자세]] — 막을 땐 껍질, 칠 땐 물살',dex:7,name:'꼬부기',type:'물',hp:78,gimmick:'stance',deck:['tackle','tackle','tackle','tackle','curl','curl','curl','withdraw','watergun','surgestance'],
    gimText:'🐢 껍질 자세: 받는 피해 ×0.7 · 주는 피해 ×0.75 · 막기의 절반이 다음 턴까지 남아요(껍질을 열면 절반이 사라짐). 🌊 물살 자세: 주는 피해 ×1.3 · 받는 피해 ×1.25. 상대의 다음 행동을 보고 바꿔요.',
    paths:['철벽 껍질 — 껍질에숨기·철벽·소용돌이(껍질이면 막기)','자세 전환 — 껍질 달인·웨이브태클(바꿀 때마다 막기/피해)','물살 연타 — 물살 가르기·물수리검·아쿠아제트·껍질깨기'],
    evo:[{dex:8,name:'어니부기',hp:12},{dex:9,name:'거북왕',hp:15}],learn:['bubble','aquajet','watershuriken','riptide','rapidspin','aquaring','shellmaster','surf','irondefense','wavecrash','hydropump','shellsmash','aquatail','razorshell','waterpulse','protect','shelter','guardshot','shelltraining','splashguard']},
@@ -778,7 +778,7 @@ const RG_ACT_MUL={1:{hp:1.05,dmg:1.03},2:{hp:1.45,dmg:1.28},3:{hp:1.47,dmg:1.35}
 const RG_ACT1=RG_MAPS.forest; // 예전 이름(호환)
 
 /* 만남 종류별 세기 배율 (rogue.sim.js로 맞춤) */
-const RG_SCALE={weak:{hp:1.85,dmg:1.62},strong:{hp:1.47,dmg:1.49},elite:{hp:1.29,dmg:1.37},boss:{hp:1.28,dmg:1.32}}; // 1장 클리어 약 20% (자동 플레이어, v1.9 상성 제거 후 재조정)
+const RG_SCALE={weak:{hp:1.85,dmg:1.62},strong:{hp:1.47,dmg:1.49},elite:{hp:1.29,dmg:1.37},boss:{hp:1.18,dmg:1.22}}; // 1장 클리어 약 20% (자동 플레이어, v1.9 상성 제거 후 재조정)
 /* 해금 게이지(v2.0): 판이 끝나면 탐험 점수(오른 층×5 + 강적 ×15 + 보스 50)가 그 포켓몬의 게이지에 쌓인다.
    포켓몬마다 새 축 3개, 1~8단계는 축마다 하나씩(기반 → 보상 → 물건 → 연결 → 보상 → 희귀 → 희귀 물건),
    9단계는 축을 잇는 희귀, 10단계는 이로치(색다른 모습)와 시작 축복 하나 추가 */

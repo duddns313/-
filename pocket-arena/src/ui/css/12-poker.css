@@ -199,3 +199,13 @@
 .sheet.pkres{background:#1f2b3d;color:#fff;text-align:center}.sheet.pkres .big{display:flex;flex-direction:column;align-items:center;gap:4px}
 .sheet.pkres .big img{width:72px;height:72px;image-rendering:pixelated}.sheet.pkres .pkend-trophy{font-style:normal;font-size:52px}
 .sheet.pkres .pkres-sc{margin:2px 0;opacity:.85}.pkend-st.two{grid-template-columns:1fr 1fr}.sheet.pkres .hint{font-size:12px;opacity:.75}
+/* 관장 예고 배너 · 관장 바꾸기 강조 */
+.pkbwarn{display:flex;flex-direction:column;gap:2px;margin:0 12px 8px;padding:8px 12px;border-radius:12px;border:1.5px solid #ff8a65aa;background:linear-gradient(90deg,#7a1f2acc,#3a1820aa);font-size:12.5px;line-height:1.35}
+.pkbwarn b{font-size:13.5px;color:#ffd5a8}.pkbwarn span{color:#fff}
+.pkbwarn.final{border-color:#ffd54f;background:linear-gradient(90deg,#8a1f2e,#4a2055);box-shadow:0 0 12px #ffd54f55}.pkbwarn.final b{color:#ffe27a;font-size:14.5px}
+.pkrr.ready{border-color:#ffd54f;background:#ffd54f2b;color:#ffe27a;font-weight:700;box-shadow:0 0 8px #ffd54f44}
+/* 모드 테마: 포커몬 테이블 펠트 */
+body[data-pkfelt="blue"] .pk{background:radial-gradient(120% 50% at 50% 0,#2d5b9a 0,#0000 70%),linear-gradient(180deg,#1a3b6a,#0d1f3a)}
+body[data-pkfelt="crimson"] .pk{background:radial-gradient(120% 50% at 50% 0,#8a2c3a 0,#0000 70%),linear-gradient(180deg,#5a1c28,#2a0d14)}
+body[data-pkfelt="night"] .pk{background:radial-gradient(120% 50% at 50% 0,#3c3178 0,#0000 70%),linear-gradient(180deg,#1f1842,#0e0b22)}
+

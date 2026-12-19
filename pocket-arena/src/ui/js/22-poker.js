@@ -73,7 +73,21 @@ function pkLogSheet(){const r=pkRun(),tabs=[];if(r.rd&&r.phase==='play')tabs.pus
   const line=t=>/^ +· /.test(t)?`<div class="lg-sub">${esc(t.replace(/^ +· /,''))}</div>`:`<div class="lg-act${/^버림/.test(t)?'':' me'}">${esc(t)}</div>`;
   return UI.logSheet({h:'📜 기록',cls:'rgsheet rglog',tabs,line,fillEmpty:true,label:(x,i)=>x.t==='이번 라운드'?'이번':`${i+(tabs[0]&&tabs[0].t==='이번 라운드'?0:1)}번 전`,title:x=>x.t!=='이번 라운드'?x.t:''});}
 function pkBindCommon(R){UI.bindTop(R);
-  R.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>pkJokerSheet(+b.dataset.j));R.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>pkConsSheet(+b.dataset.ci));}
+  R.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>pkConsSheet(+b.dataset.ci));
+  const jBtns=Array.from(R.querySelectorAll('.pkjs [data-j]'));
+  jBtns.forEach(b=>{let st=null;
+    const end=()=>{if(!st)return;if(st.ghost)st.ghost.remove();b.classList.remove('dragging');jBtns.forEach(x=>x.classList.remove('drag-over'));st=null;};
+    b.addEventListener('pointerdown',e=>{if(PKbusy)return;const r=pkRun();if(!r||r.jokers.length<2)return;
+      st={from:+b.dataset.j,x0:e.clientX,y0:e.clientY,on:false,to:+b.dataset.j,ghost:null,pid:e.pointerId};b.setPointerCapture&&b.setPointerCapture(e.pointerId);});
+    b.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.pid)return;const dx=e.clientX-st.x0;
+      if(!st.on&&Math.abs(dx)>10){st.on=true;const g=b.cloneNode(true);g.classList.add('drag-ghost');g.style.width=(b.offsetWidth||50)+'px';document.body.appendChild(g);st.ghost=g;b.classList.add('dragging');}
+      if(st.on&&st.ghost){st.ghost.style.left=e.clientX+'px';st.ghost.style.top=e.clientY+'px';
+        let best=st.from,bestD=1e9;jBtns.forEach(x=>{const r=x.getBoundingClientRect(),cx=r.left+r.width/2,d=Math.abs(e.clientX-cx);if(d<bestD){bestD=d;best=+x.dataset.j;}x.classList.remove('drag-over');});
+        st.to=best;const t=jBtns.find(x=>+x.dataset.j===best);if(t&&best!==st.from)t.classList.add('drag-over');}});
+    b.addEventListener('pointerup',e=>{if(!st||e.pointerId!==st.pid)return;const cur=st;end();
+      if(cur.on){b.dataset.dragged='1';if(cur.to!==cur.from){let c=cur.from;while(c!==cur.to){const dir=c<cur.to?1:-1;if(!PK.moveJoker(c,dir))break;c+=dir;}SND.card&&SND.card();pkSave();pkRoute();}}});
+    ['pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,end));
+    b.onclick=()=>{if(b.dataset.dragged){delete b.dataset.dragged;return;}pkJokerSheet(+b.dataset.j);};});}
 const pkTrImg=img=>trImg(img);
 function pkRunInfo(){const r=pkRun(),B=PK.BAG[r.bag],st=PK.STAKES.filter(s=>s.n<=r.stake&&s.n>1),m=PK.mods();
   const tags=r.tags.map(t=>`<li>${PK.TAG[t].icon} <b>${PK.TAG[t].name}</b> — ${PK.TAG[t].text}</li>`).join('');
@@ -173,12 +187,13 @@ function pkDex(tab){const S=PKS(),L=pkLife();const tabs=[['joker','동료'],['vo
 
 /* ---------- 블라인드 고르기 ---------- */
 function pkSelect(){const r=pkRun();const bl=[0,1,2].map(i=>PK.blindInfo(i)),m=PK.mods();
-  const canRR=m.bossRR>(r.bossRR||0);
+  const canRR=m.bossRR>(r.bossRR||0);const bossInfo=bl[2];const isFinal=r.ante===8;
+  const bossWarn=bossInfo&&bossInfo.state!=='done'&&bossInfo.boss?`<div class="pkbwarn${isFinal?' final':''}"><b>${isFinal?'👑 최종 관장':'⚠️ 이번 관장'} · ${bossInfo.boss.name}</b><span>${bossInfo.off?'🛡 루기아가 능력을 막아요':bossInfo.boss.text}</span></div>`:'';
   const R=pkShow(`<div class="pk">${pkTop()}${pkJokerRow()}${r.tags.length||r.dbl?`<div class="pktags">🎫 ${r.tags.map(t=>`<span>${PK.TAG[t].icon} ${PK.TAG[t].name}</span>`).join('')}${r.dbl?`<span>✌ 다음 쿠폰 ×${1+r.dbl}</span>`:''}</div>`:''}
-    <h3 class="pk-t">배지 ${Math.min(r.ante,8)} — 상대를 골라요</h3><div class="pkbl">${bl.map(b=>{const T=b.tag?PK.TAG[b.tag]:null;return `<div class="pkbl-it st-${b.state}${b.boss?' boss':''}">
+    <h3 class="pk-t">배지 ${Math.min(r.ante,8)} — 상대를 골라요</h3>${bossWarn}<div class="pkbl">${bl.map(b=>{const T=b.tag?PK.TAG[b.tag]:null;return `<div class="pkbl-it st-${b.state}${b.boss?' boss':''}">
       <img src="${pkTrImg(b.img)}" alt=""><div class="pkbl-tx"><b>${b.boss?'👑 관장 ':''}${b.name}</b>${b.boss?`<small>${b.off?'🛡 루기아가 능력을 막아요':b.boss.text}</small>`:''}<span>목표 <b>${pkFmt(b.target)}</b> · 보상 💰${b.reward}</span>
       ${T&&b.state!=='done'?`<button type="button" class="pktag" data-tag="${b.tag}">${T.icon} <b>건너뛰면</b> ${T.name}</button>`:''}
-      ${b.boss&&canRR&&b.state!=='done'?`<button type="button" class="pkrr" id="pkRR" ${PK.canPay(10)?'':'disabled'}>🪢 관장 바꾸기 💰10</button>`:''}</div>
+      ${b.boss&&canRR&&b.state!=='done'?`<button type="button" class="pkrr${PK.canPay(10)?' ready':''}" id="pkRR" ${PK.canPay(10)?'':'disabled'}>🪢 관장 바꾸기 💰10</button>`:''}</div>
       ${b.state==='now'?`<div class="pkbl-act"><button type="button" class="pkgo" id="pkGo">도전</button>${b.i<2?'<button type="button" class="pkskip" id="pkSkip">건너뛰기</button>':''}</div>`:b.state==='done'?'<i class="pkbl-ok">✔</i>':''}</div>`;}).join('')}</div>
     <p class="bghint">관장은 미리 알 수 있어요. 대비해서 동료와 열매를 준비하세요. 쿠폰을 누르면 설명이 나와요.</p></div>`);
   pkBindCommon(R);R.querySelector('#pkGo').onclick=()=>{PK.startBlind();PKsel=[];pkSave();SND.card&&SND.card();pkPlay();};

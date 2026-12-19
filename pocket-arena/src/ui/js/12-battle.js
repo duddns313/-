@@ -285,13 +285,16 @@ function showResult(){
   const RL=G.run&&LG(G.run.league),runLast=G.run&&G.run.stage===RL.length-1,title=win?(G.run?(runLast?(G.run.league==='johto'?'성도 리그 제패!':'포켓몬 리그 제패!'):`${G.run.stage+1}승째!`):'승리!'):G.surrendered?'포기':G.over==='draw'?'무승부':'패배…';
   const LD=LEADER[gym.id],line=`${gym.name}: "${LD?(win?LD[3]:LD[4]):(win?'좋은 승부였어!':'다시 도전해 봐!')}"`;
   const newBadge=win&&G.newBadge,badgeHTML=newBadge?`<div class="badgeaward" style="--c:${conceptColor(gym.concept)}"><span class="hex">${G.run?'🏆':CONCEPTS.find(c=>c.id===gym.concept).icon}</span><b>${G.run?(G.run.league==='johto'?'성도 챔피언 등극!':'챔피언 등극!'):(LD?LD[1]:'배지')+' 획득!'}</b></div>`:'';
-  const L=UI.resultSheet({big:`${title}`,body:`${badgeHTML}<div class="rlead">${leaderImg(gym,'rl')}<img class="spr ra" src="${spr(CARDS[gym.ace].dex)}" alt=""></div><p class="rline">${line}</p>
+  const isDefeat=!win&&G.over==='lose'&&!G.run&&!G.surrendered;
+  const tipHTML=isDefeat?`<p class="hint" style="margin:4px 0 0">💡 상대 타입에 유리한 덱으로 바꾸거나 낮은 코스트 카드를 늘려 보세요.</p>`:'';
+  const L=UI.resultSheet({big:`${title}`,body:`${badgeHTML}<div class="rlead">${leaderImg(gym,'rl')}<img class="spr ra" src="${spr(CARDS[gym.ace].dex)}" alt=""></div><p class="rline">${line}</p>${tipHTML}
     ${G.rewardCard?`<div class="rcard">${cardFace(CARDS[G.rewardCard.id],{fin:G.rewardCard.fin})}${G.rewardCard.isNew?'<i class="nw">NEW</i>':''}</div>`:''}
     <div class="reward">${(G.rewardText||[]).map(r=>`<span>${r}</span>`).join('')}</div>
-    `,btnsStyle:'width:100%',btns:`${G.run?`<button type="button" class="btn" id="rHome">홈으로</button>${win&&!runLast?`<button type="button" class="btn go" id="rLeague">다음: ${RL[G.run.stage+1].name} ›</button>`:`<button type="button" class="btn go" id="rLeagueAgain">${win?'리그 다시':'처음부터 다시'}</button>`}`:`<button type="button" class="btn" id="rHome">홈으로</button><button type="button" class="btn${win&&lv<4?'':' go'}" id="rAgain">다시 하기</button>${win&&lv<4?`<button type="button" class="btn go" id="rNext">★${lv+1} 도전</button>`:''}`}`,layer:'result center lock'});
+    `,btnsStyle:'width:100%',btns:`${G.run?`<button type="button" class="btn" id="rHome">홈으로</button>${win&&!runLast?`<button type="button" class="btn go" id="rLeague">다음: ${RL[G.run.stage+1].name} ›</button>`:`<button type="button" class="btn go" id="rLeagueAgain">${win?'리그 다시':'처음부터 다시'}</button>`}`:`<button type="button" class="btn" id="rHome">홈으로</button>${isDefeat?'<button type="button" class="btn" id="rDeck">🗂 덱 바꾸기</button>':''}<button type="button" class="btn${win&&lv<4?'':' go'}" id="rAgain">다시 하기</button>${win&&lv<4?`<button type="button" class="btn go" id="rNext">★${lv+1} 도전</button>`:''}`}`,layer:'result center lock'});
   if(G.rewardCard&&!G.rcShown){G.rcShown=true;setTimeout(()=>finBurst(L.querySelector('.rcard'),G.rewardCard.fin),1300);}
   if(G.newBadge&&!G.badgeShown){G.badgeShown=true;const bz=L.querySelector('.badgeaward');setTimeout(()=>{SND.reveal(4);const r=bz.getBoundingClientRect();ring(r.left+r.width/2,r.top+r.height/2,conceptColor(gym.concept),220);particles(r.left+r.width/2,r.top+r.height/2,'#ffd86b',30,140);confetti(40);},450);}
   L.querySelector('#rHome').onclick=()=>{closeLayer();showHome(win&&SAVE.tickets?'packs':'battle');};
+  const rd=L.querySelector('#rDeck');if(rd)rd.onclick=()=>{closeLayer();showHome('decks');};
   const ra=L.querySelector('#rAgain');if(ra)ra.onclick=()=>{closeLayer();startBattle(gym,lv);};
   const rl=L.querySelector('#rLeague');if(rl)rl.onclick=()=>{closeLayer();const s=G.run.stage+1,k=G.run.league;startBattle(LG(k)[s],lv,{league:k,stage:s});};
   const rla=L.querySelector('#rLeagueAgain');if(rla)rla.onclick=()=>{closeLayer();const k=G.run.league||'kanto';SAVE.run={league:k,lv,stage:0};save();startBattle(LG(k)[0],lv,{league:k,stage:0});};
@@ -299,14 +302,37 @@ function showResult(){
 }
 /* 입력 */
 /* 꾹 누르기(0.45초) = 정보 보기: 공격할 수 있는 내 포켓몬이나, 공격 대상을 고르는 중인 상대 포켓몬도 행동 없이 설명만 본다 */
-let holdT=null,holdFired=false,holdXY=[0,0];
-$('#game').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-t]');holdFired=false;if(!G||!el||!el.dataset.t.startsWith('u:'))return;holdXY=[e.clientX,e.clientY];
+let holdT=null,holdFired=false,holdXY=[0,0],hdState=null,hdFired=false;
+const clearHd=()=>{if(!hdState)return;if(hdState.ghost)hdState.ghost.remove();hdState.el.classList.remove('dragging');
+  document.querySelectorAll('#game .drop-hi').forEach(x=>x.classList.remove('drop-hi'));hdState=null;};
+$('#game').addEventListener('pointerdown',e=>{
+  const hEl=e.target.closest('#hand [data-hand]');
+  if(hEl&&G&&G.turn==='me'&&!G.busy&&!G.over){const i=+hEl.dataset.hand,chk=playCheck('me',i);
+    if(chk.ok){hdState={el:hEl,i,chk,x0:e.clientX,y0:e.clientY,on:false,ghost:null,pid:e.pointerId};}}
+  const el=e.target.closest('[data-t]');holdFired=false;if(!G||!el||!el.dataset.t.startsWith('u:'))return;holdXY=[e.clientX,e.clientY];
   holdT=setTimeout(()=>{holdT=null;const f=findUnit(+el.dataset.t.slice(2));if(!f)return;holdFired=true;if(navigator.vibrate)navigator.vibrate(15);battleDetail(CARDS[f.u.id],{unit:f.u});},450);});
-$('#game').addEventListener('pointermove',e=>{if(holdT&&Math.hypot(e.clientX-holdXY[0],e.clientY-holdXY[1])>10){clearTimeout(holdT);holdT=null;}});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#game').addEventListener(ev,()=>{if(holdT){clearTimeout(holdT);holdT=null;}}));
+$('#game').addEventListener('pointermove',e=>{
+  if(holdT&&Math.hypot(e.clientX-holdXY[0],e.clientY-holdXY[1])>10){clearTimeout(holdT);holdT=null;}
+  if(hdState&&e.pointerId===hdState.pid){const dx=e.clientX-hdState.x0,dy=e.clientY-hdState.y0;
+    if(!hdState.on&&dy<-12&&Math.abs(dy)>Math.abs(dx)){hdState.on=true;
+      const g=hdState.el.cloneNode(true);g.classList.add('drag-ghost');g.style.width=(hdState.el.offsetWidth||72)+'px';
+      document.body.appendChild(g);hdState.ghost=g;hdState.el.classList.add('dragging');
+      if(hdState.chk.targets)hdState.chk.targets.forEach(t=>{const te=document.querySelector(`#game [data-t="${t}"]`);if(te)te.classList.add('drop-hi');});
+      else{const b=$('#boardMe');if(b)b.classList.add('drop-hi');}}
+    if(hdState.on&&hdState.ghost){hdState.ghost.style.left=e.clientX+'px';hdState.ghost.style.top=e.clientY+'px';}}});
+$('#game').addEventListener('pointerup',e=>{
+  if(holdT){clearTimeout(holdT);holdT=null;}
+  if(hdState&&e.pointerId===hdState.pid){const st=hdState;clearHd();
+    if(st.on){hdFired=true;setTimeout(()=>{hdFired=false;},60);
+      const hand=$('#hand'),hr=hand?hand.getBoundingClientRect():{top:innerHeight-120};
+      const el=document.elementFromPoint(e.clientX,e.clientY),tEl=el&&el.closest('#game [data-t]'),t=tEl&&tEl.dataset.t;
+      if(st.chk.targets){if(t&&st.chk.targets.includes(t)){G.sel=null;G.pending=null;SND.card();act(()=>playCard('me',st.i,t));return;}
+        if(e.clientY<hr.top-16){const c=CARDS[G.me.hand[st.i].id];G.sel=null;G.pending={handIdx:st.i,cardId:c.id,targets:st.chk.targets,evo:!!st.chk.evo,type:c.kind!=='pokemon'&&c.fx.some(e=>e.k==='dmg')?c.type:null};render();return;}}
+      else if(e.clientY<hr.top-16){G.sel=null;G.pending=null;SND.card();act(()=>playCard('me',st.i,null));return;}}}});
+['pointercancel','pointerleave'].forEach(ev=>$('#game').addEventListener(ev,()=>{if(holdT){clearTimeout(holdT);holdT=null;}clearHd();}));
 $('#game').addEventListener('contextmenu',e=>{if(e.target.closest('[data-t]'))e.preventDefault();});
 $('#game').addEventListener('click',e=>{
-  if(!G)return;if(holdFired){holdFired=false;return;}
+  if(!G)return;if(holdFired){holdFired=false;return;}if(hdFired){hdFired=false;return;}
   const handEl=e.target.closest('[data-hand]'),tEl=e.target.closest('[data-t]');
   if(handEl){const i=+handEl.dataset.hand;G.sel=null;G.pending=null;render();battleDetail(CARDS[G.me.hand[i].id],{handIdx:i});return;}
   if(!tEl)return;
@@ -390,6 +416,7 @@ function startBattle(gym,level=1,run=null){
   const d=SAVE.decks[SAVE.active];
   if(!d||!deckCheck(d.list).ok){showHome('decks');toast('대전에 쓸 덱이 완성되지 않았어요. 덱 탭에서 30장을 채워 주세요.','warn');return;}
   UI.openMode('cb',()=>{G=null;});
+  {const rg=$('#rogue');if(rg){rg.hidden=true;rg.innerHTML='';}}
   closeLayer();$('#home').hidden=true;$('#editor').hidden=true;$('#game').hidden=false;
   const L=PA.LEVELS[level-1];
   const first=newGame(d.list,{...gym,list:PA.gymDeck(gym,level),smart:L.smart},{meSmart:2,aiBonus:run?leagueBonus(gym,level):PA.gymBonus(gym,level)});

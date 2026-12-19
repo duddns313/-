@@ -248,6 +248,40 @@ body[data-tab=cards] .dustshop{background:#4a0f15;box-shadow:0 3px 0 #2a070b,ins
 .rbc{width:44px;height:44px;border-radius:9px;border:2px dashed rgba(128,128,128,.28);background:transparent;padding:0;font-size:15px;color:#fff;font-weight:900}
 .rbc.t{border:2px solid #8f7ad6;background:rgba(143,122,214,.10)}
 .rbc.w{border:2px solid #4b2fa8;background:linear-gradient(#8a6cf0,#5b3fc4);box-shadow:0 2px 0 #3a2490}
+/* ===== Package A: 터치 영역 44px · 덱 칩 페이드 · 미션 바로가기 · 도감 접기 · 로드 엄지 구역 ===== */
+.topbar .sndbtn,.tcard .tc-style,.tcard .tc-deck,.next .go,.mstrip,.mapzoom,.rulesbtn,.deckrow .smallbtn2,
+#editor .iconbtn,#editor .chipbtn,#dexF,.genbtn,.ccost,.pksort,.uispd.inl,.mid .smallbtn,.rgpile,.rglogbtn,.rgdeck{min-height:44px}
+.topbar .sndbtn,#editor .iconbtn,.rglogbtn,.uispd.inl{min-width:44px}
+.deckrow .smallbtn2{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.tcard .tc-style,.tcard .tc-deck,.mapzoom,.rulesbtn,.genbtn,.ccost,.chipbtn{display:inline-flex;align-items:center;justify-content:center}
+.echips{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 24px),transparent 100%);padding-right:24px}
+.nx-mis{font-style:normal;display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#3a6fd8;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.mrow.mis .mbtn.go{background:#3a6fd8;color:#fff;border-color:#264fa3;white-space:nowrap}
+/* 도감 접기 · 빠른 이동 */
+.dex-ctl{display:flex;align-items:center;gap:6px;margin:8px 0 4px}
+.dex-ctl #dexToggleAll{flex:none;min-height:40px;white-space:nowrap}
+.dex-jumps{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px 0}
+.dex-jumps::-webkit-scrollbar{display:none}
+.dex-jumps button{flex:none;min-height:36px;padding:4px 9px;border:1px solid #ffffff38;border-radius:999px;background:#ffffff14;color:#fff;font:inherit;font-size:12px;white-space:nowrap}
+details.dexsec{border-radius:12px;background:#00000018;padding:0 6px 6px;margin-top:8px}
+details.dexsec>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:4px 4px;border-bottom:3px solid var(--c);cursor:pointer;font-family:var(--font-num);font-size:18px;color:#fff}
+details.dexsec>summary::-webkit-details-marker{display:none}
+details.dexsec>summary small{font-family:var(--font-ui);font-size:12px;color:var(--soft);margin-left:auto;margin-right:8px}
+details.dexsec>summary::after{content:'▸';font-family:var(--font-ui);font-size:14px;opacity:.75;transition:transform .18s}
+details.dexsec[open]>summary::after{transform:rotate(90deg)}
+details.dexsec:not([open])>summary{border-bottom-color:color-mix(in srgb,var(--c) 45%,transparent)}
+/* 로드 전투 하단 엄지 구역 보조 버튼 */
+.rgcombat .rgctl{gap:5px;flex-wrap:nowrap}
+.rgcombat .rgctl .rgpile{padding:4px 7px;font-size:11.5px;min-width:0}
+.rgcombat .rgctl .rglogbtn,.rgcombat .rgctl .uispd.inl{flex:0 0 44px;width:44px;height:44px;padding:0;border-radius:12px;display:grid;place-items:center}
+/* 카드 드래그 고스트 */
+.drag-ghost{position:fixed;z-index:9990;pointer-events:none;transform:translate(-50%,-50%) scale(1.06);filter:drop-shadow(0 12px 18px #0009);opacity:.95}
+.pkj.drag-over{box-shadow:0 0 0 3px #ffd54f,0 0 12px #ffd54f!important}
+.pkj.dragging,.rgcard.dragging,.hand button.dragging{opacity:.35}
+.rgfoe.drop-hi{border-color:#ffd54f!important;background:#ffd54f33!important;box-shadow:0 0 0 3px #ffd54f88!important}
+.board.drop-hi,.rgfield.drop-hi{box-shadow:inset 0 0 0 3px #ffd54fcc}
+#hand [data-hand],.rghand .rgcard,.pkjs .pkj{touch-action:none}
+
 .uirb .rbkey{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted,#888)}
 .uirb .rbkey i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px dashed rgba(128,128,128,.35);vertical-align:-2px;margin-right:4px}
 .uirb .rbkey i.t{border:2px solid #8f7ad6;background:rgba(143,122,214,.10)}.uirb .rbkey i.w{border:2px solid #4b2fa8;background:#6f52dc}

@@ -126,11 +126,15 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   const boardHTML=placing&&pm&&pm.id!=='reward'?(()=>{let s='';const mag=pm.kw&&pm.kw.mag;
       for(let j=0;j<=P.board.length;j++){if(P.board.length<BG.RULES.boardMax)s+=`<button type="button" class="bgslot" data-slot="${j}">＋</button>`;if(j<P.board.length)s+=bgTok(P.board[j],'b',j,{mag:mag&&P.board[j].t==='elec'});}return s;})()
     :P.board.map((m,j)=>bgTok(m,'b',j,{sel:sel&&sel.w==='b'&&sel.i===j})).join('')||'<p class="bgempty">상점에서 포켓몬을 사서 손에서 내요</p>';
+  const nxArr=g.over?[]:BG.nextOpps(P.i),nxOne=nxArr.length===1?nxArr[0]:null;
+  const nxChip=(()=>{if(nxOne==null)return '';const opp=nxOne>=0?g.players[nxOne]:null;const nm=opp?opp.name:(g.ghost?`유령 ${g.ghost.name}`:'유령');const mt=opp?bgMainType(opp):null;
+    return `<button type="button" class="bgnx" data-pl="${opp?opp.i:-1}" ${opp?'':'disabled'}>${opp?`<img src="${bgTrImg(opp.tr)}" alt="">`:'<span class="bgnx-g">👻</span>'}<span><small>다음 상대</small><b>${esc(nm)}${opp?` · ${'⭐'.repeat(opp.tier)}`:''}${mt?` ${BG.TYPES[mt].icon}`:''}</b></span><i>›</i></button>`;})();
   const R=bgShow(`<div class="bg bgrec${g.chal>=3?' nosell':''}">
     ${UI.top({chips:[{k:'bg-hp',ic:'hp',v:`${P.hp}${P.armor?`<i>+${UI.ic('block',14)}${P.armor}</i>`:''}`,n:P.hp+P.armor},{k:'bg-rd',ic:'floor',v:`${g.round}R`}],
       head:`${g.round}라운드${g.chal?` · 🔥${g.chal}`:''}`,back:()=>{BGsel=null;BGplace=null;bgHome();},
       menu:[(g.flogs||[]).length?{ic:'📜',t:'전투 기록',fn:()=>bgLogSheet()}:null,{ic:'❓',t:'규칙',fn:()=>bgRules()},UI.sndItem()]})}
     <div class="bglobby">${lobby}</div>
+    ${nxChip}
     <section class="bgsec bgshop${P.frozen?' frozen':''}"><div class="bgsec-h"><b>상점 ${'⭐'.repeat(P.tier)}</b><span class="bgtypes mini">${g.types.map(t=>BG.TYPES[t].icon).join('')}</span></div>
       <div class="bgshopcards">${P.shop.map((m,j)=>{const c=bgCopies(P,m.id);return bgTok(m,'s',j,{name:1,sel:sel&&sel.w==='s'&&sel.i===j,pair:c>=2?2:c===1?1:0});}).join('')||'<p class="bgempty">비었어요 — 새로고침!</p>'}</div>
 </section>
@@ -160,7 +164,7 @@ function bgRecruit(msg){const g=BG.G,P=bgMe();BGbusy=false;
   UI.bindTop(R);R.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{const it=BG.ITEM[b.dataset.item];redo(`🎒 <b>${it.name}</b>: ${it.text}`);});
   if(P.itemOff&&!P.pend)UI.later(bgItemPick,300);
   {const now={};R.querySelectorAll('.bgl[data-pl]').forEach(b=>{now[b.dataset.pl]=b.getBoundingClientRect().left;const o=bgLobbyX[b.dataset.pl];if(o!=null&&Math.abs(o-now[b.dataset.pl])>2&&!REDUCED)b.animate([{transform:`translateX(${o-now[b.dataset.pl]}px)`},{transform:'none'}],{duration:UI.t(380),easing:'ease-out'});});bgLobbyX=now;}
-  R.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>bgPeek(+b.dataset.pl));
+  R.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{if(+b.dataset.pl>=0)bgPeek(+b.dataset.pl);});
   /* 누르기: 상점 = 사기 · 손 = 내기 · 진 = 팔기·자세히 · 꾹 = 한 줄 설명 */
   const playHand=i=>{const m=P.hand[i];BGsel=null;if(!m)return;
     if(m.id==='reward'||(!P.board.length&&!(m.kw&&m.kw.mag))||(P.board.length>=BG.RULES.boardMax&&!(m.kw&&m.kw.mag&&P.board.some(x=>x.t==='elec'))))return act(()=>BG.play(P,i,P.board.length));
@@ -273,9 +277,9 @@ async function bgFightGo(){if(BGbusy)return;const P=bgMe();BGbusy=true;BGsel=nul
   const flip=mine.b===0,oi=flip?mine.a:mine.b,opp=oi>=0?g.players[oi]:null;
   const won=mine.win===-1?0:mine.win===(flip?1:0)?1:-1,lost=pre[0]-P.hp-P.armor;
   bgMvpAdd(g,mine,flip);
+  (g.flogs||(g.flogs=[])).push({t:`${g.round}라운드 · ${opp?opp.name:'유령'} · ${won>0?'이김':won<0?'짐':'비김'}`,l:[...bgFightLines(mine.steps||[],flip),won>0?`결과: 이김 · 상대에게 ${mine.dmg} 피해`:won<0?`결과: 짐 · 내 체력 -${lost}`:'결과: 비김']});g.flogs=g.flogs.slice(-LIMITS.fightLogs);save();
   await bgPlay(mine,flip,opp,{won,pre,oi});
   {const d=bgDmgParts(g,mine);if(d&&mine.dmg>0)UI.band(`${won>0?'⚔️':'💥'} 등급 ${d.tier} + 남은 포켓몬 ${d.surv} = ${d.sum}${d.cap?` → 최대 ${d.dmg}`:''}`,won>0?'gain':'warn');}
-  (g.flogs||(g.flogs=[])).push({t:`${g.round}라운드 · ${opp?opp.name:'유령'} · ${won>0?'이김':won<0?'짐':'비김'}`,l:[...bgFightLines(mine.steps||[],flip),won>0?`결과: 이김 · 상대에게 ${mine.dmg} 피해`:won<0?`결과: 짐 · 내 체력 -${lost}`:'결과: 비김']});g.flogs=g.flogs.slice(-LIMITS.fightLogs);save();
   const box=$('#bgFres');if(!box)return;
   box.innerHTML=`<b class="${won>0?'win':won<0?'lose':''}">${won>0?`이겼어요! ${opp?opp.name:'유령'}에게 ${mine.dmg} 피해`:won<0?`졌어요… 체력 -${lost}`:'비겼어요'}</b>
     ${g.over?'':`<small>남은 트레이너 ${BG.alive().length}명${BG.alive().length<8?` · 탈락: ${g.players.filter(Q=>Q.dead).sort((a,b)=>a.place-b.place).map(Q=>Q.name).join(', ')}`:''}</small>`}<button type="button" class="bgbtn" id="bgFlog">📜 전투 기록</button><button type="button" class="bgbig" id="bgNext">${g.over?'결과 보기':'다음 라운드 ▶'}</button>`;

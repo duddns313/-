@@ -1,6 +1,7 @@
 /* 드래프트 아레나 (모양은 .bg 화면을 같이 씀) */
 .ar .ar-hero{background:linear-gradient(135deg,#a0522d,#6b2f7a)}
 .ar-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ar-two.three{grid-template-columns:repeat(3,1fr)}.ar-two.three .bgbig{font-size:13.5px;padding:11px 4px}
 .ar-hrow{grid-template-columns:44px 1fr auto}
 .ar-hrow .ar-w{font-size:15px;color:#cfd6ff}.ar-hrow .ar-w.top{color:#ffd54a}
 .ar-prog{display:flex;align-items:center;gap:10px;margin:12px 16px 0;font-size:13px}

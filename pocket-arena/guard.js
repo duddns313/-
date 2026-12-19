@@ -17,6 +17,12 @@ const GD_SKILLS={
   ember:{name:'불꽃세례',kind:'melee',dmg:1,push:'away',fire:1,type:'불꽃',up:{name:'+1 피해',dmg:1}},
   icebeam:{name:'냉동빔',kind:'proj',dmg:0,freeze:1,type:'얼음',up:{name:'내 옆 칸도 얼림',freeze2:1}},
   sandat:{name:'모래뿌리기',kind:'lob',dmg:1,smoke:1,push:'away',type:'땅',up:{name:'둘레도 밀기',out:1}},
+  tbolt:{name:'10만볼트',kind:'proj',dmg:2,type:'전기',up:{name:'+1 피해',dmg:1}},
+  tpunch:{name:'번개펀치',kind:'melee',dmg:2,push:'away',type:'전기',up:{name:'+1 피해',dmg:1}},
+  magpull:{name:'자력당기기',kind:'pull',dmg:1,type:'전기',up:{name:'+1 피해',dmg:1}},
+  psywave:{name:'사이코웨이브',kind:'lob',dmg:1,push:'out',type:'에스퍼',up:{name:'가운데 +1 피해',dmg:1}},
+  hypno:{name:'최면술',kind:'proj',dmg:0,freeze:1,type:'에스퍼',up:{name:'내 뒤 칸도 멈춤',freeze2:1}},
+  bodyslam:{name:'누르기',kind:'melee',dmg:3,push:'away',type:'노말',up:{name:'+1 피해',dmg:1}},
   /* 적 기술 */
   horn:{name:'돌진',kind:'charge',dmg:1,push:'away',type:'바위'},
   sting:{name:'독침',kind:'proj',dmg:1,type:'독'},
@@ -38,11 +44,26 @@ const GD_MONS={
   charmander:{name:'파이리',dex:4,type:'불꽃',hp:3,move:3,sk:'ember',role:'근접'},
   jynx:{name:'루주라',dex:124,type:'얼음',hp:2,move:3,sk:'icebeam',role:'직선'},
   sandshrew:{name:'모래두지',dex:27,type:'땅',hp:3,move:3,sk:'sandat',role:'곡사'},
+  pikachu:{name:'피카츄',dex:25,type:'전기',hp:2,move:4,sk:'tbolt',role:'직선'},
+  electabuzz:{name:'에레브',dex:125,type:'전기',hp:3,move:3,sk:'tpunch',role:'근접'},
+  magneton:{name:'레어코일',dex:82,type:'전기',hp:3,move:3,sk:'magpull',flying:1,role:'보조'},
+  alakazam:{name:'후딘',dex:65,type:'에스퍼',hp:2,move:4,sk:'psywave',role:'곡사'},
+  gengar:{name:'팬텀',dex:94,type:'고스트',hp:3,move:3,sk:'hypno',flying:1,role:'보조'},
+  snorlax:{name:'잠만보',dex:143,type:'노말',hp:4,move:2,sk:'bodyslam',role:'근접'},
 };
 const GD_SQUADS=[
   {id:'push',name:'돌격대',mons:['machop','squirtle','geodude'],text:'밀어내기 기본. 적을 밀어 서로 맞게 하거나 물에 빠뜨려요.'},
   {id:'wind',name:'바람대',mons:['mankey','butterfree','graveler'],text:'던지고 당기기. 적을 원하는 칸으로 옮겨요.'},
   {id:'frost',name:'얼음불대',mons:['charmander','jynx','sandshrew'],text:'불·얼음·모래바람으로 공격 자체를 막아요.'},
+  {id:'volt',name:'번개대',mons:['pikachu','electabuzz','magneton'],text:'강한 직선·근접 전기와 자력 당기기로 진형을 무너뜨려요.',unlock:{runs:2}},
+  {id:'psychic',name:'초능력대',mons:['alakazam','gengar','snorlax'],text:'넓은 곡사 밀기·최면 정지·묵직한 근접 공격으로 지켜요.',unlock:{wins:1}},
+];
+const GD_CHAL=[
+  {n:0,t:'기본 난이도'},
+  {n:1,t:'시작 마을 에너지 −1'},
+  {n:2,t:'강한 적 등장 확률 +15%'},
+  {n:3,t:'2·3막 일반 전투 시작 적 +1'},
+  {n:4,t:'기술 강화 비용 ⭐ +1'},
 ];
 /* 폭주한 야생 포켓몬 */
 const GD_FOES={
@@ -279,9 +300,12 @@ function targets(B,u){const sk=skillOf(B,u);if(!sk)return[];const out=[];
   return out;}
 
 /* ---------- 원정 ---------- */
-function newRun(squad,seed){const sq=GD_SQUADS.find(s=>s.id===squad)||GD_SQUADS[0];
-  const run={v:1,squad:sq.id,rs:(seed>>>0)||1,act:0,region:null,bi:0,energy:R.energy,stars:0,stats:{battles:0,kills:0,town:0,lost:0},
-    mons:sq.mons.map(k=>({k,hp:M[k].hp,max:M[k].hp,lv:0,xp:0,perks:{},up:0,lost:0})),phase:'region',battle:null,offers:null,pendingLv:[],logs:[]};
+function newRun(squad,seed,chal=0,mentor=null){const sq=GD_SQUADS.find(s=>s.id===squad)||GD_SQUADS[0];
+  const ch=Math.max(0,Math.min((GD_CHAL.length-1),+chal||0));
+  const mons=sq.mons.map(k=>({k,hp:M[k].hp,max:M[k].hp,lv:0,xp:0,perks:{},up:0,lost:0}));
+  if(mentor&&mentor.perk&&GD_PERKS[mentor.perk]&&mons[0]){mons[0].perks[mentor.perk]=(mons[0].perks[mentor.perk]||0)+1;if(mentor.perk==='hp'){mons[0].max+=2;mons[0].hp=mons[0].max;}}
+  const run={v:1,squad:sq.id,rs:(seed>>>0)||1,act:0,region:null,bi:0,chal:ch,mentor:mentor||null,energy:Math.max(1,R.energy-(ch>=1?1:0)),stars:0,stats:{battles:0,kills:0,town:0,lost:0},
+    mons,phase:'region',battle:null,offers:null,pendingLv:[],logs:[]};
   return run;}
 const regionChoices=run=>GD_ACTS[run.act]||[];
 function pickRegion(run,id){run.region=id;run.bi=0;run.phase='pick';run.offers=battleOffers(run);}
@@ -294,13 +318,13 @@ function battleOffers(run){const rg=GD_REGIONS[run.region],boss=run.bi>=2,n=boss
     while(bonus.length<want){const k=pick(run,pool);if(!bonus.some(b=>b.k===k))bonus.push({k,n:k==='kill'?(run.act>=1?7:5):0});}
     out.push({map:mi,bonus,boss,seed:Math.floor(rng(run)*4294967296)});}
   return out;}
-function newBattle(run,off){const rg=GD_REGIONS[run.region],map=rg.maps[off.map],A=R.act[run.act]||R.act[0],cfg=off.boss?R.boss:A;
+function newBattle(run,off){const rg=GD_REGIONS[run.region],map=rg.maps[off.map],A=R.act[run.act]||R.act[0],cfg=off.boss?R.boss:A,ch=run.chal||0;
   const B={rs:off.seed>>>0||7,uid:0,turn:0,phase:'deploy',tiles:[],units:[],spawns:[],energy:run.energy,log:[],fx:[],xp:{},
     st:{kills:0,alphaKills:0,alphas:0,myDmg:0,town:0,blocked:0,centerLost:0},bonus:off.bonus,boss:off.boss,region:run.region,act:run.act,
-    sched:cfg.spawn.slice(),alphaP:off.boss?A.alpha:A.alpha,resetLeft:1,snap:null,over:null,mons:run.mons.map(m=>({k:m.k,max:m.max,perks:m.perks,up:m.up}))};
+    sched:cfg.spawn.slice(),alphaP:Math.min(1,A.alpha+(ch>=2?0.15:0)),resetLeft:1,snap:null,over:null,mons:run.mons.map(m=>({k:m.k,max:m.max,perks:m.perks,up:m.up}))};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=TK[map[y][x]]||'g';B.tiles.push({k,hp:k==='rock'?2:isBld({k})?1:0,fire:0,smoke:0,ice:0});}
   run.mons.forEach((m,i)=>{if(!m.lost)mkMe(B,m,i);});
-  const n=cfg.start;if(off.boss){const p=freeSpawn(B,0,2);if(p)mkFoe(B,rg.boss,p[0],p[1],0);}
+  const n=cfg.start+(ch>=3&&run.act>=1&&!off.boss?1:0);if(off.boss){const p=freeSpawn(B,0,2);if(p)mkFoe(B,rg.boss,p[0],p[1],0);}
   for(let i=0;i<n;i++){const p=freeSpawn(B,0,3);if(p)addFoe(B,p);}
   log(B,`${rg.name}${off.boss?' · 대장 전투':''} — 포켓몬을 놓을 칸을 고르세요.`);
   return B;}
@@ -419,13 +443,13 @@ function bonusPick(run,k){if(!run.pendBonus)return false;run.pendBonus--;
   if(k==='xp'){run.mons.forEach((m,mi)=>{if(m.lost)return;m.xp+=GD_TUNING.bonusXp;while(m.lv<GD_LV.length&&m.xp>=GD_LV[m.lv]){m.lv++;run.pendingLv.push(mi);}});}else run.stars++;return true;}
 function lvChoices(run,mi){const m=run.mons[mi],all=['hp','move','power','shield'].filter(k=>k!=='shield'||!m.perks.shield);const o=[];const r={rs:run.rs+mi*977+m.lv*31};while(o.length<3&&o.length<all.length){const k=pick(r,all);if(!o.includes(k))o.push(k);}return o;}
 function applyPerk(run,mi,k){const m=run.mons[mi];m.perks[k]=(m.perks[k]||0)+1;if(k==='hp'){m.max+=2;m.hp=m.max;}run.pendingLv=run.pendingLv.filter((x,i)=>i!==run.pendingLv.indexOf(mi));}
-function shopBuy(run,what,mi){const c=R.shop;
+function shopBuy(run,what,mi){const c=R.shop,upC=c.upgrade+((run.chal||0)>=4?1:0);
   if(what==='energy'){if(run.stars<c.energy||run.energy>=R.energyMax)return false;run.stars-=c.energy;run.energy++;return true;}
-  if(what==='upgrade'){const m=run.mons[mi];if(!m||m.lost||m.up||run.stars<c.upgrade)return false;run.stars-=c.upgrade;m.up=1;return true;}
+  if(what==='upgrade'){const m=run.mons[mi];if(!m||m.lost||m.up||run.stars<upC)return false;run.stars-=upC;m.up=1;return true;}
   return false;}
 function leaveShop(run){if(run.phase==='shop'){run.phase='region';run.region=null;}}
 
-root.GD={TUNING:GD_TUNING,W,H,DIRS,DIRN,S,M,F,R,SQUADS:GD_SQUADS,REGIONS:GD_REGIONS,ACTS:GD_ACTS,BONUS:GD_BONUS,LV:GD_LV,PERKS:GD_PERKS,AURA:GD_AURA_TEXT,
+root.GD={TUNING:GD_TUNING,W,H,DIRS,DIRN,S,M,F,R,SQUADS:GD_SQUADS,CHAL:GD_CHAL,REGIONS:GD_REGIONS,ACTS:GD_ACTS,BONUS:GD_BONUS,LV:GD_LV,PERKS:GD_PERKS,AURA:GD_AURA_TEXT,
   tile,unitAt,foes,mine,alive,defOf,nameOf,skillOf,reach,targets,tilesOf,threats,canUse,isBld,blocks,liquid,flying,
   newRun,regionChoices,pickRegion,battleOffers,newBattle,deployTiles,deploy,autoDeploy,startBattle,move,undoMove,act,preview,resetTurn,endTurn,lite,
   forecast,sideLoss,finishBattle,bonusPick,bonusOk,lvChoices,applyPerk,shopBuy,leaveShop,rng};

@@ -6,8 +6,8 @@
 .sty-head{display:flex;align-items:center;justify-content:space-between}
 .sty-head h3{margin:0}
 .sty-coin{background:#2a2f55;color:#ffd54f;border-radius:999px;padding:4px 12px;font-weight:bold}
-.sty-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 6px;position:sticky;top:-16px;z-index:2;background:inherit;padding:6px 0}
-.sty-tabs button{font:inherit;font-size:12px;border:0;border-radius:10px;padding:8px 2px;background:#0001;color:inherit;cursor:pointer}
+.sty-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:10px 0 6px;position:sticky;top:-16px;z-index:2;background:inherit;padding:6px 0}
+.sty-tabs button{font:inherit;font-size:11px;border:0;border-radius:10px;padding:8px 1px;background:#0001;color:inherit;cursor:pointer;white-space:nowrap}
 .sty-tabs button.on{background:var(--ink,#2a2f55);color:#fff;font-weight:bold}
 .sty-hint{font-size:13px;margin:4px 0 10px;opacity:.85;line-height:1.45}
 .stygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -57,3 +57,14 @@ body[data-back=gold] .opphand i{background:linear-gradient(115deg,#8a6a1f,#f7e08
 /* 뒷면 공통 광택 */
 .cbk{position:relative;overflow:hidden}
 .cbk::before,.flip .bk::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 28% 12%,#ffffff55,transparent 60%),linear-gradient(160deg,transparent 60%,#0000001f)}
+/* 모드 테마 미리보기 */
+.sty-sub{margin:12px 0 6px;font-size:13px;opacity:.9}
+.sty-pv.feltpv{aspect-ratio:16/9}
+.feltpv.f-green{background:linear-gradient(135deg,#2f6b4f,#0f2a1f)}
+.feltpv.f-blue{background:linear-gradient(135deg,#2d5b9a,#0d1f3a)}
+.feltpv.f-crimson{background:linear-gradient(135deg,#8a2c3a,#2a0d14)}
+.feltpv.f-night{background:linear-gradient(135deg,#3c3178,#0e0b22)}
+.sty-pv.frpv{aspect-ratio:4/5;background:#f8f3e3;border:4px solid #b5a078}
+.frpv.fr-gold{border-color:#d4a020;box-shadow:inset 0 0 0 2px #ffe98a,0 0 8px #ffd54f77}
+.frpv.fr-neon{border-color:#3ce0ff;box-shadow:0 0 10px #3ce0ff88;background:#1a2238}
+

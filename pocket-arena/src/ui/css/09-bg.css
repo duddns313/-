@@ -228,3 +228,14 @@
 .bgitem-opt{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 12px;border-radius:14px;border:2px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:inherit;text-align:left}
 .bgitem-opt img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;flex:none}
 .bgitem-opt span{display:flex;flex-direction:column;gap:2px}.bgitem-opt small{opacity:.8;font-size:13px;line-height:1.35}
+/* 확정 다음 상대 배너 · 로비 글자 가독성 */
+.bgl b{font-size:11.5px}.bgl i,.bgl s{font-size:10px}.bgl u{font-size:10px}
+.bgnx{display:flex;align-items:center;gap:8px;width:calc(100% - 16px);min-height:44px;margin:4px 8px 0;padding:4px 10px;border:1px solid #ffd54f77;border-radius:12px;background:linear-gradient(90deg,#ffd54f26,#0c1230c8);color:#fff;font:inherit;text-align:left;transition:transform .1s}
+.bgnx:active:not(:disabled){transform:scale(.98)}.bgnx:disabled{opacity:.85}
+.bgnx img,.bgnx-g{width:32px;height:32px;object-fit:contain;flex:none;border-radius:50%;background:#0c123099}
+.bgnx-g{display:grid;place-items:center;font-size:18px}
+.bgnx>span{display:flex;flex-direction:column;line-height:1.2;min-width:0;flex:1}
+.bgnx small{font-size:10.5px;color:#ffe27a;font-weight:700}.bgnx b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgnx>i{font-style:normal;font-size:18px;color:#ffe27a;opacity:.85}
+@media (max-width:380px){.bglobby{gap:2px;padding:4px 5px 2px}.bgl img{width:25px;height:25px}.bgl b{font-size:10.5px}.bgl i,.bgl s{font-size:9.5px;padding:0 1px}}
+

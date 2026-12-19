@@ -6,7 +6,7 @@ const AR=()=>{const S=SAVE.arena||(SAVE.arena={});S.stats=S.stats||{runs:0,best:
 let arSel=null;
 function arShow(html){UI.openMode('ar');const R=$('#rogue');$('#home').hidden=true;$('#game').hidden=true;$('#editor').hidden=true;R.hidden=false;R.innerHTML=html;R.scrollTop=0;fixImgs();SND.music('route');return R;}
 function arExit(){arSel=null;const R=$('#rogue');R.hidden=true;R.innerHTML='';showHome('battle');}
-const arTop=(t,o={})=>UI.top({title:t,chips:o.chips,head:o.head,menu:[{ic:'📜',t:'전투 기록',fn:()=>arLogSheet()},UI.sndItem()]});
+const arTop=(t,o={})=>UI.top({title:t,chips:o.chips,head:o.head,menu:[{ic:'📊',t:'기록판',fn:()=>arRecBoard()},{ic:'📜',t:'전투 기록',fn:()=>arLogSheet()},UI.sndItem()]});
 const arGym=id=>PA.GYMS.find(g=>g.id===id)||PA.GYMS[0];
 const arByR=list=>[...new Set(list)].sort((a,b)=>PA.RORDER.indexOf(CARDS[b].r)-PA.RORDER.indexOf(CARDS[a].r)||CARDS[a].cost-CARDS[b].cost);
 const arLead=list=>arByR(list).filter(id=>CARDS[id].kind==='pokemon').slice(0,3);
@@ -20,10 +20,10 @@ function arHome(){const S=AR(),r=S.run,st=S.stats;
   const R=arShow(`<div class="bg ar">${arTop('🎟️ 드래프트 아레나')}
     <div class="bgh-hero ar-hero"><h2>뽑은 카드로 7승!</h2><p>카드 3장 중 1장씩 골라 <b>30장 덱</b>을 만들어요. 가진 카드가 없어도 돼요.<br><b>7번 이기거나 3번 지면</b> 끝. 많이 이길수록 보상이 커요.</p></div>
     <div class="bgh-btns">${r?`<button type="button" class="bgbig" id="arCont">이어하기 · ${sub}</button>`:`<button type="button" class="bgbig" id="arNew">시작하기 · 🪙${ARA.FEE}</button>`}
-      <div class="ar-two"><button type="button" class="bgbig sub" id="arRew">🎁 보상 표</button><button type="button" class="bgbig sub" id="arRules">규칙</button></div></div>
+      <div class="ar-two three"><button type="button" class="bgbig sub" id="arRew">🎁 보상 표</button><button type="button" class="bgbig sub" id="arRec">📊 기록판</button><button type="button" class="bgbig sub" id="arRules">규칙</button></div></div>
     <div class="bgh-stats"><span>판 <b>${st.runs}</b></span><span>최고 <b>${st.runs?st.best+'승':'-'}</b></span><span>7승 <b>${st.perfect}</b></span><span>총 승 <b>${st.wins}</b></span></div>
     ${hist?`<h3 class="bgh-t">최근 기록</h3><div class="bgh-list">${hist}</div>`:''}</div>`);
-  arBind(R);R.querySelector('#arRew').onclick=arRewardSheet;R.querySelector('#arRules').onclick=arRules;
+  arBind(R);R.querySelector('#arRew').onclick=arRewardSheet;R.querySelector('#arRec').onclick=arRecBoard;R.querySelector('#arRules').onclick=arRules;
   const c=R.querySelector('#arCont');if(c)c.onclick=arRoute;
   const n=R.querySelector('#arNew');if(n)n.onclick=arStart;}
 function arStart(){const S=AR();if(SAVE.coins<ARA.FEE){toast(`코인이 모자라요 (🪙${ARA.FEE} 필요)`,'warn');return;}
@@ -115,6 +115,7 @@ function arEnd(){const S=AR(),r=S.run;if(!r)return arHome();const w=r.wins,RW=AR
   if(!r.paid){r.paid=1;SAVE.coins+=RW.coin[w];SAVE.tickets+=RW.pack[w];r.keepLeft=RW.keep[w];r.kept=[];r.got=[];if(typeof missionEvent==='function'){missionEvent('ar',1);missionEvent('arwin',w);if(w>=5)missionEvent('ar5',1);}
     const st=S.stats;r.recog=[st.runs>0&&w>st.best?{k:'best',t:`${w}승`}:null,w>=ARA.MAX_WIN&&!st.perfect?{k:'first',t:`${w}승`}:null].filter(Boolean); /* (G3) */
     st.runs++;st.best=Math.max(st.best,w);st.wins+=w;if(w>=ARA.MAX_WIN)st.perfect++;
+    arRecPut(UI.recAdd,deckConcept({list:r.deck||[]}),w);
     const rc={};(r.deck||[]).forEach(id=>{const k=CARDS[id].r;rc[k]=(rc[k]||0)+1;});
     statLog({m:'ar',w,l:r.losses,res:r.res.map(x=>x.g+(x.w?'+':'-')).join(','),picks:r.draft.picks,rar:Object.entries(rc).map(([k,v])=>k+v).join('')});save();}
   const deck=r.deck||[],ids=arByR(deck);
@@ -135,6 +136,11 @@ function arEnd(){const S=AR(),r=S.run;if(!r)return arHome();const w=r.wins,RW=AR
 function arFinish(){const S=AR(),r=S.run;if(!r)return;
   S.hist.unshift({w:r.wins,l:r.losses,deck:r.deck||[],res:r.res,kept:r.kept||[],t:Date.now(),logs:r.blogs||[]});
   S.hist.length=Math.min(S.hist.length,LIMITS.hist);trimLogs(SAVE);S.run=null;save();}
+/* 기록판: 속성(덱 컨셉) × 승수(3/5/7승) */
+function arRecPut(fn,concept,w){if(!concept||concept==='neutral')return;[3,5,7].forEach(c=>{if(w>=c){if(fn===UI.recAdd)fn('ar',concept,c,{win:true,v:w,t:`${w}승`});else fn(concept,c,{win:true,v:w,t:`${w}승`});}});}
+function arRecBoard(){const S=AR();const rows=PA.CONCEPTS.filter(c=>c.id!=='neutral').map(c=>{const g=PA.GYMS.find(x=>x.concept===c.id);const dex=g&&CARDS[g.ace]?CARDS[g.ace].dex:null;return{id:c.id,name:c.name,img:dex?spr(dex):''};});
+  UI.recBoard({m:'ar',title:'아레나 기록판',sub:'주 속성 × 목표 승수 · 별 = 달성',rows,cols:[3,5,7].map(c=>({id:c,t:c+'승'})),
+    fill:F=>S.hist.forEach(h=>arRecPut(F.put,deckConcept({list:h.deck||[]}),h.w||0))});}
 
 /* ---------- 📜 기록: 지금 판 최근 3전투, 없으면 지난 판 ---------- */
 function arLogSheet(){const S=AR(),src=S.run&&S.run.blogs&&S.run.blogs.length?S.run.blogs:(S.hist[0]&&S.hist[0].logs)||[];

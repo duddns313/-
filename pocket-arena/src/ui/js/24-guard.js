@@ -48,17 +48,29 @@ function gdRoute(){const r=GDS().run;if(!r)return gdHome();
   if(r.battle){gdBattle();if(r.battle.over)gdAfter();return;}if(r.pendBonus)return gdBonus();if(r.pendingLv&&r.pendingLv.length)return gdLevel();
   if(r.phase==='region')return gdRegion();if(r.phase==='pick')return gdPick();if(r.phase==='shop')return gdShop();return gdEnd();}
 
-/* ---------- 대 고르기 ---------- */
+/* ---------- 대 고르기 · 해금 · 도전 단계 · 키우미집 명예 파트너 ---------- */
+function gdUnlocked(sq){const st=GDS().stats||{};if(!sq.unlock)return true;if(sq.unlock.runs)return (st.runs||0)>=sq.unlock.runs;if(sq.unlock.wins)return (st.wins||0)>=sq.unlock.wins;return true;}
+function gdNextUnl(st){st=st||GDS().stats||{};const locked=GD.SQUADS.filter(s=>s.unlock&&((s.unlock.runs&&(st.runs||0)<s.unlock.runs)||(s.unlock.wins&&(st.wins||0)<s.unlock.wins)));if(!locked.length)return null;
+  const s=locked[0];if(s.unlock.runs)return{ic:'🛡️ ',name:s.name,n:st.runs||0,m:s.unlock.runs,how:`원정 ${s.unlock.runs}번`};return{ic:'🛡️ ',name:s.name,n:st.wins||0,m:s.unlock.wins,how:`원정 ${s.unlock.wins}번 완주`};}
+function gdChalMax(){const S=GDS();return Math.min((GD.CHAL||[]).length-1,(S.stats&&S.stats.wins>0?Math.max(1,(S.bestChal||0)+1):0));}
 /* (F9) 오늘의 씨앗: 날짜로 대와 지도가 정해진 원정 한 번 */
-function gdDayItem(){const sq=GD.SQUADS[UI.daySeed('gd')%GD.SQUADS.length];
-  return UI.dayItem({m:'gd',title:'포켓몬 지킴이',how:`오늘의 대 <b>${sq.name}</b> · 오늘은 누구나 같은 지도와 적이에요.`,start:(seed,day)=>{const go=()=>{const S=GDS();S.run=GD.newRun(GD.SQUADS[seed%GD.SQUADS.length].id,seed);S.run.day=day;save();gdRegion();};GDS().run?gdAsk('지금 원정을 그만두고 오늘의 원정을 시작할까요?',go):go();}});}
-function gdSquad(){let pick=GD.SQUADS[0].id;const draw=()=>{
+function gdDayItem(){const pool=GD.SQUADS.filter(gdUnlocked);const sq=pool[UI.daySeed('gd')%pool.length]||GD.SQUADS[0];
+  return UI.dayItem({m:'gd',title:'포켓몬 지킴이',how:`오늘의 대 <b>${sq.name}</b> · 오늘은 누구나 같은 지도와 적이에요.`,start:(seed,day)=>{const go=()=>{const S=GDS();const u=GD.SQUADS.filter(gdUnlocked);S.run=GD.newRun((u[seed%u.length]||GD.SQUADS[0]).id,seed);S.run.day=day;save();gdRegion();};GDS().run?gdAsk('지금 원정을 그만두고 오늘의 원정을 시작할까요?',go):go();}});}
+function gdSquad(){const S=GDS(),st=S.stats||{},hall=S.hall||[];let pick=GD.SQUADS[0].id,chal=0,mentorIdx=-1;const draw=()=>{
+  const mxC=gdChalMax(),curSq=GD.SQUADS.find(s=>s.id===pick)||GD.SQUADS[0];
+  const sqBtns=GD.SQUADS.map(s=>{const ok=gdUnlocked(s);const prog=s.unlock?(s.unlock.runs?`원정 ${st.runs||0}/${s.unlock.runs}`:`완주 ${st.wins||0}/${s.unlock.wins}`):'';
+    return `<button type="button" class="gd-sq${s.id===pick?' on':''}${ok?'':' lock'}" data-sq="${s.id}" ${ok?'':'disabled'}><b>${ok?'':'🔒 '}${s.name}</b><span class="gd-sqm">${s.mons.map(k=>`<img src="${spr(GD.M[k].dex)}" alt="">`).join('')}</span><small>${ok?s.text:prog}</small></button>`;}).join('');
+  const chalUI=`<div class="gd-chal"><b>🔥 도전 단계</b><div class="gd-chrow">${GD.CHAL.map(c=>`<button type="button" class="gd-chb${c.n===chal?' on':''}" data-ch="${c.n}" ${c.n>mxC?'disabled':''}>${c.n>mxC?'🔒':c.n}</button>`).join('')}</div><small>${GD.CHAL[chal].t}${chal>0?` · 코인 ×${(1+0.25*chal).toFixed(2).replace(/\.00$/,'')}`:''}</small></div>`;
+  const hallUI=hall.length?`<div class="gd-hall"><b>🏠 키우미집 명예 파트너 <small>(대장에게 특성 전수)</small></b><div class="gd-hlist"><button type="button" class="gd-hb${mentorIdx<0?' on':''}" data-hi="-1">없음</button>${hall.map((h,i)=>`<button type="button" class="gd-hb${mentorIdx===i?' on':''}" data-hi="${i}"><img src="${spr(GD.M[h.k].dex)}" alt=""><span>${GD.M[h.k].name}<small>${GD.PERKS[h.perk]?GD.PERKS[h.perk].name:''}</small></span></button>`).join('')}</div></div>`:'';
   const R=gdShow(`<div class="bg gd">${gdTop('대 고르기')}
-    <div class="gd-squads">${GD.SQUADS.map(s=>`<button type="button" class="gd-sq${s.id===pick?' on':''}" data-sq="${s.id}"><b>${s.name}</b><span class="gd-sqm">${s.mons.map(k=>`<img src="${spr(GD.M[k].dex)}" alt="">`).join('')}</span><small>${s.text}</small></button>`).join('')}</div>
-    <div class="gd-sqd">${GD.SQUADS.find(s=>s.id===pick).mons.map(k=>{const m=GD.M[k],sk=GD.S[m.sk];return `<div class="gd-mrow"><img src="${spr(m.dex)}" alt=""><div><b>${m.name}</b> <small>${m.type} · 체력 ${m.hp} · 이동 ${m.move}${m.flying?' · 비행':''}</small><p><b>${sk.name}</b> — ${gdSkText(sk)}</p></div></div>`;}).join('')}</div>
+    <div class="gd-squads">${sqBtns}</div>
+    <div class="gd-sqd">${curSq.mons.map(k=>{const m=GD.M[k],sk=GD.S[m.sk];return `<div class="gd-mrow"><img src="${spr(m.dex)}" alt=""><div><b>${m.name}</b> <small>${m.type} · 체력 ${m.hp} · 이동 ${m.move}${m.flying?' · 비행':''}</small><p><b>${sk.name}</b> — ${gdSkText(sk)}</p></div></div>`;}).join('')}</div>
+    ${chalUI}${hallUI}
     <div class="bgh-btns"><button type="button" class="bgbig" id="gdGo">이 대로 출발</button></div></div>`);
-  gdBind(R,gdHome);R.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{pick=b.dataset.sq;draw();});
-  R.querySelector('#gdGo').onclick=()=>{const S=GDS();S.run=GD.newRun(pick,(Date.now()^Math.floor(Math.random()*1e9))>>>0);save();gdRegion();};};draw();}
+  gdBind(R,gdHome);R.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{if(b.disabled)return;pick=b.dataset.sq;draw();});
+  R.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{if(b.disabled)return;chal=+b.dataset.ch;draw();});
+  R.querySelectorAll('[data-hi]').forEach(b=>b.onclick=()=>{mentorIdx=+b.dataset.hi;draw();});
+  R.querySelector('#gdGo').onclick=()=>{const mt=mentorIdx>=0?hall[mentorIdx]:null;S.run=GD.newRun(pick,(Date.now()^Math.floor(Math.random()*1e9))>>>0,chal,mt);save();gdRegion();};};draw();}
 
 /* ---------- 지역 · 전투 고르기 ---------- */
 function gdStatus(r){return `<div class="gd-stat">${gdEnergy(r.energy)}<span>⭐ ${r.stars}</span><span class="gd-team">${r.mons.map(m=>`<img class="${m.lost?'lost':''}" src="${spr(GD.M[m.k].dex)}" alt="">`).join('')}</span></div>`;}
@@ -211,10 +223,10 @@ function gdLevel(){const r=GDS().run,mi=r.pendingLv[0],m=r.mons[mi],ch=GD.lvChoi
     <div class="bgh-btns">${ch.map(k=>`<button type="button" class="bgbig sub" data-pk="${k}"><b>${GD.PERKS[k].name}</b><small> ${GD.PERKS[k].text}</small></button>`).join('')}</div></div>`);
   gdBind(R);R.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{GD.applyPerk(r,mi,b.dataset.pk);save();gdRoute();});}
 /* 막 사이 상점 */
-function gdShop(){const r=GDS().run,c=GD.R.shop;
+function gdShop(){const r=GDS().run,c=GD.R.shop,upC=c.upgrade+((r.chal||0)>=4?1:0);
   const R=gdShow(`<div class="bg gd">${gdTop(`${r.act}막 끝 · 보급`)}${gdStatus(r)}
     <div class="gd-shop"><button type="button" class="gd-buy" id="gdBuyE" ${r.stars>=c.energy&&r.energy<GD.R.energyMax?'':'disabled'}><b>⚡ 마을 에너지 +1</b><small>⭐${c.energy}</small></button>
-    ${r.mons.map((m,i)=>{const sk=GD.S[GD.M[m.k].sk];return `<button type="button" class="gd-buy" data-up="${i}" ${!m.lost&&!m.up&&r.stars>=c.upgrade&&sk.up?'':'disabled'}><img src="${spr(GD.M[m.k].dex)}" alt=""><b>${sk.name} 강화</b><small>${m.lost?'떠났어요':m.up?'강화함':`${sk.up?sk.up.name:''} · ⭐${c.upgrade}`}</small></button>`;}).join('')}</div>
+    ${r.mons.map((m,i)=>{const sk=GD.S[GD.M[m.k].sk];return `<button type="button" class="gd-buy" data-up="${i}" ${!m.lost&&!m.up&&r.stars>=upC&&sk.up?'':'disabled'}><img src="${spr(GD.M[m.k].dex)}" alt=""><b>${sk.name} 강화</b><small>${m.lost?'떠났어요':m.up?'강화함':`${sk.up?sk.up.name:''} · ⭐${upC}`}</small></button>`;}).join('')}</div>
     <div class="bgh-btns"><button type="button" class="bgbig" id="gdNext">다음 막으로</button></div></div>`);
   gdBind(R);R.querySelector('#gdBuyE').onclick=()=>{if(GD.shopBuy(r,'energy')){save();gdShop();}};
   R.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{if(GD.shopBuy(r,'upgrade',+b.dataset.up)){save();gdShop();}});
@@ -223,17 +235,23 @@ function gdShop(){const r=GDS().run,c=GD.R.shop;
 /* (G2) 전투 끝 되짚기: 막은 공격 수, 지킨 집 수(남은 집/전체), 잃은 포켓몬은 회색 얼굴 */
 function gdRecap(r,B){const bl=B.tiles.filter(t=>t.k==='house'||t.k==='center').length,ru=B.tiles.filter(t=>t.k==='ruin').length;
   return `<div class="gdrecap"><span class="b">🛡️ <b>${B.st.blocked||0}</b></span><span>🏠 <b>${bl}</b>/${bl+ru}</span><span class="gdrc-team">${r.mons.map(m=>`<img class="${m.lost?'lost':''}" src="${spr(GD.M[m.k].dex)}" alt="">`).join('')}</span></div>`;}
-function gdEnd(){const S=GDS(),r=S.run;if(!r)return gdHome();const win=r.result==='win',sq=GD.SQUADS.find(s=>s.id===r.squad);
-  if(!r.paid){r.paid=1;if(r.day)UI.dayRec('gd',r.day,r.stats.battles+(win?100:0),`${GD.SQUADS.find(s=>s.id===r.squad).name} · ${r.stats.battles}전${win?' · 완주':''}`);const C=GD.TUNING.coin,coin=r.stats.battles*C.battle+(win?C.win:0)+r.stars*C.star;r.coin=coin;SAVE.coins+=coin;if(typeof missionEvent==='function'){missionEvent('gd',1);missionEvent('gdwin',r.stats.battles||0);missionEvent('gdkill',r.stats.kills||0);}
-    const st=S.stats;const sw=S.sqWin||(S.sqWin={});r.recog=[st.runs>0&&r.stats.battles>st.best?{k:'best',t:`${r.stats.battles}전`}:null,win&&!sw[r.squad]?{k:'first',t:'이 편성 완주'}:null].filter(Boolean);if(win)sw[r.squad]=1; /* (G3) */
+function gdEnd(){const S=GDS(),r=S.run;if(!r)return gdHome();const win=r.result==='win',sq=GD.SQUADS.find(s=>s.id===r.squad)||GD.SQUADS[0],chal=r.chal||0;
+  if(!r.paid){r.paid=1;if(r.day)UI.dayRec('gd',r.day,r.stats.battles+(win?100:0),`${sq.name} · ${r.stats.battles}전${win?' · 완주':''}`);const C=GD.TUNING.coin,base=r.stats.battles*C.battle+(win?C.win:0)+r.stars*C.star,coin=Math.round(base*(1+0.25*chal));r.coin=coin;SAVE.coins+=coin;if(typeof missionEvent==='function'){missionEvent('gd',1);missionEvent('gdwin',r.stats.battles||0);missionEvent('gdkill',r.stats.kills||0);}
+    const st=S.stats;const sw=S.sqWin||(S.sqWin={});r.recog=[st.runs>0&&r.stats.battles>st.best?{k:'best',t:`${r.stats.battles}전`}:null,win&&!sw[r.squad]?{k:'first',t:'이 편성 완주'}:null].filter(Boolean);if(win){sw[r.squad]=1;S.bestChal=Math.max(S.bestChal||0,chal);} /* (G3) */
     st.runs++;if(win)st.wins++;st.best=Math.max(st.best,r.stats.battles);st.lost=(st.lost||0)+r.stats.lost;
-    statLog({m:'gd',sq:r.squad,w:win?1:0,act:r.act+(win?0:1),bt:r.stats.battles,e:r.energy,lost:r.stats.lost,k:r.stats.kills,town:r.stats.town});save();}
+    statLog({m:'gd',sq:r.squad,ch:chal,w:win?1:0,act:r.act+(win?0:1),bt:r.stats.battles,e:r.energy,lost:r.stats.lost,k:r.stats.kills,town:r.stats.town});save();}
+  const survivors=win?r.mons.filter(m=>!m.lost&&Object.keys(m.perks||{}).length>0):[];
+  const retireHTML=survivors.length&&!r.retired?`<div class="gd-retire"><b>🏠 키우미집 명예 파트너 등록 <small>(1마리 선택, 특성 전수)</small></b><div class="gd-hlist">${survivors.map((m,i)=>{const pk=Object.keys(m.perks)[0];return `<button type="button" class="gd-hb" data-ret="${i}"><img src="${spr(GD.M[m.k].dex)}" alt=""><span>${GD.M[m.k].name}<small>${GD.PERKS[pk]?GD.PERKS[pk].name:pk}</small></span></button>`;}).join('')}</div></div>`:r.retired?`<p class="gd-hint">🏠 ${GD.M[r.retired].name}이(가) 키우미집 명예 파트너로 등록됐어요!</p>`:'';
+  const unl=typeof gdNextUnl==='function'&&UI.unlBar?UI.unlBar(gdNextUnl(S.stats)):'';
   const R=gdShow(`<div class="bg gd">${gdTop(win?'🏆 원정 완주!':'원정 끝')}
-    <div class="gd-endh">${UI.recBadges(r.recog)}<div class="big">${win?'마을을 모두 지켰어요!':`${Math.min(r.act+1,3)}막에서 멈췄어요`}</div><p>${sq.name} · ${r.stats.battles}전 · 쫓아낸 적 ${r.stats.kills} · 마을 피해 ${r.stats.town}</p>
+    <div class="gd-endh">${UI.recBadges(r.recog)}<div class="big">${win?'마을을 모두 지켰어요!':`${Math.min(r.act+1,3)}막에서 멈췄어요`}</div><p>${sq.name}${chal?` · 🔥도전 ${chal}`:''} · ${r.stats.battles}전 · 쫓아낸 적 ${r.stats.kills} · 마을 피해 ${r.stats.town}</p>
       <div class="gd-team big">${r.mons.map(m=>`<span class="${m.lost?'lost':''}"><img src="${spr(GD.M[m.k].dex)}" alt=""><small>${GD.M[m.k].name} Lv${m.lv}${m.lost?' · 야생으로':''}</small></span>`).join('')}</div></div>
-    <div class="reward ar-reward"><span>🪙 +${r.coin}</span></div>
+    ${unl}${retireHTML}
+    <div class="reward ar-reward"><span>🪙 +${r.coin}${chal?` (×${(1+0.25*chal).toFixed(2).replace(/\.00$/,'')})`:''}</span></div>
     <div class="bgh-btns"><button type="button" class="bgbig" id="gdFin">끝내기</button></div></div>`);
-  gdBind(R);R.querySelector('#gdFin').onclick=()=>{gdRecPut(UI.recAdd,r.squad,Math.min(r.act+1,3),win,r.stats.battles);S.hist.unshift({win:win?1:0,squad:r.squad,act:Math.min(r.act+1,3),battles:r.stats.battles,energy:r.energy,lost:r.stats.lost,mons:r.mons.filter(m=>!m.lost).map(m=>m.k),t:Date.now(),logs:r.logs||[]});
+  gdBind(R);
+  R.querySelectorAll('[data-ret]').forEach(b=>b.onclick=()=>{const m=survivors[+b.dataset.ret];if(!m)return;const pk=Object.keys(m.perks)[0];S.hall=(S.hall||[]).filter(h=>!(h.k===m.k&&h.perk===pk));S.hall.unshift({k:m.k,perk:pk,lv:m.lv});S.hall=S.hall.slice(0,6);r.retired=m.k;save();gdEnd();});
+  R.querySelector('#gdFin').onclick=()=>{gdRecPut(UI.recAdd,r.squad,Math.min(r.act+1,3),win,r.stats.battles);S.hist.unshift({win:win?1:0,squad:r.squad,chal,act:Math.min(r.act+1,3),battles:r.stats.battles,energy:r.energy,lost:r.stats.lost,mons:r.mons.filter(m=>!m.lost).map(m=>m.k),t:Date.now(),logs:r.logs||[]});
     S.hist.length=Math.min(S.hist.length,LIMITS.hist);trimLogs(SAVE);S.run=null;save();gdHome();};}
 /* (D1) 기록판: 편성 × 막 (깸 = 그 막을 넘김) */
 function gdRecPut(add,sq,act,win,bt){for(let c=1;c<=act;c++){const ok=c<act||!!win;if(add===UI.recAdd)add('gd',sq,c,{win:ok,v:bt,t:`${bt}전`});else add(sq,c,{win:ok,v:bt,t:`${bt}전`});}}

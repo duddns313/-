@@ -48,7 +48,11 @@ const rewardText=r=>[r.tickets?`🎫 팩 ${r.tickets}개`:'',r.coins?`🪙 ${r.c
 function giveReward(r){SAVE.tickets+=r.tickets||0;SAVE.coins+=r.coins||0;if(r.wonder)SAVE.wonder.energy+=r.wonder;}
 /* 같은 종류만 나오지 않게: 이미 뽑힌 종류(대전·전장·로그라이크·모으기)는 피해서 고른다 */
 function newMission(exclude){
-  const used=exclude.map(k=>MISSIONS[k]&&MISSIONS[k].c);let keys=Object.keys(MISSIONS).filter(k=>!exclude.includes(k));
+  const used=exclude.map(k=>MISSIONS[k]&&MISSIONS[k].c);
+  const bgN=((SAVE.bg&&SAVE.bg.stats&&SAVE.bg.stats.games)||0),arN=((SAVE.arena&&SAVE.arena.stats&&SAVE.arena.stats.runs)||0),hasClear=Object.values(SAVE.clears||{}).some(v=>v>0);
+  const skip=new Set();if(!hasClear)skip.add('hard');if(!bgN){skip.add('bgfirst');skip.add('bgtier');}if(!arN)skip.add('ar5');
+  let keys=Object.keys(MISSIONS).filter(k=>!exclude.includes(k)&&!skip.has(k));
+  if(!keys.length)keys=Object.keys(MISSIONS).filter(k=>!exclude.includes(k));
   const fresh=keys.filter(k=>!used.includes(MISSIONS[k].c));if(fresh.length)keys=fresh;
   const cats=[...new Set(keys.map(k=>MISSIONS[k].c))],cat=pick(cats);const k=pick(keys.filter(x=>MISSIONS[x].c===cat));
   const m={k,prog:0,claimed:false};

@@ -1,7 +1,7 @@
 /* ============================================================
    도감: 컨셉별로 묶어 보고, 내 덱 · 컨셉 · 타입 · 희귀도 · 종류 · 보유 · 검색으로 거른다
    ============================================================ */
-const DEX={deck:null,concept:null,type:null,rarity:null,kind:'all',own:'all',sort:'dex',q:'',gen:null,cost:null};
+const DEX={deck:null,concept:null,type:null,rarity:null,kind:'all',own:'all',sort:'dex',q:'',gen:null,cost:null,openSecs:null};
 const KIND_FILTERS=[['all','전체'],['core','⭐핵심'],['pokemon','포켓몬'],['move','기술'],['item','아이템'],['supporter','서포터'],['tool','도구'],['stadium','경기장']];
 const KIND_ORDER=['pokemon','move','item','supporter','tool','stadium'];
 const dexNo=c=>c.kind==='pokemon'?'No.'+String(c.dex).padStart(3,'0'):KIND_NAME[c.kind]+(PA.genOf(c)===2?' · 성도':'');
@@ -103,9 +103,15 @@ function renderDexList(){
   if(!list.length){box.innerHTML='<p class="hint" style="text-align:center;padding:24px 0">조건에 맞는 카드가 없어요.</p>';return;}
   const grouped=DEX.sort==='dex'&&!DEX.concept&&DEX.deck==null&&!DEX.q.trim();
   if(grouped){
-    box.innerHTML=CONCEPTS.map(c=>{const items=list.filter(x=>PA.cardConcept(x.c)===c.id);if(!items.length)return '';
-      const h=items.filter(x=>owned(x.c.id)).length;
-      return `<section class="dexsec" style="--c:${conceptColor(c.id)}"><h3><span>${c.icon} ${c.name}</span><small>${c.types.join('·')} · ${h}/${items.length}</small></h3><div class="cgrid">${items.map(dexCard).join('')}</div></section>`;}).join('');
+    const secs=CONCEPTS.map(c=>({c,items:list.filter(x=>PA.cardConcept(x.c)===c.id)})).filter(s=>s.items.length);
+    if(!DEX.openSecs){DEX.openSecs=new Set();const actD=SAVE.decks[SAVE.active];const actC=actD&&deckConcept(actD);if(actC&&secs.some(s=>s.c.id===actC))DEX.openSecs.add(actC);secs.slice(0,2).forEach(s=>DEX.openSecs.add(s.c.id));}
+    const allOpen=secs.every(s=>DEX.openSecs.has(s.c.id));
+    const ctl=`<div class="dex-ctl"><button type="button" class="chipbtn" id="dexToggleAll">${allOpen?'전체 접기':'전체 펼치기'}</button><div class="dex-jumps">${secs.map(s=>`<button type="button" data-jump="${s.c.id}">${s.c.icon} ${s.c.name}</button>`).join('')}</div></div>`;
+    box.innerHTML=ctl+secs.map(({c,items})=>{const h=items.filter(x=>owned(x.c.id)).length,op=DEX.openSecs.has(c.id)?' open':'';
+      return `<details class="dexsec" data-sec="${c.id}" style="--c:${conceptColor(c.id)}"${op}><summary><span>${c.icon} ${c.name}</span><small>${c.types.join('·')} · ${h}/${items.length}</small></summary><div class="cgrid">${items.map(dexCard).join('')}</div></details>`;}).join('');
+    box.querySelectorAll('details.dexsec').forEach(el=>el.addEventListener('toggle',()=>{if(el.open)DEX.openSecs.add(el.dataset.sec);else DEX.openSecs.delete(el.dataset.sec);const tg=box.querySelector('#dexToggleAll');if(tg)tg.textContent=secs.every(s=>DEX.openSecs.has(s.c.id))?'전체 접기':'전체 펼치기';}));
+    const tg=box.querySelector('#dexToggleAll');if(tg)tg.onclick=()=>{if(secs.every(s=>DEX.openSecs.has(s.c.id)))DEX.openSecs.clear();else secs.forEach(s=>DEX.openSecs.add(s.c.id));renderDexList();};
+    box.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const id=b.dataset.jump;DEX.openSecs.add(id);const el=box.querySelector(`details.dexsec[data-sec="${id}"]`);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}});
   }else box.innerHTML=`<p class="hint" style="margin:0 4px">${list.length}종${DEX.deck!=null?` · ${list.reduce((s,x)=>s+x.deckN,0)}장`:''}</p><div class="cgrid">${list.map(dexCard).join('')}</div>`;
   box.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>collectionDetail(b.dataset.card,()=>{renderDexList();}));
 }
